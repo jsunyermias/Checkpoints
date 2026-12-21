@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"সিস্টেম চলাকালীন “/”-এ এটি করলে সিস্টেম অস্থিতিশীল হতে পারে।"
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"স্ন্যাপশট {arg0} লেখার যোগ্য: তুলনা গণনার পর এটি বদলে থাকতে পারে। বদলে থাকলে পুনরুদ্ধারের আগে তুলনাটি আবার খুলুন।"
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"স্ন্যাপশট {arg0} লেখার যোগ্য: তুলনা গণনার পর এগুলি বদলে থাকতে পারে। বদলে থাকলে পুনরুদ্ধারের আগে তুলনাটি আবার খুলুন।"
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n}টি স্ন্যাপশট রেখে দেওয়ার জন্য চিহ্নিত।"
+msgstr[1] ""
+"\n"
+"\n"
+"{n}টি স্ন্যাপশট রেখে দেওয়ার জন্য চিহ্নিত।"
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… এবং আরও {arg0}টি"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped}টি অপরিবর্তিত: pre/post জোড়া নয়)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper “এই স্ন্যাপশটে ফিরে যান” বেছে নিয়ে পুনরায় চালু করার পরামর্শ দেয়।"
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " এবং "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → বর্তমান"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% (ফাইল সিস্টেমের)"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "চেকপয়েন্ট সম্পর্কে"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "প্রবেশাধিকার"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "নিচের সীমা অনুযায়ী"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "যোগ করা আইটেম"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "উন্নত"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "pre/post জোড়া তৈরির পর"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "সব পরিবর্তন"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "এর সব স্ন্যাপশটও মুছে যাবে"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "একটি কাজ ব্যর্থ হয়েছে"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "“{cfg}”-এ ইতিমধ্যে একটি কাজ চলছে; শেষ হওয়া পর্যন্ত অপেক্ষা করুন"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "চেহারা"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "প্রমাণীকরণ বাতিল হয়েছে"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "স্বয়ংক্রিয় পরিষ্কার"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "স্বয়ংক্রিয় কাজ"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "ফিরে যান"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "দুটি সংস্করণই অভিন্ন"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "সংখ্যা অনুযায়ী"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "স্ন্যাপশটে প্রবেশ করা যাচ্ছে না"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "স্ন্যাপশটের বিষয়বস্তু পড়া যাচ্ছে না: “.snapshots ফোল্ডারে প্রবেশাধিকার দিন” (SYNC_ACL) সক্রিয় করুন"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "স্ন্যাপশটগুলি পড়া যাচ্ছে না।"
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "পরিবর্তন"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "পরিবর্তিত"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "পরিবর্তনের তালিকা"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "পরিবর্তনের তালিকা সংরক্ষিত হয়েছে"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "চেকপয়েন্ট"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "সংখ্যা অনুযায়ী পরিষ্কার করুন"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "এখন পরিষ্কার করুন"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "এখন পরিষ্কার করবেন?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "পুরোনো স্ন্যাপশট পরিষ্কার করুন"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "“{cfg}” পরিষ্কার করা হচ্ছে"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "পরিষ্কার"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "পরিষ্কার সম্পন্ন হয়েছে"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "{n}টি স্ন্যাপশটে “{name}” পরিষ্কার"
+msgstr[1] "{n}টি স্ন্যাপশটে “{name}” পরিষ্কার"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "পরিষ্কার: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "বন্ধ"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "এটি দিয়ে শুরু হওয়া জোড়া বন্ধ করে:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "পটভূমিতে তুলনা করুন"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "এর সঙ্গে তুলনা"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "স্ন্যাপশট তুলনা করা হচ্ছে…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "তুলনা"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "সম্পন্ন"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "সতর্কতাসহ সম্পন্ন"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "কনফিগারেশন"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "সেটিংস"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "সেটিংস…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "কনফিগারেশন “{cfg}” মুছে ফেলা হয়েছে"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "কনফিগারেশন “{n}” তৈরি হয়েছে"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "পাথ কপি করুন"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "তুলনা করা যায়নি"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "snapperd-এর সঙ্গে সংযোগ করা যায়নি"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "পরিবর্তন লোড করা যায়নি"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "কনফিগারেশন পড়া যায়নি"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "এর অবস্থা পড়া যায়নি"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "স্ন্যাপশট পড়া যায়নি"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "উত্তর পড়া যায়নি: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "সংরক্ষণ করা যায়নি"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "চেহারা সংরক্ষণ করা যায়নি"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "ভাষা সংরক্ষণ করা যায়নি: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "সেটিংস সংরক্ষণ করা যায়নি: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "চূড়ান্ত অবস্থা যাচাই করা যায়নি"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "চূড়ান্ত অবস্থা যাচাই করা যায়নি: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "“সর্বোচ্চ গুরুত্বপূর্ণ”-এ গণ্য হয়"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "প্রধান মেনু → “নতুন কনফিগারেশন…” থেকে একটি তৈরি করুন"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "নিয়মিত স্ন্যাপশট তৈরি করুন"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "“নিয়মিত স্ন্যাপশট” কাজের মাধ্যমে তৈরি। প্রতিটি ধরনের কয়টি রাখা হবে:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "প্রতিবার বুটে “root”-এর স্ন্যাপশট তৈরি করে"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "যেসব কনফিগারেশনে “নিয়মিত স্ন্যাপশট তৈরি করুন” সক্রিয়, সেগুলিতে স্ন্যাপশট তৈরি করে"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "বর্তমান সিস্টেম"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "দৈনিক"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "গাঢ়"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "তারিখ"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "তারিখ (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "মুছুন"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "কনফিগারেশন মুছুন"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "স্ন্যাপশট মুছবেন?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "স্ন্যাপশট মুছুন…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "অপরিবর্তিত জোড়া মুছুন"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n}টি স্ন্যাপশট মুছবেন?"
+msgstr[1] "{n}টি স্ন্যাপশট মুছবেন?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "“{cfg}” মুছবেন?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "মুছে ফেলা"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "মুছে ফেলা আইটেম"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "শুধু মুছে ফেলা"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{arg0}টির মধ্যে {deleted}টি মুছে ফেলা হয়েছে; snapper {arg1}টি মোছেনি (সেগুলি ব্যবহৃত বা সুরক্ষিত হতে পারে)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "প্রতিটি কনফিগারেশনের সীমা অনুযায়ী অতিরিক্ত স্ন্যাপশট মুছে দেয়"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "বর্ণনা"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "নির্বাচন বাতিল"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "ডিভাইস"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "পরে পরিবর্তনের অনুমতি দিতে নিষ্ক্রিয় করুন"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "স্ন্যাপশট পরিবর্তনের অনুমতি দিতে নিষ্ক্রিয় করুন"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "নিষ্ক্রিয়"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "খারিজ করুন"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "কোনো সংস্করণেই নেই"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "সম্পন্ন। স্ন্যাপশট থেকে বুট করতে পুনরায় চালু করুন।"
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "খালি pre/post জোড়া"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "সক্রিয়, তবে এখন থেমে আছে"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "পরিবর্তন প্রক্রিয়াকরণে ত্রুটি"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "পরিবর্তনের তালিকা পড়তে ত্রুটি"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "যেখানে আছে"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "ফাইলস-এ ঘুরে দেখুন"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "ফাইল"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"{arg0}-এ বর্তমান সিস্টেমের ফাইল পরিবর্তন করা হবে। {scope} আইটেম {to}।\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "{arg0}-এ বর্তমান সিস্টেমের ফাইল পরিবর্তন করা হবে: {interval} করা পরিবর্তন ফিরিয়ে নেওয়া হবে। {arg1}টি নতুন আইটেম মুছে যাবে, {arg2}টি পরিবর্তিত আইটেম #{a}-এর সংস্করণে ফিরবে এবং {arg3}টি মুছে ফেলা আইটেম উদ্ধার হবে।"
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "ফাইল সিস্টেম"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "ফিল্টার"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "ফোল্ডার"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "সিস্টেম অনুসরণ করুন"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "“number” পরিষ্কার পদ্ধতির স্ন্যাপশটের জন্য, যেমন প্যাকেজ ইনস্টলের স্ন্যাপশট"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "সাধারণ"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr ".snapshots ফোল্ডারে প্রবেশাধিকার দিন"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Snapper-এর গ্রাফিক্যাল ইন্টারফেস"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "গ্রুপ"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "গ্রুপ"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "প্রতি ঘণ্টায়"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "অপরিবর্তিত হলে"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "এখন বন্ধ করলে উইন্ডো লুকিয়ে যাবে এবং কাজ শেষ না হওয়া পর্যন্ত অ্যাপ্লিকেশন পটভূমিতে চলবে। আপনি অগ্রগতি বা সতর্কতা দেখতে পাবেন না।"
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "গুরুত্বপূর্ণ"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "কনফিগারেশন “{cfg}”-এ তার সেটিংস অনুযায়ী {what} মুছে ফেলা হবে। এটি Snapper-এর স্বয়ংক্রিয় পরিষ্কারের মতোই। এটি ফেরানো যাবে না।"
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "তথ্য"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "পরিবর্তনের তালিকায় অবৈধ লাইন: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "রাখুন"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "রাখুন (স্বয়ংক্রিয় পরিষ্কার নয়)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "কীবোর্ড শর্টকাট"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "ভাষা"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "ভাষা সংরক্ষিত হয়েছে। প্রয়োগ করতে অ্যাপ্লিকেশন পুনরায় চালু করুন।"
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "সর্বশেষ পরিবর্তন"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "হালকা"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "যার লিংক"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "ফোল্ডার লোড হচ্ছে…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "লোড হচ্ছে…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "প্রধান মেনু"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "সর্বোচ্চ"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "সর্বোচ্চ গুরুত্বপূর্ণ"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "স্ন্যাপশটের সর্বোচ্চ ব্যবহার"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "মোছার ন্যূনতম বয়স"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "ন্যূনতম খালি জায়গা"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "মিনিট"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "পরিবর্তিত"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "পরিবর্তিত আইটেম"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "শুধু পরিবর্তিত"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "মাসিক"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "আরও"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "নাম (যেমন home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "নতুন"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "নতুন কনফিগারেশন"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "নতুন কনফিগারেশন…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "শুধু নতুন"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "নতুন স্ন্যাপশট"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "পরবর্তী: {next} · সর্বশেষ: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "কোনো পরিবর্তন নেই"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "এই ফোল্ডারে এ ধরনের কোনো পরিবর্তন নেই"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "এই আইটেমে কোনো পরিবর্তন নেই"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "ফেরানোর মতো কোনো পরিবর্তন নেই"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "কোনো কনফিগারেশন নেই"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "কোনো বর্ণনা নেই"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "অনুমতি নেই"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "অনুমতি নেই: আপনার ব্যবহারকারী ALLOW_USERS বা ALLOW_GROUPS-এ নেই"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "কোনো ফলাফল নেই"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "কোনো স্ন্যাপশট নেই"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "কিছু নির্বাচিত নয়"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "অনুমোদিত নয়"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "ইনস্টল করা নেই"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "সংরক্ষিত হয়নি (অবৈধ মান): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "কিছুই নির্বাচিত নয়"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "দেখানোর কিছু নেই"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "নম্বর"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "সংখ্যা অনুযায়ী পরিষ্কার"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "খুলুন"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "ফাইলস-এ খুলুন"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "কাজ বাতিল হয়েছে"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "কাজ চলছে"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "কাজ চলছে"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "অন্যান্য"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "অন্যান্য: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "মালিক"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "মূল ফোল্ডার (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "পাথ"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "পাথ (যেমন /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "পাথ কপি হয়েছে"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "অনুমতি প্রত্যাখ্যাত। এই Snapper কনফিগারেশনের ALLOW_USERS ও ALLOW_GROUPS পরীক্ষা করতে প্রশাসককে বলুন।"
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "অনুমতি"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "পাইপ (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "প্রস্তুত করা হচ্ছে…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "প্রথমটি তৈরি করতে + চাপুন।"
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "পরিবর্তন প্রক্রিয়া করা হচ্ছে ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "বৈশিষ্ট্য"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "এই ফোল্ডারের বৈশিষ্ট্য"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "ত্রৈমাসিক"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "কোটা গ্রুপ"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "শুধু পড়ার জন্য"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "আবার লোড করুন"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "ঘুরে দেখতে ও পার্থক্য দেখতে প্রয়োজন"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Btrfs কোটা (QGROUP) প্রয়োজন। পরিষ্কারের সময় প্রযোজ্য।"
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "শেষ করতে পুনরায় চালু করুন"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "পুনরুদ্ধার অসম্পূর্ণ: {arg0}। কিছু ফাইল ইতিমধ্যে পুনরুদ্ধার হয়ে থাকতে পারে ({done}টি আইটেম প্রক্রিয়া হয়েছে); আবার চেষ্টার আগে পরিবর্তনগুলি দেখে নিন।"
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "#{a}-এর সবকিছু পুনরুদ্ধার করবেন?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "{old_label}-এ যেমন ছিল তেমন পুনরুদ্ধার করুন"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "ভিতরের সবকিছু পুনরুদ্ধার করুন…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "দেখানো আইটেম পুনরুদ্ধার করুন…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "পুরো স্ন্যাপশট পুনরুদ্ধার করুন…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n}টি আইটেম পুনরুদ্ধার করবেন?"
+msgstr[1] "{n}টি আইটেম পুনরুদ্ধার করবেন?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "পুনরুদ্ধার করবেন?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "পুনরুদ্ধার করুন…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "#{a}-এর সবকিছু পুনরুদ্ধার হচ্ছে"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0} পুনরুদ্ধার হচ্ছে"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "{arg0}টি আইটেম #{a}-এ পুনরুদ্ধার হচ্ছে"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "আবার চেষ্টা করুন"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "#{n}-এ ফেরা হচ্ছে"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "এখন চালান"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "চলছে, তবে বুটের সময় শুরু হবে না"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "পরিবর্তনের তালিকা সংরক্ষণ করুন"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "অনুসন্ধান (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "পরিবর্তন খুঁজুন"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "নির্বাচন করুন"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "সব নির্বাচন করুন"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "দেখানো সবকিছু নির্বাচন করুন"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "{arg0} নির্বাচন করুন"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "{arg0} {arg1} নির্বাচন করুন"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "“{cfg}”-এর সেটিংস"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "সেটিংস সংরক্ষিত হয়েছে"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "দেখান"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "অপরিবর্তিত ফাইল দেখান"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "আরও {arg0}টি দেখান"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "{f}টির মধ্যে {n}টি ফলাফল দেখানো হচ্ছে; অনুসন্ধান সুনির্দিষ্ট করুন"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "একক"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "আকার"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper মোছার অনুরোধ গ্রহণ করেছে, তবে ফলাফল যাচাই করা যায়নি; তালিকা আবার লোড করুন"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper স্ন্যাপশট #{n} থেকে বুটের প্রস্তুতি নিয়েছে। পুনরায় চালু না করা পর্যন্ত বর্তমান সিস্টেম বদলাবে না।"
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "স্ন্যাপশট #{n} তৈরি হয়েছে"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "বুটের সময় স্ন্যাপশট"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "স্ন্যাপশট আনমাউন্ট হয়েছে"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "স্ন্যাপশট হালনাগাদ হয়েছে"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "স্ন্যাপশট"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "স্ন্যাপশট #{a} ও #{b} অপরিবর্তিত থাকে। #{a} ও #{b}-এর মধ্যে বদলানো ফাইল #{a}-এর সংস্করণে ফেরে, এমনকি #{b}-এর পরে আবার বদলালেও: পরের সেই পরিবর্তনগুলি হারিয়ে যায়। অন্য ফাইলে হাত দেওয়া হয় না।"
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "জায়গা"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "শুরু হচ্ছে…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "অবস্থা"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "থামছে…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "সাবভলিউম"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "সাবভলিউমের রুট"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "প্রতীকী লিংক"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "সিস্টেমের ভাষা"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "প্রশাসক সেশন বন্ধ হয়ে গেছে"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "পরিবর্তনের তালিকা অসম্পূর্ণ ছিল: {expected}টির মধ্যে {arg0}টি ফাইল"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "তুলনা বদলে গেছে; আবার খুলুন"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "কনফিগারেশন ও এর সব স্ন্যাপশট মুছে ফেলা হবে। এটি ফেরানো যাবে না।"
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "{arg0}-এ বর্তমান সিস্টেম পরিবর্তন করা হবে: {arg1} {arg2}।"
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"নিচেরগুলি স্থায়ীভাবে মুছে ফেলা হবে:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "এই কাজ শুধু এখানে সক্রিয় করা কনফিগারেশনের জন্য স্ন্যাপশট তৈরি করে।"
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "নির্বাচনটি অন্য কনফিগারেশনের ছিল এবং বাতিল করা হয়েছে"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "“default” টেমপ্লেট ব্যবহৃত হবে। পাথটি একটি Btrfs সাবভলিউম বা থিন-প্রভিশনড LVM ভলিউমের মাউন্ট পয়েন্ট হতে হবে।"
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "এখানে পুনরুদ্ধারের মতো কোনো পরিবর্তন নেই"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "মোছার মতো কিছু ছিল না"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "snapper-এর এই সংস্করণ লেখার যোগ্য স্ন্যাপশট তৈরি সমর্থন করে না"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "নিয়মিত"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "নিয়মিত (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "নিয়মিত স্ন্যাপশট"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "নিয়মিত স্ন্যাপশট সক্রিয়"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "কনফিগারেশন অনুযায়ী নিয়মিত স্ন্যাপশট"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "টাইমার"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "অন্য নাম দিয়ে চেষ্টা করুন বা ফিল্টার সরান"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "ধরন"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "অপরিবর্তিত pre/post জোড়া"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "অপরিবর্তিত pre/post জোড়া"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "আনমাউন্ট করুন"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "ব্যবহারকারী"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "ব্যবহারকারীর ডেটা (কী=মান, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "ব্যবহারকারীর ডেটায় কমা আছে; snapper দিয়ে সম্পাদনা করুন"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "ব্যবহারকারী"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "যেসব ব্যবহারকারী ও গ্রুপ root না হয়েও এই কনফিগারেশন ব্যবহার করতে পারে"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "বৈশিষ্ট্য দেখুন"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "তুলনা লোড হওয়া পর্যন্ত অপেক্ষা করুন"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "তালিকা হালনাগাদ হওয়া পর্যন্ত অপেক্ষা করুন"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "অনুমোদনের অপেক্ষায়…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "সতর্কতা"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "সতর্কতা ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "সাপ্তাহিক"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "বার্ষিক"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_বাতিল"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_পরিষ্কার করুন"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_শেষ হলে বন্ধ করুন"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_তৈরি করুন"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_মুছুন"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_ঠিক আছে"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_পুনরুদ্ধার করুন"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_এই স্ন্যাপশটে ফিরে যান"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_সংরক্ষণ"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_এখানেই থাকুন"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_সব পরিবর্তন ফেরান"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "এইমাত্র"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "#{a} ও #{b}-এর মধ্যে"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "কনফিগারেশন “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "কনফিগারেশন “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "বিষয়বস্তু"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "#{a} থেকে এখন পর্যন্ত"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "{arg0}-এর"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "গ্রুপ"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "{arg0}-এর ভিতরের"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s} পরে"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "“{arg0}”-এর সঙ্গে মেলে এমন"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "কখনও না"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "কোনো ত্রুটি আউটপুট নেই"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "কোনো আউটপুট নেই"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "এখন"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "মালিক"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "অনুমতি"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "“অপরিবর্তিত হলে” পরিষ্কার পদ্ধতির পরিবর্তনহীন pre/post জোড়া"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "নির্বাচিত"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd পাওয়া যাচ্ছে না। snapper কি ইনস্টল করা আছে?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "“সংখ্যা অনুযায়ী” পরিষ্কার পদ্ধতির যেসব স্ন্যাপশট সংখ্যার সীমা ছাড়িয়েছে"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd এখনও শেষ করেনি (কাজের অবস্থা “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd পাওয়া যাচ্ছে না"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd কোনো ত্রুটি জানায়নি, তবে কাজটি ইনস্টল করা আছে বলে মনে হচ্ছে না"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd কোনো ত্রুটি জানায়নি, তবে কাজটি নিষ্ক্রিয় ও থামানো নেই"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd কোনো ত্রুটি জানায়নি, তবে কাজটি সক্রিয় ও চলমান নেই"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd-এর কাজ। সব কনফিগারেশনে প্রযোজ্য।"
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "যেসব নিয়মিত স্ন্যাপশট ঘণ্টা, দিন, মাস ও বছরের সীমা ছাড়িয়েছে"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "ধরন"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "#{a}-এর অবস্থায় ফিরবে"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "#{a}-এর অবস্থায় ফিরবে (#{a} ও #{b}-এর মধ্যে এর পরিবর্তন ফিরিয়ে নেওয়া হবে)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "#{a}-এর অবস্থায় ফিরবে"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "#{a}-এর অবস্থায় ফিরবে (#{a} ও #{b}-এর মধ্যে করা পরিবর্তন ফিরিয়ে নেওয়া হবে)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (ভগ্নাংশ বা আকার)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (অবৈধ এনকোডিং)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (সংখ্যা বা “min-max” পরিসর)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} দিন"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} কোড {c} দিয়ে শেষ হয়েছে"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} মাঝপথে থেমে গেছে"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: “{arg1}” পরিষ্কার"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done}টি আইটেম পুনরুদ্ধার হয়েছে"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done}টি আইটেম সতর্কতাসহ পুনরুদ্ধার হয়েছে"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{total}-এর মধ্যে {done}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (শুধু জোড়া)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} স্থায়ীভাবে মুছে ফেলা হবে।"
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{arg0}-এর মধ্যে {left} বাকি"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n}টি মুছে ফেলা আইটেম"
+msgstr[1] "{n}টি মুছে ফেলা আইটেম"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n}টি আইটেম নির্বাচিত"
+msgstr[1] "{n}টি আইটেম নির্বাচিত"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n}টি পরিবর্তিত আইটেম"
+msgstr[1] "{n}টি পরিবর্তিত আইটেম"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n}টি নতুন আইটেম"
+msgstr[1] "{n}টি নতুন আইটেম"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n}টি কাজ চলছে"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n}টি ফলাফল"
+msgstr[1] "{n}টি ফলাফল"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n}টি স্ন্যাপশট"
+msgstr[1] "{n}টি স্ন্যাপশট"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n}টি স্ন্যাপশট মুছে ফেলা হয়েছে"
+msgstr[1] "{n}টি স্ন্যাপশট মুছে ফেলা হয়েছে"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n}টি স্ন্যাপশট নির্বাচিত"
+msgstr[1] "{n}টি স্ন্যাপশট নির্বাচিত"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, সতর্কতাসহ"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} আগে"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” চলছে"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}”-এ কোনো কী নেই"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” কী=মান আকারে নেই"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… এবং আরও {arg0}টি"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "বাংলা"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs কোটা"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "সেট আপ করা নেই: স্থানের সীমা প্রয়োগ হয় না এবং প্রতিটি স্ন্যাপশট কত স্থান ব্যবহার করে তা জানা যায় না"
+
+msgid "Set up"
+msgstr "সেট আপ করুন"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs কোটা সেট আপ হয়েছে"
+
+msgid "{size} used"
+msgstr "{size} ব্যবহৃত"

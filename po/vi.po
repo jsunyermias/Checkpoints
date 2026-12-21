@@ -1,0 +1,1539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"Thực hiện việc này trên “/” khi hệ thống đang chạy có thể khiến hệ thống mất ổn định."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Bản chụp nhanh {arg0} có thể ghi: nó có thể đã thay đổi từ khi tính so sánh. Nếu đã thay đổi, hãy mở lại phần so sánh trước khi khôi phục."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Các bản chụp nhanh {arg0} có thể ghi: chúng có thể đã thay đổi từ khi tính so sánh. Nếu đã thay đổi, hãy mở lại phần so sánh trước khi khôi phục."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} bản chụp nhanh được đánh dấu giữ lại."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… và {arg0} mục khác"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} không đổi: không phải cặp pre/post)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper khuyên dùng “Quay về bản chụp nhanh này” rồi khởi động lại."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " và "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → hiện tại"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% của hệ thống tập tin"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "Giới thiệu về Điểm kiểm tra"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Truy cập"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Theo các giới hạn bên dưới"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Mục đã thêm"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Nâng cao"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "Sau khi tạo cặp pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Mọi thay đổi"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Tất cả bản chụp nhanh của nó cũng sẽ bị xóa"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Một thao tác đã thất bại"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "Đã có thao tác đang diễn ra trong “{cfg}”; hãy đợi hoàn tất"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Giao diện"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Đã hủy xác thực"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Dọn dẹp tự động"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Tác vụ tự động"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Quay lại"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Hai phiên bản giống hệt nhau"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "Theo số lượng"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "Không thể truy cập bản chụp nhanh"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "Không thể đọc nội dung bản chụp nhanh: hãy bật “Cấp quyền truy cập thư mục .snapshots” (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "Không thể đọc các bản chụp nhanh."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Thay đổi"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Đã thay đổi"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Nhật ký thay đổi"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "Đã lưu nhật ký thay đổi"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Điểm kiểm tra"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Dọn dẹp theo số lượng"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Dọn dẹp ngay"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "Dọn dẹp ngay?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Dọn dẹp bản chụp nhanh cũ"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Đang dọn dẹp “{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Dọn dẹp"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Đã dọn dẹp xong"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Dọn dẹp “{name}” trên {n} bản chụp nhanh"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Dọn dẹp: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Đóng"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Đóng cặp được bắt đầu bởi"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "So sánh trong nền"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "So sánh với"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Đang so sánh các bản chụp nhanh…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "So sánh"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Đã hoàn tất"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Đã hoàn tất kèm cảnh báo"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Cấu hình"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Cài đặt"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Cài đặt…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "Đã xóa cấu hình “{cfg}”"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "Đã tạo cấu hình “{n}”"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Sao chép đường dẫn"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "Không thể so sánh"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "Không thể kết nối với snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "Không thể tải các thay đổi"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "Không thể đọc các cấu hình"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "Không thể đọc trạng thái"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "Không thể đọc các bản chụp nhanh"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "Không thể đọc phản hồi: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "Không thể lưu"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "Không thể lưu giao diện"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "Không thể lưu ngôn ngữ: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "Không thể lưu cài đặt: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "Không thể xác minh trạng thái kết quả"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "Không thể xác minh trạng thái kết quả: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "Được tính vào “Số quan trọng tối đa”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Tạo từ trình đơn chính → “Cấu hình mới…”"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Tạo bản chụp nhanh định kỳ"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Do tác vụ “Bản chụp nhanh định kỳ” tạo. Số lượng giữ lại cho mỗi loại:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Tạo bản chụp nhanh của “root” mỗi lần khởi động"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Tạo bản chụp nhanh trong các cấu hình bật “Tạo bản chụp nhanh định kỳ”"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Hệ thống hiện tại"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Hằng ngày"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Tối"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Ngày"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Ngày (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Xóa"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Xóa cấu hình"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "Xóa bản chụp nhanh?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Xóa bản chụp nhanh…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Xóa các cặp không thay đổi"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "Xóa {n} bản chụp nhanh?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "Xóa “{cfg}”?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Đã xóa"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Mục đã xóa"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Chỉ mục đã xóa"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "Đã xóa {deleted} trên {arg0}; snapper không xóa {arg1} (có thể đang được dùng hoặc được bảo vệ)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Xóa các bản chụp nhanh dư thừa theo giới hạn của từng cấu hình"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Mô tả"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Bỏ chọn"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Thiết bị"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Tắt để cho phép sửa đổi về sau"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Tắt để cho phép sửa đổi bản chụp nhanh"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Đã tắt"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Bỏ qua"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "Không tồn tại trong cả hai phiên bản"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Xong. Khởi động lại để khởi động từ bản chụp nhanh."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Cặp pre/post trống"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "Đã bật, nhưng hiện đang dừng"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Lỗi khi xử lý các thay đổi"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Lỗi khi đọc danh sách thay đổi"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Tồn tại trong"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Duyệt trong Tập tin"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Tập tin"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Các tập tin của hệ thống hiện tại trong {arg0} sẽ bị sửa đổi. Các mục {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Các tập tin của hệ thống hiện tại trong {arg0} sẽ bị sửa đổi: các thay đổi {interval} sẽ được hoàn tác. {arg1} mục mới sẽ bị xóa, {arg2} mục đã sửa đổi sẽ trở về phiên bản trong #{a} và {arg3} mục đã xóa sẽ được phục hồi."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Hệ thống tập tin"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Bộ lọc"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Thư mục"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Theo hệ thống"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Dành cho bản chụp nhanh dùng kiểu dọn dẹp “number”, như khi cài đặt gói"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "Chung"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Cấp quyền truy cập thư mục .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Giao diện đồ họa cho Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Nhóm"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Nhóm"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Hằng giờ"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Nếu không thay đổi"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Nếu đóng bây giờ, cửa sổ sẽ ẩn đi và ứng dụng tiếp tục chạy trong nền cho đến khi các thao tác hoàn tất. Bạn sẽ không thấy tiến độ hay cảnh báo."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Quan trọng"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "Trong cấu hình “{cfg}”, {what} sẽ bị xóa theo cài đặt của cấu hình. Việc này giống với dọn dẹp tự động của Snapper. Không thể hoàn tác."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Thông tin"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Dòng không hợp lệ trong danh sách thay đổi: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Giữ lại"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Giữ lại (không dọn dẹp tự động)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Phím tắt"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Đã lưu ngôn ngữ. Khởi động lại ứng dụng để áp dụng."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Sửa đổi lần cuối"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Sáng"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Liên kết đến"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Đang tải thư mục…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Đang tải…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Trình đơn chính"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Tối đa"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Số quan trọng tối đa"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Dung lượng bản chụp nhanh tối đa"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Tuổi tối thiểu để xóa"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Dung lượng trống tối thiểu"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Phút"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Đã sửa đổi"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Mục đã sửa đổi"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Chỉ mục đã sửa đổi"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Hằng tháng"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Thêm"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Tên (vd. home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Mới"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Cấu hình mới"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Cấu hình mới…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Chỉ mục mới"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Bản chụp nhanh mới"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Lần tới: {next} · Lần trước: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Không có thay đổi"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "Không có thay đổi loại này trong thư mục này"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Mục này không có thay đổi"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "Không có thay đổi để hoàn tác"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "Không có cấu hình"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Không có mô tả"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "Không có quyền"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Không có quyền: người dùng của bạn không nằm trong ALLOW_USERS hoặc ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Không có kết quả"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Không có bản chụp nhanh"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Chưa chọn mục nào"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "Không được phép"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "Chưa cài đặt"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "Chưa lưu (giá trị không hợp lệ): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Chưa chọn gì"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Không có gì để hiển thị"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Số"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Dọn dẹp theo số lượng"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Mở"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Mở trong Tập tin"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "Đã hủy thao tác"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Thao tác đang diễn ra"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Có thao tác đang diễn ra"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Khác"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Khác: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Chủ sở hữu"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Thư mục cha (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Đường dẫn"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Đường dẫn (vd. /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Đã sao chép đường dẫn"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Quyền bị từ chối. Hãy nhờ quản trị viên kiểm tra ALLOW_USERS và ALLOW_GROUPS của cấu hình Snapper này."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Quyền hạn"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Ống dẫn (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Đang chuẩn bị…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Nhấn + để tạo bản đầu tiên."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Đang xử lý các thay đổi ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Thuộc tính"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Thuộc tính của thư mục này"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Hằng quý"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Nhóm hạn ngạch"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Chỉ đọc"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Tải lại"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "Cần thiết để duyệt và xem khác biệt"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Cần hạn ngạch Btrfs (QGROUP). Áp dụng khi dọn dẹp."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Khởi động lại để hoàn tất"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Khôi phục chưa hoàn tất: {arg0}. Một số tập tin có thể đã được khôi phục (đã xử lý {done} mục); hãy xem lại các thay đổi trước khi thử lại."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "Khôi phục toàn bộ #{a}?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Khôi phục như trong {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Khôi phục mọi thứ bên trong…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Khôi phục các mục đang hiển thị…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Khôi phục toàn bộ bản chụp nhanh…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "Khôi phục {n} mục?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "Khôi phục?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Khôi phục…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Đang khôi phục toàn bộ #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Đang khôi phục {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Đang khôi phục {arg0} mục về #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Thử lại"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Đang quay về #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Chạy ngay"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "Đang chạy, nhưng sẽ không tự chạy khi khởi động"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Lưu nhật ký thay đổi"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Tìm kiếm (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Tìm trong các thay đổi"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Chọn"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Chọn tất cả"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Chọn tất cả mục đang hiển thị"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Chọn {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Chọn {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Cài đặt của “{cfg}”"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Đã lưu cài đặt"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Hiện"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Hiện tập tin không thay đổi"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Hiện thêm {arg0}"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Đang hiện {n} trên {f} kết quả; hãy thu hẹp tìm kiếm"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Đơn"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Kích cỡ"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper đã chấp nhận yêu cầu xóa, nhưng không thể xác minh kết quả; hãy tải lại danh sách"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper đã chuẩn bị khởi động từ bản chụp nhanh #{n}. Hệ thống hiện tại sẽ không thay đổi cho đến khi bạn khởi động lại."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "Đã tạo bản chụp nhanh #{n}"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Bản chụp nhanh khi khởi động"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Đã bỏ gắn kết bản chụp nhanh"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Đã cập nhật bản chụp nhanh"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Bản chụp nhanh"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Các bản chụp nhanh #{a} và #{b} không bị thay đổi. Các tập tin thay đổi giữa #{a} và #{b} sẽ trở về phiên bản trong #{a}, kể cả khi đã thay đổi lần nữa sau #{b}: những thay đổi về sau đó sẽ mất. Các tập tin khác không bị ảnh hưởng."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Dung lượng"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Đang khởi chạy…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Trạng thái"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Đang dừng…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Ổ đĩa con"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Gốc ổ đĩa con"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Liên kết mềm"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Ngôn ngữ hệ thống"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Phiên quản trị viên đã đóng"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Danh sách thay đổi không đầy đủ: {arg0} trên {expected} tập tin"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Phần so sánh đã thay đổi; hãy mở lại"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Cấu hình và tất cả bản chụp nhanh của nó sẽ bị xóa. Không thể hoàn tác."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Hệ thống hiện tại trong {arg0} sẽ bị sửa đổi: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Những mục sau sẽ bị xóa vĩnh viễn:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Tác vụ chỉ tạo bản chụp nhanh cho các cấu hình được bật ở đây."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Lựa chọn thuộc về cấu hình khác và đã bị bỏ"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Mẫu “default” sẽ được dùng. Đường dẫn phải là ổ đĩa con Btrfs hoặc điểm gắn kết của một ổ đĩa LVM cấp phát mỏng (thin)."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "Không có thay đổi nào để khôi phục ở đây"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Không có gì để xóa"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Phiên bản snapper này không hỗ trợ tạo bản chụp nhanh có thể ghi"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Định kỳ"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Định kỳ (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Bản chụp nhanh định kỳ"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Đã bật bản chụp nhanh định kỳ"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Bản chụp nhanh định kỳ theo cấu hình"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Bộ hẹn giờ"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Thử tên khác hoặc bỏ bộ lọc"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Loại"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Cặp pre/post không thay đổi"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Các cặp pre/post không thay đổi"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Bỏ gắn kết"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Người dùng"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Dữ liệu người dùng (khóa=giá trị, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Dữ liệu người dùng có dấu phẩy; hãy sửa bằng snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Người dùng"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Người dùng và nhóm có thể dùng cấu hình này mà không cần là root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Xem thuộc tính"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Hãy đợi tải xong phần so sánh"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Hãy đợi cập nhật danh sách"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Đang chờ cấp quyền…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Cảnh báo"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Cảnh báo ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Hằng tuần"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Hằng năm"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Hủy"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Dọn dẹp"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "Đóng _khi hoàn tất"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Tạo"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Xóa"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_OK"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Khôi phục"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Quay về bản chụp nhanh này"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Lưu"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Ở lại đây"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Hoàn tác mọi thay đổi"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "vừa xong"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "giữa #{a} và #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "cấu hình “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "cấu hình “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "nội dung"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "từ #{a} đến nay"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "của {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "nhóm"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "trong {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "sau {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "khớp với “{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "chưa bao giờ"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "không có đầu ra lỗi"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "không có đầu ra"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "bây giờ"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "chủ sở hữu"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "quyền hạn"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "các cặp pre/post dùng kiểu dọn dẹp “Nếu không thay đổi” mà không có thay đổi nào"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "đã chọn"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd không khả dụng. Đã cài đặt snapper chưa?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "các bản chụp nhanh dùng kiểu dọn dẹp “Theo số lượng” vượt quá giới hạn số lượng"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd chưa hoàn tất (trạng thái tác vụ: “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd không khả dụng"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd không báo lỗi, nhưng có vẻ tác vụ chưa được cài đặt"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd không báo lỗi, nhưng tác vụ chưa được tắt và dừng"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd không báo lỗi, nhưng tác vụ chưa được bật và chạy"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "Các tác vụ systemd. Áp dụng cho mọi cấu hình."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "các bản chụp nhanh định kỳ vượt quá giới hạn theo giờ, ngày, tháng và năm"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "loại"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "sẽ trở về trạng thái trong #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "sẽ trở về trạng thái trong #{a} (các thay đổi của nó giữa #{a} và #{b} sẽ được hoàn tác)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "sẽ trở về trạng thái trong #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "sẽ trở về trạng thái trong #{a} (các thay đổi giữa #{a} và #{b} sẽ được hoàn tác)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (tỷ lệ hoặc kích cỡ)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (bảng mã không hợp lệ)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (số hoặc khoảng “min-max”)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} ngày"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} đã thoát với mã {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} đã bị gián đoạn"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: dọn dẹp “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "Đã khôi phục {done} mục"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "Đã khôi phục {done} mục, kèm cảnh báo"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} trên {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (chỉ các cặp)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} sẽ bị xóa vĩnh viễn."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "Còn lại {left} trên {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} mục đã xóa"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "Đã chọn {n} mục"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} mục đã sửa đổi"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} mục mới"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} thao tác đang diễn ra"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} kết quả"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} bản chụp nhanh"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "Đã xóa {n} bản chụp nhanh"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "Đã chọn {n} bản chụp nhanh"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, kèm cảnh báo"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} trước"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” đang chạy"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” không có khóa"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” không có dạng khóa=giá trị"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… và {arg0} mục khác"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Tiếng Việt"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Hạn ngạch Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Chưa thiết lập: giới hạn dung lượng không được áp dụng và không biết mỗi bản chụp dùng bao nhiêu dung lượng"
+
+msgid "Set up"
+msgstr "Thiết lập"
+
+msgid "Btrfs quotas set up"
+msgstr "Đã thiết lập hạn ngạch Btrfs"
+
+msgid "{size} used"
+msgstr "Đã dùng {size}"

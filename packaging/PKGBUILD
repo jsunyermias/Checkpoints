@@ -1,0 +1,30 @@
+# Arch Linux package of Checkpoints. Builds from the release archive of the tag;
+# the release workflow puts it next to this file before running makepkg.
+pkgname=checkpoints
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Browse, compare and restore Snapper snapshots'
+arch=('x86_64' 'aarch64')
+url='https://github.com/jsunyermias/Checkpoints'
+license=('GPL-3.0-or-later')
+depends=('gtk4' 'libadwaita' 'snapper' 'python' 'polkit')
+makedepends=('cargo' 'gettext' 'python')
+source=("Checkpoints-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+options=('!debug')
+
+build() {
+  cd "Checkpoints-$pkgver"
+  make PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale
+}
+
+check() {
+  cd "Checkpoints-$pkgver"
+  make check PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale
+}
+
+package() {
+  cd "Checkpoints-$pkgver"
+  make install PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale DESTDIR="$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

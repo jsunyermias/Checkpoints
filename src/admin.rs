@@ -1,0 +1,211 @@
+//! One Polkit-authorized helper for the lifetime of the GTK application.
+use crate::privileged::{AUTH_CANCELLED, NOT_AUTHORIZED};
+use futures_util::lock::Mutex;
+use gio::prelude::*;
+use gtk::{gio, glib};
+use std::cell::RefCell;
+use std::ffi::OsStr;
+use std::os::unix::ffi::OsStrExt;
+use std::rc::Rc;
+
+const HELPER: &str = include_str!("admin_helper.py");
+thread_local! {
+    static SESSION: Rc<Mutex<Option<Session>>> = Rc::new(Mutex::new(None));
+    static ROOTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
+pub fn set_roots(configs: &[crate::snapper::Config]) {
+    ROOTS.with(|r| *r.borrow_mut() = configs.iter().map(|c| c.subvolume.clone()).collect());
+}
+
+fn closed() -> String {
+    crate::i18n::tr("The administrator session has closed").into()
+}
+
+struct Session {
+    child: gio::Subprocess,
+    input: gio::OutputStream,
+    output: gio::DataInputStream,
+}
+
+impl Session {
+    async fn open(args: &[&OsStr]) -> Result<Self, String> {
+        let child = gio::Subprocess::newv(
+            args,
+            gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_PIPE,
+        )
+        .map_err(|e| e.to_string())?;
+        let input = child.stdin_pipe().ok_or_else(closed)?;
+        let output = gio::DataInputStream::new(&child.stdout_pipe().ok_or_else(closed)?);
+        if output
+            .read_line_utf8_future(glib::Priority::DEFAULT)
+            .await
+            .map_err(|e| e.to_string())?
+            .as_deref()
+            != Some("READY")
+        {
+            let _ = input.close(gio::Cancellable::NONE);
+            child.wait_future().await.map_err(|e| e.to_string())?;
+            return Err(match child.has_exited().then(|| child.exit_status()) {
+                Some(126) => AUTH_CANCELLED.into(),
+                Some(127) => NOT_AUTHORIZED.into(),
+                _ => closed(),
+            });
+        }
+        Ok(Self {
+            child,
+            input,
+            output,
+        })
+    }
+
+    async fn request(
+        &self,
+        op: &str,
+        args: &[&OsStr],
+        mut line: impl FnMut(&[u8]),
+    ) -> Result<(bool, String), String> {
+        use std::fmt::Write;
+        let mut data = op.to_owned();
+        for arg in args {
+            data.push(':');
+            for byte in arg.as_bytes() {
+                write!(data, "{byte:02x}").unwrap();
+            }
+        }
+        data.push('\n');
+        let (_, _, err) = self
+            .input
+            .write_all_future(data.into_bytes(), glib::Priority::DEFAULT)
+            .await
+            .map_err(|(_, e)| e.to_string())?;
+        if let Some(e) = err {
+            return Err(e.to_string());
+        }
+        loop {
+            let response = self
+                .output
+                .read_line_utf8_future(glib::Priority::DEFAULT)
+                .await
+                .map_err(|e| e.to_string())?
+                .ok_or_else(closed)?;
+            let (kind, hex) = response.split_once(' ').ok_or_else(closed)?;
+            let bytes = unhex(hex).ok_or_else(closed)?;
+            match kind {
+                "OUT" => line(&bytes),
+                "OK" | "ERR" => {
+                    return Ok((kind == "OK", String::from_utf8_lossy(&bytes).into_owned()))
+                }
+                _ => return Err(closed()),
+            }
+        }
+    }
+}
+
+pub fn unhex(s: &str) -> Option<Vec<u8>> {
+    if !s.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok())
+        .collect()
+}
+
+async fn start() -> Result<Session, String> {
+    let roots = ROOTS.with(|r| r.borrow().clone());
+    let program = crate::helper_path();
+    let command: &[&str] = if std::path::Path::new(&program).is_file() {
+        &["/usr/bin/pkexec", &program]
+    } else {
+        &["/usr/bin/pkexec", "/usr/bin/python3", "-IS", "-c", HELPER]
+    };
+    let mut args: Vec<&OsStr> = command.iter()
+        .map(OsStr::new)
+        .collect();
+    args.extend(roots.iter().map(OsStr::new));
+    Session::open(&args).await
+}
+
+pub async fn authorize() -> Result<(), String> {
+    let session = SESSION.with(Clone::clone);
+    let mut slot = session.lock().await;
+    if slot.as_ref().is_none_or(|s| s.child.identifier().is_none()) {
+        *slot = Some(start().await?);
+    }
+    Ok(())
+}
+
+pub async fn request<S: AsRef<OsStr>>(
+    op: &str,
+    argv: &[S],
+    line: impl FnMut(&[u8]),
+) -> Result<String, String> {
+    authorize().await?;
+    let session = SESSION.with(Clone::clone);
+    let mut slot = session.lock().await;
+    // On cancellation or a broken pipe discard the session. Never replay a mutation.
+    let helper = slot.take().ok_or_else(closed)?;
+    let args: Vec<_> = argv.iter().map(AsRef::as_ref).collect();
+    let (ok, detail) = helper.request(op, &args, line).await?;
+    *slot = Some(helper);
+    if ok {
+        Ok(detail)
+    } else {
+        Err(detail)
+    }
+}
+
+#[cfg(test)]
+pub(crate) use tests::local;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn cancelled_session_does_not_start() {
+        glib::MainContext::new().block_on(async {
+            for (code, expected) in [("exit 126", AUTH_CANCELLED), ("exit 127", NOT_AUTHORIZED)] {
+                let cmd = ["/bin/sh", "-c", code].map(OsStr::new);
+                assert_eq!(Session::open(&cmd).await.err().as_deref(), Some(expected));
+            }
+        });
+    }
+
+    #[test]
+    fn one_session_for_different_requests() {
+        glib::MainContext::new().block_on(async {
+            let cmd = ["/usr/bin/python3", "-IS", "-c", HELPER, "/tmp"].map(OsStr::new);
+            let session = Session::open(&cmd).await.unwrap();
+            let pid = session.child.identifier();
+            SESSION.with(|s| *s.try_lock().unwrap() = Some(session));
+            authorize().await.unwrap();
+            let mut rows = vec![];
+            request("props", &["/tmp", "/etc/passwd"], |b| rows.push(b.to_vec()))
+                .await
+                .unwrap();
+            assert!(rows[0].starts_with(b"directory"));
+            assert_eq!(rows[1], b"DENIED");
+            for args in [
+                vec!["sh", "-c", "true"],
+                vec!["systemctl", "start", "--no-block", "other.service"],
+                vec!["snapper", "-c", "home", "set-config", "SUBVOLUME=/"],
+            ] {
+                assert!(request("run", &args, |_| {}).await.is_err());
+            }
+            authorize().await.unwrap();
+            let helper = SESSION.with(|s| s.try_lock().unwrap().take().unwrap());
+            assert_eq!(helper.child.identifier(), pid);
+            helper.input.close(gio::Cancellable::NONE).unwrap();
+            helper.child.wait_future().await.unwrap();
+            assert!(helper.child.is_successful());
+        });
+    }
+
+    #[cfg(test)]
+    pub(crate) async fn local(root: &str) {
+        let cmd = ["/usr/bin/python3", "-IS", "-c", HELPER, root].map(OsStr::new);
+        let session = Session::open(&cmd).await.unwrap();
+        SESSION.with(|s| *s.try_lock().unwrap() = Some(session));
+    }
+}

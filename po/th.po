@@ -1,0 +1,1539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"การทำเช่นนี้กับ “/” ขณะระบบทำงานอยู่อาจทำให้ระบบไม่เสถียร"
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"สแนปช็อต {arg0} เขียนได้: อาจเปลี่ยนไปหลังจากคำนวณการเปรียบเทียบ หากเปลี่ยนแล้ว ให้เปิดการเปรียบเทียบใหม่ก่อนกู้คืน"
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"สแนปช็อต {arg0} เขียนได้: อาจเปลี่ยนไปหลังจากคำนวณการเปรียบเทียบ หากเปลี่ยนแล้ว ให้เปิดการเปรียบเทียบใหม่ก่อนกู้คืน"
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"มีสแนปช็อต {n} รายการที่ทำเครื่องหมายให้เก็บไว้"
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… และอีก {arg0} รายการ"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " (ไม่เปลี่ยนแปลง {skipped} รายการ: ไม่ใช่คู่ pre/post)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper แนะนำให้ใช้ “ย้อนกลับไปยังสแนปช็อตนี้” แล้วเริ่มระบบใหม่"
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " และ "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → ปัจจุบัน"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% ของระบบไฟล์"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "เกี่ยวกับจุดตรวจสอบ"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "การเข้าถึง"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "ตามขีดจำกัดด้านล่าง"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "รายการที่เพิ่ม"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "ขั้นสูง"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "หลังสร้างคู่ pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "การเปลี่ยนแปลงทั้งหมด"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "สแนปช็อตทั้งหมดของการกำหนดค่านี้จะถูกลบด้วย"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "การดำเนินการล้มเหลว"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "มีการดำเนินการอยู่แล้วใน “{cfg}” โปรดรอให้เสร็จ"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "รูปลักษณ์"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "ยกเลิกการยืนยันตัวตนแล้ว"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "การล้างอัตโนมัติ"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "งานอัตโนมัติ"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "ย้อนกลับ"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "ทั้งสองรุ่นเหมือนกัน"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "ตามจำนวน"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "เข้าถึงสแนปช็อตไม่ได้"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "อ่านเนื้อหาของสแนปช็อตไม่ได้: เปิดใช้ “ให้สิทธิ์เข้าถึงโฟลเดอร์ .snapshots” (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "อ่านสแนปช็อตไม่ได้"
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "การเปลี่ยนแปลง"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "เปลี่ยนแปลงแล้ว"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "บันทึกการเปลี่ยนแปลง"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "บันทึกรายการเปลี่ยนแปลงแล้ว"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "จุดตรวจสอบ"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "ล้างตามจำนวน"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "ล้างตอนนี้"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "ล้างตอนนี้หรือไม่?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "ล้างสแนปช็อตเก่า"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "กำลังล้าง “{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "การล้าง"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "ล้างเสร็จแล้ว"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "ล้างแบบ “{name}” กับสแนปช็อต {n} รายการ"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "การล้าง: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "ปิด"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "ปิดคู่ที่เริ่มโดย"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "เปรียบเทียบในเบื้องหลัง"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "เปรียบเทียบกับ"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "กำลังเปรียบเทียบสแนปช็อต…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "การเปรียบเทียบ"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "เสร็จสมบูรณ์"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "เสร็จสมบูรณ์โดยมีคำเตือน"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "การกำหนดค่า"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "การตั้งค่า"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "การตั้งค่า…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "ลบการกำหนดค่า “{cfg}” แล้ว"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "สร้างการกำหนดค่า “{n}” แล้ว"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "คัดลอกพาธ"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "เปรียบเทียบไม่ได้"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "เชื่อมต่อกับ snapperd ไม่ได้"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "โหลดการเปลี่ยนแปลงไม่ได้"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "อ่านการกำหนดค่าไม่ได้"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "อ่านสถานะไม่ได้"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "อ่านสแนปช็อตไม่ได้"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "อ่านการตอบกลับไม่ได้: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "บันทึกไม่ได้"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "บันทึกลักษณะที่ปรากฏไม่ได้"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "บันทึกภาษาไม่ได้: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "บันทึกการตั้งค่าไม่ได้: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "ตรวจยืนยันสถานะสุดท้ายไม่ได้"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "ตรวจยืนยันสถานะสุดท้ายไม่ได้: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "นับรวมใน “จำนวนที่สำคัญสูงสุด”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "สร้างได้จากเมนูหลัก → “การกำหนดค่าใหม่…”"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "สร้างสแนปช็อตตามกำหนดเวลา"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "สร้างโดยงาน “สแนปช็อตตามกำหนดเวลา” จำนวนที่เก็บไว้ในแต่ละประเภท:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "สร้างสแนปช็อตของ “root” ทุกครั้งที่บูต"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "สร้างสแนปช็อตในการกำหนดค่าที่เปิดใช้ “สร้างสแนปช็อตตามกำหนดเวลา”"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "ระบบปัจจุบัน"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "รายวัน"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "มืด"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "วันที่"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "วันที่ (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "ลบ"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "ลบการกำหนดค่า"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "ลบสแนปช็อตหรือไม่?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "ลบสแนปช็อต…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "ลบคู่ที่ไม่มีการเปลี่ยนแปลง"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "ลบสแนปช็อต {n} รายการหรือไม่?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "ลบ “{cfg}” หรือไม่?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "ลบแล้ว"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "รายการที่ลบ"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "เฉพาะที่ลบ"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "ลบแล้ว {deleted} จาก {arg0} รายการ snapper ไม่ได้ลบ {arg1} รายการ (อาจกำลังใช้งานหรือได้รับการป้องกัน)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "ลบสแนปช็อตส่วนเกินตามขีดจำกัดของแต่ละการกำหนดค่า"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "คำอธิบาย"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "ยกเลิกการเลือก"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "อุปกรณ์"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "ปิดใช้เพื่อให้แก้ไขได้ภายหลัง"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "ปิดใช้เพื่อให้แก้ไขสแนปช็อตได้"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "ปิดใช้อยู่"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "ปิด"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "ไม่มีอยู่ในทั้งสองรุ่น"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "เสร็จแล้ว เริ่มระบบใหม่เพื่อบูตจากสแนปช็อต"
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "คู่ pre/post ที่ว่าง"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "เปิดใช้อยู่ แต่ขณะนี้หยุดทำงาน"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "เกิดข้อผิดพลาดขณะประมวลผลการเปลี่ยนแปลง"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "เกิดข้อผิดพลาดขณะอ่านรายการเปลี่ยนแปลง"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "มีอยู่ใน"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "สำรวจใน “ไฟล์”"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "ไฟล์"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"ไฟล์ของระบบปัจจุบันใน{arg0}จะถูกแก้ไข รายการ{scope}{to}\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "ไฟล์ของระบบปัจจุบันใน{arg0}จะถูกแก้ไข: การเปลี่ยนแปลงที่เกิดขึ้น{interval}จะถูกเลิกทำ รายการใหม่ {arg1} รายการจะถูกลบ รายการที่แก้ไข {arg2} รายการจะกลับเป็นรุ่นใน #{a} และรายการที่ลบ {arg3} รายการจะได้รับการกู้คืน"
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "ระบบไฟล์"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "ตัวกรอง"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "โฟลเดอร์"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "ตามระบบ"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "สำหรับสแนปช็อตที่ใช้การล้างแบบ “number” เช่น สแนปช็อตจากการติดตั้งแพกเกจ"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "ทั่วไป"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "ให้สิทธิ์เข้าถึงโฟลเดอร์ .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "ส่วนติดต่อแบบกราฟิกสำหรับ Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "กลุ่ม"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "กลุ่ม"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "รายชั่วโมง"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "หากไม่มีการเปลี่ยนแปลง"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "หากปิดตอนนี้ หน้าต่างจะถูกซ่อนและแอปจะทำงานต่อในเบื้องหลังจนกว่าการดำเนินการจะเสร็จ คุณจะไม่เห็นความคืบหน้าหรือคำเตือน"
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "สำคัญ"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "ในการกำหนดค่า “{cfg}” {what}จะถูกลบตามการตั้งค่า ซึ่งเหมือนกับการล้างอัตโนมัติของ Snapper และเลิกทำไม่ได้"
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "ข้อมูล"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "มีบรรทัดที่ไม่ถูกต้องในรายการเปลี่ยนแปลง: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "เก็บไว้"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "เก็บไว้ (ไม่ล้างอัตโนมัติ)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "แป้นพิมพ์ลัด"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "ภาษา"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "บันทึกภาษาแล้ว เริ่มแอปใหม่เพื่อนำไปใช้"
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "แก้ไขล่าสุด"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "สว่าง"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "ลิงก์ไปยัง"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "กำลังโหลดโฟลเดอร์…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "กำลังโหลด…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "เมนูหลัก"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "สูงสุด"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "จำนวนที่สำคัญสูงสุด"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "พื้นที่สแนปช็อตสูงสุด"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "อายุขั้นต่ำก่อนลบ"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "พื้นที่ว่างขั้นต่ำ"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "นาที"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "แก้ไขแล้ว"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "รายการที่แก้ไข"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "เฉพาะที่แก้ไข"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "รายเดือน"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "เพิ่มเติม"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "ชื่อ (เช่น home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "ใหม่"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "การกำหนดค่าใหม่"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "การกำหนดค่าใหม่…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "เฉพาะรายการใหม่"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "สแนปช็อตใหม่"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "ครั้งถัดไป: {next} · ครั้งล่าสุด: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "ไม่มีการเปลี่ยนแปลง"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "ไม่มีการเปลี่ยนแปลงประเภทนี้ในโฟลเดอร์นี้"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "รายการนี้ไม่มีการเปลี่ยนแปลง"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "ไม่มีการเปลี่ยนแปลงให้เลิกทำ"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "ไม่มีการกำหนดค่า"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "ไม่มีคำอธิบาย"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "ไม่มีสิทธิ์"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "ไม่มีสิทธิ์: ผู้ใช้ของคุณไม่อยู่ใน ALLOW_USERS หรือ ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "ไม่มีผลลัพธ์"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "ไม่มีสแนปช็อต"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "ไม่ได้เลือก"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "ไม่ได้รับอนุญาต"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "ไม่ได้ติดตั้ง"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "ไม่ได้บันทึก (ค่าไม่ถูกต้อง): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "ไม่ได้เลือกรายการใด"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "ไม่มีสิ่งที่จะแสดง"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "หมายเลข"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "การล้างตามจำนวน"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "เปิด"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "เปิดใน “ไฟล์”"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "ยกเลิกการดำเนินการแล้ว"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "กำลังดำเนินการ"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "มีการดำเนินการอยู่"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "อื่นๆ"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "อื่นๆ: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "เจ้าของ"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "โฟลเดอร์แม่ (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "พาธ"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "พาธ (เช่น /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "คัดลอกพาธแล้ว"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "ไม่อนุญาต โปรดขอให้ผู้ดูแลระบบตรวจสอบ ALLOW_USERS และ ALLOW_GROUPS ของการกำหนดค่า Snapper นี้"
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "สิทธิ์"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "ไปป์ (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "กำลังเตรียม…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "กด + เพื่อสร้างรายการแรก"
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "กำลังประมวลผลการเปลี่ยนแปลง ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "คุณสมบัติ"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "คุณสมบัติของโฟลเดอร์นี้"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "รายไตรมาส"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "กลุ่มโควตา"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "อ่านอย่างเดียว"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "โหลดใหม่"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "จำเป็นสำหรับการสำรวจและดูความแตกต่าง"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "ต้องใช้โควตา Btrfs (QGROUP) มีผลขณะล้าง"
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "เริ่มระบบใหม่เพื่อให้เสร็จสิ้น"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "กู้คืนไม่ครบ: {arg0} บางไฟล์อาจกู้คืนไปแล้ว (ประมวลผล {done} รายการ) โปรดตรวจดูการเปลี่ยนแปลงก่อนลองใหม่"
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "กู้คืนทั้งหมดของ #{a} หรือไม่?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "กู้คืนให้เหมือนใน {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "กู้คืนทุกอย่างที่อยู่ภายใน…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "กู้คืนรายการที่แสดง…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "กู้คืนทั้งสแนปช็อต…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "กู้คืน {n} รายการหรือไม่?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "กู้คืนหรือไม่?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "กู้คืน…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "กำลังกู้คืนทั้งหมดของ #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "กำลังกู้คืน {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "กำลังกู้คืน {arg0} รายการไปยัง #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "ลองใหม่"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "กำลังย้อนกลับไปยัง #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "เรียกใช้ตอนนี้"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "กำลังทำงาน แต่จะไม่เริ่มเมื่อบูต"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "บันทึกรายการเปลี่ยนแปลง"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "ค้นหา (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "ค้นหาการเปลี่ยนแปลง"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "เลือก"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "เลือกทั้งหมด"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "เลือกทุกรายการที่แสดง"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "เลือก {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "เลือก {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "การตั้งค่าของ “{cfg}”"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "บันทึกการตั้งค่าแล้ว"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "แสดง"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "แสดงไฟล์ที่ไม่เปลี่ยนแปลง"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "แสดงอีก {arg0} รายการ"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "แสดง {n} จาก {f} ผลลัพธ์ โปรดค้นหาให้เจาะจงขึ้น"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "เดี่ยว"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "ขนาด"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper รับคำสั่งลบแล้ว แต่ตรวจยืนยันผลไม่ได้ โปรดโหลดรายการใหม่"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper เตรียมการบูตจากสแนปช็อต #{n} แล้ว ระบบปัจจุบันจะไม่เปลี่ยนจนกว่าคุณจะเริ่มระบบใหม่"
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "สร้างสแนปช็อต #{n} แล้ว"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "สแนปช็อตเมื่อบูต"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "เลิกเมานท์สแนปช็อตแล้ว"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "ปรับปรุงสแนปช็อตแล้ว"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "สแนปช็อต"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "สแนปช็อต #{a} และ #{b} จะไม่เปลี่ยน ไฟล์ที่เปลี่ยนระหว่าง #{a} และ #{b} จะกลับเป็นรุ่นใน #{a} แม้จะเปลี่ยนอีกหลัง #{b} ก็ตาม โดยการเปลี่ยนแปลงภายหลังเหล่านั้นจะหายไป ไฟล์อื่นจะไม่ถูกแตะต้อง"
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "พื้นที่"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "กำลังเริ่ม…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "สถานะ"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "กำลังหยุด…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "โวลุมย่อย"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "รากของโวลุมย่อย"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "ลิงก์สัญลักษณ์"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "ภาษาของระบบ"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "เซสชันผู้ดูแลระบบปิดแล้ว"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "รายการเปลี่ยนแปลงไม่ครบ: {arg0} จาก {expected} ไฟล์"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "การเปรียบเทียบเปลี่ยนไปแล้ว โปรดเปิดใหม่"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "การกำหนดค่าและสแนปช็อตทั้งหมดของการกำหนดค่านี้จะถูกลบ และเลิกทำไม่ได้"
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "ระบบปัจจุบันใน{arg0}จะถูกแก้ไข: {arg1} {arg2}"
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"รายการต่อไปนี้จะถูกลบอย่างถาวร:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "งานนี้สร้างสแนปช็อตเฉพาะการกำหนดค่าที่เปิดใช้ที่นี่"
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "รายการที่เลือกเป็นของการกำหนดค่าอื่น จึงถูกยกเลิก"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "จะใช้เทมเพลต “default” โดยพาธต้องเป็นโวลุมย่อย Btrfs หรือจุดเมานต์ของโวลุม LVM แบบ thin provisioning"
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "ไม่มีการเปลี่ยนแปลงให้กู้คืนที่นี่"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "ไม่มีอะไรให้ลบ"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "snapper รุ่นนี้ไม่รองรับการสร้างสแนปช็อตที่เขียนได้"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "ตามกำหนดเวลา"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "ตามกำหนดเวลา (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "สแนปช็อตตามกำหนดเวลา"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "เปิดใช้สแนปช็อตตามกำหนดเวลาแล้ว"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "สแนปช็อตตามกำหนดเวลาแยกตามการกำหนดค่า"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "ตัวตั้งเวลา"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "ลองใช้ชื่ออื่นหรือเอาตัวกรองออก"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "ประเภท"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "คู่ pre/post ที่ไม่มีการเปลี่ยนแปลง"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "คู่ pre/post ที่ไม่มีการเปลี่ยนแปลง"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "เลิกเมานท์"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "ผู้ใช้"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "ข้อมูลผู้ใช้ (คีย์=ค่า, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "ข้อมูลผู้ใช้มีเครื่องหมายจุลภาค โปรดแก้ไขด้วย snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "ผู้ใช้"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "ผู้ใช้และกลุ่มที่ใช้การกำหนดค่านี้ได้โดยไม่ต้องเป็น root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "ดูคุณสมบัติ"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "รอให้โหลดการเปรียบเทียบเสร็จ"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "รอให้ปรับปรุงรายการเสร็จ"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "กำลังรอการอนุญาต…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "คำเตือน"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "คำเตือน ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "รายสัปดาห์"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "รายปี"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_ยกเลิก"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_ล้าง"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_ปิดเมื่อเสร็จ"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_สร้าง"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_ลบ"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_ตกลง"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_กู้คืน"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_ย้อนกลับไปยังสแนปช็อตนี้"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_บันทึก"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_อยู่ที่นี่"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_เลิกทำการเปลี่ยนแปลงทั้งหมด"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "เมื่อครู่นี้"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "ระหว่าง #{a} และ #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "การกำหนดค่า “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "การกำหนดค่า “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "เนื้อหา"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "ตั้งแต่ #{a} จนถึงตอนนี้"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "จาก {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "กลุ่ม"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "ใน {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "ในอีก {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "ที่ตรงกับ “{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "ไม่เคย"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "ไม่มีเอาต์พุตข้อผิดพลาด"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "ไม่มีเอาต์พุต"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "ตอนนี้"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "เจ้าของ"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "สิทธิ์"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "คู่ pre/post ที่ใช้การล้างแบบ “หากไม่มีการเปลี่ยนแปลง” และไม่มีการเปลี่ยนแปลง"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "ที่เลือก"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd ใช้งานไม่ได้ ติดตั้ง snapper แล้วหรือยัง?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "สแนปช็อตที่ใช้การล้างแบบ “ตามจำนวน” และเกินขีดจำกัดจำนวน"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd ยังทำงานไม่เสร็จ (สถานะงานคือ “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd ใช้งานไม่ได้"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd ไม่ได้รายงานข้อผิดพลาด แต่ดูเหมือนงานจะไม่ได้ติดตั้ง"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd ไม่ได้รายงานข้อผิดพลาด แต่งานไม่ได้ถูกปิดใช้และหยุด"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd ไม่ได้รายงานข้อผิดพลาด แต่งานไม่ได้เปิดใช้และทำงานอยู่"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "งานของ systemd มีผลกับทุกการกำหนดค่า"
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "สแนปช็อตตามกำหนดเวลาที่เกินขีดจำกัดรายชั่วโมง รายวัน รายเดือน และรายปี"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "ประเภท"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "จะกลับไปเป็นสถานะใน #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "จะกลับไปเป็นสถานะใน #{a} (การเปลี่ยนแปลงระหว่าง #{a} และ #{b} จะถูกเลิกทำ)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "จะกลับไปเป็นสถานะใน #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "จะกลับไปเป็นสถานะใน #{a} (การเปลี่ยนแปลงระหว่าง #{a} และ #{b} จะถูกเลิกทำ)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (สัดส่วนหรือขนาด)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (การเข้ารหัสอักขระไม่ถูกต้อง)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (ตัวเลขหรือช่วง “min-max”)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} วัน"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} จบการทำงานด้วยรหัส {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} ถูกขัดจังหวะ"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: การล้างแบบ “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "กู้คืนแล้ว {done} รายการ"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "กู้คืนแล้ว {done} รายการ โดยมีคำเตือน"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} จาก {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (เฉพาะคู่)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} จะถูกลบอย่างถาวร"
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "เหลือ {left} จาก {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "รายการที่ลบ {n} รายการ"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "เลือกแล้ว {n} รายการ"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "รายการที่แก้ไข {n} รายการ"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "รายการใหม่ {n} รายการ"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "กำลังดำเนินการ {n} รายการ"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} ผลลัพธ์"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} สแนปช็อต"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "ลบแล้ว {n} สแนปช็อต"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "เลือกแล้ว {n} สแนปช็อต"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed} โดยมีคำเตือน"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s}ที่แล้ว"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” กำลังทำงาน"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” ไม่มีคีย์"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” ไม่อยู่ในรูปแบบ คีย์=ค่า"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… และอีก {arg0} รายการ"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "ไทย"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "โควตา Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "ยังไม่ได้ตั้งค่า: ไม่มีการใช้ขีดจำกัดพื้นที่ และไม่ทราบพื้นที่ที่สแนปช็อตแต่ละรายการใช้"
+
+msgid "Set up"
+msgstr "ตั้งค่า"
+
+msgid "Btrfs quotas set up"
+msgstr "ตั้งค่าโควตา Btrfs แล้ว"
+
+msgid "{size} used"
+msgstr "ใช้ไป {size}"

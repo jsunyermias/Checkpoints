@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"انجام این کار روی «/» هنگام اجرای سیستم می‌تواند آن را ناپایدار کند."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"تصویر لحظه‌ای {arg0} نوشتنی است: ممکن است پس از محاسبهٔ مقایسه تغییر کرده باشد. اگر تغییر کرده، پیش از بازگردانی مقایسه را دوباره باز کنید."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"تصاویر لحظه‌ای {arg0} نوشتنی هستند: ممکن است پس از محاسبهٔ مقایسه تغییر کرده باشند. اگر تغییر کرده‌اند، پیش از بازگردانی مقایسه را دوباره باز کنید."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} تصویر لحظه‌ای برای نگه‌داری علامت خورده است."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} تصویر لحظه‌ای برای نگه‌داری علامت خورده است."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… و {arg0} مورد دیگر"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} بدون تغییر: جفت pre/post نیستند)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " ‏Snapper پیشنهاد می‌کند «بازگشت به این تصویر لحظه‌ای» را بزنید و سیستم را دوباره راه‌اندازی کنید."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " و "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} ← فعلی"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "٪ از سیستم پرونده"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "دربارهٔ نقاط وارسی"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "دسترسی"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "طبق محدودیت‌های زیر"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "موارد افزوده‌شده"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "پیشرفته"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "پس از ایجاد جفت‌های pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "همهٔ تغییرات"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "همهٔ تصاویر لحظه‌ای آن نیز حذف خواهند شد"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "عملیاتی شکست خورد"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "عملیاتی در «{cfg}» در جریان است؛ تا پایان آن صبر کنید"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "ظاهر"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "تأیید هویت لغو شد"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "پاک‌سازی خودکار"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "کارهای خودکار"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "بازگشت"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "هر دو نسخه یکسان‌اند"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "بر اساس تعداد"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "دسترسی به تصویر لحظه‌ای ممکن نیست"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "محتوای تصویر لحظه‌ای خواندنی نیست: «اعطای دسترسی به شاخهٔ .snapshots» ‏(SYNC_ACL) را فعال کنید"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "تصاویر لحظه‌ای خواندنی نیستند."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "تغییر"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "تغییرکرده"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "فهرست تغییرات"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "فهرست تغییرات ذخیره شد"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "نقاط وارسی"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "پاک‌سازی بر اساس تعداد"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "پاک‌سازی اکنون"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "اکنون پاک‌سازی شود؟"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "پاک‌سازی تصاویر لحظه‌ای قدیمی"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "در حال پاک‌سازی «{cfg}»"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "پاک‌سازی"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "پاک‌سازی کامل شد"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "پاک‌سازی «{name}» روی {n} تصویر لحظه‌ای"
+msgstr[1] "پاک‌سازی «{name}» روی {n} تصویر لحظه‌ای"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "پاک‌سازی: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "بستن"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "بستن جفتی که با این آغاز شد:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "مقایسه در پس‌زمینه"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "مقایسه با"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "در حال مقایسهٔ تصاویر لحظه‌ای…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "مقایسه"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "کامل شد"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "با هشدار کامل شد"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "پیکربندی"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "تنظیمات"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "تنظیمات…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "پیکربندی «{cfg}» حذف شد"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "پیکربندی «{n}» ایجاد شد"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "رونوشت از مسیر"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "مقایسه ممکن نشد"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "اتصال به snapperd ممکن نشد"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "بار کردن تغییرات ممکن نشد"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "خواندن پیکربندی‌ها ممکن نشد"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "خواندن وضعیت آن ممکن نشد"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "خواندن تصاویر لحظه‌ای ممکن نشد"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "خواندن پاسخ ممکن نشد: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "ذخیره ممکن نشد"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "ذخیرهٔ ظاهر ممکن نشد"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "ذخیرهٔ زبان ممکن نشد: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "ذخیرهٔ تنظیمات ممکن نشد: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "تأیید وضعیت نهایی ممکن نشد"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "تأیید وضعیت نهایی ممکن نشد: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "در «بیشینهٔ مهم‌ها» شمرده می‌شود"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "از منوی اصلی ← «پیکربندی جدید…» یکی بسازید"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "ایجاد تصاویر لحظه‌ای دوره‌ای"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "ساختهٔ کار «تصاویر لحظه‌ای دوره‌ای». تعداد نگه‌داری از هر نوع:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "در هر راه‌اندازی یک تصویر لحظه‌ای از «root» می‌سازد"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "در پیکربندی‌هایی که «ایجاد تصاویر لحظه‌ای دوره‌ای» در آن‌ها فعال است تصویر لحظه‌ای می‌سازد"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "سیستم فعلی"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "روزانه"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "تیره"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "تاریخ"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "تاریخ (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "حذف"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "حذف پیکربندی"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "تصویر لحظه‌ای حذف شود؟"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "حذف تصویر لحظه‌ای…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "حذف جفت‌های بدون تغییر"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n} تصویر لحظه‌ای حذف شود؟"
+msgstr[1] "{n} تصویر لحظه‌ای حذف شود؟"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "«{cfg}» حذف شود؟"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "حذف‌شده"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "موارد حذف‌شده"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "فقط حذف‌شده‌ها"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{deleted} از {arg0} حذف شد؛ snapper تعداد {arg1} را حذف نکرد (ممکن است در حال استفاده یا محافظت‌شده باشند)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "تصاویر لحظه‌ای اضافی را طبق محدودیت‌های هر پیکربندی حذف می‌کند"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "شرح"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "لغو گزینش"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "افزاره"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "برای اجازهٔ تغییر در آینده غیرفعال کنید"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "برای اجازهٔ تغییر تصویر لحظه‌ای غیرفعال کنید"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "غیرفعال"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "رد کردن"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "در هیچ‌یک از دو نسخه وجود ندارد"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "انجام شد. برای راه‌اندازی از تصویر لحظه‌ای، سیستم را دوباره راه‌اندازی کنید."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "جفت‌های خالی pre/post"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "فعال است، ولی اکنون متوقف است"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "خطا در پردازش تغییرات"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "خطا در خواندن فهرست تغییرات"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "موجود در"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "کاوش در پرونده‌ها"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "پرونده"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"پرونده‌های سیستم فعلی در {arg0} تغییر خواهند کرد. موارد {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "پرونده‌های سیستم فعلی در {arg0} تغییر خواهند کرد: تغییرات انجام‌شده {interval} برگردانده می‌شوند. {arg1} مورد جدید حذف می‌شود، {arg2} مورد تغییریافته به نسخهٔ خود در #{a} برمی‌گردد و {arg3} مورد حذف‌شده بازیابی می‌شود."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "سیستم پرونده"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "پالایش"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "شاخه‌"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "پیروی از سیستم"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "برای تصاویر لحظه‌ای با پاک‌سازی «number»، مانند تصاویر نصب بسته‌ها"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "عمومی"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "اعطای دسترسی به شاخهٔ .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "رابط گرافیکی برای Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "گروه"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "گروه‌ها"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "ساعتی"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "اگر تغییری نکرده باشد"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "اگر اکنون ببندید، پنجره پنهان می‌شود و برنامه تا پایان عملیات در پس‌زمینه اجرا می‌ماند. پیشرفت یا هشدارها را نخواهید دید."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "مهم"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "در پیکربندی «{cfg}»، {what} طبق تنظیمات آن حذف خواهند شد. این همان پاک‌سازی خودکار Snapper است و برگشت‌پذیر نیست."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "اطّلاعات"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "سطر نامعتبر در فهرست تغییرات: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "نگه‌داشتن"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "نگه‌داشتن (بدون پاک‌سازی خودکار)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "میان‌برهای صفحه‌کلید"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "زبان"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "زبان ذخیره شد. برای اعمال آن برنامه را دوباره باز کنید."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "آخرین تغییر"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "روشن"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "پیوند به"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "در حال بار کردن شاخه…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "در حال بار کردن…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "منوی اصلی"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "بیشینه"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "بیشینهٔ مهم‌ها"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "بیشینهٔ فضای تصاویر لحظه‌ای"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "کمینهٔ عمر برای حذف"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "کمینهٔ فضای آزاد"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "دقیقه"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "تغییریافته"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "موارد تغییریافته"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "فقط تغییریافته‌ها"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "ماهانه"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "بیش‌تر"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "نام (مثلاً home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "جدید"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "پیکربندی جدید"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "پیکربندی جدید…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "فقط جدیدها"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "تصویر لحظه‌ای جدید"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "بعدی: {next} · آخرین: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "بدون تغییر"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "تغییری از این نوع در این شاخه نیست"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "این مورد تغییری ندارد"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "تغییری برای برگرداندن نیست"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "بدون پیکربندی"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "بدون شرح"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "بدون اجازه"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "بدون اجازه: کاربر شما در ALLOW_USERS یا ALLOW_GROUPS نیست"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "بدون نتیجه"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "بدون تصویر لحظه‌ای"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "چیزی گزیده نشده"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "مجاز نیست"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "نصب نشده"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "ذخیره نشد (مقدار نامعتبر): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "چیزی گزیده نشده"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "چیزی برای نمایش نیست"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "شماره"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "پاک‌سازی بر اساس تعداد"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "گشودن"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "گشودن در پرونده‌ها"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "عملیات لغو شد"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "عملیات در جریان است"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "عملیاتی در جریان است"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "دیگر"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "دیگر: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "مالک"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "شاخهٔ والد (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "مسیر"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "مسیر (مثلاً /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "مسیر رونوشت شد"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "اجازه داده نشد. از مدیر بخواهید ALLOW_USERS و ALLOW_GROUPS این پیکربندی Snapper را بررسی کند."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "اجازه‌ها"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "لوله (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "در حال آماده‌سازی…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "برای ایجاد نخستین مورد + را بزنید."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "در حال پردازش تغییرات ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "ویژگی‌ها"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "ویژگی‌های این شاخه"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "سه‌ماهه"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "گروه سهمیه"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "فقط خواندنی"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "بار کردن دوباره"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "برای کاوش و دیدن تفاوت‌ها لازم است"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "به سهمیه‌های Btrfs ‏(QGROUP) نیاز دارد. هنگام پاک‌سازی اعمال می‌شود."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "برای پایان، دوباره راه‌اندازی کنید"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "بازگردانی ناقص ماند: {arg0}. ممکن است برخی پرونده‌ها بازگردانی شده باشند ({done} مورد پردازش شد)؛ پیش از تلاش دوباره تغییرات را مرور کنید."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "همهٔ #{a} بازگردانی شود؟"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "بازگردانی به حالت {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "بازگردانی همهٔ محتوای درون…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "بازگردانی موارد نمایش‌داده‌شده…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "بازگردانی کل تصویر لحظه‌ای…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n} مورد بازگردانی شود؟"
+msgstr[1] "{n} مورد بازگردانی شود؟"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "بازگردانی شود؟"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "بازگردانی…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "در حال بازگردانی همهٔ #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "در حال بازگردانی {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "در حال بازگردانی {arg0} مورد به #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "تلاش دوباره"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "در حال بازگشت به #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "اجرای اکنون"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "در حال اجراست، ولی هنگام راه‌اندازی شروع نمی‌شود"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "ذخیرهٔ فهرست تغییرات"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "جست‌وجو (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "جست‌وجو در تغییرات"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "گزینش"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "گزینش همه"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "گزینش همهٔ موارد نمایش‌داده‌شده"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "گزینش {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "گزینش {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "تنظیمات «{cfg}»"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "تنظیمات ذخیره شد"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "نمایش"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "نمایش پرونده‌های بدون تغییر"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "نمایش {arg0} مورد بیشتر"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "نمایش {n} از {f} نتیجه؛ جست‌وجو را دقیق‌تر کنید"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "تکی"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "اندازه"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "‏Snapper حذف را پذیرفت، ولی تأیید نتیجه ممکن نشد؛ فهرست را دوباره بار کنید"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "‏Snapper راه‌اندازی از تصویر لحظه‌ای #{n} را آماده کرده است. سیستم فعلی تا راه‌اندازی دوباره تغییر نمی‌کند."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "تصویر لحظه‌ای #{n} ایجاد شد"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "تصویر لحظه‌ای هنگام راه‌اندازی"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "تصویر لحظه‌ای پیاده شد"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "تصویر لحظه‌ای به‌روز شد"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "تصاویر لحظه‌ای"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "تصاویر لحظه‌ای #{a} و #{b} تغییر نمی‌کنند. پرونده‌هایی که بین #{a} و #{b} تغییر کرده‌اند به نسخهٔ خود در #{a} برمی‌گردند، حتی اگر پس از #{b} دوباره تغییر کرده باشند: آن تغییرات بعدی از دست می‌روند. به پرونده‌های دیگر دست زده نمی‌شود."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "فضا"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "در حال شروع…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "وضعیت"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "در حال توقف…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "زیرجلد"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "ریشهٔ زیرجلد"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "پیوند نمادین"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "زبان سیستم"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "نشست مدیر بسته شد"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "فهرست تغییرات ناقص بود: {arg0} از {expected} پرونده"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "مقایسه تغییر کرده است؛ دوباره بازش کنید"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "پیکربندی و همهٔ تصاویر لحظه‌ای آن حذف خواهند شد. این کار برگشت‌پذیر نیست."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "سیستم فعلی در {arg0} تغییر خواهد کرد: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"موارد زیر برای همیشه حذف خواهند شد:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "این کار فقط برای پیکربندی‌های فعال‌شده در اینجا تصویر لحظه‌ای می‌سازد."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "گزینش مربوط به پیکربندی دیگری بود و کنار گذاشته شد"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "قالب «default» به کار می‌رود. مسیر باید یک زیرجلد Btrfs یا نقطهٔ اتصال یک جلد LVM با تأمین نازک (thin) باشد."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "اینجا تغییری برای بازگردانی نیست"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "چیزی برای حذف نبود"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "این نسخه از snapper از ایجاد تصاویر لحظه‌ای نوشتنی پشتیبانی نمی‌کند"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "دوره‌ای"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "دوره‌ای (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "تصاویر لحظه‌ای دوره‌ای"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "تصاویر لحظه‌ای دوره‌ای فعال است"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "تصاویر لحظه‌ای دوره‌ای برای هر پیکربندی"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "زمان‌سنج‌ها"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "نام دیگری را بیازمایید یا پالایش را بردارید"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "گونه"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "جفت pre/post بدون تغییر"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "جفت‌های pre/post بدون تغییر"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "پیاده کردن"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "کاربر"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "دادهٔ کاربر (کلید=مقدار، …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "دادهٔ کاربر ویرگول دارد؛ آن را با snapper ویرایش کنید"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "کاربران"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "کاربران و گروه‌هایی که می‌توانند بدون root بودن از این پیکربندی استفاده کنند"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "دیدن ویژگی‌ها"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "تا بار شدن مقایسه صبر کنید"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "تا به‌روز شدن فهرست صبر کنید"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "در انتظار اجازه…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "هشدارها"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "هشدارها ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "هفتگی"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "سالانه"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_لغو"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_پاک‌سازی"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_بستن پس از پایان"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_ایجاد"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_حذف"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_تأیید"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_بازگردانی"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_بازگشت به این تصویر لحظه‌ای"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_ذخیره"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_ماندن در اینجا"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_برگرداندن همهٔ تغییرات"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "لحظاتی پیش"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "بین #{a} و #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "پیکربندی «{cfg}»"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "پیکربندی «{cfg}» ‏({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "محتوا"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "از #{a} تا اکنون"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "از {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "گروه"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "در {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "تا {s} دیگر"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "منطبق با «{arg0}»"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "هرگز"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "بدون خروجی خطا"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "بدون خروجی"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "اکنون"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "مالک"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "اجازه‌ها"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "جفت‌های pre/post با پاک‌سازی «اگر تغییری نکرده باشد» که تغییری ندارند"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "گزیده‌شده"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "‏snapperd در دسترس نیست. آیا snapper نصب شده است؟"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "تصاویر لحظه‌ای با پاک‌سازی «بر اساس تعداد» که از محدودیت تعداد بیشترند"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "‏systemd هنوز تمام نکرده است (وضعیت کار «{s}» است)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "‏systemd در دسترس نیست"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "‏systemd خطایی گزارش نکرد، ولی به نظر می‌رسد کار نصب نشده است"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "‏systemd خطایی گزارش نکرد، ولی کار غیرفعال و متوقف نیست"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "‏systemd خطایی گزارش نکرد، ولی کار فعال و در حال اجرا نیست"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "کارهای systemd. برای همهٔ پیکربندی‌ها اعمال می‌شوند."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "تصاویر لحظه‌ای دوره‌ای که از محدودیت‌های ساعتی، روزانه، ماهانه و سالانه بیشترند"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "نوع"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "به وضعیت خود در #{a} برمی‌گردد"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "به وضعیت خود در #{a} برمی‌گردد (تغییرات آن بین #{a} و #{b} برگردانده می‌شود)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "به وضعیت خود در #{a} برمی‌گردند"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "به وضعیت خود در #{a} برمی‌گردند (تغییرات بین #{a} و #{b} برگردانده می‌شود)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (کسر یا اندازه)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (کدگذاری نامعتبر)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (عدد یا بازهٔ «min-max»)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} روز"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} با کد {c} پایان یافت"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} قطع شد"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: پاک‌سازی «{arg1}»"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} مورد بازگردانی شد"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} مورد با هشدار بازگردانی شد"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} از {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (فقط جفت‌ها)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} برای همیشه حذف خواهد شد."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{left} از {arg0} باقی مانده"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} مورد حذف‌شده"
+msgstr[1] "{n} مورد حذف‌شده"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} مورد گزیده شده"
+msgstr[1] "{n} مورد گزیده شده"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} مورد تغییریافته"
+msgstr[1] "{n} مورد تغییریافته"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} مورد جدید"
+msgstr[1] "{n} مورد جدید"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} عملیات در جریان"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} نتیجه"
+msgstr[1] "{n} نتیجه"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} تصویر لحظه‌ای"
+msgstr[1] "{n} تصویر لحظه‌ای"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} تصویر لحظه‌ای حذف شد"
+msgstr[1] "{n} تصویر لحظه‌ای حذف شد"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} تصویر لحظه‌ای گزیده شده"
+msgstr[1] "{n} تصویر لحظه‌ای گزیده شده"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}، با هشدار"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} پیش"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "«{arg0}» در حال اجرا"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "«{part}» کلید ندارد"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "«{part}» به شکل کلید=مقدار نیست"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… و {arg0} مورد دیگر"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "فارسی"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "سهمیه‌های Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "پیکربندی نشده: محدودیت‌های فضا اعمال نمی‌شوند و فضای مصرفی هر اسنپ‌شات معلوم نیست"
+
+msgid "Set up"
+msgstr "پیکربندی"
+
+msgid "Btrfs quotas set up"
+msgstr "سهمیه‌های Btrfs پیکربندی شد"
+
+msgid "{size} used"
+msgstr "{size} استفاده‌شده"

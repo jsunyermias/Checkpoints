@@ -1,0 +1,818 @@
+//! D-Bus client for snapperd (service `org.opensuse.Snapper` on the system bus).
+//!
+//! API reference: `doc/dbus-protocol.txt` in the snapper repository.
+
+use std::collections::HashMap;
+use std::os::unix::ffi::OsStringExt;
+
+use serde::{Deserialize, Serialize};
+use zbus::proxy;
+use zbus::zvariant::Type;
+
+/// `(ssa{ss})`: name, subvolume and attributes of the configuration.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+pub struct Config {
+    pub name: String,
+    pub subvolume: String,
+    pub attrs: HashMap<String, String>,
+}
+
+/// `(uquxussa{ss})`
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+pub struct Snapshot {
+    pub number: u32,
+    /// 0 = single, 1 = pre, 2 = post
+    pub kind: u16,
+    pub pre_number: u32,
+    /// time_t
+    pub date: i64,
+    /// uid
+    pub user: u32,
+    pub description: String,
+    pub cleanup: String,
+    pub userdata: HashMap<String, String>,
+}
+
+/// Type label of a pre/post pair shown as one entry.
+pub fn pair_label() -> &'static str {
+    crate::i18n::trc("snapshot type", "Pre/Post")
+}
+
+impl Snapshot {
+    pub fn kind_label(&self) -> &'static str {
+        match self.kind {
+            1 => crate::i18n::trc("snapshot type", "Pre"),
+            2 => crate::i18n::trc("snapshot type", "Post"),
+            _ => crate::i18n::tr("Single"),
+        }
+    }
+}
+
+/// `(su)`: path and status mask.
+#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+pub struct FileChange {
+    pub name: String,
+    pub status: u32,
+}
+
+// Snapper status bits (snapper/File.h)
+pub const CREATED: u32 = 1;
+pub const DELETED: u32 = 2;
+pub const TYPE: u32 = 4;
+pub const CONTENT: u32 = 8;
+pub const PERMISSIONS: u32 = 16;
+pub const OWNER: u32 = 32;
+pub const GROUP: u32 = 64;
+pub const XATTRS: u32 = 128;
+pub const ACL: u32 = 256;
+
+/// “New”, “Deleted” or “Modified · content · permissions…”
+pub fn status_details(status: u32) -> String {
+    if status & CREATED != 0 {
+        return crate::i18n::tr("New").into();
+    }
+    if status & DELETED != 0 {
+        return crate::i18n::tr("Deleted").into();
+    }
+    let flags = [
+        (TYPE, crate::i18n::tr("type")),
+        (CONTENT, crate::i18n::tr("content")),
+        (PERMISSIONS, crate::i18n::tr("permissions")),
+        (OWNER, crate::i18n::tr("owner")),
+        (GROUP, crate::i18n::tr("group")),
+        (XATTRS, "xattrs"),
+        (ACL, "ACL"),
+    ];
+    let mut parts = vec![crate::i18n::tr("Modified")];
+    parts.extend(flags.iter().filter(|(b, _)| status & b != 0).map(|(_, n)| *n));
+    parts.join(" · ")
+}
+
+#[proxy(
+    interface = "org.opensuse.Snapper",
+    default_service = "org.opensuse.Snapper",
+    default_path = "/org/opensuse/Snapper",
+    gen_blocking = false
+)]
+pub trait Snapper {
+    fn list_configs(&self) -> zbus::Result<Vec<Config>>;
+
+    fn get_config(&self, config: &str) -> zbus::Result<Config>;
+
+    fn set_config(&self, config: &str, raw: HashMap<&str, &str>) -> zbus::Result<()>;
+
+    fn delete_config(&self, config: &str) -> zbus::Result<()>;
+
+    fn set_snapshot(
+        &self,
+        config: &str,
+        number: u32,
+        description: &str,
+        cleanup: &str,
+        userdata: HashMap<&str, &str>,
+    ) -> zbus::Result<()>;
+
+    fn list_snapshots(&self, config: &str) -> zbus::Result<Vec<Snapshot>>;
+
+    fn get_snapshot(&self, config: &str, number: u32) -> zbus::Result<Snapshot>;
+
+    fn create_single_snapshot(
+        &self,
+        config: &str,
+        description: &str,
+        cleanup: &str,
+        userdata: HashMap<&str, &str>,
+    ) -> zbus::Result<u32>;
+
+    /// Single snapshot, stating where it comes from (0 = current system) and whether it is
+    /// read-only. Only in recent snapperd versions.
+    #[zbus(name = "CreateSingleSnapshotV2")]
+    fn create_single_snapshot_v2(
+        &self,
+        config: &str,
+        parent: u32,
+        read_only: bool,
+        description: &str,
+        cleanup: &str,
+        userdata: HashMap<&str, &str>,
+    ) -> zbus::Result<u32>;
+
+    fn create_pre_snapshot(
+        &self,
+        config: &str,
+        description: &str,
+        cleanup: &str,
+        userdata: HashMap<&str, &str>,
+    ) -> zbus::Result<u32>;
+
+    fn create_post_snapshot(
+        &self,
+        config: &str,
+        pre_number: u32,
+        description: &str,
+        cleanup: &str,
+        userdata: HashMap<&str, &str>,
+    ) -> zbus::Result<u32>;
+
+    fn is_snapshot_read_only(&self, config: &str, number: u32) -> zbus::Result<bool>;
+
+    fn set_snapshot_read_only(&self, config: &str, number: u32, read_only: bool) -> zbus::Result<()>;
+
+    fn delete_snapshots(&self, config: &str, numbers: &[u32]) -> zbus::Result<()>;
+
+    fn get_mount_point(&self, config: &str, number: u32) -> zbus::Result<String>;
+
+    fn mount_snapshot(&self, config: &str, number: u32, user_request: bool) -> zbus::Result<String>;
+
+    fn umount_snapshot(&self, config: &str, number: u32, user_request: bool) -> zbus::Result<()>;
+
+    fn create_comparison(&self, config: &str, number1: u32, number2: u32) -> zbus::Result<u32>;
+
+    /// Deprecated in snapper: with many changes it exceeds the maximum D-Bus message size.
+    /// Only used if snapperd lacks GetFilesByPipe.
+    fn get_files(&self, config: &str, number1: u32, number2: u32) -> zbus::Result<Vec<FileChange>>;
+
+    fn get_files_by_pipe(
+        &self,
+        config: &str,
+        number1: u32,
+        number2: u32,
+    ) -> zbus::Result<zbus::zvariant::OwnedFd>;
+
+    fn delete_comparison(&self, config: &str, number1: u32, number2: u32) -> zbus::Result<()>;
+
+    /// `snapper setup-quota`: enables Btrfs quotas and sets QGROUP.
+    fn setup_quota(&self, config: &str) -> zbus::Result<()>;
+
+    /// Needed before GetUsedSpace (Btrfs with quotas).
+    fn calculate_used_space(&self, config: &str) -> zbus::Result<()>;
+
+    /// Space only that snapshot takes (its exclusive qgroup size), as `snapper list` shows.
+    fn get_used_space(&self, config: &str, number: u32) -> zbus::Result<u64>;
+
+    #[zbus(signal)]
+    fn config_created(&self, config: String) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    fn config_modified(&self, config: String) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    fn config_deleted(&self, config: String) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    fn snapshot_created(&self, config: String, number: u32) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    fn snapshot_modified(&self, config: String, number: u32) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    fn snapshots_deleted(&self, config: String, numbers: Vec<u32>) -> zbus::Result<()>;
+}
+
+/// Snapper cleanup algorithms for a snapshot:
+/// (value, short label, long label, icon).
+/// Without an algorithm, automatic cleanup never deletes it.
+pub const CLEANUP_ALGORITHMS: &[(&str, &str, &str, &str)] = &[
+    ("", crate::i18n::mark("Keep"), crate::i18n::mark("Keep (no automatic cleanup)"), "view-pin-symbolic"),
+    ("number", crate::i18n::mark("By number"), crate::i18n::mark("By number"), "view-list-ordered-symbolic"),
+    ("timeline", crate::i18n::mark("Timeline"), crate::i18n::mark("Timeline (timeline)"), "document-open-recent-symbolic"),
+    ("empty-pre-post", crate::i18n::mark("If unchanged"), crate::i18n::mark("Unchanged pre/post pair"), "edit-clear-symbolic"),
+];
+
+/// User data in snapper's command-line format
+/// (`--userdata "key=value,key=value"`), without `important`, which has its
+/// own switch. `None` if any of it cannot be written that way (a key
+/// with “=” or “,”, or a value with “,”).
+pub fn format_userdata(userdata: &HashMap<String, String>) -> Option<String> {
+    let mut pairs: Vec<(&String, &String)> = userdata.iter().filter(|(k, _)| *k != "important").collect();
+    pairs.sort();
+    if pairs.iter().any(|(k, v)| k.contains(['=', ',']) || v.contains(',')) {
+        return None;
+    }
+    Some(pairs.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(", "))
+}
+
+/// The inverse of [`format_userdata`]. Like snapper: pairs separated by
+/// commas, key and value separated by the first “=”, surrounding spaces removed.
+/// Error if the “=” is missing or the key is empty.
+pub fn parse_userdata(text: &str) -> Result<HashMap<String, String>, String> {
+    let mut out = HashMap::new();
+    for part in text.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+        let Some((k, v)) = part.split_once('=') else {
+            return Err(crate::trf!("“{part}” is not in key=value form", part = part));
+        };
+        let k = k.trim();
+        if k.is_empty() {
+            return Err(crate::trf!("“{part}” has no key", part = part));
+        }
+        out.insert(k.to_string(), v.trim().to_string());
+    }
+    Ok(out)
+}
+
+/// `snapper cleanup ALGORITHM` on a configuration. The cleanup is done by
+/// snapper's own client, not by snapperd, so it goes through the command. With
+/// `admin`, in the shared session (if the user has no permission on the configuration).
+pub async fn cleanup_now(config: &str, algorithm: &str, admin: bool) -> Result<String, String> {
+    let args = ["snapper", "-c", config, "cleanup", algorithm].map(String::from);
+    crate::privileged::run_streaming(&args, admin, |_| {}).await
+}
+
+pub fn cleanup_info(value: &str) -> (&'static str, &'static str, &'static str) {
+    CLEANUP_ALGORITHMS
+        .iter()
+        .find(|c| c.0 == value)
+        .map(|c| (crate::i18n::tr(c.1), crate::i18n::tr(c.2), c.3))
+        .unwrap_or((crate::i18n::tr("Other"), crate::i18n::tr("Other"), "dialog-question-symbolic"))
+}
+
+pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
+    let conn = zbus::Connection::system().await?;
+    SnapperProxy::new(&conn).await
+}
+
+/// Compares two snapshots (0 = current system) and frees the comparison in snapperd.
+/// Names are returned in canonical form (see `changes::canonical`).
+pub async fn compare(
+    proxy: &SnapperProxy<'_>,
+    config: &str,
+    n1: u32,
+    n2: u32,
+    on_count: impl FnOnce(u32),
+) -> zbus::Result<crate::changes::Tree> {
+    let start = std::time::Instant::now();
+    let expected = proxy.create_comparison(config, n1, n2).await?;
+    on_count(expected);
+    gtk::glib::g_debug!("snapper-gtk", "CreateComparison: {:?} ({expected} rutas)", start.elapsed());
+    let start = std::time::Instant::now();
+    let files = files_by_pipe(proxy, config, n1, n2).await;
+    let files = match files {
+        // old snapper without GetFilesByPipe
+        Err(e) if is_unknown_method(&e) => {
+            match proxy.get_files(config, n1, n2).await {
+                Ok(list) => gtk::gio::spawn_blocking(move || {
+                    let mut tree = crate::changes::Tree::new();
+                    for f in list {
+                        tree.insert(&crate::changes::canonical(&f.name), f.status);
+                    }
+                    tree
+                }).await.map_err(|_| zbus::Error::Failure(crate::i18n::tr("Error processing changes").into())),
+                Err(e) => Err(e),
+            }
+        }
+        other => other,
+    };
+    gtk::glib::g_debug!("snapper-gtk", "Read and tree: {:?}", start.elapsed());
+    let _ = proxy.delete_comparison(config, n1, n2).await;
+    // CreateComparison says how many files there are; a shorter list is not reliable
+    // (restoring “what is shown” would silently leave things out).
+    let files = files?;
+    if files.total != expected as usize {
+        return Err(zbus::Error::Failure(crate::trf!("The change list was incomplete: {arg0} of {expected} files", arg0 = files.total, expected = expected)));
+    }
+    Ok(files)
+}
+
+pub fn is_unknown_method(e: &zbus::Error) -> bool {
+    match e {
+        zbus::Error::FDO(f) => matches!(**f, zbus::fdo::Error::UnknownMethod(_)),
+        zbus::Error::MethodError(name, _, _) => name.as_str().ends_with("UnknownMethod"),
+        _ => false,
+    }
+}
+
+/// Reads the list from the pipe: one line per file, “name status [more fields]”.
+async fn files_by_pipe(
+    proxy: &SnapperProxy<'_>,
+    config: &str,
+    n1: u32,
+    n2: u32,
+) -> zbus::Result<crate::changes::Tree> {
+    let fd: std::os::fd::OwnedFd = proxy.get_files_by_pipe(config, n1, n2).await?.into();
+    gtk::gio::spawn_blocking(move || {
+        parse_pipe(std::io::BufReader::with_capacity(65536, std::fs::File::from(fd)))
+    })
+    .await
+    .map_err(|_| zbus::Error::Failure(crate::i18n::tr("Error reading the change list").into()))?
+    .map_err(|e: std::io::Error| zbus::Error::Failure(e.to_string()))
+}
+
+/// A malformed line invalidates the whole list (it is not silently dropped).
+fn parse_pipe(mut input: impl std::io::BufRead) -> std::io::Result<crate::changes::Tree> {
+    let mut tree = crate::changes::Tree::new();
+    let mut buffer = Vec::new();
+    loop {
+        buffer.clear();
+        if input.read_until(b'\n', &mut buffer)? == 0 { break; }
+        let text = String::from_utf8_lossy(&buffer);
+        let line = text.trim_end_matches(['\r', '\n']);
+        if line.is_empty() { continue; }
+        let mut fields = line.split(' ');
+        match (fields.next().filter(|s| !s.is_empty()), fields.next().and_then(|s| s.parse().ok())) {
+            (Some(name), Some(status)) => {
+                if name.contains('\\') {
+                    tree.insert(&crate::changes::canonical(name), status);
+                } else {
+                    tree.insert(name, status);
+                }
+            }
+            _ => return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                crate::trf!("Invalid line in the change list: {line}", line = format!("{:?}", line)),
+            )),
+        }
+    }
+    Ok(tree)
+}
+
+pub fn is_permission_error(e: &zbus::Error) -> bool {
+    matches!(e, zbus::Error::MethodError(name, _, _)
+        if name.as_str().ends_with("no_permissions") || name.as_str().ends_with("AccessDenied"))
+}
+
+/// `SetConfig` over D-Bus; if snapperd denies it (only root may), retries with
+/// `snapper set-config` through the shared session.
+pub async fn set_config(
+    proxy: &SnapperProxy<'_>,
+    config: &str,
+    changes: &HashMap<String, String>,
+) -> Result<(), String> {
+    let raw: HashMap<&str, &str> = changes.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    match proxy.set_config(config, raw).await {
+        Ok(()) => Ok(()),
+        Err(e) if is_permission_error(&e) => {
+            let mut args = vec!["snapper".to_string(), "-c".into(), config.into(), "set-config".into()];
+            args.extend(changes.iter().map(|(k, v)| format!("{k}={v}")));
+            crate::privileged::run_as_admin(&args).await.map(|_| ())
+        }
+        Err(e) => Err(describe_error(&e)),
+    }
+}
+
+pub async fn delete_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<(), String> {
+    match proxy.delete_config(config).await {
+        Ok(()) => Ok(()),
+        Err(e) if is_permission_error(&e) => {
+            let args = ["snapper", "-c", config, "delete-config"].map(String::from);
+            crate::privileged::run_as_admin(&args).await.map(|_| ())
+        }
+        Err(e) => Err(describe_error(&e)),
+    }
+}
+
+/// `fstype` from [`lvm_fstype`]; without it snapper detects the filesystem.
+pub async fn create_config(name: &str, subvolume: &str, fstype: Option<&str>) -> Result<(), String> {
+    let mut args = ["snapper", "-c", name, "create-config", "-t", "default"].map(String::from).to_vec();
+    if let Some(fstype) = fstype {
+        args.extend(["--fstype".into(), fstype.into()]);
+    }
+    args.push(subvolume.into());
+    crate::privileged::run_as_admin(&args).await.map(|_| ())
+}
+
+/// One field of /proc/self/mountinfo, with its octal escapes (`\040`) decoded.
+pub fn mount_field(field: &[u8]) -> std::path::PathBuf {
+    use std::os::unix::ffi::OsStringExt;
+    let mut out = Vec::with_capacity(field.len());
+    let mut i = 0;
+    while i < field.len() {
+        if field[i] == b'\\' && i + 3 < field.len() && field[i + 1..i + 4].iter().all(|c| (b'0'..=b'7').contains(c)) {
+            let v = field[i + 1..i + 4].iter().fold(0u32, |acc, c| acc * 8 + u32::from(c - b'0'));
+            if let Ok(byte) = u8::try_from(v) {
+                out.push(byte);
+                i += 4;
+                continue;
+            }
+        }
+        out.push(field[i]);
+        i += 1;
+    }
+    std::path::PathBuf::from(std::ffi::OsString::from_vec(out))
+}
+
+/// `--fstype` for a new configuration on `path`. Snapper detects the type from
+/// the mount that contains the path, but it reports ext4 or xfs as such, and
+/// snapper only takes snapshots of them on thin-provisioned LVM (“lvm(ext4)”).
+/// None for anything else (Btrfs, unknown): snapper detects or rejects it.
+pub fn lvm_fstype(mountinfo: &[u8], path: &str) -> Option<String> {
+    let path = std::path::Path::new(path);
+    let mut best: Option<(std::path::PathBuf, String)> = None;
+    for line in mountinfo.split(|b| *b == b'\n') {
+        let fields: Vec<&[u8]> = line.split(|b| *b == b' ').collect();
+        let (Some(dir), Some(dash)) = (fields.get(4), fields.iter().position(|f| *f == b"-")) else { continue };
+        let Some(fstype) = fields.get(dash + 1) else { continue };
+        let dir = mount_field(dir);
+        if path.starts_with(&dir) && best.as_ref().is_none_or(|(b, _)| dir.as_os_str().len() >= b.as_os_str().len()) {
+            best = Some((dir, String::from_utf8_lossy(fstype).into_owned()));
+        }
+    }
+    match best?.1.as_str() {
+        "ext4" | "ext4dev" => Some("lvm(ext4)".into()),
+        "xfs" => Some("lvm(xfs)".into()),
+        _ => None,
+    }
+}
+
+/// Returns `paths` to the state they had in `n1`.
+/// Progress of `snapper -v undochange`.
+#[derive(Default, Clone, Debug)]
+pub struct UndoProgress {
+    /// Total announced by snapper (“create:N modify:N delete:N”); 0 until known.
+    /// If the restore is split into several calls, adds up what all of them announced.
+    pub total: u32,
+    /// Total announced by the calls already finished.
+    prior_total: u32,
+    /// Total announced so far (finished + the current one).
+    announced: u32,
+    /// Minimum known in advance: with several calls, the number of paths
+    /// requested, so the percentage does not go back when another batch starts.
+    expected: u32,
+    pub done: u32,
+    /// Last processed path (“creating /…”, “modifying /…”, “deleting /…”).
+    pub current: String,
+}
+
+impl UndoProgress {
+    /// Parses a line of snapper's output. Returns whether anything changed.
+    pub fn feed(&mut self, line: &str) -> bool {
+        if let Some(rest) = line.strip_prefix("create:") {
+            // create:%d modify:%d delete:%d
+            let _ = rest;
+            let batch: u32 = line
+                .split(' ')
+                .filter_map(|field| field.split_once(':')?.1.parse::<u32>().ok())
+                .sum();
+            self.announced = self.prior_total + batch;
+            self.total = self.announced.max(self.expected);
+            return true;
+        }
+        for prefix in ["creating ", "modifying ", "deleting "] {
+            if let Some(path) = line.strip_prefix(prefix) {
+                self.done += 1;
+                self.current = path.to_string();
+                return true;
+            }
+        }
+        false
+    }
+
+    /// Closes a call: what the next one announces is added to what is already done.
+    fn next_call(&mut self) {
+        self.prior_total = self.announced.max(self.done);
+        self.announced = self.prior_total;
+        self.total = self.prior_total.max(self.expected);
+    }
+}
+
+/// Error of a restore. `touched`: files may have been changed
+/// before the error (e.g. one batch finished and the next one failed).
+#[derive(Debug)]
+pub struct UndoError {
+    pub message: String,
+    pub touched: bool,
+    /// Snapper warnings from the batches that did finish.
+    pub warnings: String,
+}
+
+/// A path to restore. `removes`: the restore deletes it (it did not exist in
+/// the target snapshot); it matters for the order if it is split into several calls.
+pub struct UndoItem {
+    pub path: String,
+    pub removes: bool,
+}
+
+/// Returns `paths` (canonical form) to the state they had in `n1`, reporting
+/// progress with snapper's verbose output (`-v`). Returns the warnings
+/// snapper wrote to the error output (e.g. “failed to modify …”).
+/// Byte limit for paths per invocation when passed as arguments
+/// (with plenty of margin below the system maximum, usually 2 MB in total).
+const ARGS_LIMIT: usize = 64 * 1024;
+
+/// One `snapper undochange` call: paths in a file (`-i`) and/or as arguments.
+#[derive(Debug, PartialEq)]
+struct UndoCall {
+    file: Vec<Vec<u8>>,
+    args: Vec<Vec<u8>>,
+}
+
+/// Splits the paths into calls so as not to exceed the argument limit.
+///
+/// With few paths everything goes in one call and snapper orders it itself. If they
+/// have to be split, the application sets the order between calls:
+/// - first what is deleted, with the contents before their folder (reverse
+///   order), so as not to try to delete a folder that still has contents;
+/// - then what is created or modified, with each folder before its
+///   contents (forward order), so that it exists before its contents are created.
+///
+/// Within that order, consecutive runs of normal paths go in a
+/// file (`-i`, one per line). A path with a line break does not fit in it
+/// and goes as an argument, in batches below the limit. snapper does not accept
+/// a file and arguments at the same time, so they are separate calls.
+fn plan_undo(items: Vec<(Vec<u8>, bool)>) -> Vec<UndoCall> {
+    let total: usize = items.iter().map(|(p, _)| p.len() + 1).sum();
+    if total <= ARGS_LIMIT {
+        return vec![UndoCall { file: Vec::new(), args: items.into_iter().map(|(p, _)| p).collect() }];
+    }
+    let (mut removes, mut rest): (Vec<_>, Vec<_>) = items.into_iter().partition(|(_, r)| *r);
+    removes.sort_by(|a, b| b.0.cmp(&a.0));
+    rest.sort_by(|a, b| a.0.cmp(&b.0));
+    let mut calls: Vec<UndoCall> = Vec::new();
+    // Argument bytes of the last call
+    let mut args_size = 0;
+    for (p, _) in removes.into_iter().chain(rest) {
+        let in_file = !p.contains(&b'\n');
+        let fits = match calls.last() {
+            Some(c) if in_file => !c.file.is_empty(),
+            Some(c) => c.file.is_empty() && args_size + p.len() < ARGS_LIMIT,
+            None => false,
+        };
+        if !fits {
+            calls.push(UndoCall { file: Vec::new(), args: Vec::new() });
+            args_size = 0;
+        }
+        if !in_file {
+            args_size += p.len() + 1;
+        }
+        let c = calls.last_mut().unwrap();
+        if in_file { c.file.push(p) } else { c.args.push(p) }
+    }
+    calls
+}
+
+// The privileged helper builds its own private file for large restore lists.
+fn undo_argv(config: &str, n1: u32, n2: u32, call: UndoCall) -> (&'static str, Vec<std::ffi::OsString>) {
+    let mut argv: Vec<std::ffi::OsString> =
+        vec!["snapper".into(), "-v".into(), "-c".into(), config.into(), "undochange".into(), format!("{n1}..{n2}").into()];
+    let (kind, paths) = if call.file.is_empty() { ("run", call.args) } else { ("list", call.file) };
+    argv.extend(paths.into_iter().map(std::ffi::OsString::from_vec));
+    (kind, argv)
+}
+
+/// Path for `snapper undochange`, which looks files up by their absolute path
+/// on the system; comparisons list them relative to the subvolume.
+fn system_path(subvolume: &str, path: &[u8]) -> Vec<u8> {
+    let mut out = subvolume.trim_end_matches('/').as_bytes().to_vec();
+    out.extend_from_slice(path);
+    out
+}
+
+pub async fn undo_change(
+    config: &str,
+    subvolume: &str,
+    n1: u32,
+    n2: u32,
+    items: &[UndoItem],
+    mut on_progress: impl FnMut(&UndoProgress),
+) -> Result<String, UndoError> {
+    let raw: Vec<(Vec<u8>, bool)> =
+        items.iter().map(|i| (system_path(subvolume, &crate::changes::unescape(&i.path)), i.removes)).collect();
+    let calls = plan_undo(raw);
+    let mut progress = UndoProgress::default();
+    if calls.len() > 1 {
+        progress.expected = items.len() as u32;
+        progress.total = progress.expected;
+    }
+    let mut out = String::new();
+    // If something fails after a finished batch (or after processing some file),
+    // the system has already partly changed
+    let fail = |message: String, finished: usize, done: u32, warnings: &str| {
+        let nothing_ran = finished == 0
+            && done == 0
+            && (message == crate::privileged::AUTH_CANCELLED || message == crate::privileged::NOT_AUTHORIZED);
+        UndoError { message: crate::privileged::display_error(&message).into(), touched: !nothing_ran, warnings: warnings.to_string() }
+    };
+    for (finished_calls, call) in calls.into_iter().enumerate() {
+        let (kind, argv) = undo_argv(config, n1, n2, call);
+        let res = crate::admin::request(kind, &argv, |line| {
+            if progress.feed(&String::from_utf8_lossy(line)) {
+                on_progress(&progress);
+            }
+        }).await;
+        match res {
+            Ok(warnings) => out.push_str(&warnings),
+            Err(e) => return Err(fail(e, finished_calls, progress.done, &out)),
+        }
+        progress.next_call();
+    }
+    Ok(out)
+}
+
+/// `snapper rollback N` (only “root” on btrfs): creates a read-write
+/// snapshot of N and sets it as the boot subvolume. A reboot is
+/// needed. Returns snapper's output.
+pub async fn rollback(config: &str, number: u32, mut on_line: impl FnMut(&str)) -> Result<String, String> {
+    let args: Vec<String> = vec!["snapper".into(), "-c".into(), config.into(), "rollback".into(), number.to_string()];
+    let mut out = String::new();
+    crate::privileged::run_as_admin_streaming(&args, |line| {
+        out.push_str(line);
+        out.push('\n');
+        on_line(line);
+    })
+    .await?;
+    Ok(out)
+}
+
+pub fn describe_error(e: &zbus::Error) -> String {
+    match e {
+        zbus::Error::MethodError(name, msg, _) => {
+            let n = name.as_str();
+            if n.ends_with("no_permissions") || n.ends_with("AccessDenied") {
+                crate::i18n::tr("Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration.")
+                    .into()
+            } else if n.ends_with("ServiceUnknown") {
+                crate::i18n::tr("snapperd is not available. Is snapper installed?").into()
+            } else {
+                match msg {
+                    Some(m) if !m.is_empty() => format!("{n}: {m}"),
+                    _ => n.to_string(),
+                }
+            }
+        }
+        other => other.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn lvm_fstype_uses_the_mount_that_contains_the_path() {
+        let info = b"22 1 0:30 / / rw - btrfs /dev/sda2 rw\n\
+40 22 253:7 / /srv/my\\040data rw,relatime shared:9 - xfs /dev/mapper/vg-data rw\n\
+41 22 253:8 / /mnt/ext rw - ext4 /dev/mapper/vg-ext rw\n";
+        assert_eq!(super::lvm_fstype(info, "/srv/my data"), Some("lvm(xfs)".into()));
+        assert_eq!(super::lvm_fstype(info, "/srv/my data/sub/"), Some("lvm(xfs)".into()));
+        assert_eq!(super::lvm_fstype(info, "/mnt/ext"), Some("lvm(ext4)".into()));
+        assert_eq!(super::lvm_fstype(info, "/mnt/extra"), None);
+        assert_eq!(super::lvm_fstype(info, "/home"), None);
+    }
+
+    use super::*;
+
+    #[test]
+    fn pipe_parsing() {
+        let data = b"/etc/a\\x20b 8\n/usr/x 1 extra\n";
+        let tree = parse_pipe(std::io::BufReader::with_capacity(3, &data[..])).unwrap();
+        assert_eq!(tree.total, 2);
+        assert_eq!(tree.node(tree.find("/etc/a b").unwrap()).status, Some(8));
+        assert_eq!(tree.node(tree.find("/usr/x").unwrap()).status, Some(1));
+        assert!(parse_pipe("/etc/a 8\nbroken\n".as_bytes()).is_err());
+        assert_eq!(parse_pipe("/a 1".as_bytes()).unwrap().total, 1);
+    }
+
+    fn p(s: &str, removes: bool) -> (Vec<u8>, bool) {
+        (s.as_bytes().to_vec(), removes)
+    }
+
+    #[test]
+    fn userdata_text() {
+        let mut ud = HashMap::new();
+        ud.insert("important".to_string(), "yes".to_string());
+        ud.insert("b".to_string(), "two".to_string());
+        ud.insert("a".to_string(), "one=1".to_string());
+        assert_eq!(format_userdata(&ud).as_deref(), Some("a=one=1, b=two"));
+        let back = parse_userdata("a=one=1, b=two").unwrap();
+        assert_eq!(back.get("a").map(String::as_str), Some("one=1"));
+        assert_eq!(back.len(), 2);
+        assert!(parse_userdata("").unwrap().is_empty());
+        assert!(parse_userdata("no-equals").is_err());
+        assert!(parse_userdata("=x").is_err());
+        ud.insert("c".to_string(), "x,y".to_string());
+        assert_eq!(format_userdata(&ud), None);
+    }
+
+    #[test]
+    fn undo_plan() {
+        // Few paths: a single call with arguments (snapper orders them)
+        let small = plan_undo(vec![p("/a", false), p("/b\nc", true)]);
+        assert_eq!(small, vec![UndoCall { file: vec![], args: vec![b"/a".to_vec(), b"/b\nc".to_vec()] }]);
+
+        // Many paths: a file for the normal ones, arguments for the one with a line break
+        let mut many: Vec<_> = (0..20_000).map(|i| p(&format!("/dir/file-{i:05}"), false)).collect();
+        many.push(p("/odd\nname", false));
+        let calls = plan_undo(many);
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].file.len(), 20_000);
+        assert_eq!(calls[1].args, vec![b"/odd\nname".to_vec()]);
+
+        // Many paths with line breaks: batches below the limit
+        let nl: Vec<_> = (0..20_000).map(|i| p(&format!("/x\n{i}"), false)).collect();
+        let calls = plan_undo(nl);
+        assert!(calls.len() > 1);
+        assert!(calls.iter().all(|c| c.file.is_empty() && c.args.iter().map(|a| a.len() + 1).sum::<usize>() <= ARGS_LIMIT));
+        assert_eq!(calls.iter().map(|c| c.args.len()).sum::<usize>(), 20_000);
+    }
+
+    /// Order between calls: a folder being deleted goes after all of its
+    /// contents, and one being created goes before, even across different calls.
+    #[test]
+    fn undo_plan_order() {
+        let mut items = vec![p("/d", true), p("/d/a\nb", true), p("/n", false), p("/n/x\ny", false)];
+        items.extend((0..20_000).map(|i| p(&format!("/d/f{i:05}"), true)));
+        items.extend((0..20_000).map(|i| p(&format!("/n/f{i:05}"), false)));
+        let calls = plan_undo(items);
+        let seq: Vec<Vec<u8>> = calls.iter().flat_map(|c| c.file.iter().chain(&c.args).cloned()).collect();
+        let pos = |s: &str| seq.iter().position(|x| x == s.as_bytes()).unwrap();
+        assert!(pos("/d/a\nb") < pos("/d") && pos("/d/f00000") < pos("/d"));
+        assert!(pos("/n") < pos("/n/x\ny") && pos("/n") < pos("/n/f00000"));
+        assert!(pos("/d") < pos("/n"));
+        // and no call mixes a file and arguments
+        assert!(calls.iter().all(|c| c.file.is_empty() != c.args.is_empty()));
+    }
+
+    #[test]
+    fn undo_paths_are_absolute_on_the_system() {
+        assert_eq!(super::system_path("/srv/data", b"/docs/a"), b"/srv/data/docs/a");
+        assert_eq!(super::system_path("/", b"/etc/a"), b"/etc/a");
+        assert_eq!(super::system_path("/var/home/", b"/example/a"), b"/var/home/example/a");
+    }
+
+    #[test]
+    fn undo_argv_order() {
+        let (kind, argv) = undo_argv("root", 3, 0, UndoCall { file: vec![b"/etc/test".to_vec()], args: vec![] });
+        assert_eq!(kind, "list");
+        assert_eq!(argv, ["snapper", "-v", "-c", "root", "undochange", "3..0", "/etc/test"]);
+    }
+
+    #[test]
+    fn undo_progress() {
+        let mut p = UndoProgress::default();
+        assert!(p.feed("create:1 modify:2 delete:3"));
+        assert_eq!(p.total, 6);
+        assert!(p.feed("modifying /etc/passwd"));
+        assert!(!p.feed("something else"));
+        assert_eq!((p.done, p.current.as_str()), (1, "/etc/passwd"));
+    }
+
+    /// With several calls, the total adds up all of them and never falls below what is done.
+    #[test]
+    fn undo_progress_calls() {
+        let mut p = UndoProgress::default();
+        p.feed("create:100 modify:0 delete:0");
+        for i in 0..100 {
+            p.feed(&format!("creating /a{i}"));
+        }
+        p.next_call();
+        p.feed("create:0 modify:10 delete:0");
+        assert_eq!((p.done, p.total), (100, 110));
+        for i in 0..10 {
+            p.feed(&format!("modifying /b{i}"));
+        }
+        assert!(p.done <= p.total);
+    }
+
+    /// With the total number of paths known, the percentage does not go back between batches.
+    #[test]
+    fn undo_progress_expected() {
+        let mut p = UndoProgress { expected: 110, total: 110, ..Default::default() };
+        p.feed("create:100 modify:0 delete:0");
+        assert_eq!(p.total, 110);
+        for i in 0..100 {
+            p.feed(&format!("creating /a{i}"));
+        }
+        let before = p.done as f64 / p.total as f64;
+        p.next_call();
+        p.feed("create:0 modify:10 delete:0");
+        assert_eq!(p.total, 110);
+        assert!(p.done as f64 / p.total as f64 >= before);
+    }
+}

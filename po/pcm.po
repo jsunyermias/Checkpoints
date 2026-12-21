@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: pcm\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"If you do dis one for “/” while di system dey run, e fit make am no stable."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"You fit write inside snapshot {arg0}: e fit don change since we calculate di comparison. If e don change, open di comparison again before you restore."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"You fit write inside snapshots {arg0}: dem fit don change since we calculate di comparison. If dem don change, open di comparison again before you restore."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} snapshot dey marked to keep."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} snapshots dey marked to keep."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… and {arg0} more"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} no change: dem no be pre/post pairs)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper advise make you use “Go back to dis snapshot” and restart."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " and "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → current"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% of di filesystem"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "About Checkpoints"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Access"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Based on di limits wey dey below"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Items wey dem add"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Advanced"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "After e create pre/post pairs"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "All di changes"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "All im snapshots go delete too"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "One operation fail"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "One operation dey run already for “{cfg}”; wait make e finish"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "How e look"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Dem don cancel authentication"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Automatic cleanup"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Work wey run by imsef"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Back"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Di two versions be di same"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "By number"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "No fit access di snapshot"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "No fit read wetin dey inside di snapshot: turn on “Give access to di .snapshots folder” (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "No fit read di snapshots."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Change"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Don change"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "List of changes"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "List of changes don save"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Checkpoints"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Clean up by number"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Clean am now"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "Make we clean up now?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Clean up old snapshots"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Dey clean up “{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Cleanup"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Cleanup don finish"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Cleanup “{name}” for {n} snapshot"
+msgstr[1] "Cleanup “{name}” for {n} snapshots"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Cleanup: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Close"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "E close di pair wey dis one start:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Compare for background"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Compare with"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Dey compare snapshots…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Comparison"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Don finish"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Don finish, but warnings dey"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Setup"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Settings"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Settings…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "Setup “{cfg}” don delete"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "Setup “{n}” don create"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Copy path"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "No fit compare"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "No fit connect to snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "No fit load di changes"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "No fit read di setups"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "No fit read im status"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "No fit read di snapshots"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "No fit read di response: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "No fit save"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "No fit save how e look"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "No fit save di language: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "No fit save di settings: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "No fit confirm di final status"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "No fit confirm di final status: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "E dey count join “Maximum important”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Create one from di main menu → “New setup…”"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Create regular snapshots"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Di “Regular snapshots” work na im create dem. How many of each type to keep:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "E dey create snapshot of “root” every time system boot"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "E dey create snapshots for setups wey “Create regular snapshots” dey on"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Current system"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Every day"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Dark"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Date"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Date (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Delete"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Delete setup"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "Make we delete di snapshot?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Delete snapshot…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Delete pairs wey no change"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "Make we delete {n} snapshot?"
+msgstr[1] "Make we delete {n} snapshots?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "Make we delete “{cfg}”?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Don delete"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Items wey don delete"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Only wetin don delete"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{deleted} out of {arg0} don delete; snapper no delete {arg1} (person fit dey use dem or dem dey protected)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "E dey delete extra snapshots based on di limits of each setup"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Description"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Comot selection"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Device"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Turn am off to allow changes later"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Turn am off to allow changes to di snapshot"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Off"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Dismiss"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "E no dey for any of di two versions"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Don do. Restart to boot from di snapshot."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Empty pre/post pairs"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "E dey on, but e stop for now"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Error dey as we dey process di changes"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Error dey as we dey read di list of changes"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "E dey for"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Look am for Files"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "File"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Files for di current system for di {arg0} go change. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Files for di current system for di {arg0} go change: di changes wey happen {interval} go undo. {arg1} new items go delete, {arg2} changed items go return to dia version for #{a}, and {arg3} deleted items go come back."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Filesystem"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Filter"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Folder"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Follow di system"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "For snapshots wey use “number” cleanup, like di ones from package installation"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "General"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Give access to di .snapshots folder"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Graphical interface for Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Group"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Groups"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Every hour"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "If e no change"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "If you close now, di window go hide and di app go still dey run for background till di operations finish. You no go see progress or warnings."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Important"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "For setup “{cfg}”, {what} go delete based on im settings. Na di same thing as Snapper automatic cleanup. You no fit undo am."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Information"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Bad line dey di list of changes: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Keep"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Keep (no automatic cleanup)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Keyboard shortcuts"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Language"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Language don save. Restart di app make e work."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Last time e change"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Light"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Link to"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Dey load folder…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Dey load…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Main menu"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Maximum"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Maximum important"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Maximum space for snapshots"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Minimum age before delete"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Minimum free space"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Minutes"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Changed"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Items wey change"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Only wetin change"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Every month"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "More"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Name (like home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "New"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "New setup"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "New setup…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Only new ones"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "New snapshot"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Next: {next} · Last: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "No changes"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "Dis kind change no dey for dis folder"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Dis item no get change"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "No change dey to undo"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "No setup dey"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "No description"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "No permission"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "No permission: your user no dey for ALLOW_USERS or ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "No result"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "No snapshot dey"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "You never select any"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "E no get authorization"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "E no dey installed"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "E no save (bad value): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "You never select anything"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Nothing dey to show"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Number"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Cleanup by number"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Open"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Open for Files"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "Operation don cancel"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Operation dey run"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Operations dey run"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Other"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Other: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Owner"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Parent folder (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Path"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Path (like /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Path don copy"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Dem no gree. Ask administrator make e check ALLOW_USERS and ALLOW_GROUPS for dis Snapper setup."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Permissions"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Pipe (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Dey prepare…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Press + to create di first one."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Dey process changes ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Properties"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Properties of dis folder"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Every three months"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Quota group"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Read-only"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Load again"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "You need am to look inside and see wetin different"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "E need Btrfs quotas (QGROUP). E dey work during cleanup."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Restart to finish"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Restore no complete: {arg0}. Some files fit don restore already ({done} items processed); check di changes before you try again."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "Make we restore everything for #{a}?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Restore am as e be for {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Restore everything wey dey inside…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Restore items wey dey show…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Restore di whole snapshot…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "Make we restore {n} item?"
+msgstr[1] "Make we restore {n} items?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "Make we restore?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Restore…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Dey restore everything for #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Dey restore {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Dey restore {arg0} items to #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Try again"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Dey go back to #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Run am now"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "E dey run, but e no go start when system boot"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Save list of changes"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Search (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Search di changes"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Select"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Select all"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Select everything wey dey show"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Select {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Select {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Settings for “{cfg}”"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Settings don save"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Show"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Show files wey no change"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Show {arg0} more"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "We dey show {n} out of {f} results; make di search dey more exact"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Single"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Size"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper accept di delete, but we no fit confirm di result; load di list again"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper don prepare to boot from snapshot #{n}. Di current system no go change till you restart."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "Snapshot #{n} don create"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Snapshot when system boot"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Snapshot don unmount"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Snapshot don update"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Snapshots"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Snapshots #{a} and #{b} no go change. Files wey change between #{a} and #{b} go return to dia version for #{a}, even if dem change again after #{b}: you go lose those later changes. We no go touch other files."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Space"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Dey start…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Status"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Dey stop…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Subvolume"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Subvolume root"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Symbolic link"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "System language"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Di administrator session don close"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Di list of changes no complete: {arg0} out of {expected} files"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Di comparison don change; open am again"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Di setup and all im snapshots go delete. You no fit undo am."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Di current system for di {arg0} go change: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Dis ones go delete forever:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Dis work dey only create snapshots for setups wey dey on here."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Di selection come from another setup and we don drop am"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "We go use di “default” template. Di path must be Btrfs subvolume or di mount point of thin-provisioned LVM volume."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "No change dey here to restore"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Nothing dey to delete"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Dis snapper version no fit create snapshots wey you fit write inside"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Regular"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Regular (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Regular snapshots"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Regular snapshots dey on"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Regular snapshots for each setup"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Timers"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Try another name or comot di filter"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Type"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Pre/post pair wey no change"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Pre/post pairs wey no change"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Unmount"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "User"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "User data (key=value, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Comma dey inside di user data; use snapper edit am"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Users"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Users and groups wey fit use dis setup without root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "See properties"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Wait make di comparison load"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Wait make di list update"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Dey wait for authorization…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Warnings"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Warnings ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Every week"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Every year"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Cancel"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Clean up"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Close when e finish"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Create"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Delete"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_OK"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Restore"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Go back to dis snapshot"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Save"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Stay here"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Undo all di changes"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "just now"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "between #{a} and #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "setup “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "setup “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "content"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "from #{a} reach now"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "from {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "group"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "inside {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "in {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "wey match “{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "never"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "no error output"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "no output"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "now"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "owner"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "permissions"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "pre/post pairs wey use “If e no change” cleanup and no get any change"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "wey you select"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd no dey available. You don install snapper?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "snapshots wey use “By number” cleanup and don pass di number limits"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd never finish (di work status na “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd no dey available"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd no report error, but e be like say di work no dey installed"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd no report error, but di work never off and stop"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd no report error, but di work no dey on and e no dey run"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd works. Dem dey apply to all setups."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "regular snapshots wey don pass di hourly, daily, monthly and yearly limits"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "type"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "go return to how e be for #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "go return to how e be for #{a} (im changes between #{a} and #{b} go undo)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "go return to how dem be for #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "go return to how dem be for #{a} (di changes between #{a} and #{b} go undo)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (fraction or size)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (bad encoding)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (number or “min-max” range)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} days"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} end with code {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "Something interrupt {arg0}"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: cleanup “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} items don restore"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} items don restore, but warnings dey"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} out of {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (only pairs)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} go delete forever."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{left} out of {arg0} remain"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} deleted item"
+msgstr[1] "{n} deleted items"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "You select {n} item"
+msgstr[1] "You select {n} items"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} changed item"
+msgstr[1] "{n} changed items"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} new item"
+msgstr[1] "{n} new items"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} operations dey run"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} result"
+msgstr[1] "{n} results"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} snapshot"
+msgstr[1] "{n} snapshots"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} snapshot don delete"
+msgstr[1] "{n} snapshots don delete"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "You select {n} snapshot"
+msgstr[1] "You select {n} snapshots"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, but warnings dey"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} ago"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” dey run"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” no get key"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” no follow di key=value form"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… and {arg0} more"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Naijá"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs quota dem"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "E never set: di space limit no dey work and nobody sabi how much space each snapshot dey use"
+
+msgid "Set up"
+msgstr "Set am"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs quota don set"
+
+msgid "{size} used"
+msgstr "{size} don use"

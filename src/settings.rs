@@ -1,0 +1,1002 @@
+//! Dialogs: configuration settings, automatic routines,
+//! new configuration and snapshot editing.
+
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::glib;
+
+use crate::snapper::{self, Snapshot};
+use crate::systemd::{self, Systemd, TimerStatus};
+use crate::window::{self, Ui};
+
+type Pending = Rc<RefCell<HashMap<String, String>>>;
+
+// ── Fields of /etc/snapper/configs/<config> ──────────────────────────
+
+#[derive(Clone, Copy)]
+enum Kind {
+    Bool,
+    /// Number or “min-max” range
+    Limit,
+    /// Seconds, shown in minutes
+    Minutes,
+    /// Fraction 0–1, shown as %
+    Percent,
+    Text,
+}
+
+struct Field {
+    key: &'static str,
+    title: &'static str,
+    subtitle: &'static str,
+    kind: Kind,
+}
+
+const fn f(key: &'static str, title: &'static str, subtitle: &'static str, kind: Kind) -> Field {
+    Field { key, title, subtitle, kind }
+}
+
+const GROUPS: &[(&str, &str, &[Field])] = &[
+    (
+        crate::i18n::mark("Timeline snapshots"),
+        crate::i18n::mark("Created by the “Timeline snapshots” routine. How many of each type to keep:"),
+        &[
+            f("TIMELINE_CREATE", crate::i18n::mark("Create timeline snapshots"), "", Kind::Bool),
+            f("TIMELINE_CLEANUP", crate::i18n::mark("Clean up old snapshots"), crate::i18n::mark("According to the limits below"), Kind::Bool),
+            f("TIMELINE_LIMIT_HOURLY", crate::i18n::mark("Hourly"), "", Kind::Limit),
+            f("TIMELINE_LIMIT_DAILY", crate::i18n::mark("Daily"), "", Kind::Limit),
+            f("TIMELINE_LIMIT_WEEKLY", crate::i18n::mark("Weekly"), "", Kind::Limit),
+            f("TIMELINE_LIMIT_MONTHLY", crate::i18n::mark("Monthly"), "", Kind::Limit),
+            f("TIMELINE_LIMIT_QUARTERLY", crate::i18n::mark("Quarterly"), "", Kind::Limit),
+            f("TIMELINE_LIMIT_YEARLY", crate::i18n::mark("Yearly"), "", Kind::Limit),
+            f("TIMELINE_MIN_AGE", crate::i18n::mark("Minimum age for deletion"), crate::i18n::mark("Minutes"), Kind::Minutes),
+        ],
+    ),
+    (
+        crate::i18n::mark("Number cleanup"),
+        crate::i18n::mark("For snapshots with “number” cleanup, such as package installation snapshots"),
+        &[
+            f("NUMBER_CLEANUP", crate::i18n::mark("Clean up by number"), "", Kind::Bool),
+            f("NUMBER_LIMIT", crate::i18n::mark("Maximum"), "", Kind::Limit),
+            f("NUMBER_LIMIT_IMPORTANT", crate::i18n::mark("Maximum important"), "", Kind::Limit),
+            f("NUMBER_MIN_AGE", crate::i18n::mark("Minimum age for deletion"), crate::i18n::mark("Minutes"), Kind::Minutes),
+        ],
+    ),
+    (
+        crate::i18n::mark("Empty pre/post pairs"),
+        "",
+        &[
+            f("EMPTY_PRE_POST_CLEANUP", crate::i18n::mark("Delete unchanged pairs"), "", Kind::Bool),
+            f("EMPTY_PRE_POST_MIN_AGE", crate::i18n::mark("Minimum age for deletion"), crate::i18n::mark("Minutes"), Kind::Minutes),
+        ],
+    ),
+    (
+        crate::i18n::mark("Space"),
+        crate::i18n::mark("Requires Btrfs quotas (QGROUP). Applies during cleanup."),
+        &[
+            f("SPACE_LIMIT", crate::i18n::mark("Maximum snapshot usage"), crate::i18n::mark("% of the filesystem"), Kind::Percent),
+            f("FREE_LIMIT", crate::i18n::mark("Minimum free space"), crate::i18n::mark("% of the filesystem"), Kind::Percent),
+        ],
+    ),
+    (
+        crate::i18n::mark("Access"),
+        crate::i18n::mark("Users and groups that can use this configuration without being root"),
+        &[
+            f("ALLOW_USERS", crate::i18n::mark("Users"), "", Kind::Text),
+            f("ALLOW_GROUPS", crate::i18n::mark("Groups"), "", Kind::Text),
+            f("SYNC_ACL", crate::i18n::mark("Grant access to the .snapshots folder"), crate::i18n::mark("Required to explore and view differences"), Kind::Bool),
+        ],
+    ),
+    (
+        crate::i18n::mark("Advanced"),
+        "",
+        &[f(
+            "BACKGROUND_COMPARISON",
+            crate::i18n::mark("Compare in the background"),
+            crate::i18n::mark("After creating pre/post pairs"),
+            Kind::Bool,
+        )],
+    ),
+];
+
+fn valid_limit(s: &str) -> bool {
+    let num = |p: &str| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit());
+    match s.split_once('-') {
+        Some((a, b)) => num(a) && num(b) && a.parse::<u64>().ok() <= b.parse::<u64>().ok(),
+        None => num(s),
+    }
+}
+
+fn spin_row(field: &Field, min: f64, max: f64, digits: u32, value: f64) -> adw::SpinRow {
+    let row = adw::SpinRow::with_range(min, max, 1.0);
+    row.set_title(crate::i18n::tr(field.title));
+    if !crate::i18n::tr(field.subtitle).is_empty() {
+        row.set_subtitle(crate::i18n::tr(field.subtitle));
+    }
+    row.set_digits(digits);
+    row.set_value(value);
+    row
+}
+
+/// Fields with an invalid value on screen (they are not saved and a warning is shown).
+type Invalid = Rc<RefCell<std::collections::BTreeSet<&'static str>>>;
+
+fn field_row(field: &Field, value: &str, pending: &Pending, invalid: &Invalid) -> gtk::Widget {
+    let key = field.key.to_string();
+    let p = pending.clone();
+    let set = move |v: String| {
+        p.borrow_mut().insert(key.clone(), v);
+    };
+    // An invalid value does not leave the last valid one pending: it is discarded and a warning is shown
+    let (p, inv, fkey) = (pending.clone(), invalid.clone(), field.key);
+    let mark_invalid = move |bad: bool| {
+        if bad {
+            p.borrow_mut().remove(fkey);
+            inv.borrow_mut().insert(fkey);
+        } else {
+            inv.borrow_mut().remove(fkey);
+        }
+    };
+
+    match field.kind {
+        Kind::Bool => {
+            let row = adw::SwitchRow::builder()
+                .title(crate::i18n::tr(field.title))
+                .active(value == "yes")
+                .build();
+            if !crate::i18n::tr(field.subtitle).is_empty() {
+                row.set_subtitle(crate::i18n::tr(field.subtitle));
+            }
+            row.connect_active_notify(move |r| set(if r.is_active() { "yes" } else { "no" }.into()));
+            row.upcast()
+        }
+        Kind::Minutes => {
+            let secs: f64 = value.parse().unwrap_or(0.0);
+            let row = spin_row(field, 0.0, 525_600.0, 0, (secs / 60.0).round());
+            row.connect_value_notify(move |r| set(format!("{}", (r.value() * 60.0) as u64)));
+            row.upcast()
+        }
+        // Fraction (0.5): edited as %. If the configuration has an absolute
+        // size (snapper accepts that too), it is edited as is, as text.
+        Kind::Percent if value.trim().parse::<f64>().is_ok_and(|f| (0.0..=1.0).contains(&f)) => {
+            let frac: f64 = value.trim().parse().unwrap_or(0.0);
+            let row = spin_row(field, 0.0, 100.0, 0, (frac * 100.0).round());
+            row.connect_value_notify(move |r| set(format!("{:.2}", r.value() / 100.0)));
+            row.upcast()
+        }
+        // Limits always as text: they accept a number or a range (“2-10”)
+        Kind::Limit | Kind::Text | Kind::Percent => {
+            let is_limit = matches!(field.kind, Kind::Limit);
+            let is_size = matches!(field.kind, Kind::Percent);
+            let title = if is_limit {
+                crate::trf!("{arg0} (number or “min-max” range)", arg0 = crate::i18n::tr(field.title))
+            } else if is_size {
+                crate::trf!("{arg0} (fraction or size)", arg0 = crate::i18n::tr(field.title))
+            } else {
+                crate::i18n::tr(field.title).to_string()
+            };
+            let row = adw::EntryRow::builder().title(title).text(value).build();
+            row.connect_changed(move |r| {
+                let text = r.text().trim().to_string();
+                let bad = (is_limit && !valid_limit(&text)) || (is_size && text.is_empty());
+                mark_invalid(bad);
+                if bad {
+                    r.add_css_class("error");
+                } else {
+                    r.remove_css_class("error");
+                    set(text);
+                }
+            });
+            row.upcast()
+        }
+    }
+}
+
+fn info_row(title: &str, value: &str) -> adw::ActionRow {
+    adw::ActionRow::builder()
+        .title(title)
+        .subtitle(value)
+        .use_markup(false)
+        .css_classes(["property"])
+        .build()
+}
+
+/// Sets up Btrfs quotas for `cfg` through snapperd, as `snapper setup-quota` does.
+fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(crate::i18n::tr("Btrfs quotas"))
+        .subtitle(crate::i18n::tr("Not set up: the space limits are not applied and the space each snapshot uses is unknown"))
+        .build();
+    let button = gtk::Button::builder()
+        .label(crate::i18n::tr("Set up"))
+        .valign(gtk::Align::Center)
+        .build();
+    row.add_suffix(&button);
+    let (ui, proxy, cfg, weak_row) = (ui.clone(), proxy.clone(), cfg.to_string(), row.downgrade());
+    button.connect_clicked(move |button| {
+        let (ui, proxy, cfg, weak_row, button) = (ui.clone(), proxy.clone(), cfg.clone(), weak_row.clone(), button.clone());
+        glib::spawn_future_local(async move {
+            let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
+            button.set_sensitive(false);
+            match proxy.setup_quota(&cfg).await {
+                Ok(()) => {
+                    // Nothing left to do here
+                    if let Some(row) = weak_row.upgrade() {
+                        row.set_visible(false);
+                    }
+                    ui.toast(crate::i18n::tr("Btrfs quotas set up"));
+                    // The list can now show the space each snapshot uses
+                    window::load_configs(&ui, ui.current_config());
+                }
+                Err(e) => {
+                    button.set_sensitive(true);
+                    ui.toast(&snapper::describe_error(&e));
+                }
+            }
+        });
+    });
+    row
+}
+
+/// Settings of the selected configuration.
+pub fn config_dialog(ui: &Rc<Ui>) {
+    let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.current_config()) else { return };
+    let ui = ui.clone();
+
+    glib::spawn_future_local(async move {
+        let config = match proxy.get_config(&cfg).await {
+            Ok(c) => c,
+            Err(e) => return ui.toast(&snapper::describe_error(&e)),
+        };
+        let pending: Pending = Rc::default();
+        let invalid: Invalid = Rc::default();
+
+        let dialog = adw::PreferencesDialog::builder()
+            .title(crate::trf!("Settings for “{cfg}”", cfg = cfg))
+            .search_enabled(false)
+            .build();
+        let page = adw::PreferencesPage::new();
+
+        let info = adw::PreferencesGroup::builder().title(crate::i18n::tr("Configuration")).build();
+        info.add(&info_row(crate::i18n::tr("Subvolume"), &config.subvolume));
+        for (key, title) in [("FSTYPE", crate::i18n::tr("Filesystem")), ("QGROUP", crate::i18n::tr("Quota group"))] {
+            if let Some(v) = config.attrs.get(key).filter(|v| !v.is_empty()) {
+                info.add(&info_row(title, v));
+            }
+        }
+        page.add(&info);
+        // Space limits use Btrfs quotas: they do nothing on LVM
+        let btrfs = config.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs");
+
+        for (title, description, fields) in GROUPS {
+            if !btrfs && fields.iter().any(|f| f.key == "SPACE_LIMIT") {
+                continue;
+            }
+            let group = adw::PreferencesGroup::builder().title(crate::i18n::tr(title)).build();
+            if !description.is_empty() {
+                group.set_description(Some(crate::i18n::tr(description)));
+            }
+            let mut any = false;
+            // Without quotas snapper cannot apply the space limits: `snapper setup-quota`
+            if fields.iter().any(|f| f.key == "SPACE_LIMIT")
+                && config.attrs.get("QGROUP").is_none_or(|q| q.trim().is_empty())
+            {
+                group.add(&quota_row(&ui, &proxy, &cfg));
+                any = true;
+            }
+            for field in fields.iter() {
+                if let Some(value) = config.attrs.get(field.key) {
+                    group.add(&field_row(field, value, &pending, &invalid));
+                    any = true;
+                }
+            }
+            if any {
+                page.add(&group);
+            }
+        }
+
+        // ── Danger zone ──
+        let danger = adw::PreferencesGroup::new();
+        let delete_row = adw::ActionRow::builder()
+            .title(crate::i18n::tr("Delete configuration"))
+            .subtitle(crate::i18n::tr("All its snapshots will also be deleted"))
+            .build();
+        let delete_btn = gtk::Button::builder()
+            .label(crate::i18n::tr("Delete"))
+            .valign(gtk::Align::Center)
+            .css_classes(["destructive-action"])
+            .build();
+        delete_row.add_suffix(&delete_btn);
+        danger.add(&delete_row);
+        page.add(&danger);
+
+        dialog.add(&page);
+
+        {
+            let (ui, dialog2, cfg, proxy, pending) =
+                (ui.clone(), dialog.clone(), cfg.clone(), proxy.clone(), pending.clone());
+            delete_btn.connect_clicked(move |_| {
+                let (ui, dialog, cfg, proxy, pending) =
+                    (ui.clone(), dialog2.clone(), cfg.clone(), proxy.clone(), pending.clone());
+                glib::spawn_future_local(async move {
+                    let confirm = adw::AlertDialog::new(
+                        Some(&crate::trf!("Delete “{cfg}”?", cfg = cfg)),
+                        Some(crate::i18n::tr("The configuration and all its snapshots will be deleted. This cannot be undone.")),
+                    );
+                    confirm.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
+                    confirm.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+                    confirm.set_default_response(Some("cancel"));
+                    confirm.set_close_response("cancel");
+                    if confirm.choose_future(Some(&dialog)).await != "delete" {
+                        return;
+                    }
+                    // Not while another operation is running on that configuration
+                    let Some(lock) = window::lock_config(&ui, &cfg) else { return };
+                    let res = snapper::delete_config(&proxy, &cfg).await;
+                    drop(lock);
+                    match res {
+                        Ok(()) => {
+                            pending.borrow_mut().clear();
+                            dialog.close();
+                            ui.toast(&crate::trf!("Configuration “{cfg}” deleted", cfg = cfg));
+                            window::load_configs(&ui, None);
+                        }
+                        Err(e) => dialog.add_toast(adw::Toast::new(&e)),
+                    }
+                });
+            });
+        }
+
+        // Valid changes are applied together on close.
+        {
+            let ui = ui.clone();
+            dialog.connect_closed(move |_| {
+                let changes = std::mem::take(&mut *pending.borrow_mut());
+                let bad: Vec<&str> = invalid.borrow().iter().copied().collect();
+                if !bad.is_empty() {
+                    ui.toast(&crate::trf!("Not saved (invalid value): {arg0}", arg0 = bad.join(", ")));
+                }
+                if changes.is_empty() {
+                    return;
+                }
+                let (ui, proxy, cfg) = (ui.clone(), proxy.clone(), cfg.clone());
+                glib::spawn_future_local(async move {
+                    match snapper::set_config(&proxy, &cfg, &changes).await {
+                        Ok(()) => ui.toast(crate::i18n::tr("Settings saved")),
+                        Err(e) => ui.toast(&crate::trf!("Could not save settings: {e}", e = e)),
+                    }
+                });
+            });
+        }
+
+        dialog.present(Some(&ui.window));
+    });
+}
+
+// ── Routines ────────────────────────────────────────────────────────
+
+pub fn fmt_relative(ts: i64) -> String {
+    let now = glib::real_time() / 1_000_000;
+    let d = ts - now;
+    let a = d.abs();
+    let s = if a < 60 {
+        return if d >= 0 { crate::i18n::tr("now").into() } else { crate::i18n::tr("a moment ago").into() };
+    } else if a < 3600 {
+        format!("{} min", a / 60)
+    } else if a < 86_400 {
+        format!("{} h", a / 3600)
+    } else {
+        crate::trf!("{arg0} days", arg0 = a / 86_400)
+    };
+    if d >= 0 { crate::trf!("in {s}", s = s) } else { crate::trf!("{s} ago", s = s) }
+}
+
+fn status_text(st: &TimerStatus) -> String {
+    if st.error.is_some() {
+        return crate::i18n::tr("Could not read its status").into();
+    }
+    if !st.installed {
+        return crate::i18n::tr("Not installed").into();
+    }
+    match st.transient.as_deref() {
+        Some("deactivating") => return crate::i18n::tr("Stopping…").into(),
+        Some(_) => return crate::i18n::tr("Starting…").into(),
+        None => {}
+    }
+    // “Enabled” (starts with the system) and “running” are different things
+    match (st.enabled, st.active) {
+        (false, false) => return crate::i18n::tr("Disabled").into(),
+        (true, false) => return crate::i18n::tr("Enabled, but currently stopped").into(),
+        (false, true) => return crate::i18n::tr("Running, but will not start at boot").into(),
+        (true, true) => {}
+    }
+    let next = st.next.map(fmt_relative).unwrap_or_else(|| "—".into());
+    let last = st.last.map(fmt_relative).unwrap_or_else(|| crate::i18n::tr("never").into());
+    crate::trf!("Next: {next} · Last: {last}", next = next, last = last)
+}
+
+/// Can the switch and “Run now” be used? Not while the state is
+/// unknown, systemd is halfway through starting or stopping it, or a command
+/// from the row is already running.
+fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
+    st.installed && st.error.is_none() && st.transient.is_none() && !busy
+}
+
+fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: TimerStatus) -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title(crate::i18n::tr(r.title))
+        .subtitle(format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)))
+        .subtitle_lines(3)
+        .build();
+
+    let sw = gtk::Switch::builder()
+        .valign(gtk::Align::Center)
+        .active(st.enabled && st.active)
+        .sensitive(controls_usable(&st, false))
+        .build();
+    let run = (r.can_run_now && st.installed).then(|| {
+        gtk::Button::builder()
+            .icon_name("media-playback-start-symbolic")
+            .tooltip_text(crate::i18n::tr("Run now"))
+            .valign(gtk::Align::Center)
+            .css_classes(["flat"])
+            .sensitive(controls_usable(&st, false))
+            .build()
+    });
+    // While the switch is set from the state that was read (not a user change)
+    let reverting = Rc::new(Cell::new(false));
+    // A command from this row is running (enable, disable or run):
+    // the controls stay locked until it finishes
+    let busy = Rc::new(Cell::new(false));
+
+    // Reads the state again and sets the text and the controls as they really
+    // are. If systemd is still starting or stopping it, checks again
+    // until it finishes (as long as the row is still shown).
+    let refresh: Rc<dyn Fn()> = {
+        let (row, sd, sw, run, reverting, busy) =
+            (row.clone(), sd.clone(), sw.clone(), run.clone(), reverting.clone(), busy.clone());
+        Rc::new(move || {
+            let (row, sd, sw, run, reverting, busy) =
+                (row.clone(), sd.clone(), sw.clone(), run.clone(), reverting.clone(), busy.clone());
+            glib::spawn_future_local(async move {
+                let mut st = sd.status(r.timer).await;
+                for _ in 0..120 {
+                    if st.transient.is_none() || row.root().is_none() {
+                        break;
+                    }
+                    row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
+                    sw.set_sensitive(false);
+                    if let Some(run) = &run {
+                        run.set_sensitive(false);
+                    }
+                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                    st = sd.status(r.timer).await;
+                }
+                row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
+                let on = st.enabled && st.active;
+                reverting.set(true);
+                sw.set_active(on);
+                sw.set_state(on);
+                reverting.set(false);
+                let usable = controls_usable(&st, busy.get());
+                sw.set_sensitive(usable);
+                if let Some(run) = &run {
+                    run.set_sensitive(usable);
+                }
+            });
+        })
+    };
+
+    if let Some(run) = &run {
+        let (ui, sd, sw, busy, refresh) = (ui.clone(), sd.clone(), sw.clone(), busy.clone(), refresh.clone());
+        run.connect_clicked(move |b| {
+            let (ui, sd, sw, busy, refresh, b) =
+                (ui.clone(), sd.clone(), sw.clone(), busy.clone(), refresh.clone(), b.clone());
+            busy.set(true);
+            b.set_sensitive(false);
+            sw.set_sensitive(false);
+            glib::spawn_future_local(async move {
+                match sd.run_now(r.service).await {
+                    Ok(()) => ui.toast(&crate::trf!("“{arg0}” running", arg0 = crate::i18n::tr(r.title))),
+                    Err(e) => ui.toast(crate::privileged::display_error(&e)),
+                }
+                busy.set(false);
+                refresh();
+            });
+        });
+        row.add_suffix(run);
+    }
+
+    row.add_suffix(&sw);
+    row.set_activatable_widget(Some(&sw));
+
+    let (ui, sd) = (ui.clone(), sd.clone());
+    sw.connect_state_set(move |sw, want| {
+        if reverting.get() {
+            return glib::Propagation::Proceed;
+        }
+        let (ui, sd, sw, run, busy, refresh) =
+            (ui.clone(), sd.clone(), sw.clone(), run.clone(), busy.clone(), refresh.clone());
+        busy.set(true);
+        sw.set_sensitive(false);
+        if let Some(run) = &run {
+            run.set_sensitive(false);
+        }
+        glib::spawn_future_local(async move {
+            // systemd accepting the command is not enough: wait until it is done
+            // (it queues it) and check how it ended up
+            let res = match sd.set_enabled(r.timer, want).await {
+                Ok(()) => {
+                    let sd2 = sd.clone();
+                    systemd::settle(move || { let sd = sd2.clone(); async move { sd.status(r.timer).await } }, want, 20, std::time::Duration::from_millis(250)).await
+                }
+                Err(e) => Err(crate::privileged::display_error(&e).to_owned()),
+            };
+            if let Err(e) = res {
+                ui.toast(&e);
+            }
+            busy.set(false);
+            // The switch and the text, as they really are (successful or not)
+            refresh();
+        });
+        glib::Propagation::Stop
+    });
+
+    row
+}
+
+pub fn routines_dialog(ui: &Rc<Ui>) {
+    let ui = ui.clone();
+    glib::spawn_future_local(async move {
+        let dialog = adw::PreferencesDialog::builder().title(crate::i18n::tr("Automatic routines")).build();
+        let page = adw::PreferencesPage::new();
+
+        let timers = adw::PreferencesGroup::builder()
+            .title(crate::i18n::tr("Timers"))
+            .description(crate::i18n::tr("systemd routines. They apply to all configurations."))
+            .build();
+        page.add(&timers);
+
+        match Systemd::connect().await {
+            Ok(sd) => {
+                for r in systemd::ROUTINES {
+                    let st = sd.status(r.timer).await;
+                    timers.add(&routine_row(&ui, &sd, r, st));
+                }
+            }
+            Err(e) => timers.add(&info_row(crate::i18n::tr("systemd is not available"), &e.to_string())),
+        }
+
+        // TIMELINE_CREATE of each configuration
+        let pending: Rc<RefCell<HashMap<String, bool>>> = Rc::default();
+        if let Some(proxy) = ui.proxy() {
+            let per_config = adw::PreferencesGroup::builder()
+                .title(crate::i18n::tr("Timeline snapshots per configuration"))
+                .description(crate::i18n::tr("The routine only creates snapshots for configurations enabled here."))
+                .build();
+            let configs = ui.configs.borrow().clone();
+            for c in configs {
+                let Ok(full) = proxy.get_config(&c.name).await else { continue };
+                let Some(on) = full.attrs.get("TIMELINE_CREATE").map(|v| v == "yes") else { continue };
+                let row = adw::SwitchRow::builder()
+                    .title(c.name.as_str())
+                    .subtitle(c.subvolume.as_str())
+                    .use_markup(false)
+                    .active(on)
+                    .build();
+                let (pending, name) = (pending.clone(), c.name.clone());
+                row.connect_active_notify(move |r| {
+                    let mut p = pending.borrow_mut();
+                    if r.is_active() == on {
+                        p.remove(&name);
+                    } else {
+                        p.insert(name.clone(), r.is_active());
+                    }
+                });
+                per_config.add(&row);
+            }
+            page.add(&per_config);
+
+            let ui = ui.clone();
+            dialog.connect_closed(move |_| {
+                let changes = std::mem::take(&mut *pending.borrow_mut());
+                if changes.is_empty() {
+                    return;
+                }
+                let (ui, proxy) = (ui.clone(), proxy.clone());
+                glib::spawn_future_local(async move {
+                    let mut errors = Vec::new();
+                    for (cfg, on) in changes {
+                        let kv = HashMap::from([(
+                            "TIMELINE_CREATE".to_string(),
+                            if on { "yes" } else { "no" }.to_string(),
+                        )]);
+                        if let Err(e) = snapper::set_config(&proxy, &cfg, &kv).await {
+                            errors.push(format!("{cfg}: {e}"));
+                        }
+                    }
+                    if errors.is_empty() {
+                        ui.toast(crate::i18n::tr("Settings saved"));
+                    } else {
+                        ui.toast(&errors.join(" · "));
+                    }
+                });
+            });
+        }
+
+        dialog.add(&page);
+        dialog.present(Some(&ui.window));
+    });
+}
+
+// ── New configuration ───────────────────────────────────────────────
+
+pub fn new_config_dialog(ui: &Rc<Ui>) {
+    let name = adw::EntryRow::builder().title(crate::i18n::tr("Name (e.g. home)")).build();
+    let path = adw::EntryRow::builder()
+        .title(crate::i18n::tr("Path (e.g. /home)"))
+        .activates_default(true)
+        .build();
+    let fields = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    fields.append(&name);
+    fields.append(&path);
+
+    let dialog = adw::AlertDialog::new(
+        Some(crate::i18n::tr("New configuration")),
+        Some(crate::i18n::tr("The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume.")),
+    );
+    dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("create", crate::i18n::tr("_Create"))]);
+    dialog.set_response_appearance("create", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("create"));
+    dialog.set_close_response("cancel");
+    dialog.set_response_enabled("create", false);
+    dialog.set_extra_child(Some(&fields));
+
+    let validate = {
+        let (dialog, name, path) = (dialog.clone(), name.clone(), path.clone());
+        move || {
+            let n = name.text();
+            let ok = !n.is_empty()
+                && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+                && path.text().starts_with('/');
+            dialog.set_response_enabled("create", ok);
+        }
+    };
+    {
+        let v = validate.clone();
+        name.connect_changed(move |_| v());
+    }
+    path.connect_changed(move |_| validate());
+
+    let ui = ui.clone();
+    glib::spawn_future_local(async move {
+        if dialog.choose_future(Some(&ui.window)).await != "create" {
+            return;
+        }
+        let (n, p) = (name.text().to_string(), path.text().to_string());
+        let fstype = std::fs::read("/proc/self/mountinfo").ok().and_then(|m| snapper::lvm_fstype(&m, &p));
+        match snapper::create_config(&n, &p, fstype.as_deref()).await {
+            Ok(()) => {
+                ui.toast(&crate::trf!("Configuration “{n}” created", n = n));
+                window::load_configs(&ui, Some(n));
+            }
+            Err(e) => ui.toast(&e),
+        }
+    });
+}
+
+// ── Edit snapshot ───────────────────────────────────────────────────
+
+/// What the user changed in “Edit snapshot” (`None`: not
+/// touched). The description and the user data belong to the “pre”; the
+/// cleanup and “Important”, to both snapshots of a pair.
+#[derive(Default)]
+pub(crate) struct SnapshotEdit {
+    pub description: Option<String>,
+    pub cleanup: Option<String>,
+    pub important: Option<bool>,
+    pub userdata: Option<HashMap<String, String>>,
+}
+
+impl SnapshotEdit {
+    pub fn is_empty(&self) -> bool {
+        self.description.is_none() && self.cleanup.is_none() && self.important.is_none() && self.userdata.is_none()
+    }
+}
+
+/// Saves `edit` on each snapshot (number and whether it is the “pre”): reads it
+/// again right before and changes only what was edited. Used by the “Edit”
+/// dialog and by the cleanup change (of one or several).
+pub(crate) async fn save_edit(
+    proxy: &snapper::SnapperProxy<'static>,
+    cfg: &str,
+    snaps: &[(u32, bool)],
+    edit: &SnapshotEdit,
+) -> zbus::Result<()> {
+    for &(number, is_pre) in snaps {
+        let fresh = proxy.get_snapshot(cfg, number).await?;
+        let (d, c, userdata) = merge_edit(&fresh, edit, is_pre);
+        let ud: HashMap<&str, &str> = userdata.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        proxy.set_snapshot(cfg, number, &d, &c, ud).await?;
+    }
+    Ok(())
+}
+
+/// What is saved on a freshly read snapshot (`fresh`): what the
+/// user changed and, for the rest, what it has now (not what it had when
+/// the dialog opened, which may have changed elsewhere). Returns description, cleanup
+/// and user data.
+pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) -> (String, String, HashMap<String, String>) {
+    let description = match (&edit.description, is_pre) {
+        (Some(d), true) => d.clone(),
+        _ => fresh.description.clone(),
+    };
+    let cleanup = edit.cleanup.clone().unwrap_or_else(|| fresh.cleanup.clone());
+    let mut userdata = match (&edit.userdata, is_pre) {
+        (Some(u), true) => u.clone(),
+        _ => fresh.userdata.clone(),
+    };
+    match edit.important {
+        Some(true) => {
+            userdata.insert("important".into(), "yes".into());
+        }
+        Some(false) => {
+            userdata.remove("important");
+        }
+        None => {}
+    }
+    (description, cleanup, userdata)
+}
+
+
+/// Snapshot properties: what cannot be changed (number, dates, user, type)
+/// and the editable fields (description, cleanup, “Important”, user data
+/// and read-only), saved together with “Save”.
+pub fn snapshot_properties_dialog(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) {
+    let Some(proxy) = ui.proxy() else { return };
+
+    let info = adw::PreferencesGroup::new();
+    info.add(&window::info_row(crate::i18n::tr("Number"), &window::numbers_label(pre, post)));
+    info.add(&window::info_row(crate::i18n::tr("Date"), &window::fmt_date(pre.date)));
+    if let Some(p) = post {
+        info.add(&window::info_row(crate::i18n::tr("Date (post)"), &window::fmt_date(p.date)));
+    }
+    info.add(&window::info_row(crate::i18n::tr("User"), &window::fmt_user(pre.user)));
+    info.add(&window::info_row(
+        crate::i18n::tr("Type"),
+        if post.is_some() { snapper::pair_label() } else { pre.kind_label() },
+    ));
+
+    let desc = adw::EntryRow::builder()
+        .title(crate::i18n::tr("Description"))
+        .text(crate::changes::display(&pre.description))
+        .activates_default(true)
+        .build();
+    // If the snapshot has an algorithm we do not know, it is kept as an option
+    let mut values: Vec<String> = snapper::CLEANUP_ALGORITHMS.iter().map(|c| c.0.to_string()).collect();
+    let mut labels: Vec<String> = snapper::CLEANUP_ALGORITHMS.iter().map(|c| crate::i18n::tr(c.2).to_string()).collect();
+    if !values.contains(&pre.cleanup) {
+        values.push(pre.cleanup.clone());
+        labels.push(crate::trf!("Other: {arg0}", arg0 = pre.cleanup));
+    }
+    let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let initial_cleanup = values.iter().position(|v| *v == pre.cleanup).unwrap_or(0) as u32;
+    let cleanup = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Cleanup"))
+        .model(&gtk::StringList::new(&labels))
+        .selected(initial_cleanup)
+        .build();
+    let initial_important = pre.userdata.get("important").is_some_and(|v| v == "yes");
+    let important = adw::SwitchRow::builder()
+        .title(crate::i18n::tr("Important"))
+        .subtitle(crate::i18n::tr("Counts towards “Maximum important”"))
+        .active(initial_important)
+        .build();
+    // User data (that of the “pre” in a pair), as in `snapper modify --userdata`
+    let ud_text = snapper::format_userdata(&pre.userdata);
+    let userdata = window::userdata_row(ud_text.as_deref().unwrap_or(""));
+    if ud_text.is_none() {
+        // With commas or “=” in the keys they cannot be written on one line without
+        // breaking them: the row is locked and the values are shown above
+        userdata.set_title(crate::i18n::tr("User data contains commas; edit it using snapper"));
+        userdata.set_sensitive(false);
+        let mut entries: Vec<_> = pre.userdata.iter().filter(|(k, _)| *k != "important").collect();
+        entries.sort();
+        for (k, v) in entries {
+            info.add(&window::info_row(k, v));
+        }
+    }
+    // Read-only: snapperd is queried; if it does not support it, the row is hidden
+    let read_only = adw::SwitchRow::builder()
+        .title(crate::i18n::tr("Read-only"))
+        .subtitle(crate::i18n::tr("Disable to allow modifications to the snapshot"))
+        .sensitive(false)
+        .build();
+    let fields = adw::PreferencesGroup::new();
+    fields.add(&desc);
+    fields.add(&cleanup);
+    fields.add(&important);
+    fields.add(&userdata);
+    fields.add(&read_only);
+    let was_read_only = Rc::new(Cell::new(None::<bool>));
+    {
+        let (proxy, cfg, number, read_only, was) = (proxy.clone(), cfg.to_string(), pre.number, read_only.clone(), was_read_only.clone());
+        glib::spawn_future_local(async move {
+            match proxy.is_snapshot_read_only(&cfg, number).await {
+                Ok(ro) => {
+                    was.set(Some(ro));
+                    read_only.set_active(ro);
+                    read_only.set_sensitive(true);
+                }
+                Err(_) => read_only.set_visible(false),
+            }
+        });
+    }
+
+    let page = adw::PreferencesPage::new();
+    page.add(&info);
+    page.add(&fields);
+    let cancel = gtk::Button::with_mnemonic(crate::i18n::tr("_Cancel"));
+    let save = gtk::Button::builder()
+        .use_underline(true)
+        .label(crate::i18n::tr("_Save"))
+        .css_classes(["suggested-action"])
+        .build();
+    let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
+    header.pack_start(&cancel);
+    header.pack_end(&save);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&header);
+    view.set_content(Some(&page));
+    let dialog = adw::Dialog::builder()
+        .title(crate::i18n::tr("Properties"))
+        .content_width(460)
+        .content_height(620)
+        .child(&view)
+        .default_widget(&save)
+        .build();
+    {
+        let d = dialog.clone();
+        cancel.connect_clicked(move |_| {
+            d.close();
+        });
+    }
+    {
+        let s = save.clone();
+        userdata.connect_changed(move |r| s.set_sensitive(snapper::parse_userdata(&r.text()).is_ok()));
+    }
+
+    let (ui2, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
+    let d = dialog.clone();
+    save.connect_clicked(move |_| {
+        let ui = ui2.clone();
+        // If the field was not touched, the data stays as is (without
+        // going through the text, which would trim spaces at the ends)
+        let edited_ud = if userdata.is_sensitive() && Some(userdata.text().as_str()) != ud_text.as_deref() {
+            match snapper::parse_userdata(&userdata.text()) {
+                Ok(u) => Some(u),
+                Err(_) => return,
+            }
+        } else {
+            None
+        };
+        // Only what the user changed; the rest is taken from the snapshot
+        // as it is now (it may have changed elsewhere while the dialog was open).
+        // Snapper expects escaped text (like file names).
+        let edit = SnapshotEdit {
+            description: (desc.text() != crate::changes::display(&pre.description))
+                .then(|| crate::changes::escape(desc.text().as_bytes())),
+            cleanup: (cleanup.selected() != initial_cleanup).then(|| values[cleanup.selected() as usize].clone()),
+            important: (important.is_active() != initial_important).then(|| important.is_active()),
+            userdata: edited_ud,
+        };
+        let ro_change = was_read_only.get().filter(|was| *was != read_only.is_active()).map(|_| read_only.is_active());
+        d.close();
+        // Nothing changed: just close, staying where the user was
+        if edit.is_empty() && ro_change.is_none() {
+            return;
+        }
+        let (proxy, cfg, pre, post) = (proxy.clone(), cfg.clone(), pre.clone(), post.clone());
+        glib::spawn_future_local(async move {
+            // One modification at a time per configuration (also with restoring,
+            // deleting or changing the cleanup): two that read the same data
+            // at the same time would overwrite each other when saving
+            let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
+            if !edit.is_empty() {
+                let snaps: Vec<(u32, bool)> =
+                    std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+                if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit).await {
+                    return ui.toast(&snapper::describe_error(&e));
+                }
+            }
+            if let Some(ro) = ro_change {
+                for snap in std::iter::once(&pre).chain(post.iter()) {
+                    if let Err(e) = proxy.set_snapshot_read_only(&cfg, snap.number, ro).await {
+                        return ui.toast(&snapper::describe_error(&e));
+                    }
+                }
+            }
+            ui.toast(crate::i18n::tr("Snapshot updated"));
+            // The open snapshot page shows the old data: back to the updated list
+            ui.content_nav.pop_to_page(&ui.snap_page);
+            window::reload(&ui);
+        });
+    });
+    dialog.present(Some(&ui.window));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn routine_controls_wait_for_systemd() {
+        let ok = TimerStatus { installed: true, enabled: true, active: true, ..Default::default() };
+        assert!(controls_usable(&ok, false));
+        // With a command from the row running, locked
+        assert!(!controls_usable(&ok, true));
+        // Halfway through stopping or starting: neither switch nor “Run now”
+        let stopping = TimerStatus { transient: Some("deactivating".into()), ..ok.clone() };
+        assert!(!controls_usable(&stopping, false));
+        assert_eq!(status_text(&stopping), "Stopping…");
+        let unknown = TimerStatus { error: Some("x".into()), ..ok };
+        assert!(!controls_usable(&unknown, false));
+    }
+
+    fn snap(number: u32, description: &str, cleanup: &str, ud: &[(&str, &str)]) -> Snapshot {
+        Snapshot {
+            number,
+            kind: 0,
+            pre_number: 0,
+            date: 0,
+            user: 0,
+            description: description.into(),
+            cleanup: cleanup.into(),
+            userdata: ud.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
+        }
+    }
+
+    #[test]
+    fn edit_keeps_what_was_not_touched() {
+        // Changed elsewhere while the dialog was open: another description on the “post”,
+        // another cleanup and other user data
+        let post = snap(8, "new post", "timeline", &[("by", "zypper")]);
+        // Only “Important” was touched
+        let edit = SnapshotEdit { important: Some(true), ..Default::default() };
+        let (d, c, ud) = merge_edit(&post, &edit, false);
+        assert_eq!((d.as_str(), c.as_str()), ("new post", "timeline"));
+        assert_eq!(ud.get("by").map(String::as_str), Some("zypper"));
+        assert_eq!(ud.get("important").map(String::as_str), Some("yes"));
+        // The edited description and data belong to the “pre”; the cleanup, to both
+        let pre = snap(7, "before", "number", &[("a", "1")]);
+        let edit = SnapshotEdit {
+            description: Some("other".into()),
+            cleanup: Some("timeline".into()),
+            userdata: Some([("b".to_string(), "2".to_string())].into()),
+            ..Default::default()
+        };
+        let (d, c, ud) = merge_edit(&pre, &edit, true);
+        assert_eq!((d.as_str(), c.as_str()), ("other", "timeline"));
+        assert_eq!(ud.keys().collect::<Vec<_>>(), ["b"]);
+        let (d, c, ud) = merge_edit(&post, &edit, false);
+        assert_eq!((d.as_str(), c.as_str()), ("new post", "timeline"));
+        assert_eq!(ud.get("by").map(String::as_str), Some("zypper"));
+        // Changing only the cleanup (context menu, or several at once): the rest,
+        // as it is now
+        let edit = SnapshotEdit { cleanup: Some("number".into()), ..Default::default() };
+        let (d, c, ud) = merge_edit(&post, &edit, false);
+        assert_eq!((d.as_str(), c.as_str()), ("new post", "number"));
+        assert_eq!(ud, post.userdata);
+        let (d, _, ud) = merge_edit(&pre, &edit, true);
+        assert_eq!(d, "before");
+        assert_eq!(ud, pre.userdata);
+        // With nothing touched, nothing is saved
+        assert!(SnapshotEdit::default().is_empty());
+    }
+}

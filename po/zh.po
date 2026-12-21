@@ -1,0 +1,1539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"系统运行时对“/”执行此操作可能导致系统不稳定。"
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"快照 {arg0} 可写，比较后可能已有变化。如有变化，请重新打开比较结果再恢复。"
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"快照 {arg0} 可写，比较后可能已有变化。如有变化，请重新打开比较结果再恢复。"
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"已将 {n} 个快照标记为保留。"
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"…另有 {arg0} 项"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " （{skipped} 项未更改：不是前后快照对）"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper 建议选择“回滚到此快照”并重启。"
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " 和 "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → 当前系统"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% 的文件系统空间"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "关于检查点"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "访问"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "按以下限制"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "新增项目"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "高级"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "创建前后快照对后"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "所有更改"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "其所有快照也将被删除"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "操作失败"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "“{cfg}”中已有操作在进行，请等待其完成"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "外观"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "已取消身份验证"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "自动清理"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "自动任务"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "返回"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "两个版本完全相同"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "按数量"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "无法访问快照"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "无法读取快照内容：请启用“允许访问 .snapshots 文件夹”(SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "无法读取快照。"
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "更改"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "已更改"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "更改日志"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "已保存更改日志"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "检查点"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "按数量清理"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "立即清理"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "立即清理吗？"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "清理旧快照"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "正在清理“{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "清理"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "清理完成"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "对 {n} 个快照执行“{name}”清理"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "清理：{long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "关闭"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "配对的起始快照"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "在后台比较"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "比较对象"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "正在比较快照…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "比较"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "已完成"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "已完成，有警告"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "配置"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "设置"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "设置…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "已删除配置“{cfg}”"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "已创建配置“{n}”"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "复制路径"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "无法比较"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "无法连接到 snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "无法加载更改"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "无法读取配置"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "无法读取其状态"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "无法读取快照"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "无法读取响应：{e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "无法保存"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "无法保存外观设置"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "无法保存语言设置：{error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "无法保存设置：{e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "无法验证最终状态"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "无法验证最终状态：{e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "计入“重要快照上限”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "请从主菜单 → “新建配置…”创建配置"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "创建时间线快照"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "由“时间线快照”任务创建。各类快照的保留数量："
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "每次启动时为“root”创建快照"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "为启用了“创建时间线快照”的配置创建快照"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "当前系统"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "每天"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "深色"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "日期"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "日期（操作后）"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "删除"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "删除配置"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "删除快照吗？"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "删除快照…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "删除无更改的快照对"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "删除 {n} 个快照吗？"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "删除“{cfg}”吗？"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "已删除"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "已删除的项目"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "仅显示已删除项"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "共 {arg0} 项，已删除 {deleted} 项。Snapper 未删除 {arg1} 项（可能正在使用或受保护）"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "按各配置的限制删除多余快照"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "描述"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "取消选择"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "设备"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "关闭以允许以后修改"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "关闭以允许修改快照"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "已禁用"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "忽略"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "两个版本中均不存在"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "已完成。重启以从快照启动。"
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "无更改的前后快照对"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "已启用，但当前已停止"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "处理更改时出错"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "读取更改列表时出错"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "存在于"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "在文件管理器中浏览"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "文件"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"当前系统中 {arg0} 的文件将被修改。{scope}的项目{to}。\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "当前系统中 {arg0} 的文件将被修改：将撤销{interval}的更改。将删除 {arg1} 个新增项目，将 {arg2} 个已修改项目还原为 #{a} 中的版本，并恢复 {arg3} 个已删除项目。"
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "文件系统"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "筛选器"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "文件夹"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "跟随系统"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "适用于按数量清理的快照，例如安装软件包时创建的快照"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "常规"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "允许访问 .snapshots 文件夹"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Snapper 图形界面"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "组"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "组"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "每小时"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "如无更改"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "如果现在关闭，窗口将隐藏，应用将继续在后台运行，直到操作完成。你将看不到进度或警告。"
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "重要"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "将根据配置“{cfg}”的设置删除{what}。这与 Snapper 自动清理相同，无法撤销。"
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "信息"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "更改列表中有无效行：{line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "保留"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "保留（不自动清理）"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "语言"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "已保存语言设置。重启应用后生效。"
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "最后修改时间"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "浅色"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "链接到"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "正在加载文件夹…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "正在加载…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "主菜单"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "上限"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "重要快照上限"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "快照空间用量上限"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "删除前最短保留时间"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "最小可用空间"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "分钟"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "已修改"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "已修改的项目"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "仅显示已修改项"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "每月"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "更多"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "名称（例如 home）"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "新增"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "新建配置"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "新建配置…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "仅显示新增项"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "新建快照"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "下次：{next} · 上次：{last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "无更改"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "此文件夹中没有此类更改"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "此项目没有更改"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "没有可撤销的更改"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "没有配置"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "无描述"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "无权限"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "无权限：你的用户不在 ALLOW_USERS 或 ALLOW_GROUPS 中"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "无结果"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "没有快照"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "未选择任何项目"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "没有授权"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "未安装"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "未保存（无效值）：{arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "未选择任何项目"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "没有可显示的内容"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "编号"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "按数量清理"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "打开"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "在文件管理器中打开"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "操作已取消"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "正在执行操作"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "有操作正在进行"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "其他"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "其他：{arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "所有者"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "上级文件夹 (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "路径"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "路径（例如 /home）"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "路径已复制"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "权限被拒绝。请让管理员检查此 Snapper 配置中的 ALLOW_USERS 和 ALLOW_GROUPS。"
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "权限"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "管道 (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "正在准备…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "按 + 创建第一个快照。"
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "正在处理更改 ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "属性"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "此文件夹的属性"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "每季度"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "配额组"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "只读"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "重新加载"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "浏览和查看差异时需要"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "需要 Btrfs 配额 (QGROUP)。清理时生效。"
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "重启以完成"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "恢复未完成：{arg0}。部分文件可能已恢复（已处理 {done} 项），请先检查更改再重试。"
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "恢复 #{a} 的全部内容吗？"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "恢复到 {old_label} 中的状态"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "恢复其中所有内容…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "恢复显示的项目…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "恢复整个快照…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "恢复 {n} 项吗？"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "恢复吗？"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "恢复…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "正在恢复 #{a} 的全部内容"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "正在恢复 {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "正在将 {arg0} 项恢复到 #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "重试"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "正在回滚到 #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "立即运行"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "正在运行，但不会在开机时启动"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "保存更改日志"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "搜索 (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "搜索更改"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "选择"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "全选"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "选择显示的所有项目"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "选择 {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "选择 {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "“{cfg}”的设置"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "设置已保存"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "显示"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "显示未更改的文件"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "再显示 {arg0} 项"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "已显示 {f} 条结果中的 {n} 条，请缩小搜索范围"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "单个"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "大小"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper 已接受删除请求，但无法验证结果。请重新加载列表"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper 已准备好从快照 #{n} 启动。重启前当前系统不会改变。"
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "已创建快照 #{n}"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "开机时创建快照"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "快照已卸载"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "快照已更新"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "快照"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "快照 #{a} 和 #{b} 将保持不变。在 #{a} 和 #{b} 之间更改过的文件将恢复为 #{a} 中的版本，即使它们在 #{b} 之后又发生了更改。后续更改将丢失。其他文件不受影响。"
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "空间"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "正在启动…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "状态"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "正在停止…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "子卷"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "子卷根目录"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "符号链接"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "系统语言"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "管理员会话已关闭"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "更改列表不完整：应有 {expected} 个文件，仅有 {arg0} 个"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "比较结果已更改，请重新打开"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "将删除该配置及其所有快照。此操作无法撤销。"
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "当前系统中的 {arg0} 将被修改：{arg1} {arg2}。"
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"以下内容将被永久删除：\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "此任务仅为在这里启用的配置创建快照。"
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "已丢弃来自其他配置的选择"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "将使用“default”模板。路径必须是 Btrfs 子卷或精简配置 LVM 卷的挂载点。"
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "此处没有需要恢复的更改"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "没有可删除的内容"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "此版本的 Snapper 不支持创建可写快照"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "时间线"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "定期（timeline）"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "时间线快照"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "已启用时间线快照"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "各配置的时间线快照"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "定时器"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "请尝试其他名称或移除筛选条件"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "类型"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "无更改的前后快照对"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "无更改的前后快照对"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "卸载"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "用户"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "用户数据（键=值，…）"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "用户数据包含逗号，请使用 snapper 编辑"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "用户"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "无需 root 权限即可使用此配置的用户和组"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "查看属性"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "请等待比较结果加载完毕"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "请等待列表更新"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "正在等待授权…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "警告"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "警告 ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "每周"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "每年"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_取消"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "清理(_C)"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "完成后关闭(_C)"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_创建"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_删除"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "确定(_O)"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_恢复"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "回滚到此快照(_R)"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_保存"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "留在此处(_S)"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "撤销所有更改(_U)"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "刚刚"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "在 #{a} 与 #{b} 之间"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "配置“{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "配置“{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "内容"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "从 #{a} 到现在"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "来自 {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "组"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "在 {arg0} 中"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s} 后"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "匹配“{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "从未"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "无错误输出"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "无输出"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "现在"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "所有者"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "权限"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "采用“如无更改”清理方式且没有更改的前后快照对"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "所选"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd 不可用。是否已安装 snapper？"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "采用“按数量”清理方式且超出数量限制的快照"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd 尚未完成（任务状态为“{s}”）"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd 不可用"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd 未报告错误，但任务似乎未安装"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd 未报告错误，但任务未能同时禁用并停止"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd 未报告错误，但任务未能同时启用并运行"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd 任务，适用于所有配置。"
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "超出每小时、每日、每月和每年限制的时间线快照"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "类型"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "将恢复到 #{a} 中的状态"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "将恢复到 #{a} 中的状态（撤销 #{a} 与 #{b} 之间的更改）"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "将恢复到 #{a} 中的状态"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "将恢复到 #{a} 中的状态（撤销 #{a} 与 #{b} 之间的更改）"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0}（比例或大小）"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0}（编码无效）"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0}（数字或“最小值-最大值”范围）"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} 天"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} 已退出，退出码为 {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} 已中断"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}：清理方式“{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "已恢复 {done} 项"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "已恢复 {done} 项，有警告"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} / {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label}（仅限快照对）"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "将永久删除 {label}。"
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "共 {arg0} 项，剩余 {left} 项"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "已删除 {n} 项"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "已选择 {n} 项"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "已修改 {n} 项"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} 个新增项目"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "正在执行 {n} 个操作"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} 条结果"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} 个快照"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "已删除 {n} 个快照"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "已选择 {n} 个快照"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}，有警告"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} 前"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}”正在运行"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}”缺少键"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}”不是键=值格式"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "…另有 {arg0} 项"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "中文（普通话）"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "后置"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "前置"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "前置/后置"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs 配额"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "未设置：不会应用空间限制，也无法得知每个快照占用的空间"
+
+msgid "Set up"
+msgstr "设置"
+
+msgid "Btrfs quotas set up"
+msgstr "已设置 Btrfs 配额"
+
+msgid "{size} used"
+msgstr "已用 {size}"

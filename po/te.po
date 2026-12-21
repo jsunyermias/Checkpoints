@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: te\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"వ్యవస్థ నడుస్తున్నప్పుడు “/” పై ఇలా చేస్తే అది అస్థిరంగా మారవచ్చు."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"స్నాప్‌షాట్ {arg0} రాయదగినది: పోలికను లెక్కించిన తర్వాత అది మారి ఉండవచ్చు. మారి ఉంటే, పునరుద్ధరించే ముందు పోలికను మళ్ళీ తెరవండి."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"స్నాప్‌షాట్‌లు {arg0} రాయదగినవి: పోలికను లెక్కించిన తర్వాత అవి మారి ఉండవచ్చు. మారి ఉంటే, పునరుద్ధరించే ముందు పోలికను మళ్ళీ తెరవండి."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} స్నాప్‌షాట్ ఉంచడానికి గుర్తించబడింది."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} స్నాప్‌షాట్‌లు ఉంచడానికి గుర్తించబడ్డాయి."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… ఇంకా {arg0}"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} మారనివి: pre/post జతలు కావు)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " “ఈ స్నాప్‌షాట్‌కు తిరిగి వెళ్ళు” ఉపయోగించి పునఃప్రారంభించమని Snapper సిఫార్సు చేస్తుంది."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " మరియు "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → ప్రస్తుత"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% ఫైల్‌సిస్టమ్‌లో"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "తనిఖీ పాయింట్లు గురించి"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "ప్రాప్యత"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "దిగువ పరిమితుల ప్రకారం"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "చేర్చిన అంశాలు"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "అధునాతనం"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "pre/post జతలను సృష్టించిన తర్వాత"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "అన్ని మార్పులు"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "దాని అన్ని స్నాప్‌షాట్‌లు కూడా తొలగించబడతాయి"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "ఒక చర్య విఫలమైంది"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "“{cfg}”లో ఇప్పటికే ఒక చర్య జరుగుతోంది; అది పూర్తయ్యే వరకు వేచి ఉండండి"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "రూపం"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "ప్రమాణీకరణ రద్దు చేయబడింది"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "స్వయంచాలక శుభ్రపరచడం"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "స్వయంచాలక పనులు"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "వెనుకకు"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "రెండు సంస్కరణలు ఒకేలా ఉన్నాయి"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "సంఖ్య ప్రకారం"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "స్నాప్‌షాట్‌ను ప్రాప్యత చేయలేకపోయింది"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "స్నాప్‌షాట్ విషయాలను చదవలేము: “.snapshots సంచయానికి ప్రాప్యత ఇవ్వు” (SYNC_ACL) ప్రారంభించండి"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "స్నాప్‌షాట్‌లను చదవలేము."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "మార్పు"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "మారినవి"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "మార్పుల నమోదు"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "మార్పుల జాబితా భద్రపరచబడింది"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "తనిఖీ పాయింట్లు"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "సంఖ్య ప్రకారం శుభ్రపరచు"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "ఇప్పుడే శుభ్రం చేయి"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "ఇప్పుడు శుభ్రపరచాలా?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "పాత స్నాప్‌షాట్‌లను శుభ్రపరచు"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "“{cfg}” శుభ్రపరుస్తోంది"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "శుభ్రపరచడం"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "శుభ్రపరచడం పూర్తయింది"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "{n} స్నాప్‌షాట్‌పై “{name}” శుభ్రపరచడం"
+msgstr[1] "{n} స్నాప్‌షాట్‌లపై “{name}” శుభ్రపరచడం"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "శుభ్రపరచడం: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "మూయి"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "దీనితో మొదలైన జతను మూసివేస్తుంది:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "నేపథ్యంలో పోల్చు"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "దీనితో పోల్చు"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "స్నాప్‌షాట్‌లను పోలుస్తోంది…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "పోలిక"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "పూర్తైంది"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "హెచ్చరికలతో పూర్తయింది"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "ఆకృతీకరణ"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "ఆకృతీకరణ అమరికలు"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "ఆకృతీకరణ అమరికలు…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "ఆకృతీకరణ “{cfg}” తొలగించబడింది"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "ఆకృతీకరణ “{n}” సృష్టించబడింది"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "పాత్‌ను నకలు చేయి"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "పోల్చలేకపోయింది"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "snapperdకు అనుసంధానం కాలేకపోయింది"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "మార్పులను లోడ్ చేయలేకపోయింది"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "ఆకృతీకరణలను చదవలేకపోయింది"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "దాని స్థితిని చదవలేకపోయింది"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "స్నాప్‌షాట్‌లను చదవలేకపోయింది"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "స్పందనను చదవలేకపోయింది: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "భద్రపరచలేకపోయింది"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "రూపాన్ని భద్రపరచలేకపోయింది"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "భాషను భద్రపరచలేకపోయింది: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "అమరికలను భద్రపరచలేకపోయింది: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "తుది స్థితిని ధృవీకరించలేకపోయింది"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "తుది స్థితిని ధృవీకరించలేకపోయింది: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "“గరిష్ఠ ముఖ్యమైనవి”లో లెక్కించబడుతుంది"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "ప్రధాన మెనూ → “కొత్త ఆకృతీకరణ…” నుండి ఒకటి సృష్టించండి"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "క్రమానుగత స్నాప్‌షాట్‌లను సృష్టించు"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "“క్రమానుగత స్నాప్‌షాట్‌లు” పని సృష్టించినవి. ప్రతి రకంలో ఎన్ని ఉంచాలి:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "ప్రతి బూట్‌లో “root” స్నాప్‌షాట్‌ను సృష్టిస్తుంది"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "“క్రమానుగత స్నాప్‌షాట్‌లను సృష్టించు” ప్రారంభించిన ఆకృతీకరణలలో స్నాప్‌షాట్‌లను సృష్టిస్తుంది"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "ప్రస్తుత వ్యవస్థ"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "రోజువారీ"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "ముదురు"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "తేదీ"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "తేదీ (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "తొలగించు"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "ఆకృతీకరణను తొలగించు"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "స్నాప్‌షాట్‌ను తొలగించాలా?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "స్నాప్‌షాట్‌ను తొలగించు…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "మారని జతలను తొలగించు"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n} స్నాప్‌షాట్‌ను తొలగించాలా?"
+msgstr[1] "{n} స్నాప్‌షాట్‌లను తొలగించాలా?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "“{cfg}”ను తొలగించాలా?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "తొలగించినవి"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "తొలగించిన అంశాలు"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "తొలగించినవి మాత్రమే"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{arg0}లో {deleted} తొలగించబడ్డాయి; snapper {arg1} తొలగించలేదు (అవి వాడుకలో లేదా రక్షణలో ఉండవచ్చు)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "ప్రతి ఆకృతీకరణ పరిమితుల ప్రకారం అదనపు స్నాప్‌షాట్‌లను తొలగిస్తుంది"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "వివరణ"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "ఎంపికను తీసివేయి"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "పరికరం"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "తర్వాత మార్పులను అనుమతించడానికి అచేతనం చేయండి"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "స్నాప్‌షాట్‌లో మార్పులను అనుమతించడానికి అచేతనం చేయండి"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "అచేతనం"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "తీసివేయి"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "ఏ సంస్కరణలోనూ లేదు"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "పూర్తయింది. స్నాప్‌షాట్ నుండి బూట్ చేయడానికి పునఃప్రారంభించండి."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "ఖాళీ pre/post జతలు"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "ప్రారంభించబడింది, కానీ ప్రస్తుతం ఆగి ఉంది"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "మార్పులను ప్రాసెస్ చేయడంలో లోపం"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "మార్పుల జాబితాను చదవడంలో లోపం"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "ఇందులో ఉంది"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "ఫైల్స్‌లో చూడు"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "ఫైల్"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"{arg0}లోని ప్రస్తుత వ్యవస్థ ఫైళ్ళు మార్చబడతాయి. {scope} అంశాలు {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "{arg0}లోని ప్రస్తుత వ్యవస్థ ఫైళ్ళు మార్చబడతాయి: {interval} చేసిన మార్పులు రద్దు చేయబడతాయి. {arg1} కొత్త అంశాలు తొలగించబడతాయి, {arg2} మార్చిన అంశాలు #{a}లోని సంస్కరణకు తిరిగి వెళ్తాయి, {arg3} తొలగించిన అంశాలు తిరిగి పొందబడతాయి."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "ఫైల్‌సిస్టమ్"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "వడపోత"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "సంచయం"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "వ్యవస్థను అనుసరించు"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "ప్యాకేజీ స్థాపనల స్నాప్‌షాట్‌ల వంటి “number” శుభ్రపరచడం గల స్నాప్‌షాట్‌ల కోసం"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "సాధారణం"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr ".snapshots సంచయానికి ప్రాప్యత ఇవ్వు"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Snapper కోసం గ్రాఫికల్ ఇంటర్‌ఫేస్"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "సమూహం"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "సమూహాలు"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "గంటవారీ"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "మారకపోతే"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "మీరు ఇప్పుడు మూసివేస్తే, విండో దాచబడుతుంది, చర్యలు పూర్తయ్యే వరకు అనువర్తనం నేపథ్యంలో నడుస్తూనే ఉంటుంది. పురోగతి లేదా హెచ్చరికలు మీకు కనిపించవు."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "ముఖ్యమైనది"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "ఆకృతీకరణ “{cfg}”లో, దాని అమరికల ప్రకారం {what} తొలగించబడతాయి. ఇది Snapper స్వయంచాలక శుభ్రపరచడం లాంటిదే. దీన్ని రద్దు చేయలేరు."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "సమాచారం"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "మార్పుల జాబితాలో చెల్లని పంక్తి: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "ఉంచు"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "ఉంచు (స్వయంచాలక శుభ్రపరచడం లేదు)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "కీబోర్డ్ సత్వరమార్గాలు"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "భాష"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "భాష భద్రపరచబడింది. వర్తింపజేయడానికి అనువర్తనాన్ని పునఃప్రారంభించండి."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "చివరి మార్పు"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "లేత"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "దీనికి లంకె"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "సంచయం లోడవుతోంది…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "లోడవుతోంది…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "ప్రధాన మెనూ"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "గరిష్ఠం"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "గరిష్ఠ ముఖ్యమైనవి"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "స్నాప్‌షాట్‌ల గరిష్ఠ స్థలం"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "తొలగించే ముందు కనీస వయస్సు"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "కనీస ఖాళీ స్థలం"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "నిమిషాలు"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "మార్చినవి"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "మార్చిన అంశాలు"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "మార్చినవి మాత్రమే"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "నెలవారీ"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "మరిన్ని"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "పేరు (ఉదా. home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "కొత్త"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "కొత్త ఆకృతీకరణ"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "కొత్త ఆకృతీకరణ…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "కొత్తవి మాత్రమే"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "కొత్త స్నాప్‌షాట్"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "తదుపరి: {next} · చివరిది: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "మార్పులు లేవు"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "ఈ సంచయంలో ఈ రకమైన మార్పులు లేవు"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "ఈ అంశంలో మార్పులు లేవు"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "రద్దు చేయడానికి మార్పులు లేవు"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "ఆకృతీకరణలు లేవు"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "వివరణ లేదు"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "అనుమతి లేదు"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "అనుమతి లేదు: మీ వాడుకరి ALLOW_USERS లేదా ALLOW_GROUPSలో లేరు"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "ఫలితాలు లేవు"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "స్నాప్‌షాట్‌లు లేవు"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "ఏదీ ఎంచుకోలేదు"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "అధికారం లేదు"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "స్థాపించబడలేదు"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "భద్రపరచలేదు (చెల్లని విలువ): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "ఏమీ ఎంచుకోలేదు"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "చూపించడానికి ఏమీ లేదు"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "సంఖ్య"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "సంఖ్య ప్రకారం శుభ్రపరచడం"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "తెరువు"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "ఫైల్స్‌లో తెరువు"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "చర్య రద్దు చేయబడింది"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "చర్య జరుగుతోంది"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "చర్యలు జరుగుతున్నాయి"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "ఇతర"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "ఇతర: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "యజమాని"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "మాతృ సంచయం (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "పాత్"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "మార్గం (ఉదా. /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "పాత్ నకలు చేయబడింది"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "అనుమతి నిరాకరించబడింది. ఈ Snapper ఆకృతీకరణ యొక్క ALLOW_USERS మరియు ALLOW_GROUPSను తనిఖీ చేయమని నిర్వాహకుడిని అడగండి."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "అనుమతులు"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "పైపు (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "సిద్ధమవుతోంది…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "మొదటిదాన్ని సృష్టించడానికి + నొక్కండి."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "మార్పులను ప్రాసెస్ చేస్తోంది ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "లక్షణాలు"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "ఈ సంచయం లక్షణాలు"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "త్రైమాసికం"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "కోటా సమూహం"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "చదవడానికి మాత్రమే"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "మళ్ళీ లోడ్ చేయి"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "విషయాలను చూడటానికి, తేడాలను వీక్షించడానికి అవసరం"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Btrfs కోటాలు (QGROUP) అవసరం. శుభ్రపరచేటప్పుడు వర్తిస్తుంది."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "పూర్తి చేయడానికి పునఃప్రారంభించండి"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "పునరుద్ధరణ అసంపూర్ణం: {arg0}. కొన్ని ఫైళ్ళు ఇప్పటికే పునరుద్ధరించబడి ఉండవచ్చు ({done} అంశాలు ప్రాసెస్ చేయబడ్డాయి); మళ్ళీ ప్రయత్నించే ముందు మార్పులను పరిశీలించండి."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "#{a}లోని అన్నింటినీ పునరుద్ధరించాలా?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "{old_label}లో ఉన్నట్లుగా పునరుద్ధరించు"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "లోపల ఉన్న అన్నింటినీ పునరుద్ధరించు…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "చూపిన అంశాలను పునరుద్ధరించు…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "మొత్తం స్నాప్‌షాట్‌ను పునరుద్ధరించు…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n} అంశాన్ని పునరుద్ధరించాలా?"
+msgstr[1] "{n} అంశాలను పునరుద్ధరించాలా?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "పునరుద్ధరించాలా?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "పునరుద్ధరించు…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "#{a}లోని అన్నింటినీ పునరుద్ధరిస్తోంది"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0}ను పునరుద్ధరిస్తోంది"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "{arg0} అంశాలను #{a}కు పునరుద్ధరిస్తోంది"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "మళ్ళీ ప్రయత్నించు"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "#{n}కు తిరిగి వెళ్తోంది"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "ఇప్పుడు నడుపు"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "నడుస్తోంది, కానీ బూట్‌లో మొదలవదు"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "మార్పుల జాబితాను భద్రపరుచు"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "వెతుకు (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "మార్పులను వెతుకు"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "ఎంచుకో"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "అన్నింటినీ ఎంచుకో"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "చూపిన అన్నింటినీ ఎంచుకో"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "{arg0}ను ఎంచుకో"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "{arg0} {arg1}ను ఎంచుకో"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "“{cfg}” అమరికలు"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "అమరికలు భద్రపరచబడ్డాయి"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "చూపు"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "మారని ఫైళ్ళను చూపు"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "మరో {arg0} చూపు"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "{f}లో {n} ఫలితాలను చూపుతోంది; శోధనను మెరుగుపరచండి"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "ఒంటరి"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "పరిమాణం"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper తొలగింపును అంగీకరించింది, కానీ ఫలితాన్ని ధృవీకరించలేకపోయింది; జాబితాను మళ్ళీ లోడ్ చేయండి"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "స్నాప్‌షాట్ #{n} నుండి బూట్ చేయడానికి Snapper సిద్ధం చేసింది. మీరు పునఃప్రారంభించే వరకు ప్రస్తుత వ్యవస్థ మారదు."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "స్నాప్‌షాట్ #{n} సృష్టించబడింది"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "బూట్‌లో స్నాప్‌షాట్"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "స్నాప్‌షాట్ అన్‌మౌంట్ చేయబడింది"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "స్నాప్‌షాట్ నవీకరించబడింది"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "స్నాప్‌షాట్‌లు"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "స్నాప్‌షాట్‌లు #{a} మరియు #{b} మారవు. #{a} మరియు #{b} మధ్య మారిన ఫైళ్ళు #{a}లోని సంస్కరణకు తిరిగి వెళ్తాయి, #{b} తర్వాత మళ్ళీ మారినా సరే: ఆ తర్వాతి మార్పులు పోతాయి. ఇతర ఫైళ్ళు తాకబడవు."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "స్థలం"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "మొదలవుతోంది…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "స్థితి"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "ఆగుతోంది…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "ఉపవాల్యూమ్"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "ఉపవాల్యూమ్ మూలం"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "సింబాలిక్ లంకె"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "వ్యవస్థ భాష"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "నిర్వాహక సెషన్ మూసివేయబడింది"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "మార్పుల జాబితా అసంపూర్ణంగా ఉంది: {expected}లో {arg0} ఫైళ్ళు"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "పోలిక మారింది; దాన్ని మళ్ళీ తెరవండి"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "ఆకృతీకరణ మరియు దాని అన్ని స్నాప్‌షాట్‌లు తొలగించబడతాయి. దీన్ని రద్దు చేయలేరు."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "{arg0}లోని ప్రస్తుత వ్యవస్థ మార్చబడుతుంది: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"కిందివి శాశ్వతంగా తొలగించబడతాయి:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "ఈ పని ఇక్కడ ప్రారంభించిన ఆకృతీకరణలకు మాత్రమే స్నాప్‌షాట్‌లను సృష్టిస్తుంది."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "ఎంపిక వేరే ఆకృతీకరణకు చెందినది, అందువల్ల విస్మరించబడింది"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "“default” మూస ఉపయోగించబడుతుంది. మార్గం Btrfs ఉపవాల్యూమ్ లేదా thin-provisioned LVM వాల్యూమ్ యొక్క మౌంట్ పాయింట్ అయి ఉండాలి."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "ఇక్కడ పునరుద్ధరించడానికి మార్పులు లేవు"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "తొలగించడానికి ఏమీ లేదు"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "snapper యొక్క ఈ సంస్కరణ రాయదగిన స్నాప్‌షాట్‌ల సృష్టికి మద్దతు ఇవ్వదు"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "క్రమానుగతం"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "క్రమానుగతం (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "క్రమానుగత స్నాప్‌షాట్‌లు"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "క్రమానుగత స్నాప్‌షాట్‌లు ప్రారంభించబడ్డాయి"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "ఆకృతీకరణ వారీగా క్రమానుగత స్నాప్‌షాట్‌లు"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "టైమర్లు"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "వేరే పేరు ప్రయత్నించండి లేదా వడపోతను తీసివేయండి"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "రకం"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "మారని pre/post జత"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "మారని pre/post జతలు"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "అన్‌మౌంట్ చేయి"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "వాడుకరి"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "వాడుకరి డేటా (కీ=విలువ, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "వాడుకరి డేటాలో కామాలు ఉన్నాయి; దాన్ని snapperతో సవరించండి"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "వాడుకరులు"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "root కాకుండానే ఈ ఆకృతీకరణను ఉపయోగించగల వాడుకరులు మరియు సమూహాలు"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "లక్షణాలను చూడు"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "పోలిక లోడయ్యే వరకు వేచి ఉండండి"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "జాబితా నవీకరించబడే వరకు వేచి ఉండండి"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "అధికారం కోసం వేచి ఉంది…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "హెచ్చరికలు"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "హెచ్చరికలు ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "వారంవారీ"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "సంవత్సరంవారీ"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_రద్దుచేయి"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_శుభ్రపరచు"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_పూర్తయ్యాక మూసివేయి"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_సృష్టించుము"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_తొలగించు"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_సరే"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_పునరుద్ధరించు"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_ఈ స్నాప్‌షాట్‌కు తిరిగి వెళ్ళు"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_భద్రపరుచు"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_ఇక్కడే ఉండు"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_అన్ని మార్పులను రద్దు చేయి"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "ఇప్పుడే"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "#{a} మరియు #{b} మధ్య"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "ఆకృతీకరణ “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "ఆకృతీకరణ “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "విషయం"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "#{a} నుండి ఇప్పటి వరకు"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "{arg0} నుండి"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "సమూహం"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "{arg0} లోపలి"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s}లో"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "“{arg0}”కు సరిపోలే"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "ఎప్పుడూ లేదు"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "లోప అవుట్‌పుట్ లేదు"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "అవుట్‌పుట్ లేదు"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "ఇప్పుడు"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "యజమాని"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "అనుమతులు"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "“మారకపోతే” శుభ్రపరచడం ఉండి, మార్పులు లేని pre/post జతలు"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "ఎంచుకున్న"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd అందుబాటులో లేదు. snapper స్థాపించబడిందా?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "సంఖ్య పరిమితులను మించిన, “సంఖ్య ప్రకారం” శుభ్రపరచడం గల స్నాప్‌షాట్‌లు"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd ఇంకా పూర్తి కాలేదు (పని స్థితి “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd అందుబాటులో లేదు"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd ఏ లోపాన్నీ నివేదించలేదు, కానీ పని స్థాపించబడినట్లు లేదు"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd ఏ లోపాన్నీ నివేదించలేదు, కానీ పని అచేతనమై ఆగిపోలేదు"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd ఏ లోపాన్నీ నివేదించలేదు, కానీ పని ప్రారంభించబడి నడుస్తూ లేదు"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd పనులు. ఇవి అన్ని ఆకృతీకరణలకు వర్తిస్తాయి."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "గంట, రోజు, నెల, సంవత్సర పరిమితులను మించిన క్రమానుగత స్నాప్‌షాట్‌లు"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "రకం"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "#{a}లోని స్థితికి తిరిగి వెళ్తుంది"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "#{a}లోని స్థితికి తిరిగి వెళ్తుంది (#{a} మరియు #{b} మధ్య దాని మార్పులు రద్దు చేయబడతాయి)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "#{a}లోని స్థితికి తిరిగి వెళ్తాయి"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "#{a}లోని స్థితికి తిరిగి వెళ్తాయి (#{a} మరియు #{b} మధ్య చేసిన మార్పులు రద్దు చేయబడతాయి)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (భిన్నం లేదా పరిమాణం)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (చెల్లని ఎన్‌కోడింగ్)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (సంఖ్య లేదా “min-max” పరిధి)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} రోజులు"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} కోడ్ {c}తో ముగిసింది"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0}కు అంతరాయం కలిగింది"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: “{arg1}” శుభ్రపరచడం"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} అంశాలు పునరుద్ధరించబడ్డాయి"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} అంశాలు హెచ్చరికలతో పునరుద్ధరించబడ్డాయి"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{total}లో {done}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (జతలు మాత్రమే)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} శాశ్వతంగా తొలగించబడుతుంది."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{arg0}లో {left} మిగిలి ఉన్నాయి"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} తొలగించిన అంశం"
+msgstr[1] "{n} తొలగించిన అంశాలు"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} అంశం ఎంచుకోబడింది"
+msgstr[1] "{n} అంశాలు ఎంచుకోబడ్డాయి"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} మార్చిన అంశం"
+msgstr[1] "{n} మార్చిన అంశాలు"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} కొత్త అంశం"
+msgstr[1] "{n} కొత్త అంశాలు"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} చర్యలు జరుగుతున్నాయి"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} ఫలితం"
+msgstr[1] "{n} ఫలితాలు"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} స్నాప్‌షాట్"
+msgstr[1] "{n} స్నాప్‌షాట్‌లు"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} స్నాప్‌షాట్ తొలగించబడింది"
+msgstr[1] "{n} స్నాప్‌షాట్‌లు తొలగించబడ్డాయి"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} స్నాప్‌షాట్ ఎంచుకోబడింది"
+msgstr[1] "{n} స్నాప్‌షాట్‌లు ఎంచుకోబడ్డాయి"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, హెచ్చరికలతో"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} క్రితం"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” నడుస్తోంది"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}”లో కీ లేదు"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” కీ=విలువ రూపంలో లేదు"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… ఇంకా {arg0}"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "తెలుగు"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs కోటాలు"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "సెట్ చేయలేదు: స్థల పరిమితులు వర్తించవు, ప్రతి స్నాప్‌షాట్ ఎంత స్థలం వాడుతుందో తెలియదు"
+
+msgid "Set up"
+msgstr "సెట్ చేయి"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs కోటాలు సెట్ అయ్యాయి"
+
+msgid "{size} used"
+msgstr "{size} వాడబడింది"

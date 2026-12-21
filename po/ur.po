@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: ur\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"سسٹم کے چلتے ہوئے «/» پر یہ عمل کرنے سے سسٹم غیر مستحکم ہو سکتا ہے۔"
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"اسنیپ شاٹ {arg0} قابلِ تحریر ہے: موازنے کے حساب کے بعد یہ بدل گیا ہو سکتا ہے۔ اگر بدلا ہے تو بحالی سے پہلے موازنہ دوبارہ کھولیں۔"
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"اسنیپ شاٹس {arg0} قابلِ تحریر ہیں: موازنے کے حساب کے بعد یہ بدل گئے ہو سکتے ہیں۔ اگر بدلے ہیں تو بحالی سے پہلے موازنہ دوبارہ کھولیں۔"
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} اسنیپ شاٹ رکھنے کے لیے نشان زد ہے۔"
+msgstr[1] ""
+"\n"
+"\n"
+"{n} اسنیپ شاٹس رکھنے کے لیے نشان زد ہیں۔"
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… اور {arg0} مزید"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} غیر تبدیل شدہ: pre/post جوڑے نہیں)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " ‏Snapper «اس اسنیپ شاٹ پر واپس جائیں» اور پھر ری اسٹارٹ کا مشورہ دیتا ہے۔"
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " اور "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} ← موجودہ"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "٪ فائل سسٹم کا"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "چیک پوائنٹس کے بارے میں"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "رسائی"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "نیچے دی گئی حدود کے مطابق"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "شامل کردہ آئٹمز"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "اعلیٰ درجے کی"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "‏pre/post جوڑے بنانے کے بعد"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "تمام تبدیلیاں"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "اس کے تمام اسنیپ شاٹس بھی حذف ہو جائیں گے"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "ایک عمل ناکام ہوا"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "«{cfg}» میں پہلے سے ایک عمل جاری ہے؛ اس کے ختم ہونے کا انتظار کریں"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "ظاہری شکل"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "توثیق منسوخ کر دی گئی"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "خودکار صفائی"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "خودکار کام"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "واپس"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "دونوں ورژن یکساں ہیں"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "تعداد کے لحاظ سے"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "اسنیپ شاٹ تک رسائی نہیں ہو سکی"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "اسنیپ شاٹ کا مواد پڑھا نہیں جا سکتا: «‎.snapshots فولڈر تک رسائی دیں» ‏(SYNC_ACL) فعال کریں"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "اسنیپ شاٹس پڑھے نہیں جا سکتے۔"
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "تبدیلی"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "تبدیل شدہ"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "تبدیلیوں کی فہرست"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "تبدیلیوں کی فہرست محفوظ ہو گئی"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "چیک پوائنٹس"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "تعداد کے لحاظ سے صفائی"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "ابھی صفائی کریں"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "ابھی صفائی کریں؟"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "پرانے اسنیپ شاٹس صاف کریں"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "«{cfg}» کی صفائی ہو رہی ہے"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "صفائی"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "صفائی مکمل ہو گئی"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "{n} اسنیپ شاٹ پر «{name}» صفائی"
+msgstr[1] "{n} اسنیپ شاٹس پر «{name}» صفائی"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "صفائی: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "بند کریں"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "اس سے شروع ہونے والا جوڑا بند کرتا ہے:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "پس منظر میں موازنہ کریں"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "اس سے موازنہ کریں"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "اسنیپ شاٹس کا موازنہ ہو رہا ہے…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "موازنہ"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "مکمل"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "انتباہات کے ساتھ مکمل"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "ترتیب"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "ترتیبات"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "ترتیبات…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "ترتیب «{cfg}» حذف ہو گئی"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "ترتیب «{n}» بن گئی"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "راستہ نقل کریں"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "موازنہ نہیں ہو سکا"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "‏snapperd سے رابطہ نہیں ہو سکا"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "تبدیلیاں لوڈ نہیں ہو سکیں"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "ترتیبیں پڑھی نہیں جا سکیں"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "اس کی حالت پڑھی نہیں جا سکی"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "اسنیپ شاٹس پڑھے نہیں جا سکے"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "جواب پڑھا نہیں جا سکا: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "محفوظ نہیں ہو سکا"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "ظاہری شکل محفوظ نہیں ہو سکی"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "زبان محفوظ نہیں ہو سکی: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "ترتیبات محفوظ نہیں ہو سکیں: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "حتمی حالت کی تصدیق نہیں ہو سکی"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "حتمی حالت کی تصدیق نہیں ہو سکی: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "«زیادہ سے زیادہ اہم» میں شمار ہوتا ہے"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "مرکزی مینو ← «نئی ترتیب…» سے ایک بنائیں"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "میعادی اسنیپ شاٹس بنائیں"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "«میعادی اسنیپ شاٹس» کام کے بنائے ہوئے۔ ہر قسم کے کتنے رکھنے ہیں:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "ہر بوٹ پر «root» کا اسنیپ شاٹ بناتا ہے"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "جن ترتیبوں میں «میعادی اسنیپ شاٹس بنائیں» فعال ہے ان میں اسنیپ شاٹس بناتا ہے"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "موجودہ سسٹم"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "روزانہ"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "تاریک"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "تاریخ"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "تاریخ (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "حذف کریں"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "ترتیب حذف کریں"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "اسنیپ شاٹ حذف کریں؟"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "اسنیپ شاٹ حذف کریں…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "غیر تبدیل شدہ جوڑے حذف کریں"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n} اسنیپ شاٹ حذف کریں؟"
+msgstr[1] "{n} اسنیپ شاٹس حذف کریں؟"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "«{cfg}» حذف کریں؟"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "حذف شدہ"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "حذف شدہ آئٹمز"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "صرف حذف شدہ"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{arg0} میں سے {deleted} حذف ہوئے؛ snapper نے {arg1} حذف نہیں کیے (ہو سکتا ہے وہ زیرِ استعمال یا محفوظ ہوں)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "ہر ترتیب کی حدود کے مطابق زائد اسنیپ شاٹس حذف کرتا ہے"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "تفصیل"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "انتخاب ختم کریں"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "ڈیوائس"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "بعد میں ترمیم کی اجازت دینے کے لیے غیر فعال کریں"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "اسنیپ شاٹ میں ترمیم کی اجازت دینے کے لیے غیر فعال کریں"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "غیر فعال"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "برخاست کریں"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "کسی بھی ورژن میں موجود نہیں"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "ہو گیا۔ اسنیپ شاٹ سے بوٹ کرنے کے لیے ری اسٹارٹ کریں۔"
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "خالی pre/post جوڑے"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "فعال ہے، مگر فی الحال رکا ہوا ہے"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "تبدیلیوں پر کارروائی میں خرابی"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "تبدیلیوں کی فہرست پڑھنے میں خرابی"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "یہاں موجود ہے"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "فائلز میں دیکھیں"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "فائل"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"{arg0} میں موجودہ سسٹم کی فائلیں تبدیل ہوں گی۔ {scope} آئٹمز {to}۔\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "{arg0} میں موجودہ سسٹم کی فائلیں تبدیل ہوں گی: {interval} کی گئی تبدیلیاں واپس ہو جائیں گی۔ {arg1} نئے آئٹمز حذف ہوں گے، {arg2} ترمیم شدہ آئٹمز #{a} والے ورژن پر لوٹیں گے اور {arg3} حذف شدہ آئٹمز بحال ہوں گے۔"
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "فائل سسٹم"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "فلٹر"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "فولڈر"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "سسٹم کے مطابق"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "«number» صفائی والے اسنیپ شاٹس کے لیے، جیسے پیکیج کی تنصیب کے اسنیپ شاٹس"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "عمومی"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "‎.snapshots فولڈر تک رسائی دیں"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "‏Snapper کے لیے گرافیکل انٹرفیس"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "گروپ"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "گروپس"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "ہر گھنٹے"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "اگر غیر تبدیل شدہ ہو"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "اگر آپ ابھی بند کرتے ہیں تو ونڈو چھپ جائے گی اور عمل مکمل ہونے تک ایپلیکیشن پس منظر میں چلتی رہے گی۔ آپ کو پیش رفت یا انتباہات نظر نہیں آئیں گے۔"
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "اہم"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "ترتیب «{cfg}» میں اس کی ترتیبات کے مطابق {what} حذف کر دیے جائیں گے۔ یہ Snapper کی خودکار صفائی جیسا ہی ہے۔ اسے واپس نہیں کیا جا سکتا۔"
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "معلومات"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "تبدیلیوں کی فہرست میں غلط سطر: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "رکھیں"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "رکھیں (خودکار صفائی نہیں)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "کی بورڈ شارٹ کٹس"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "زبان"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "زبان محفوظ ہو گئی۔ لاگو کرنے کے لیے ایپلیکیشن دوبارہ شروع کریں۔"
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "آخری ترمیم"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "روشن"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "اس کا لنک"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "فولڈر لوڈ ہو رہا ہے…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "لوڈ ہو رہا ہے…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "مرکزی مینو"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "زیادہ سے زیادہ"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "زیادہ سے زیادہ اہم"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "اسنیپ شاٹس کی زیادہ سے زیادہ جگہ"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "حذف کرنے کی کم از کم عمر"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "کم از کم خالی جگہ"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "منٹ"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "ترمیم شدہ"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "ترمیم شدہ آئٹمز"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "صرف ترمیم شدہ"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "ماہانہ"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "مزید"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "نام (مثلاً home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "نیا"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "نئی ترتیب"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "نئی ترتیب…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "صرف نئے"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "نیا اسنیپ شاٹ"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "اگلا: {next} · آخری: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "کوئی تبدیلی نہیں"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "اس فولڈر میں اس قسم کی کوئی تبدیلی نہیں"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "اس آئٹم میں کوئی تبدیلی نہیں"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "واپس کرنے کے لیے کوئی تبدیلی نہیں"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "کوئی ترتیب نہیں"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "کوئی تفصیل نہیں"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "اجازت نہیں"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "اجازت نہیں: آپ کا صارف ALLOW_USERS یا ALLOW_GROUPS میں نہیں ہے"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "کوئی نتیجہ نہیں"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "کوئی اسنیپ شاٹ نہیں"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "کوئی منتخب نہیں"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "مجاز نہیں"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "نصب نہیں ہے"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "محفوظ نہیں ہوا (غلط قدر): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "کچھ منتخب نہیں"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "دکھانے کے لیے کچھ نہیں"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "نمبر"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "تعداد کے لحاظ سے صفائی"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "کھولیں"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "فائلز میں کھولیں"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "عمل منسوخ ہو گیا"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "عمل جاری ہے"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "عمل جاری ہیں"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "دیگر"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "دیگر: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "مالک"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "بالائی فولڈر (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "راستہ"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "پاتھ (مثلاً ‎/home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "راستہ نقل ہو گیا"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "اجازت نہیں ملی۔ منتظم سے کہیں کہ اس Snapper ترتیب کے ALLOW_USERS اور ALLOW_GROUPS دیکھے۔"
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "اجازتیں"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "پائپ (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "تیاری ہو رہی ہے…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "پہلا بنانے کے لیے + دبائیں۔"
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "تبدیلیوں پر کارروائی ہو رہی ہے ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "خصوصیات"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "اس فولڈر کی خصوصیات"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "سہ ماہی"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "کوٹا گروپ"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "صرف پڑھنے کے لیے"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "دوبارہ لوڈ کریں"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "مواد اور فرق دیکھنے کے لیے درکار ہے"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "‏Btrfs کوٹے (QGROUP) درکار ہیں۔ صفائی کے دوران لاگو ہوتا ہے۔"
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "مکمل کرنے کے لیے ری اسٹارٹ کریں"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "بحالی نامکمل: {arg0}۔ ہو سکتا ہے کچھ فائلیں پہلے ہی بحال ہو چکی ہوں ({done} آئٹمز پر کارروائی ہوئی)؛ دوبارہ کوشش سے پہلے تبدیلیاں دیکھ لیں۔"
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "#{a} کا سب کچھ بحال کریں؟"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "{old_label} جیسا بحال کریں"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "اندر کا سب کچھ بحال کریں…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "دکھائے گئے آئٹمز بحال کریں…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "پورا اسنیپ شاٹ بحال کریں…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n} آئٹم بحال کریں؟"
+msgstr[1] "{n} آئٹمز بحال کریں؟"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "بحال کریں؟"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "بحال کریں…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "#{a} کا سب کچھ بحال ہو رہا ہے"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0} بحال ہو رہا ہے"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "{arg0} آئٹمز #{a} پر بحال ہو رہے ہیں"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "دوبارہ کوشش کریں"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "#{n} پر واپسی ہو رہی ہے"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "ابھی چلائیں"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "چل رہا ہے، مگر بوٹ پر شروع نہیں ہوگا"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "تبدیلیوں کی فہرست محفوظ کریں"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "تلاش (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "تبدیلیاں تلاش کریں"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "منتخب کریں"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "سب منتخب کریں"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "دکھائے گئے سب منتخب کریں"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "{arg0} منتخب کریں"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "{arg0} {arg1} منتخب کریں"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "«{cfg}» کی ترتیبات"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "ترتیبات محفوظ ہو گئیں"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "دکھائیں"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "غیر تبدیل شدہ فائلیں دکھائیں"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "مزید {arg0} دکھائیں"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "{f} میں سے {n} نتائج دکھائے جا رہے ہیں؛ تلاش محدود کریں"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "اکیلا"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "حجم"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "‏Snapper نے حذف کرنا قبول کیا، مگر نتیجے کی تصدیق نہیں ہو سکی؛ فہرست دوبارہ لوڈ کریں"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "‏Snapper نے اسنیپ شاٹ #{n} سے بوٹ کی تیاری کر لی ہے۔ ری اسٹارٹ کرنے تک موجودہ سسٹم نہیں بدلے گا۔"
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "اسنیپ شاٹ #{n} بن گیا"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "بوٹ پر اسنیپ شاٹ"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "اسنیپ شاٹ اَن ماؤنٹ ہو گیا"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "اسنیپ شاٹ اپ ڈیٹ ہو گیا"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "اسنیپ شاٹس"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "اسنیپ شاٹس #{a} اور #{b} نہیں بدلتے۔ #{a} اور #{b} کے درمیان بدلی ہوئی فائلیں #{a} والے ورژن پر لوٹتی ہیں، چاہے وہ #{b} کے بعد پھر بدلی ہوں: بعد کی وہ تبدیلیاں ضائع ہو جاتی ہیں۔ دوسری فائلوں کو نہیں چھیڑا جاتا۔"
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "جگہ"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "شروع ہو رہا ہے…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "حالت"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "رک رہا ہے…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "ذیلی والیوم"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "ذیلی والیوم کی جڑ"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "علامتی لنک"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "سسٹم کی زبان"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "منتظم کا سیشن بند ہو گیا ہے"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "تبدیلیوں کی فہرست نامکمل تھی: {expected} میں سے {arg0} فائلیں"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "موازنہ بدل گیا ہے؛ اسے دوبارہ کھولیں"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "ترتیب اور اس کے تمام اسنیپ شاٹس حذف ہو جائیں گے۔ اسے واپس نہیں کیا جا سکتا۔"
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "{arg0} میں موجودہ سسٹم تبدیل ہوگا: {arg1} {arg2}۔"
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"درج ذیل مستقل طور پر حذف ہو جائیں گے:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "یہ کام صرف یہاں فعال کی گئی ترتیبوں کے اسنیپ شاٹس بناتا ہے۔"
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "انتخاب کسی اور ترتیب کا تھا اور چھوڑ دیا گیا ہے"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "‏«default» سانچہ استعمال ہوگا۔ پاتھ کو Btrfs ذیلی والیوم یا thin-provisioned LVM والیوم کا ماؤنٹ پوائنٹ ہونا چاہیے۔"
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "یہاں بحال کرنے کے لیے کوئی تبدیلی نہیں"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "حذف کرنے کے لیے کچھ نہیں تھا"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "‏snapper کا یہ ورژن قابلِ تحریر اسنیپ شاٹس بنانے کی سہولت نہیں دیتا"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "میعادی"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "میعادی (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "میعادی اسنیپ شاٹس"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "میعادی اسنیپ شاٹس فعال ہیں"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "ہر ترتیب کے میعادی اسنیپ شاٹس"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "ٹائمر"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "کوئی دوسرا نام آزمائیں یا فلٹر ہٹائیں"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "قسم"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "غیر تبدیل شدہ pre/post جوڑا"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "غیر تبدیل شدہ pre/post جوڑے"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "اَن ماؤنٹ کریں"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "صارف"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "صارف کا ڈیٹا (کلید=قدر، …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "صارف کے ڈیٹا میں کوما ہیں؛ اسے snapper سے ترمیم کریں"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "صارفین"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "وہ صارفین اور گروپس جو root بنے بغیر یہ ترتیب استعمال کر سکتے ہیں"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "خصوصیات دیکھیں"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "موازنہ لوڈ ہونے کا انتظار کریں"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "فہرست اپ ڈیٹ ہونے کا انتظار کریں"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "اجازت کا انتظار ہے…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "انتباہات"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "انتباہات ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "ہفتہ وار"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "سالانہ"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_منسوخ کریں"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_صفائی کریں"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_مکمل ہونے پر بند کریں"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_بنائیں"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_حذف کریں"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_ٹھیک ہے"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_بحال کریں"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_اس اسنیپ شاٹ پر واپس جائیں"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_محفوظ کریں"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_یہیں رہیں"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_تمام تبدیلیاں واپس کریں"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "ابھی ابھی"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "#{a} اور #{b} کے درمیان"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "ترتیب «{cfg}»"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "ترتیب «{cfg}» ‏({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "مواد"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "#{a} سے اب تک"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "{arg0} کے"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "گروپ"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "{arg0} کے اندر کے"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s} میں"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "«{arg0}» سے مماثل"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "کبھی نہیں"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "خرابی کا کوئی آؤٹ پٹ نہیں"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "کوئی آؤٹ پٹ نہیں"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "ابھی"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "مالک"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "اجازتیں"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "«اگر غیر تبدیل شدہ ہو» صفائی والے وہ pre/post جوڑے جن میں کوئی تبدیلی نہیں"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "منتخب"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "‏snapperd دستیاب نہیں۔ کیا snapper نصب ہے؟"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "«تعداد کے لحاظ سے» صفائی والے وہ اسنیپ شاٹس جو تعداد کی حدود سے زیادہ ہیں"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "‏systemd نے ابھی مکمل نہیں کیا (کام کی حالت «{s}» ہے)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "‏systemd دستیاب نہیں"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "‏systemd نے کوئی خرابی نہیں بتائی، مگر کام نصب معلوم نہیں ہوتا"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "‏systemd نے کوئی خرابی نہیں بتائی، مگر کام غیر فعال اور رکا ہوا نہیں ہے"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "‏systemd نے کوئی خرابی نہیں بتائی، مگر کام فعال اور چلتا ہوا نہیں ہے"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "‏systemd کے کام۔ یہ تمام ترتیبوں پر لاگو ہوتے ہیں۔"
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "وہ میعادی اسنیپ شاٹس جو گھنٹہ وار، روزانہ، ماہانہ اور سالانہ حدود سے زیادہ ہیں"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "قسم"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "#{a} والی حالت پر لوٹے گا"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "#{a} والی حالت پر لوٹے گا (#{a} اور #{b} کے درمیان اس کی تبدیلیاں واپس ہو جائیں گی)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "#{a} والی حالت پر لوٹیں گے"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "#{a} والی حالت پر لوٹیں گے (#{a} اور #{b} کے درمیان کی گئی تبدیلیاں واپس ہو جائیں گی)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (کسر یا حجم)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (غلط اینکوڈنگ)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (عدد یا «min-max» حد)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} دن"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} کوڈ {c} کے ساتھ ختم ہوا"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} میں خلل پڑ گیا"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: صفائی «{arg1}»"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} آئٹمز بحال ہو گئے"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} آئٹمز انتباہات کے ساتھ بحال ہوئے"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{total} میں سے {done}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (صرف جوڑے)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} مستقل طور پر حذف ہو جائے گا۔"
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{arg0} میں سے {left} باقی"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} حذف شدہ آئٹم"
+msgstr[1] "{n} حذف شدہ آئٹمز"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} آئٹم منتخب"
+msgstr[1] "{n} آئٹمز منتخب"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} ترمیم شدہ آئٹم"
+msgstr[1] "{n} ترمیم شدہ آئٹمز"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} نیا آئٹم"
+msgstr[1] "{n} نئے آئٹمز"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} عمل جاری ہیں"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} نتیجہ"
+msgstr[1] "{n} نتائج"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} اسنیپ شاٹ"
+msgstr[1] "{n} اسنیپ شاٹس"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} اسنیپ شاٹ حذف ہوا"
+msgstr[1] "{n} اسنیپ شاٹس حذف ہوئے"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} اسنیپ شاٹ منتخب"
+msgstr[1] "{n} اسنیپ شاٹس منتخب"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}، انتباہات کے ساتھ"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} پہلے"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "«{arg0}» چل رہا ہے"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "«{part}» میں کلید نہیں ہے"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "«{part}» کلید=قدر کی شکل میں نہیں ہے"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… اور {arg0} مزید"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "اردو"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs کوٹے"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "سیٹ نہیں: جگہ کی حدیں لاگو نہیں ہوتیں اور ہر اسنیپ شاٹ کتنی جگہ استعمال کرتا ہے، معلوم نہیں ہوتا"
+
+msgid "Set up"
+msgstr "سیٹ کریں"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs کوٹے سیٹ ہو گئے"
+
+msgid "{size} used"
+msgstr "{size} استعمال شدہ"

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <action id="io.github.jsunyermias.Checkpoints.admin">
+    <description>Open an administrator session for Checkpoints</description>
+    <description xml:lang="am">ለየፍተሻ ነጥቦች የአስተዳዳሪ ክፍለ ጊዜ ክፈት</description>
+    <description xml:lang="ar">فتح جلسة مدير لـنقاط التحقق</description>
+    <description xml:lang="bho">जाँच बिंदु खातिर व्यवस्थापक सत्र खोलीं</description>
+    <description xml:lang="bn">চেকপয়েন্ট-এর জন্য প্রশাসক সেশন খুলুন</description>
+    <description xml:lang="de">Eine Administratorsitzung für Prüfpunkte öffnen</description>
+    <description xml:lang="es">Abrir una sesión de administrador para Puntos de control</description>
+    <description xml:lang="fa">باز کردن نشست مدیر برای نقاط وارسی</description>
+    <description xml:lang="fr">Ouvrir une session administrateur pour Points de contrôle</description>
+    <description xml:lang="gu">ચકાસણી બિંદુઓ માટે સંચાલક સત્ર ખોલો</description>
+    <description xml:lang="ha">Buɗe zaman mai gudanarwa don Wuraren dubawa</description>
+    <description xml:lang="hi">जाँच बिंदु के लिए व्यवस्थापक सत्र खोलें</description>
+    <description xml:lang="id">Buka sesi administrator untuk Titik Pemeriksaan</description>
+    <description xml:lang="it">Apri una sessione di amministratore per Punti di controllo</description>
+    <description xml:lang="ja">チェックポイント の管理者セッションを開く</description>
+    <description xml:lang="jv">Bukak sesi administrator kanggo Titik Pamriksan</description>
+    <description xml:lang="kn">ಪರಿಶೀಲನಾ ಬಿಂದುಗಳು ಗಾಗಿ ನಿರ್ವಾಹಕ ಅಧಿವೇಶನವನ್ನು ತೆರೆಯಿರಿ</description>
+    <description xml:lang="ko">체크포인트의 관리자 세션 열기</description>
+    <description xml:lang="mr">तपासणी बिंदू साठी प्रशासक सत्र उघडा</description>
+    <description xml:lang="pcm">Open administrator session for Checkpoints</description>
+    <description xml:lang="pnb">چیک پوائنٹ لئی منتظم سیشن کھولو</description>
+    <description xml:lang="pt">Abrir uma sessão de administrador para Pontos de controlo</description>
+    <description xml:lang="ru">Открыть сеанс администратора для приложения «Контрольные точки»</description>
+    <description xml:lang="sw">Fungua kipindi cha msimamizi kwa Vituo vya ukaguzi</description>
+    <description xml:lang="ta">சோதனைப் புள்ளிகள் க்கான நிர்வாகி அமர்வைத் திற</description>
+    <description xml:lang="te">తనిఖీ పాయింట్లు కోసం నిర్వాహక సెషన్‌ను తెరవండి</description>
+    <description xml:lang="th">เปิดเซสชันผู้ดูแลระบบสำหรับ จุดตรวจสอบ</description>
+    <description xml:lang="tl">Magbukas ng administrator session para sa Mga Checkpoint</description>
+    <description xml:lang="tr">Denetim Noktaları için yönetici oturumu aç</description>
+    <description xml:lang="ur">چیک پوائنٹس کے لیے منتظم سیشن کھولیں</description>
+    <description xml:lang="vi">Mở phiên quản trị cho Điểm kiểm tra</description>
+    <description xml:lang="yo">Ṣí ìgbà alábòójútó fún Àwọn ibi àyẹ̀wò</description>
+    <description xml:lang="yue">為檢查點開啟管理員工作階段</description>
+    <description xml:lang="zh">为检查点打开管理员会话</description>
+    <message>Authenticate to allow Checkpoints to manage snapshots and their settings until you close the application.</message>
+    <message xml:lang="am">መተግበሪያውን እስኪዘጉ ድረስ የፍተሻ ነጥቦች ቅጽበታዊ ቅጂዎችን እና ቅንብሮቻቸውን እንዲያስተዳድር ያረጋግጡ።</message>
+    <message xml:lang="ar">استوثق للسماح لـنقاط التحقق بإدارة اللقطات وإعداداتها حتى تُغلق التطبيق.</message>
+    <message xml:lang="bho">प्रमाणीकरण करीं ताकि ऐप बंद करे तक जाँच बिंदु स्नैपशॉट आ ओकर सेटिंग सँभाल सके।</message>
+    <message xml:lang="bn">অ্যাপ বন্ধ না করা পর্যন্ত চেকপয়েন্ট যাতে স্ন্যাপশট ও সেগুলোর সেটিংস পরিচালনা করতে পারে, সেজন্য প্রমাণীকরণ করুন।</message>
+    <message xml:lang="de">Legitimieren Sie sich, damit Prüfpunkte Schnappschüsse und deren Einstellungen verwalten kann, bis Sie die Anwendung schließen.</message>
+    <message xml:lang="es">Autorízate para que Puntos de control pueda gestionar las instantáneas y sus ajustes hasta que cierres la aplicación.</message>
+    <message xml:lang="fa">احراز هویت کنید تا نقاط وارسی بتواند تا زمانی که برنامه را می‌بندید، نماگرفت‌ها و تنظیمات آن‌ها را مدیریت کند.</message>
+    <message xml:lang="fr">Authentifiez-vous pour permettre à Points de contrôle de gérer les instantanés et leurs paramètres jusqu’à la fermeture de l’application.</message>
+    <message xml:lang="gu">એપ બંધ કરો ત્યાં સુધી ચકાસણી બિંદુઓ સ્નેપશોટ અને તેમના સેટિંગ્સનું સંચાલન કરી શકે તે માટે પ્રમાણીકરણ કરો.</message>
+    <message xml:lang="ha">Tabbatar da kai don ba Wuraren dubawa damar sarrafa hotunan yanayi da saitunansu har sai ka rufe manhajar.</message>
+    <message xml:lang="hi">प्रमाणीकरण करें ताकि ऐप बंद करने तक जाँच बिंदु स्नैपशॉट और उनकी सेटिंग्स प्रबंधित कर सके।</message>
+    <message xml:lang="id">Lakukan autentikasi agar Titik Pemeriksaan dapat mengelola snapshot dan pengaturannya sampai Anda menutup aplikasi.</message>
+    <message xml:lang="it">Autenticati per consentire a Punti di controllo di gestire le istantanee e le relative impostazioni finché non chiudi l’applicazione.</message>
+    <message xml:lang="ja">アプリを閉じるまで チェックポイント がスナップショットとその設定を管理できるように認証してください。</message>
+    <message xml:lang="jv">Tindakna autentikasi supaya Titik Pamriksan bisa ngatur snapshot lan setelané nganti sampéyan nutup aplikasi.</message>
+    <message xml:lang="kn">ನೀವು ಅಪ್ಲಿಕೇಶನ್ ಮುಚ್ಚುವವರೆಗೆ ಪರಿಶೀಲನಾ ಬಿಂದುಗಳು ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಮತ್ತು ಅವುಗಳ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ನಿರ್ವಹಿಸಲು ದೃಢೀಕರಿಸಿ.</message>
+    <message xml:lang="ko">앱을 닫을 때까지 체크포인트에서 스냅샷과 설정을 관리할 수 있도록 인증하십시오.</message>
+    <message xml:lang="mr">अ‍ॅप बंद करेपर्यंत तपासणी बिंदू ला स्नॅपशॉट आणि त्यांची सेटिंग्ज व्यवस्थापित करता यावीत म्हणून प्रमाणीकरण करा.</message>
+    <message xml:lang="pcm">Confirm say na you, make Checkpoints fit manage snapshots and dia settings until you close di app.</message>
+    <message xml:lang="pnb">تصدیق کرو تاں جے ایپ بند کرن تک چیک پوائنٹ اسنیپ شاٹ تے اوہناں دیاں ترتیباں سانبھ سکے۔</message>
+    <message xml:lang="pt">Autentique-se para permitir que Pontos de controlo gira os instantâneos e as respetivas definições até fechar a aplicação.</message>
+    <message xml:lang="ru">Пройдите аутентификацию, чтобы приложение «Контрольные точки» могло управлять снимками и их настройками, пока вы его не закроете.</message>
+    <message xml:lang="sw">Thibitisha utambulisho ili Vituo vya ukaguzi iweze kudhibiti picha za hali na mipangilio yake hadi utakapofunga programu.</message>
+    <message xml:lang="ta">பயன்பாட்டை மூடும் வரை சோதனைப் புள்ளிகள் ஸ்னாப்ஷாட்களையும் அவற்றின் அமைப்புகளையும் நிர்வகிக்க அங்கீகரிக்கவும்.</message>
+    <message xml:lang="te">మీరు యాప్‌ను మూసే వరకు తనిఖీ పాయింట్లు స్నాప్‌షాట్‌లను మరియు వాటి సెట్టింగ్‌లను నిర్వహించేలా ధృవీకరించండి.</message>
+    <message xml:lang="th">ยืนยันตัวตนเพื่ออนุญาตให้ จุดตรวจสอบ จัดการสแนปช็อตและการตั้งค่าได้จนกว่าคุณจะปิดแอป</message>
+    <message xml:lang="tl">Mag-authenticate para payagan ang Mga Checkpoint na pamahalaan ang mga snapshot at ang mga setting nito hanggang isara mo ang application.</message>
+    <message xml:lang="tr">Uygulamayı kapatana kadar Denetim Noktaları uygulamasının anlık görüntüleri ve ayarlarını yönetebilmesi için kimliğinizi doğrulayın.</message>
+    <message xml:lang="ur">تصدیق کریں تاکہ ایپ بند کرنے تک چیک پوائنٹس اسنیپ شاٹس اور ان کی ترتیبات کا انتظام کر سکے۔</message>
+    <message xml:lang="vi">Hãy xác thực để cho phép Điểm kiểm tra quản lý ảnh chụp nhanh và cài đặt của chúng cho đến khi bạn đóng ứng dụng.</message>
+    <message xml:lang="yo">Ṣe ìjẹ́rìísí kí Àwọn ibi àyẹ̀wò lè ṣàkóso àwọn àwòrán ìpele àti ètò wọn títí tí o fi pa áàpù náà.</message>
+    <message xml:lang="yue">請進行身分驗證，以允許檢查點管理快照及其設定，直到你關閉此應用程式。</message>
+    <message xml:lang="zh">请进行身份验证，以允许检查点管理快照及其设置，直到你关闭该应用。</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">@LIBEXECDIR@/checkpoints-admin</annotate>
+  </action>
+</policyconfig>

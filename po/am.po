@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: am\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"ስርዓቱ እየሠራ እያለ ይህን በ“/” ላይ ማድረግ ስርዓቱን ያልተረጋጋ ሊያደርገው ይችላል።"
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"ቅጽበታዊ ቅጂ {arg0} ሊጻፍበት ይችላል፦ ንጽጽሩ ከተሰላ በኋላ ተቀይሮ ሊሆን ይችላል። ከተቀየረ፣ ከመመለስዎ በፊት ንጽጽሩን እንደገና ይክፈቱ።"
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"ቅጽበታዊ ቅጂዎች {arg0} ሊጻፍባቸው ይችላል፦ ንጽጽሩ ከተሰላ በኋላ ተቀይረው ሊሆኑ ይችላሉ። ከተቀየሩ፣ ከመመለስዎ በፊት ንጽጽሩን እንደገና ይክፈቱ።"
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} ቅጽበታዊ ቅጂ እንዲቀመጥ ምልክት ተደርጎበታል።"
+msgstr[1] ""
+"\n"
+"\n"
+"{n} ቅጽበታዊ ቅጂዎች እንዲቀመጡ ምልክት ተደርጎባቸዋል።"
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… እና ሌሎች {arg0}"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} ያልተቀየሩ፦ የpre/post ጥንዶች አይደሉም)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper “ወደዚህ ቅጽበታዊ ቅጂ ተመለስ” ከዚያም ዳግም ማስጀመርን ይመክራል።"
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " እና "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → የአሁኑ"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% ከፋይል ስርዓቱ"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "ስለ የፍተሻ ነጥቦች"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "መዳረሻ"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "ከታች ባሉት ገደቦች መሠረት"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "የተጨመሩ ንጥሎች"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "የላቀ"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "የpre/post ጥንዶችን ከፈጠረ በኋላ"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "ሁሉም ለውጦች"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "ሁሉም ቅጽበታዊ ቅጂዎቹም ይሰረዛሉ"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "አንድ ክዋኔ አልተሳካም"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "በ“{cfg}” ውስጥ አንድ ክዋኔ አስቀድሞ በሂደት ላይ ነው፤ እስኪጨርስ ይጠብቁ"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "ገጽታ"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "ማረጋገጫው ተሰርዟል"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "ራስ-ሰር ጽዳት"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "ራስ-ሰር ተግባራት"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "ወደኋላ"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "ሁለቱም ስሪቶች አንድ ናቸው"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "በቁጥር"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "ቅጽበታዊ ቅጂውን መድረስ አልተቻለም"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "የቅጽበታዊ ቅጂውን ይዘት ማንበብ አይቻልም፦ “ለ.snapshots አቃፊ መዳረሻ ስጥ” (SYNC_ACL) ያንቁ"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "ቅጽበታዊ ቅጂዎችን ማንበብ አይቻልም።"
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "ለውጥ"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "ተቀይሯል"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "የለውጦች መዝገብ"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "የለውጦች ዝርዝር ተቀምጧል"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "የፍተሻ ነጥቦች"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "በቁጥር አጽዳ"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "አሁን አጽዳ"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "አሁን ይጽዳ?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "የቆዩ ቅጽበታዊ ቅጂዎችን አጽዳ"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "“{cfg}” እየጸዳ ነው"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "ጽዳት"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "ጽዳቱ ተጠናቋል"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "በ{n} ቅጽበታዊ ቅጂ ላይ “{name}” ጽዳት"
+msgstr[1] "በ{n} ቅጽበታዊ ቅጂዎች ላይ “{name}” ጽዳት"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "ጽዳት፦ {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "ዝጋ"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "በዚህ የተጀመረውን ጥንድ ይዘጋል፦"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "ከበስተጀርባ አነጻጽር"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "ከዚህ ጋር አነጻጽር"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "ቅጽበታዊ ቅጂዎች እየተነጻጸሩ ነው…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "ንጽጽር"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "ተጠናቋል"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "በማስጠንቀቂያዎች ተጠናቋል"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "ውቅር"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "ቅንብሮች"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "ቅንብሮች…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "ውቅር “{cfg}” ተሰርዟል"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "ውቅር “{n}” ተፈጥሯል"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "ዱካውን ቅዳ"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "ማነጻጸር አልተቻለም"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "ከsnapperd ጋር መገናኘት አልተቻለም"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "ለውጦችን መጫን አልተቻለም"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "ውቅሮችን ማንበብ አልተቻለም"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "ሁኔታውን ማንበብ አልተቻለም"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "ቅጽበታዊ ቅጂዎችን ማንበብ አልተቻለም"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "ምላሹን ማንበብ አልተቻለም፦ {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "ማስቀመጥ አልተቻለም"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "ገጽታውን ማስቀመጥ አልተቻለም"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "ቋንቋውን ማስቀመጥ አልተቻለም፦ {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "ቅንብሮቹን ማስቀመጥ አልተቻለም፦ {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "የመጨረሻውን ሁኔታ ማረጋገጥ አልተቻለም"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "የመጨረሻውን ሁኔታ ማረጋገጥ አልተቻለም፦ {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "በ“ከፍተኛ አስፈላጊዎች” ውስጥ ይቆጠራል"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "ከዋናው ምናሌ → “አዲስ ውቅር…” አንዱን ይፍጠሩ"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "መደበኛ ቅጽበታዊ ቅጂዎችን ፍጠር"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "በ“መደበኛ ቅጽበታዊ ቅጂዎች” ተግባር የተፈጠሩ። ከእያንዳንዱ ዓይነት ስንት ይቀመጡ፦"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "በእያንዳንዱ ማስነሻ የ“root” ቅጽበታዊ ቅጂ ይፈጥራል"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "“መደበኛ ቅጽበታዊ ቅጂዎችን ፍጠር” በነቃባቸው ውቅሮች ውስጥ ቅጽበታዊ ቅጂዎችን ይፈጥራል"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "የአሁኑ ስርዓት"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "በየቀኑ"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "ጨለማ"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "ቀን"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "ቀን (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "ሰርዝ"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "ውቅሩን ሰርዝ"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "ቅጽበታዊ ቅጂው ይሰረዝ?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "ቅጽበታዊ ቅጂ ሰርዝ…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "ያልተቀየሩ ጥንዶችን ሰርዝ"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ ይሰረዝ?"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎች ይሰረዙ?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "“{cfg}” ይሰረዝ?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "ተሰርዟል"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "የተሰረዙ ንጥሎች"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "የተሰረዙት ብቻ"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "ከ{arg0} ውስጥ {deleted} ተሰርዘዋል፤ snapper {arg1} አልሰረዘም (በጥቅም ላይ ወይም የተጠበቁ ሊሆኑ ይችላሉ)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "በእያንዳንዱ ውቅር ገደቦች መሠረት ትርፍ ቅጽበታዊ ቅጂዎችን ይሰርዛል"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "መግለጫ"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "ምርጫ አንሳ"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "መሣሪያ"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "በኋላ ለውጦችን ለመፍቀድ ያሰናክሉ"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "በቅጽበታዊ ቅጂው ላይ ለውጦችን ለመፍቀድ ያሰናክሉ"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "ተሰናክሏል"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "አሰናብት"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "በየትኛውም ስሪት ውስጥ የለም"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "ተጠናቋል። ከቅጽበታዊ ቅጂው ለማስነሳት ዳግም ያስጀምሩ።"
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "ባዶ የpre/post ጥንዶች"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "ነቅቷል፣ ግን አሁን ቆሟል"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "ለውጦችን በማስኬድ ላይ ስህተት"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "የለውጦች ዝርዝርን በማንበብ ላይ ስህተት"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "የሚገኘው በ"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "በፋይሎች ውስጥ ያስሱ"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "ፋይል"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"በ{arg0} ውስጥ የአሁኑ ስርዓት ፋይሎች ይቀየራሉ። ንጥሎች {scope} {to}።\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "በ{arg0} ውስጥ የአሁኑ ስርዓት ፋይሎች ይቀየራሉ፦ {interval} የተደረጉ ለውጦች ይቀለበሳሉ። {arg1} አዲስ ንጥሎች ይሰረዛሉ፣ {arg2} የተቀየሩ ንጥሎች ወደ #{a} ስሪታቸው ይመለሳሉ፣ {arg3} የተሰረዙ ንጥሎችም ይመለሳሉ።"
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "የፋይል ስርዓት"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "ማጣሪያ"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "አቃፊ"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "ስርዓቱን ተከተል"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "“number” ጽዳት ላላቸው ቅጽበታዊ ቅጂዎች፣ ለምሳሌ የጥቅል ጭነቶች"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "አጠቃላይ"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "ለ.snapshots አቃፊ መዳረሻ ስጥ"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "ለSnapper ስዕላዊ በይነገጽ"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "ቡድን"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "ቡድኖች"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "በየሰዓቱ"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "ካልተቀየረ"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "አሁን ከዘጉ፣ መስኮቱ ይደበቃል እና ክዋኔዎቹ እስኪጠናቀቁ ድረስ መተግበሪያው ከበስተጀርባ መሥራቱን ይቀጥላል። ሂደቱን ወይም ማስጠንቀቂያዎችን አያዩም።"
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "አስፈላጊ"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "በውቅር “{cfg}” ውስጥ፣ በቅንብሮቹ መሠረት {what} ይሰረዛሉ። ይህ ከSnapper ራስ-ሰር ጽዳት ጋር አንድ ነው። ሊቀለበስ አይችልም።"
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "መረጃ"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "በለውጦች ዝርዝር ውስጥ ልክ ያልሆነ መስመር፦ {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "አቆይ"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "አቆይ (ራስ-ሰር ጽዳት የለም)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "የቁልፍ ሰሌዳ አቋራጮች"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "ቋንቋ"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "ቋንቋው ተቀምጧል። ተግባራዊ እንዲሆን መተግበሪያውን ዳግም ያስጀምሩ።"
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "የመጨረሻ ለውጥ"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "ብሩህ"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "ወደዚህ የሚያመላክት አገናኝ"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "አቃፊ በመጫን ላይ…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "በመጫን ላይ…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "ዋና ምናሌ"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "ከፍተኛ"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "ከፍተኛ አስፈላጊዎች"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "የቅጽበታዊ ቅጂዎች ከፍተኛ ቦታ"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "ከመሰረዝ በፊት ዝቅተኛ ዕድሜ"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "ዝቅተኛ ነጻ ቦታ"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "ደቂቃዎች"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "ተቀይሯል"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "የተቀየሩ ንጥሎች"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "የተቀየሩት ብቻ"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "በየወሩ"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "ተጨማሪ"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "ስም (ለምሳሌ home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "አዲስ"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "አዲስ ውቅር"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "አዲስ ውቅር…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "አዲሶቹ ብቻ"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "አዲስ ቅጽበታዊ ቅጂ"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "ቀጣይ፦ {next} · የመጨረሻ፦ {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "ምንም ለውጦች የሉም"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "በዚህ አቃፊ ውስጥ የዚህ ዓይነት ለውጦች የሉም"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "ይህ ንጥል ምንም ለውጦች የሉትም"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "የሚቀለበሱ ለውጦች የሉም"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "ምንም ውቅሮች የሉም"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "መግለጫ የለም"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "ፈቃድ የለም"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "ፈቃድ የለም፦ ተጠቃሚዎ በALLOW_USERS ወይም ALLOW_GROUPS ውስጥ የለም"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "ምንም ውጤቶች የሉም"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "ምንም ቅጽበታዊ ቅጂዎች የሉም"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "ምንም አልተመረጠም"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "አልተፈቀደም"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "አልተጫነም"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "አልተቀመጠም (ልክ ያልሆነ እሴት)፦ {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "ምንም ነገር አልተመረጠም"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "የሚታይ ነገር የለም"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "ቁጥር"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "በቁጥር ጽዳት"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "ክፈት"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "በፋይሎች ውስጥ ክፈት"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "ክዋኔው ተሰርዟል"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "ክዋኔ በሂደት ላይ"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "ክዋኔዎች በሂደት ላይ"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "ሌላ"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "ሌላ፦ {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "ባለቤት"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "የወላጅ አቃፊ (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "ዱካ"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "ዱካ (ለምሳሌ /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "ዱካው ተቀድቷል"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "ፈቃድ ተከልክሏል። አስተዳዳሪውን የዚህን Snapper ውቅር ALLOW_USERS እና ALLOW_GROUPS እንዲፈትሽ ይጠይቁ።"
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "ፈቃዶች"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "ቧንቧ (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "በማዘጋጀት ላይ…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "የመጀመሪያውን ለመፍጠር + ይጫኑ።"
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "ለውጦችን በማስኬድ ላይ ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "ባሕሪያት"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "የዚህ አቃፊ ባሕሪያት"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "በየሩብ ዓመቱ"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "የኮታ ቡድን"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "ለንባብ ብቻ"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "ዳግም ጫን"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "ይዘቱን ለማሰስ እና ልዩነቶችን ለማየት ያስፈልጋል"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "የBtrfs ኮታዎች (QGROUP) ያስፈልጋሉ። በጽዳት ወቅት ይተገበራል።"
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "ለማጠናቀቅ ዳግም ያስጀምሩ"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "መመለሱ ያልተሟላ ነው፦ {arg0}። አንዳንድ ፋይሎች አስቀድመው ተመልሰው ሊሆኑ ይችላሉ ({done} ንጥሎች ተሠርተዋል)፤ እንደገና ከመሞከርዎ በፊት ለውጦቹን ይገምግሙ።"
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "የ#{a} ሁሉም ነገር ይመለስ?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "በ{old_label} እንደነበረው መልስ"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "ውስጥ ያለውን ሁሉ መልስ…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "የሚታዩትን ንጥሎች መልስ…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "ሙሉውን ቅጽበታዊ ቅጂ መልስ…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n} ንጥል ይመለስ?"
+msgstr[1] "{n} ንጥሎች ይመለሱ?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "ይመለስ?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "መልስ…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "የ#{a} ሁሉም ነገር በመመለስ ላይ"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0} በመመለስ ላይ"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "{arg0} ንጥሎች ወደ #{a} በመመለስ ላይ"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "እንደገና ሞክር"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "ወደ #{n} በመመለስ ላይ"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "አሁን አሂድ"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "እየሠራ ነው፣ ግን በማስነሻ ጊዜ አይጀምርም"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "የለውጦች ዝርዝርን አስቀምጥ"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "ፈልግ (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "ለውጦችን ፈልግ"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "ምረጥ"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "ሁሉንም ምረጥ"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "የሚታዩትን ሁሉ ምረጥ"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "{arg0} ምረጥ"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "{arg0} {arg1} ምረጥ"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "የ“{cfg}” ቅንብሮች"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "ቅንብሮቹ ተቀምጠዋል"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "አሳይ"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "ያልተቀየሩ ፋይሎችን አሳይ"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "ተጨማሪ {arg0} አሳይ"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "ከ{f} ውጤቶች {n} በማሳየት ላይ፤ ፍለጋውን ያጥብቡ"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "ነጠላ"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "መጠን"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper ስረዛውን ተቀብሏል፣ ግን ውጤቱን ማረጋገጥ አልተቻለም፤ ዝርዝሩን ዳግም ይጫኑ"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper ከቅጽበታዊ ቅጂ #{n} ለማስነሳት አዘጋጅቷል። ዳግም እስኪያስጀምሩ ድረስ የአሁኑ ስርዓት አይቀየርም።"
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "ቅጽበታዊ ቅጂ #{n} ተፈጥሯል"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "በማስነሻ ጊዜ ቅጽበታዊ ቅጂ"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "ቅጽበታዊ ቅጂው ተነቅሏል"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "ቅጽበታዊ ቅጂው ተዘምኗል"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "ቅጽበታዊ ቅጂዎች"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "ቅጽበታዊ ቅጂዎች #{a} እና #{b} አይቀየሩም። በ#{a} እና #{b} መካከል የተቀየሩ ፋይሎች ከ#{b} በኋላ እንደገና ቢቀየሩም ወደ #{a} ስሪታቸው ይመለሳሉ፦ እነዚያ የኋለኛ ለውጦች ይጠፋሉ። ሌሎች ፋይሎች አይነኩም።"
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "ቦታ"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "በመጀመር ላይ…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "ሁኔታ"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "በማቆም ላይ…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "ንዑስ ክፍል"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "የንዑስ ክፍል ሥር"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "ተምሳሌታዊ አገናኝ"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "የስርዓቱ ቋንቋ"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "የአስተዳዳሪ ክፍለ ጊዜ ተዘግቷል"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "የለውጦች ዝርዝር ያልተሟላ ነበር፦ ከ{expected} ፋይሎች {arg0}"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "ንጽጽሩ ተቀይሯል፤ እንደገና ይክፈቱት"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "ውቅሩ እና ሁሉም ቅጽበታዊ ቅጂዎቹ ይሰረዛሉ። ሊቀለበስ አይችልም።"
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "በ{arg0} ውስጥ የአሁኑ ስርዓት ይቀየራል፦ {arg1} {arg2}።"
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"የሚከተሉት እስከመጨረሻው ይሰረዛሉ፦\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "ይህ ተግባር ቅጽበታዊ ቅጂዎችን የሚፈጥረው እዚህ ለነቁ ውቅሮች ብቻ ነው።"
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "ምርጫው የሌላ ውቅር ነበር እና ተትቷል"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "የ“default” አብነት ጥቅም ላይ ይውላል። ዱካው የBtrfs ንዑስ ክፍል ወይም ቀጭን-የተመደበ የLVM ክፍል የተሰካበት ቦታ መሆን አለበት።"
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "እዚህ የሚመለሱ ለውጦች የሉም"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "የሚሰረዝ ነገር አልነበረም"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "ይህ የsnapper ስሪት ሊጻፍባቸው የሚችሉ ቅጽበታዊ ቅጂዎችን መፍጠር አይደግፍም"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "መደበኛ"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "መደበኛ (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "መደበኛ ቅጽበታዊ ቅጂዎች"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "መደበኛ ቅጽበታዊ ቅጂዎች ነቅተዋል"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "በየውቅሩ መደበኛ ቅጽበታዊ ቅጂዎች"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "ሰዓት ቆጣሪዎች"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "ሌላ ስም ይሞክሩ ወይም ማጣሪያውን ያስወግዱ"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "ዓይነት"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "ያልተቀየረ የpre/post ጥንድ"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "ያልተቀየሩ የpre/post ጥንዶች"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "ንቀል"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "ተጠቃሚ"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "የተጠቃሚ ውሂብ (ቁልፍ=እሴት፣ …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "የተጠቃሚ ውሂቡ ኮማዎች አሉት፤ በsnapper ያርትዑት"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "ተጠቃሚዎች"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "root ሳይሆኑ ይህን ውቅር መጠቀም የሚችሉ ተጠቃሚዎች እና ቡድኖች"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "ባሕሪያትን ተመልከት"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "ንጽጽሩ እስኪጫን ይጠብቁ"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "ዝርዝሩ እስኪዘምን ይጠብቁ"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "ፈቃድ በመጠበቅ ላይ…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "ማስጠንቀቂያዎች"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "ማስጠንቀቂያዎች ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "በየሳምንቱ"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "በየዓመቱ"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_ተወው"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_አጽዳ"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_ሲጠናቀቅ ዝጋ"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_ፍጠር"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_ሰርዝ"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_እሺ"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_መልስ"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_ወደዚህ ቅጽበታዊ ቅጂ ተመለስ"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_አስቀምጥ"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_እዚህ ቆይ"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_ሁሉንም ለውጦች ቀልብስ"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "አሁን ገና"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "በ#{a} እና #{b} መካከል"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "ውቅር “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "ውቅር “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "ይዘት"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "ከ#{a} እስከ አሁን"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "የ{arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "ቡድን"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "በ{arg0} ውስጥ ያሉ"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "በ{s} ውስጥ"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "ከ“{arg0}” ጋር የሚዛመዱ"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "በጭራሽ"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "የስህተት ውጽዓት የለም"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "ውጽዓት የለም"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "አሁን"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "ባለቤት"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "ፈቃዶች"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "የ“ካልተቀየረ” ጽዳት ያላቸው እና ምንም ለውጥ የሌላቸው የpre/post ጥንዶች"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "የተመረጡ"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd አይገኝም። snapper ተጭኗል?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "የ“በቁጥር” ጽዳት ያላቸው እና የቁጥር ገደቦችን የሚያልፉ ቅጽበታዊ ቅጂዎች"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd ገና አልጨረሰም (የተግባሩ ሁኔታ “{s}” ነው)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd አይገኝም"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd ስህተት አላሳወቀም፣ ግን ተግባሩ የተጫነ አይመስልም"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd ስህተት አላሳወቀም፣ ግን ተግባሩ አልተሰናከለም አልቆመምም"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd ስህተት አላሳወቀም፣ ግን ተግባሩ አልነቃም አይሠራምም"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "የsystemd ተግባራት። በሁሉም ውቅሮች ላይ ይተገበራሉ።"
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "የሰዓት፣ የቀን፣ የወር እና የዓመት ገደቦችን የሚያልፉ መደበኛ ቅጽበታዊ ቅጂዎች"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "ዓይነት"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "በ#{a} ወደነበረው ሁኔታ ይመለሳል"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "በ#{a} ወደነበረው ሁኔታ ይመለሳል (በ#{a} እና #{b} መካከል ያሉ ለውጦቹ ይቀለበሳሉ)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "በ#{a} ወደነበሩበት ሁኔታ ይመለሳሉ"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "በ#{a} ወደነበሩበት ሁኔታ ይመለሳሉ (በ#{a} እና #{b} መካከል የተደረጉ ለውጦች ይቀለበሳሉ)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (ክፍልፋይ ወይም መጠን)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (ልክ ያልሆነ ኢንኮዲንግ)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (ቁጥር ወይም “min-max” ክልል)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} ቀናት"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} በኮድ {c} ተጠናቋል"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} ተቋርጧል"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}፦ ጽዳት “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} ንጥሎች ተመልሰዋል"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} ንጥሎች በማስጠንቀቂያዎች ተመልሰዋል"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "ከ{total} {done}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (ጥንዶች ብቻ)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} እስከመጨረሻው ይሰረዛል።"
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "ከ{arg0} {left} ቀርተዋል"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} የተሰረዘ ንጥል"
+msgstr[1] "{n} የተሰረዙ ንጥሎች"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} ንጥል ተመርጧል"
+msgstr[1] "{n} ንጥሎች ተመርጠዋል"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} የተቀየረ ንጥል"
+msgstr[1] "{n} የተቀየሩ ንጥሎች"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} አዲስ ንጥል"
+msgstr[1] "{n} አዲስ ንጥሎች"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} ክዋኔዎች በሂደት ላይ"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} ውጤት"
+msgstr[1] "{n} ውጤቶች"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎች"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ ተሰርዟል"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎች ተሰርዘዋል"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ ተመርጧል"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎች ተመርጠዋል"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}፣ በማስጠንቀቂያዎች"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "ከ{s} በፊት"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” እየሠራ ነው"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” ቁልፍ የለውም"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” በቁልፍ=እሴት ቅርጽ አይደለም"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… እና ሌሎች {arg0}"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "አማርኛ"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "የBtrfs ኮታዎች"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "አልተዋቀረም፦ የቦታ ገደቦቹ አይተገበሩም፣ እያንዳንዱ ቅጽበታዊ ምስል የሚጠቀመው ቦታም አይታወቅም"
+
+msgid "Set up"
+msgstr "አዋቅር"
+
+msgid "Btrfs quotas set up"
+msgstr "የBtrfs ኮታዎች ተዋቅረዋል"
+
+msgid "{size} used"
+msgstr "{size} ጥቅም ላይ ውሏል"

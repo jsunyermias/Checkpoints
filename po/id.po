@@ -1,0 +1,1539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"Melakukan ini pada “/” saat sistem berjalan dapat membuatnya tidak stabil."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Rekam jepret {arg0} dapat ditulisi: isinya mungkin berubah sejak perbandingan dihitung. Jika berubah, buka ulang perbandingan sebelum memulihkan."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Rekam jepret {arg0} dapat ditulisi: isinya mungkin berubah sejak perbandingan dihitung. Jika berubah, buka ulang perbandingan sebelum memulihkan."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} rekam jepret ditandai untuk disimpan."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… dan {arg0} lainnya"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} tidak berubah: bukan pasangan pre/post)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper menyarankan “Kembali ke rekam jepret ini” lalu memulai ulang."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " dan "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → saat ini"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% dari sistem berkas"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "Tentang Titik Pemeriksaan"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Akses"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Menurut batas di bawah"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Item yang ditambahkan"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Lanjutan"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "Setelah membuat pasangan pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Semua perubahan"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Semua rekam jepretnya juga akan dihapus"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Sebuah operasi gagal"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "Operasi sedang berlangsung di “{cfg}”; tunggu hingga selesai"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Tampilan"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Autentikasi dibatalkan"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Pembersihan otomatis"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Rutinitas otomatis"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Kembali"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Kedua versi identik"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "Berdasarkan jumlah"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "Tidak dapat mengakses rekam jepret"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "Tidak dapat membaca isi rekam jepret: aktifkan “Beri akses ke folder .snapshots” (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "Tidak dapat membaca rekam jepret."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Perubahan"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Berubah"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Log perubahan"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "Log perubahan disimpan"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Titik Pemeriksaan"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Bersihkan berdasarkan jumlah"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Bersihkan sekarang"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "Bersihkan sekarang?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Bersihkan rekam jepret lama"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Membersihkan “{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Pembersihan"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Pembersihan selesai"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Pembersihan “{name}” pada {n} rekam jepret"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Pembersihan: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Tutup"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Menutup pasangan yang dimulai oleh"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Bandingkan di latar belakang"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Bandingkan dengan"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Membandingkan rekam jepret…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Perbandingan"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Selesai"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Selesai dengan peringatan"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Konfigurasi"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Pengaturan"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Pengaturan…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "Konfigurasi “{cfg}” dihapus"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "Konfigurasi “{n}” dibuat"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Salin jalur"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "Tidak dapat membandingkan"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "Tidak dapat terhubung ke snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "Tidak dapat memuat perubahan"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "Tidak dapat membaca konfigurasi"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "Tidak dapat membaca statusnya"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "Tidak dapat membaca rekam jepret"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "Tidak dapat membaca respons: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "Tidak dapat menyimpan"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "Tidak dapat menyimpan tampilan"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "Tidak dapat menyimpan bahasa: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "Tidak dapat menyimpan pengaturan: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "Tidak dapat memverifikasi status akhir"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "Tidak dapat memverifikasi status akhir: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "Dihitung dalam “Maksimum penting”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Buat dari menu utama → “Konfigurasi baru…”"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Buat rekam jepret berkala"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Dibuat oleh rutinitas “Rekam jepret berkala”. Jumlah yang disimpan untuk tiap jenis:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Membuat rekam jepret “root” setiap kali boot"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Membuat rekam jepret pada konfigurasi yang mengaktifkan “Buat rekam jepret berkala”"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Sistem saat ini"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Harian"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Gelap"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Tanggal"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Tanggal (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Hapus"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Hapus konfigurasi"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "Hapus rekam jepret?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Hapus rekam jepret…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Hapus pasangan yang tidak berubah"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "Hapus {n} rekam jepret?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "Hapus “{cfg}”?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Dihapus"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Item yang dihapus"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Hanya yang dihapus"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{deleted} dari {arg0} dihapus; snapper tidak menghapus {arg1} (mungkin sedang digunakan atau dilindungi)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Menghapus kelebihan rekam jepret menurut batas tiap konfigurasi"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Deskripsi"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Batalkan pilihan"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Perangkat"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Nonaktifkan agar dapat diubah nanti"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Nonaktifkan agar rekam jepret dapat diubah"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Nonaktif"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Abaikan"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "Tidak ada di kedua versi"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Selesai. Mulai ulang untuk boot dari rekam jepret."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Pasangan pre/post kosong"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "Aktif, tetapi saat ini berhenti"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Galat saat memproses perubahan"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Galat saat membaca daftar perubahan"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Ada di"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Jelajahi di Berkas"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Berkas"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Berkas pada sistem saat ini ({arg0}) akan diubah. Item {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Berkas pada sistem saat ini ({arg0}) akan diubah: perubahan yang dibuat {interval} akan diurungkan. {arg1} item baru akan dihapus, {arg2} item yang diubah akan kembali ke versinya di #{a}, dan {arg3} item yang dihapus akan dipulihkan."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Sistem berkas"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Filter"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Folder"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Ikuti sistem"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Untuk rekam jepret dengan pembersihan “number”, misalnya dari pemasangan paket"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "Umum"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Beri akses ke folder .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Antarmuka grafis untuk Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Grup"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Grup"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Per jam"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Jika tidak berubah"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Jika Anda menutup sekarang, jendela akan disembunyikan dan aplikasi tetap berjalan di latar belakang hingga operasi selesai. Anda tidak akan melihat kemajuan atau peringatan."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Penting"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "Pada konfigurasi “{cfg}”, {what} akan dihapus menurut pengaturannya. Ini sama dengan pembersihan otomatis Snapper. Tindakan ini tidak dapat diurungkan."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Informasi"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Baris tidak valid dalam daftar perubahan: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Simpan"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Simpan (tanpa pembersihan otomatis)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Pintasan papan ketik"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Bahasa"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Bahasa disimpan. Mulai ulang aplikasi untuk menerapkannya."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Terakhir diubah"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Terang"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Tautan ke"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Memuat folder…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Memuat…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Menu utama"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Maksimum"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Maksimum penting"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Pemakaian maksimum rekam jepret"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Usia minimum untuk dihapus"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Ruang kosong minimum"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Menit"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Diubah"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Item yang diubah"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Hanya yang diubah"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Bulanan"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Lainnya"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Nama (mis. home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Baru"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Konfigurasi baru"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Konfigurasi baru…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Hanya yang baru"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Rekam jepret baru"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Berikutnya: {next} · Terakhir: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Tidak ada perubahan"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "Tidak ada perubahan jenis ini di folder ini"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Tidak ada perubahan pada item ini"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "Tidak ada perubahan untuk diurungkan"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "Tidak ada konfigurasi"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Tidak ada deskripsi"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "Tidak ada izin"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Tidak ada izin: pengguna Anda tidak tercantum di ALLOW_USERS atau ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Tidak ada hasil"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Tidak ada rekam jepret"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Tidak ada yang dipilih"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "Tidak diizinkan"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "Tidak terpasang"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "Tidak disimpan (nilai tidak valid): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Tidak ada yang dipilih"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Tidak ada yang ditampilkan"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Nomor"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Pembersihan berdasarkan jumlah"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Buka"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Buka di Berkas"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "Operasi dibatalkan"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Operasi sedang berlangsung"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Ada operasi yang sedang berlangsung"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Lainnya"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Lainnya: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Pemilik"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Folder induk (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Jalur"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Jalur (mis. /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Jalur disalin"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Izin ditolak. Minta administrator memeriksa ALLOW_USERS dan ALLOW_GROUPS untuk konfigurasi Snapper ini."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Hak akses"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Pipa (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Menyiapkan…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Tekan + untuk membuat yang pertama."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Memproses perubahan ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Properti"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Properti folder ini"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Triwulanan"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Grup kuota"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Hanya baca"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Muat ulang"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "Diperlukan untuk menjelajah dan melihat perbedaan"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Memerlukan kuota Btrfs (QGROUP). Berlaku saat pembersihan."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Mulai ulang untuk menyelesaikan"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Pemulihan tidak tuntas: {arg0}. Beberapa berkas mungkin sudah dipulihkan ({done} item diproses); tinjau perubahan sebelum mencoba lagi."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "Pulihkan seluruh #{a}?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Pulihkan seperti di {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Pulihkan semua isinya…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Pulihkan item yang ditampilkan…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Pulihkan seluruh rekam jepret…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "Pulihkan {n} item?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "Pulihkan?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Pulihkan…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Memulihkan seluruh #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Memulihkan {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Memulihkan {arg0} item ke #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Coba lagi"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Kembali ke #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Jalankan sekarang"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "Berjalan, tetapi tidak akan dimulai saat boot"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Simpan log perubahan"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Cari (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Cari perubahan"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Pilih"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Pilih semua"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Pilih semua yang ditampilkan"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Pilih {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Pilih {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Pengaturan untuk “{cfg}”"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Pengaturan disimpan"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Tampilkan"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Tampilkan berkas yang tidak berubah"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Tampilkan {arg0} lagi"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Menampilkan {n} dari {f} hasil; persempit pencarian"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Tunggal"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Ukuran"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper menerima penghapusan, tetapi hasilnya tidak dapat diverifikasi; muat ulang daftar"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper telah menyiapkan boot dari rekam jepret #{n}. Sistem saat ini tidak akan berubah sampai Anda memulai ulang."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "Rekam jepret #{n} dibuat"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Rekam jepret saat boot"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Kaitan rekam jepret dilepas"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Rekam jepret diperbarui"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Rekam jepret"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Rekam jepret #{a} dan #{b} tidak berubah. Berkas yang berubah antara #{a} dan #{b} kembali ke versinya di #{a}, meskipun berubah lagi setelah #{b}: perubahan setelahnya akan hilang. Berkas lain tidak disentuh."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Ruang"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Memulai…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Status"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Menghentikan…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Subvolume"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Akar subvolume"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Tautan simbolis"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Bahasa sistem"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Sesi administrator telah ditutup"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Daftar perubahan tidak lengkap: {arg0} dari {expected} berkas"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Perbandingan telah berubah; buka lagi"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Konfigurasi dan semua rekam jepretnya akan dihapus. Tindakan ini tidak dapat diurungkan."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Sistem saat ini ({arg0}) akan diubah: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Berikut ini akan dihapus secara permanen:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Rutinitas hanya membuat rekam jepret untuk konfigurasi yang diaktifkan di sini."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Pilihan berasal dari konfigurasi lain dan telah dibuang"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Templat “default” akan digunakan. Jalur harus berupa subvolume Btrfs atau titik kait volume LVM thin-provisioned."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "Tidak ada perubahan untuk dipulihkan di sini"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Tidak ada yang perlu dihapus"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Versi snapper ini tidak mendukung pembuatan rekam jepret yang dapat ditulisi"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Berkala"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Berkala (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Rekam jepret berkala"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Rekam jepret berkala aktif"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Rekam jepret berkala per konfigurasi"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Pewaktu"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Coba nama lain atau hapus filter"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Jenis"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Pasangan pre/post yang tidak berubah"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Pasangan pre/post yang tidak berubah"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Lepas kaitan"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Pengguna"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Data pengguna (kunci=nilai, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Data pengguna berisi koma; sunting dengan snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Pengguna"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Pengguna dan grup yang dapat menggunakan konfigurasi ini tanpa menjadi root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Lihat properti"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Tunggu hingga perbandingan dimuat"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Tunggu hingga daftar diperbarui"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Menunggu otorisasi…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Peringatan"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Peringatan ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Mingguan"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Tahunan"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Batal"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Bersihkan"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Tutup setelah selesai"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Buat"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Hapus"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_OK"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Pulihkan"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Kembali ke rekam jepret ini"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Simpan"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Tetap di sini"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Urungkan semua perubahan"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "baru saja"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "antara #{a} dan #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "konfigurasi “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "konfigurasi “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "isi"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "dari #{a} hingga sekarang"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "dari {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "grup"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "di {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "dalam {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "yang cocok dengan “{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "tidak pernah"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "tidak ada keluaran galat"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "tidak ada keluaran"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "sekarang"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "pemilik"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "hak akses"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "pasangan pre/post dengan pembersihan “Jika tidak berubah” yang tidak memiliki perubahan"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "yang dipilih"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd tidak tersedia. Apakah snapper terpasang?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "rekam jepret dengan pembersihan “Berdasarkan jumlah” yang melebihi batas jumlah"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd belum selesai (status rutinitas “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd tidak tersedia"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd tidak melaporkan galat, tetapi rutinitas tampaknya tidak terpasang"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd tidak melaporkan galat, tetapi rutinitas tidak dalam keadaan nonaktif dan berhenti"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd tidak melaporkan galat, tetapi rutinitas tidak dalam keadaan aktif dan berjalan"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "Rutinitas systemd. Berlaku untuk semua konfigurasi."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "rekam jepret berkala yang melebihi batas per jam, harian, bulanan, dan tahunan"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "jenis"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "akan kembali ke keadaannya di #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "akan kembali ke keadaannya di #{a} (perubahannya antara #{a} dan #{b} akan diurungkan)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "akan kembali ke keadaannya di #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "akan kembali ke keadaannya di #{a} (perubahan antara #{a} dan #{b} akan diurungkan)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (pecahan atau ukuran)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (pengodean tidak valid)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (angka atau rentang “min-max”)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} hari"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} keluar dengan kode {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} terputus"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: pembersihan “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} item dipulihkan"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} item dipulihkan, dengan peringatan"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} dari {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (hanya pasangan)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} akan dihapus secara permanen."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "Tersisa {left} dari {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} item dihapus"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} item dipilih"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} item diubah"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} item baru"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} operasi sedang berlangsung"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} hasil"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} rekam jepret"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} rekam jepret dihapus"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} rekam jepret dipilih"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, dengan peringatan"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} yang lalu"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” berjalan"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” tidak memiliki kunci"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” tidak berbentuk kunci=nilai"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… dan {arg0} lainnya"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Bahasa Indonesia"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Kuota Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Belum disiapkan: batas ruang tidak diterapkan dan ruang yang dipakai tiap snapshot tidak diketahui"
+
+msgid "Set up"
+msgstr "Siapkan"
+
+msgid "Btrfs quotas set up"
+msgstr "Kuota Btrfs sudah disiapkan"
+
+msgid "{size} used"
+msgstr "{size} terpakai"

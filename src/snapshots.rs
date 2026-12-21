@@ -1,0 +1,542 @@
+//! The snapshot list: grouping, mounted snapshots, used space, selection and menus.
+use super::*;
+
+/// Groups pre/post into a single entry, as `snapper list` does.
+pub(super) fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
+    let numbers: std::collections::HashSet<u32> = snaps.iter().map(|s| s.number).collect();
+    let mut posts: HashMap<u32, Snapshot> = snaps
+        .iter()
+        .filter(|s| s.kind == 2 && numbers.contains(&s.pre_number))
+        .map(|s| (s.pre_number, s.clone()))
+        .collect();
+
+    let mut out: Vec<_> = snaps
+        .into_iter()
+        .filter(|s| s.number != 0) // 0 = current system
+        .filter(|s| !(s.kind == 2 && numbers.contains(&s.pre_number)))
+        .map(|s| {
+            let post = if s.kind == 1 { posts.remove(&s.number) } else { None };
+            (s, post)
+        })
+        .collect();
+    out.sort_by(|a, b| b.0.number.cmp(&a.0.number));
+    out
+}
+
+pub(crate) fn fmt_date(ts: i64) -> String {
+    glib::DateTime::from_unix_local(ts)
+        .ok()
+        .and_then(|d| d.format("%e %b %Y, %H:%M").ok())
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default()
+}
+
+pub(crate) fn fmt_user(uid: u32) -> String {
+    if uid == 0 { "root".into() } else { format!("uid {uid}") }
+}
+
+pub(crate) fn numbers_label(pre: &Snapshot, post: &Option<Snapshot>) -> String {
+    match post {
+        Some(p) => format!("#{} → #{}", pre.number, p.number),
+        None => format!("#{}", pre.number),
+    }
+}
+
+pub(crate) fn title_of(pre: &Snapshot, post: &Option<Snapshot>) -> String {
+    let d = if pre.description.is_empty() {
+        post.as_ref().map(|p| p.description.as_str()).unwrap_or("")
+    } else {
+        pre.description.as_str()
+    };
+    if d.is_empty() { crate::i18n::tr("No description").into() } else { crate::changes::display(d) }
+}
+
+/// System mount points (from /proc/self/mountinfo, with the kernel's
+/// octal escapes undone).
+pub(super) fn system_mount_points() -> std::collections::HashSet<std::path::PathBuf> {
+    std::fs::read("/proc/self/mountinfo").map(|t| parse_mount_points(&t)).unwrap_or_default()
+}
+
+pub(super) fn parse_mount_points(text: &[u8]) -> std::collections::HashSet<std::path::PathBuf> {
+    text.split(|b| *b == b'\n')
+        .filter_map(|line| line.split(|b| *b == b' ').nth(4))
+        .map(snapper::mount_field)
+        .collect()
+}
+
+/// Snapshots mounted as a separate filesystem (LVM, for example).
+/// On Btrfs they do not need to be mounted, so they never show up here.
+pub(super) fn mounted_snapshots(subvolume: &str) -> std::collections::HashSet<u32> {
+    snapshots_in(subvolume, &system_mount_points())
+}
+
+pub(super) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<std::path::PathBuf>) -> std::collections::HashSet<u32> {
+    let base = std::path::Path::new(subvolume).join(".snapshots");
+    mounts
+        .iter()
+        .filter_map(|m| {
+            let rest = m.strip_prefix(&base).ok()?;
+            let mut parts = rest.iter();
+            let n = parts.next()?.to_str()?.parse().ok()?;
+            (parts.next()? == "snapshot" && parts.next().is_none()).then_some(n)
+        })
+        .collect()
+}
+
+pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>, generation: u64) {
+    ui.snap_list.remove_all();
+    ui.checks.borrow_mut().clear();
+    let started = std::time::Instant::now();
+    let entries = group(snaps);
+    // Selected items that no longer exist leave the selection
+    // and the rest are updated with the new data (it may have changed elsewhere)
+    {
+        let fresh: HashMap<u32, (Snapshot, Option<Snapshot>)> =
+            entries.iter().map(|(p, q)| (p.number, (p.clone(), q.clone()))).collect();
+        let mut sel = ui.selected.borrow_mut();
+        sel.retain(|n, _| fresh.contains_key(n));
+        for (n, v) in sel.iter_mut() {
+            *v = fresh[n].clone();
+        }
+    }
+    update_selection_bar(ui);
+
+    if entries.is_empty() {
+        ui.show_status(
+            "document-open-recent-symbolic",
+            crate::i18n::tr("No snapshots"),
+            crate::i18n::tr("Press + to create the first one."),
+        );
+        return;
+    }
+
+    let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
+    let mounted = subvolume.map(|s| mounted_snapshots(&s)).unwrap_or_default();
+    let context_menu = snapshot_context_menu();
+    // Rows to add the used space to, as `snapper list` does with quotas
+    let mut used_rows = Vec::new();
+
+    ui.sel_all.set_sensitive(false);
+    let mut batch = std::time::Instant::now();
+    for (index, (pre, post)) in entries.into_iter().enumerate() {
+        if index > 0 && (index == 12 || batch.elapsed().as_millis() >= 8) {
+            glib::timeout_future(std::time::Duration::from_millis(1)).await;
+            if ui.generation.get() != generation {
+                return;
+            }
+            batch = std::time::Instant::now();
+        }
+        let kind = if post.is_some() { snapper::pair_label() } else { pre.kind_label() };
+        let subtitle = format!(
+            "{} · {} · {}",
+            numbers_label(&pre, &post),
+            fmt_date(pre.date),
+            kind
+        );
+        let row = adw::ActionRow::builder()
+            .title(title_of(&pre, &post))
+            .subtitle(&subtitle)
+            .use_markup(false)
+            .activatable(true)
+            .build();
+        used_rows.push((std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).collect::<Vec<_>>(), row.clone(), subtitle));
+
+        // No delete button on the row (too easy to click by mistake):
+        // delete stays in the context menu and in the ⋮ menu of the details.
+        let mounted_here: Vec<u32> =
+            std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).filter(|n| mounted.contains(n)).collect();
+        row.insert_action_group("snap", Some(&snapshot_actions(ui, cfg, &pre, &post, &mounted_here)));
+        // Cleanup selector, then unmount (if mounted), then the arrow
+        row.add_suffix(&cleanup_button(&pre, &post, &ui.split));
+        if !mounted_here.is_empty() {
+            row.add_suffix(&gtk::Button::builder()
+                .icon_name("media-eject-symbolic")
+                .tooltip_text(crate::i18n::tr("Unmount"))
+                .action_name("snap.umount")
+                .valign(gtk::Align::Center)
+                .css_classes(["flat"])
+                .build());
+        }
+        row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        attach_context_menu(&row, &context_menu);
+
+        // Selection circle, always on the left of the row
+        let check = gtk::CheckButton::builder()
+            .valign(gtk::Align::Center)
+            .tooltip_text(crate::i18n::tr("Select"))
+            .css_classes(["selection-mode"])
+            .active(ui.selected.borrow().contains_key(&pre.number))
+            .build();
+        check.update_property(&[gtk::accessible::Property::Label(&crate::trf!("Select {arg0} {arg1}", arg0 = numbers_label(&pre, &post), arg1 = title_of(&pre, &post)))]);
+        row.add_prefix(&check);
+        {
+            let (ui, pre, post) = (ui.clone(), pre.clone(), post.clone());
+            let cfg = cfg.to_string();
+            check.connect_toggled(move |c| {
+                if c.is_active() {
+                    ui.selected_cfg.replace(Some(cfg.clone()));
+                    ui.selected.borrow_mut().insert(pre.number, (pre.clone(), post.clone()));
+                } else {
+                    ui.selected.borrow_mut().remove(&pre.number);
+                }
+                update_selection_bar(&ui);
+            });
+        }
+        ui.checks.borrow_mut().push((pre.number, check.clone()));
+
+        {
+            let (ui, cfg) = (ui.clone(), cfg.to_string());
+            row.connect_activated(move |_| push_detail(&ui, &cfg, &pre, &post));
+        }
+
+        ui.snap_list.append(&row);
+        if index == 0 {
+            ui.stack.set_visible_child_name("list");
+            glib::g_debug!("snapper-gtk", "First row: {:?}", started.elapsed());
+        }
+    }
+    glib::g_debug!("snapper-gtk", "Full list: {:?}", started.elapsed());
+    ui.sel_all.set_sensitive(true);
+    ui.stack.set_visible_child_name("list");
+    show_used_space(ui, cfg, used_rows, generation).await;
+}
+
+/// Only with Btrfs quotas set up (QGROUP), the only case where snapper can tell it.
+pub(super) fn has_quota(config: &snapper::Config) -> bool {
+    config.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs")
+        && config.attrs.get("QGROUP").is_some_and(|q| !q.trim().is_empty())
+}
+
+/// Adds to each row the space only its snapshots take (both for a pre/post pair).
+pub(super) async fn show_used_space(ui: &Rc<Ui>, cfg: &str, rows: Vec<(Vec<u32>, adw::ActionRow, String)>, generation: u64) {
+    let quota = ui.configs.borrow().iter().find(|c| c.name == cfg).is_some_and(has_quota);
+    let Some(proxy) = ui.proxy().filter(|_| quota) else { return };
+    if let Err(e) = proxy.calculate_used_space(cfg).await {
+        return glib::g_debug!("snapper-gtk", "CalculateUsedSpace: {e}");
+    }
+    for (numbers, row, subtitle) in rows {
+        let mut used = 0u64;
+        for n in numbers {
+            match proxy.get_used_space(cfg, n).await {
+                Ok(bytes) => used += bytes,
+                Err(e) => return glib::g_debug!("snapper-gtk", "GetUsedSpace {n}: {e}"),
+            }
+        }
+        if ui.generation.get() != generation {
+            return;
+        }
+        row.set_subtitle(&format!("{subtitle} · {}", crate::trf!("{size} used", size = glib::format_size(used))));
+    }
+}
+
+pub(super) fn update_selection_bar(ui: &Rc<Ui>) {
+    let n = ui.selected.borrow().len();
+    ui.sel_label.set_text(&match n {
+        0 => crate::i18n::tr("None selected").to_string(),
+        n => crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n),
+    });
+    ui.sel_delete.set_sensitive(n > 0);
+    ui.sel_cleanup.set_sensitive(n > 0);
+    // The action bar appears as soon as something is selected
+    ui.snap_view.set_reveal_bottom_bars(n > 0);
+}
+
+/// With the sidebar and the content side by side, clicking the open
+/// configuration does nothing, so it does not react to the pointer. When collapsed
+/// it opens the content again, so it keeps its feedback.
+pub(super) fn mark_current(ui: &Rc<Ui>) {
+    let selected = ui.config_list.selected_row();
+    let mut row = ui.config_list.first_child();
+    while let Some(r) = row {
+        let current = !ui.split.is_collapsed() && selected.as_ref().is_some_and(|s| s.upcast_ref::<gtk::Widget>() == &r);
+        if current { r.add_css_class("current") } else { r.remove_css_class("current") }
+        row = r.next_sibling();
+    }
+}
+
+pub(super) fn place_ops_indicator(ui: &Rc<Ui>) {
+    let w = ui.ops.widget();
+    let (from, to) = if ui.split.is_collapsed() {
+        (&ui.sidebar_overlay, &ui.window_overlay)
+    } else {
+        (&ui.window_overlay, &ui.sidebar_overlay)
+    };
+    if w.parent().as_ref() == Some(from.upcast_ref()) {
+        from.remove_overlay(w);
+        to.add_overlay(w);
+    }
+}
+
+pub(super) fn clear_selection(ui: &Rc<Ui>) {
+    ui.selected.borrow_mut().clear();
+    ui.selected_cfg.replace(None);
+    for (_, c) in ui.checks.borrow().iter() {
+        c.set_active(false);
+    }
+    update_selection_bar(ui);
+}
+
+/// Changes the cleanup algorithm of the selected snapshots.
+pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
+    let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
+    if ui.current_config().as_deref() != Some(cfg.as_str()) {
+        clear_selection(ui);
+        return ui.toast(crate::i18n::tr("The selection was from another configuration and has been discarded"));
+    }
+    let chosen: Vec<(Snapshot, Option<Snapshot>)> = ui.selected.borrow().values().cloned().collect();
+    let ui = ui.clone();
+    glib::spawn_future_local(async move {
+        // One modification at a time per configuration: two that read the same data
+        // at the same time would overwrite each other when saving
+        let Some(_lock) = lock_config(&ui, &cfg) else { return };
+        let (mut changed, mut skipped) = (0, 0);
+        for (pre, post) in &chosen {
+            // “Unchanged pre/post pair” does not apply to single snapshots
+            if value == "empty-pre-post" && post.is_none() {
+                skipped += 1;
+                continue;
+            }
+            // Only the cleanup: the rest is read again (it may have changed elsewhere)
+            let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
+            let snaps: Vec<(u32, bool)> =
+                std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
+                ui.toast(&snapper::describe_error(&e));
+                reload(&ui);
+                return;
+            }
+            changed += 1;
+        }
+        let name = snapper::cleanup_info(&value).1;
+        let mut msg = crate::trnf!("Cleanup “{name}” on {n} snapshot", "Cleanup “{name}” on {n} snapshots", changed, name = name, n = changed);
+        if skipped > 0 {
+            msg.push_str(&crate::trf!(" ({skipped} unchanged: not pre/post pairs)", skipped = skipped));
+        }
+        ui.toast(&msg);
+        clear_selection(&ui);
+        reload(&ui);
+    });
+}
+
+/// Deletes the selected snapshots with a single snapper call.
+pub(super) fn delete_selected(ui: &Rc<Ui>) {
+    let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
+    // The numbers are only valid in the configuration where they were selected
+    if ui.current_config().as_deref() != Some(cfg.as_str()) {
+        clear_selection(ui);
+        return ui.toast(crate::i18n::tr("The selection was from another configuration and has been discarded"));
+    }
+    let chosen: Vec<(Snapshot, Option<Snapshot>)> = ui.selected.borrow().values().cloned().collect();
+    if chosen.is_empty() {
+        return;
+    }
+    let numbers: Vec<u32> = chosen
+        .iter()
+        .flat_map(|(pre, post)| std::iter::once(pre.number).chain(post.iter().map(|p| p.number)))
+        .collect();
+    let mut lines: Vec<String> = chosen
+        .iter()
+        .take(8)
+        .map(|(pre, post)| format!("{} {}", numbers_label(pre, post), title_of(pre, post)))
+        .collect();
+    if chosen.len() > 8 {
+        lines.push(crate::trf!("… and {arg0} more", arg0 = chosen.len() - 8));
+    }
+    let kept = chosen.iter().filter(|(pre, _)| pre.cleanup.is_empty()).count();
+    let mut body = crate::trf!("The following will be permanently deleted:\n\n{arg0}", arg0 = lines.join("\n"));
+    if kept > 0 {
+        body.push_str(&crate::trnf!("\n\n{n} snapshot is marked to be kept.", "\n\n{n} snapshots are marked to be kept.", kept, n = kept));
+    }
+    let heading = crate::trnf!("Delete {n} snapshot?", "Delete {n} snapshots?", chosen.len(), n = chosen.len());
+    let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
+    dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
+    dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+    dialog.set_default_response(Some("cancel"));
+    dialog.set_close_response("cancel");
+
+    let ui = ui.clone();
+    glib::spawn_future_local(async move {
+        if dialog.choose_future(Some(&ui.window)).await != "delete" {
+            return;
+        }
+        match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
+            Ok(msg) => {
+                ui.toast(&msg);
+                clear_selection(&ui);
+                reload(&ui);
+            }
+            Err(e) => ui.toast(&e),
+        }
+    });
+}
+
+pub(super) fn snapshot_context_menu() -> gio::Menu {
+    use crate::i18n::tr;
+    let menu = gio::Menu::new();
+    let actions = gio::Menu::new();
+    crate::menu::append(&actions, tr("Open"), "snap.open", "document-open-symbolic");
+    crate::menu::append(&actions, tr("Properties"), "snap.edit", "document-properties-symbolic");
+    crate::menu::append(&actions, tr("Delete"), "snap.delete", "user-trash-symbolic");
+    menu.append_section(None, &actions);
+    let explore = gio::Menu::new();
+    crate::menu::append(&explore, tr("Explore in Files"), "snap.explore", "folder-symbolic");
+    menu.append_section(None, &explore);
+    menu
+}
+
+pub(super) fn cleanup_options(include_pair: bool) -> gio::Menu {
+    let section = gio::Menu::new();
+    for (value, _, label, _) in snapper::CLEANUP_ALGORITHMS {
+        if *value == "empty-pre-post" && !include_pair {
+            continue;
+        }
+        let item = gio::MenuItem::new(Some(crate::i18n::tr(label)), None);
+        item.set_action_and_target_value(Some("snap.cleanup"), Some(&value.to_variant()));
+        section.append_item(&item);
+    }
+    section
+}
+
+pub(super) fn cleanup_menu(pre: &Snapshot, post: &Option<Snapshot>) -> gio::Menu {
+    let options = cleanup_options(post.is_some() || pre.cleanup == "empty-pre-post");
+    let menu = gio::Menu::new();
+    menu.append_section(Some(crate::i18n::tr("Automatic cleanup")), &options);
+    menu
+}
+
+/// Button with the snapshot's cleanup algorithm and a menu to change it.
+/// Uses the `snap.*` actions inserted in the row.
+/// `compact`: icon only (narrow window), so the row fits.
+pub(super) fn cleanup_button(pre: &Snapshot, post: &Option<Snapshot>, split: &adw::NavigationSplitView) -> gtk::MenuButton {
+    let (short, long, icon) = snapper::cleanup_info(&pre.cleanup);
+    let child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    let label = gtk::Label::new(Some(short));
+    split.bind_property("collapsed", &label, "visible")
+        .invert_boolean().sync_create().build();
+    child.append(&gtk::Image::from_icon_name(icon));
+    child.append(&label);
+    gtk::MenuButton::builder()
+        .child(&child)
+        .tooltip_text(crate::trf!("Cleanup: {long}", long = long))
+        .menu_model(&cleanup_menu(pre, post))
+        .valign(gtk::Align::Center)
+        .css_classes(["flat"])
+        .build()
+}
+
+/// Actions of a snapshot in the list: open, edit, cleanup, explore, delete.
+pub(super) fn snapshot_actions(
+    ui: &Rc<Ui>,
+    cfg: &str,
+    pre: &Snapshot,
+    post: &Option<Snapshot>,
+    mounted: &[u32],
+) -> gio::SimpleActionGroup {
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, f: Box<dyn Fn()>| {
+        let a = gio::SimpleAction::new(name, None);
+        a.connect_activate(move |_, _| f());
+        group.add_action(&a);
+    };
+    {
+        let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
+        add("open", Box::new(move || push_detail(&ui, &cfg, &pre, &post)));
+    }
+    {
+        let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
+        add("edit", Box::new(move || settings::snapshot_properties_dialog(&ui, &cfg, &pre, &post)));
+    }
+    {
+        let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
+        add("delete", Box::new(move || confirm_delete(&ui, &cfg, &pre, &post)));
+    }
+    {
+        let (ui, cfg) = (ui.clone(), cfg.to_string());
+        let number = post.as_ref().map(|p| p.number).unwrap_or(pre.number);
+        add("explore", Box::new(move || explore_snapshot(&ui, &cfg, number, "/")));
+    }
+    {
+        let (ui, cfg, numbers) = (ui.clone(), cfg.to_string(), mounted.to_vec());
+        add(
+            "umount",
+            Box::new(move || {
+                let Some(proxy) = ui.proxy() else { return };
+                let (ui, cfg, numbers) = (ui.clone(), cfg.clone(), numbers.clone());
+                glib::spawn_future_local(async move {
+                    for n in &numbers {
+                        if let Err(e) = proxy.umount_snapshot(&cfg, *n, true).await {
+                            reload(&ui);
+                            return ui.toast(&snapper::describe_error(&e));
+                        }
+                    }
+                    ui.toast(crate::i18n::tr("Snapshot unmounted"));
+                    reload(&ui);
+                });
+            }),
+        );
+    }
+
+    let action = gio::SimpleAction::new_stateful(
+        "cleanup",
+        Some(glib::VariantTy::STRING),
+        &pre.cleanup.to_variant(),
+    );
+    let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
+    action.connect_activate(move |a, value| {
+        let Some(value) = value.and_then(|v| v.get::<String>()) else { return };
+        if value == pre.cleanup {
+            return;
+        }
+        a.set_state(&value.to_variant());
+        let (ui, cfg, pre, post) = (ui.clone(), cfg.clone(), pre.clone(), post.clone());
+        glib::spawn_future_local(async move {
+            let Some(proxy) = ui.proxy() else { return };
+            // One modification at a time per configuration (see cleanup_selected)
+            let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
+            // Only the cleanup: the rest is read again (it may have changed elsewhere)
+            let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
+            let snaps: Vec<(u32, bool)> =
+                std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
+                reload(&ui);
+                return ui.toast(&snapper::describe_error(&e));
+            }
+            ui.toast(&crate::trf!("{arg0}: cleanup “{arg1}”", arg0 = numbers_label(&pre, &post), arg1 = snapper::cleanup_info(&value).1));
+            reload(&ui);
+        });
+    });
+    group.add_action(&action);
+    group
+}
+
+/// Opens the folder `path` (canonical path) of snapshot `number` in Files.
+pub(crate) fn explore_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str) {
+    launch_in_snapshot(ui, cfg, number, path, crate::browser::Launch::Open);
+}
+
+/// Opens `path` of snapshot `number` with snapper's “mount” (a user request:
+/// it stays mounted until “Unmount”, as with `snapper mount`).
+pub(crate) fn launch_in_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str, how: crate::browser::Launch) {
+    let Some(proxy) = ui.proxy() else { return };
+    let (ui, cfg, path) = (ui.clone(), cfg.to_string(), path.to_string());
+    glib::spawn_future_local(async move {
+        match proxy.mount_snapshot(&cfg, number, true).await {
+            Ok(base) => {
+                // If snapper had to mount it, make “Unmount” show up
+                if ui.current_config().as_deref() == Some(cfg.as_str()) {
+                    reload(&ui);
+                }
+                let file = gio::File::for_path(crate::changes::join(&base, &path));
+                let launcher = gtk::FileLauncher::new(Some(&file));
+                let res = match how {
+                    crate::browser::Launch::Open => launcher.launch_future(Some(&ui.window)).await,
+                    crate::browser::Launch::Containing => launcher.open_containing_folder_future(Some(&ui.window)).await,
+                };
+                if let Err(e) = res {
+                    ui.toast(&e.to_string());
+                }
+            }
+            Err(e) => ui.toast(&snapper::describe_error(&e)),
+        }
+    });
+}

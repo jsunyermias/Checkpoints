@@ -1,0 +1,10 @@
+Package: checkpoints
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
+Depends: libgtk-4-1 (>= 4.14), libadwaita-1-0 (>= 1.5), snapper, python3, pkexec | policykit-1
+Section: admin
+Priority: optional
+Homepage: https://github.com/jsunyermias/Checkpoints
+Description: Browse, compare and restore Snapper snapshots
+ A GNOME application; administrative operations go through a Polkit helper.

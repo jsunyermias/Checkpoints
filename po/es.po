@@ -1,0 +1,1555 @@
+# Generated from English source messages.
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"En «/» hacerlo con el sistema en marcha puede dejarlo inestable."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"La instantánea {arg0} es escribible: puede haber cambiado después de calcular la comparación. Si se ha modificado, vuelve a abrir la comparación antes de restaurar."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Las instantáneas {arg0} son escribibles: pueden haber cambiado después de calcular la comparación. Si se han modificado, vuelve a abrir la comparación antes de restaurar."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} instantánea está marcada para conservar."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} instantáneas están marcadas para conservar."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… y {arg0} más"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} sin cambiar: no son pares pre/post)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Lo recomendado por snapper es «Volver a esta instantánea» (rollback) y reiniciar."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " y "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → actual"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% del sistema de archivos"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "Acerca de Puntos de control"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Acceso"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Según los límites de abajo"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Añadidos"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "Tras crear pares pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Todos los cambios"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Se borran también todas sus instantáneas"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Una operación ha fallado"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "Ya hay una operación en marcha en «{cfg}»; espera a que termine"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Autenticación cancelada"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Limpieza automática"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Rutinas automáticas"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Volver"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Las dos versiones son idénticas"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "Por número"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "No se puede acceder a la instantánea"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "No se puede leer el contenido de las instantáneas: activa «Dar acceso a la carpeta .snapshots» (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "No se pueden leer las instantáneas."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Cambio"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Cambiado"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Registro de cambios"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "Registro guardado"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Puntos de control"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Limpiar por número"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Limpiar ahora"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "¿Limpiar ahora?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Limpiar las antiguas"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Limpiando «{cfg}»"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Limpieza"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Limpieza terminada"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Limpieza «{name}» en {n} instantánea"
+msgstr[1] "Limpieza «{name}» en {n} instantáneas"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Limpieza: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Cerrar"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Cierra el par de"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Comparar en segundo plano"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Comparar con"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Comparando versiones…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Comparación"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Terminado"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Terminado con avisos"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Configuración"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Ajustes"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Ajustes…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "Configuración «{cfg}» eliminada"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "Configuración «{n}» creada"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Copiar ruta"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "No se pudo comparar"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "No se pudo conectar con snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "No se pudieron cargar los cambios"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "No se pudieron leer las configuraciones"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "No se ha podido leer su estado"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "No se pudieron leer las instantáneas"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "No se ha podido leer lo que ha respondido: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "No se pudo guardar"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "No se pudo guardar la apariencia"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "No se pudo guardar el idioma: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "No se guardaron los ajustes: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "No se ha podido comprobar cómo ha quedado"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "No se ha podido comprobar cómo ha quedado: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "Cuenta para «Máximo de importantes»"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Crea una desde el menú principal → «Nueva configuración…»"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Crear instantáneas periódicas"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Las crea la rutina «Instantáneas periódicas». Cuántas se conservan de cada tipo:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Crea una instantánea de «root» en cada arranque"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Crea instantáneas en las configuraciones con «Crear instantáneas periódicas» activado"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Sistema actual"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Diarias"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Oscuro"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Fecha"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Fecha (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Eliminar"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Eliminar configuración"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "¿Eliminar instantánea?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Eliminar instantánea…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Borrar pares sin cambios"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "¿Eliminar {n} instantánea?"
+msgstr[1] "¿Eliminar {n} instantáneas?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "¿Eliminar «{cfg}»?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Eliminado"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Eliminados"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Solo eliminados"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "Eliminadas {deleted} de {arg0}; snapper no ha borrado {arg1} (puede estar en uso o protegida)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Borra las instantáneas que sobran según los límites de cada configuración"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Descripción"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Deseleccionar"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Dispositivo"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Desactívalo para poder modificarla después"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Si la desactivas, la instantánea se puede modificar"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Desactivada"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Quitar"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "No existe en ninguna de las dos versiones"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Listo. Reinicia para arrancar desde la instantánea."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Pares pre/post vacíos"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "Activada, pero detenida ahora"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Error al procesar los cambios"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Error al leer la lista de cambios"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Existe en"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Explorar en Archivos"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Archivo"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Se modificarán archivos del sistema actual en la {arg0}. Los elementos {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Se modificarán archivos del sistema actual en la {arg0}: se deshacen los cambios hechos {interval}. {arg1} nuevos se borrarán, {arg2} modificados volverán a su versión de #{a} y {arg3} eliminados se recuperarán."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Sistema de archivos"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Filtro"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Carpeta"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Seguir al sistema"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Para instantáneas con limpieza «number», como las de instalar paquetes"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "General"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Dar acceso a la carpeta .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Interfaz gráfica para Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Grupo"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Grupos"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Por hora"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Si no cambia"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Si cierras ahora, la ventana se ocultará y la aplicación seguirá en segundo plano hasta que terminen. No verás el progreso ni los avisos."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Importante"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "En la configuración «{cfg}» se eliminarán {what}, según sus ajustes. Es lo mismo que hace la limpieza automática de snapper. No se puede deshacer."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Información"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "línea no válida en la lista de cambios: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Conservar"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Conservar (sin limpieza automática)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Atajos de teclado"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Idioma"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Idioma guardado. Reinicia la aplicación para aplicarlo."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Última modificación"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Claro"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Enlace a"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Cargando carpeta…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Cargando…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Menú principal"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Máximo"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Máximo de importantes"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Uso máximo de las instantáneas"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Edad mínima para borrar"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Espacio libre mínimo"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Minutos"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Modificado"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Modificados"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Solo modificados"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Mensuales"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Más"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Nombre (p. ej. home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Nuevo"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Nueva configuración"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Nueva configuración…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Solo nuevos"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Nueva instantánea"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Próxima: {next} · Última: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Sin cambios"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "No hay cambios de este tipo en esta carpeta"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Sin cambios propios"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "No hay cambios que deshacer"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "No hay configuraciones"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Sin descripción"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "Sin permiso"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Sin permiso: tu usuario no está en ALLOW_USERS ni ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Sin resultados"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Sin instantáneas"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Ninguna seleccionada"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "No autorizado"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "No instalada"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "No se han guardado (valor no válido): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Nada seleccionado"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Nada que mostrar"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Número"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Limpieza por número"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Abrir"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Abrir en Archivos"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "Operación cancelada"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Operación en marcha"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Hay operaciones en marcha"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Otra"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Otro: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Propietario"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Carpeta superior (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Ruta"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Ruta (p. ej. /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Ruta copiada"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Sin permisos. Pide a un administrador que revise ALLOW_USERS y ALLOW_GROUPS en esta configuración de Snapper."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Permisos"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Tubería (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Preparando…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Pulsa + para crear la primera."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Procesando cambios ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Propiedades"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Propiedades de esta carpeta"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Trimestrales"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Grupo de cuota"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Solo lectura"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Recargar"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "Necesario para explorar y ver diferencias"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Necesita cuotas de btrfs (QGROUP). Se respeta al limpiar."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Reinicia para terminar"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Restauración incompleta: {arg0}. Puede que una parte ya se haya restaurado ({done} elementos procesados); revisa los cambios antes de reintentar."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "¿Restaurar #{a} completa?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Restaurar como estaba en {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Restaurar todo lo de dentro…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Restaurar lo mostrado…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Restaurar la instantánea completa…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "¿Restaurar {n} elemento?"
+msgstr[1] "¿Restaurar {n} elementos?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "¿Restaurar?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Restaurar…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Restaurando #{a} completa"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Restaurando {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Restaurando {arg0} elementos a #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Reintentar"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Volviendo a #{n} (rollback)"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Ejecutar ahora"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "En marcha, pero no se activará al arrancar"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Guardar registro"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Buscar (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Buscar en los cambios"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Seleccionar"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Seleccionar todas"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Seleccionar todo lo mostrado"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Seleccionar {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Seleccionar {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Ajustes de «{cfg}»"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Ajustes guardados"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Mostrar"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Mostrar archivos sin cambios"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Mostrar {arg0} más"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Se muestran {n} de {f} resultados; afina la búsqueda"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Única"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Tamaño"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper ha aceptado el borrado, pero no se ha podido comprobar el resultado; recarga la lista"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper ha preparado el arranque desde la instantánea #{n}. El sistema actual no cambia hasta que reinicies."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "Instantánea #{n} creada"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Instantánea al arrancar"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Instantánea desmontada"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Instantánea actualizada"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Instantáneas"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Las instantáneas #{a} y #{b} no cambian. Los archivos que cambiaron entre #{a} y #{b} vuelven a su versión de #{a} aunque después de #{b} hayan vuelto a cambiar: esos cambios posteriores se pierden. El resto de archivos no se toca."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Espacio"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Poniéndose en marcha…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Estado"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Deteniéndose…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Subvolumen"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Raíz del subvolumen"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Enlace simbólico"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Idioma del sistema"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Se ha cerrado la sesión de administrador"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "La lista de cambios llegó incompleta: {arg0} de {expected} archivos"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "La comparación ha cambiado; vuelve a abrirlo"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Se borrarán la configuración y todas sus instantáneas. No se puede deshacer."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Se modificará el sistema actual en la {arg0}: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Se eliminarán de forma permanente:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "La rutina solo crea instantáneas en las configuraciones activadas aquí."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "La selección era de otra configuración; se ha descartado"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Se usará la plantilla «default». La ruta debe ser un subvolumen Btrfs o el punto de montaje de un volumen LVM de aprovisionamiento ligero (thin)."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "No hay cambios que restaurar aquí"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "No había nada que eliminar"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Esta versión de snapper no permite crear instantáneas escribibles"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Periódica"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Periódica (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Instantáneas periódicas"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Instantáneas periódicas activadas"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Instantáneas periódicas por configuración"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Temporizadores"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Prueba con otro nombre o quita el filtro"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Tipo"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Par pre/post sin cambios"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Pares pre/post sin cambios"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Desmontar"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Usuario"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Datos de usuario (clave=valor, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Datos de usuario: contienen comas; edítalos con snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Usuarios"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Usuarios y grupos que pueden usar esta configuración sin ser root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Ver propiedades"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Espera a que la comparación esté cargada"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Espera a que la lista se actualice"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Esperando autorización…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Avisos"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Avisos ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Semanales"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Anuales"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Limpiar"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Cerrar al terminar"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Crear"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Eliminar"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_Aceptar"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Restaurar"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Volver a esta instantánea"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Guardar"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Seguir aquí"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Deshacer todos los cambios"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "hace un momento"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "entre #{a} y #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "configuración «{cfg}»"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "configuración «{cfg}» ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "contenido"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "desde #{a} hasta ahora"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "de {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "grupo"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "en {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "en {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "que coinciden con «{arg0}»"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "nunca"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "sin salida de errores"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "sin salida"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "ahora"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "propietario"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "permisos"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "los pares pre/post con limpieza «Si no cambia» que no tengan cambios"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "seleccionados"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd no está disponible. ¿Está instalado snapper?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "las instantáneas con limpieza «Por número» que pasen de los límites por número"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd todavía no ha terminado (la rutina está «{s}»)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd no está disponible"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd no ha dado error, pero la rutina no aparece instalada"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd no ha dado error, pero la rutina no ha quedado desactivada y detenida"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd no ha dado error, pero la rutina no ha quedado activada y en marcha"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "Rutinas de systemd. Valen para todas las configuraciones."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "las instantáneas periódicas que pasen de los límites por hora, día, mes y año"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "tipo"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "volverá a su estado en #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "quedará como estaba en #{a} (se deshacen sus cambios entre #{a} y #{b})"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "volverán a su estado en #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "quedarán como estaban en #{a} (se deshacen los cambios hechos entre #{a} y #{b})"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (fracción o tamaño)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (codificación no válida)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (número o rango «mín-máx»)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} días"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} terminó con el código {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} se ha interrumpido"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: limpieza «{arg1}»"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} elementos restaurados"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} elementos restaurados, con avisos"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} de {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (solo pares)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} se eliminará de forma permanente."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "Quedan {left} de {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} eliminado"
+msgstr[1] "{n} eliminados"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} seleccionado"
+msgstr[1] "{n} seleccionados"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} modificado"
+msgstr[1] "{n} modificados"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} nuevo"
+msgstr[1] "{n} nuevos"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} operaciones en curso"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} resultado"
+msgstr[1] "{n} resultados"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} instantánea"
+msgstr[1] "{n} instantáneas"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} instantánea eliminada"
+msgstr[1] "{n} instantáneas eliminadas"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} seleccionada"
+msgstr[1] "{n} seleccionadas"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, con avisos"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "hace {s}"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "«{arg0}» en marcha"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "«{part}» no tiene clave"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "«{part}» no tiene la forma clave=valor"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… y {arg0} más"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Español"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Cuotas de Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Sin configurar: no se aplican los límites de espacio ni se sabe cuánto ocupa cada instantánea"
+
+msgid "Set up"
+msgstr "Configurar"
+
+msgid "Btrfs quotas set up"
+msgstr "Cuotas de Btrfs configuradas"
+
+msgid "{size} used"
+msgstr "{size} usados"

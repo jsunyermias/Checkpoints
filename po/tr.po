@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"Bu işlemi sistem çalışırken “/” üzerinde yapmak sistemi kararsız hale getirebilir."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"{arg0} anlık görüntüsü yazılabilir: karşılaştırma hesaplandıktan sonra değişmiş olabilir. Değiştiyse geri yüklemeden önce karşılaştırmayı yeniden açın."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"{arg0} anlık görüntüleri yazılabilir: karşılaştırma hesaplandıktan sonra değişmiş olabilirler. Değiştilerse geri yüklemeden önce karşılaştırmayı yeniden açın."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} anlık görüntü saklanmak üzere işaretli."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} anlık görüntü saklanmak üzere işaretli."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… ve {arg0} tane daha"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} değişmedi: pre/post çifti değil)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper, “Bu anlık görüntüye dön” işlemini ve ardından yeniden başlatmayı önerir."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " ve "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → geçerli"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% (dosya sistemine oranla)"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "Denetim Noktaları Hakkında"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Erişim"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Aşağıdaki sınırlara göre"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Eklenen ögeler"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Gelişmiş"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "Pre/post çiftleri oluşturulduktan sonra"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Tüm değişiklikler"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Tüm anlık görüntüleri de silinecek"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Bir işlem başarısız oldu"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "“{cfg}” içinde zaten bir işlem sürüyor; bitmesini bekleyin"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Görünüm"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Kimlik doğrulama iptal edildi"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Otomatik temizlik"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Otomatik görevler"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Geri"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "İki sürüm de aynı"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "Sayıya göre"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "Anlık görüntüye erişilemiyor"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "Anlık görüntünün içeriği okunamıyor: “.snapshots klasörüne erişim ver” seçeneğini etkinleştirin (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "Anlık görüntüler okunamıyor."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Değişiklik"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Değişti"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Değişiklik günlüğü"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "Değişiklik günlüğü kaydedildi"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Denetim Noktaları"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Sayıya göre temizle"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Şimdi temizle"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "Şimdi temizlensin mi?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Eski anlık görüntüleri temizle"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "“{cfg}” temizleniyor"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Temizlik"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Temizlik tamamlandı"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "{n} anlık görüntüde “{name}” temizliği"
+msgstr[1] "{n} anlık görüntüde “{name}” temizliği"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Temizlik: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Kapat"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Şununla başlayan çifti kapatır:"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Arka planda karşılaştır"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Şununla karşılaştır:"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Anlık görüntüler karşılaştırılıyor…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Karşılaştırma"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Tamamlandı"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Uyarılarla tamamlandı"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Yapılandırma"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Ayarlar"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Ayarlar…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "“{cfg}” yapılandırması silindi"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "“{n}” yapılandırması oluşturuldu"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Yolu kopyala"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "Karşılaştırılamadı"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "snapperd ile bağlantı kurulamadı"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "Değişiklikler yüklenemedi"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "Yapılandırmalar okunamadı"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "Durumu okunamadı"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "Anlık görüntüler okunamadı"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "Yanıt okunamadı: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "Kaydedilemedi"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "Görünüm kaydedilemedi"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "Dil kaydedilemedi: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "Ayarlar kaydedilemedi: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "Sonuç durumu doğrulanamadı"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "Sonuç durumu doğrulanamadı: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "“En fazla önemli” sınırına dahildir"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Ana menü → “Yeni yapılandırma…” yolundan bir tane oluşturun"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Düzenli anlık görüntü oluştur"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "“Düzenli anlık görüntüler” görevi tarafından oluşturulur. Her türden kaç tane saklanacağı:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Her açılışta “root” için bir anlık görüntü oluşturur"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "“Düzenli anlık görüntü oluştur” etkin olan yapılandırmalarda anlık görüntü oluşturur"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Geçerli sistem"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Günlük"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Koyu"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Tarih"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Tarih (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Sil"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Yapılandırmayı sil"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "Anlık görüntü silinsin mi?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Anlık görüntüyü sil…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Değişmemiş çiftleri sil"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "{n} anlık görüntü silinsin mi?"
+msgstr[1] "{n} anlık görüntü silinsin mi?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "“{cfg}” silinsin mi?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Silindi"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Silinen ögeler"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Yalnızca silinenler"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{arg0} anlık görüntüden {deleted} tanesi silindi; snapper {arg1} tanesini silmedi (kullanımda veya korumalı olabilirler)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Her yapılandırmanın sınırlarına göre fazla anlık görüntüleri siler"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Açıklama"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Seçimi kaldır"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Aygıt"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Daha sonra değişiklik yapılabilmesi için devre dışı bırakın"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Anlık görüntünün değiştirilebilmesi için devre dışı bırakın"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Kapat"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "İki sürümde de yok"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Bitti. Anlık görüntüden açmak için yeniden başlatın."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Boş pre/post çiftleri"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "Etkin, ancak şu anda durdurulmuş"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Değişiklikler işlenirken hata oluştu"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Değişiklik listesi okunurken hata oluştu"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Bulunduğu yer"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Dosyalar’da incele"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Dosya"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Geçerli sistemdeki dosyalar değiştirilecek ({arg0}). {scope} ögeler {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Geçerli sistemdeki dosyalar değiştirilecek ({arg0}): {interval} yapılan değişiklikler geri alınacak. {arg1} yeni öge silinecek, {arg2} değiştirilmiş öge #{a} içindeki sürümüne dönecek ve {arg3} silinmiş öge kurtarılacak."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Dosya sistemi"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Süzgeç"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Klasör"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Sistemi izle"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Paket kurulumu anlık görüntüleri gibi “number” temizliği kullanan anlık görüntüler için"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "Genel"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr ".snapshots klasörüne erişim ver"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Snapper için grafik arayüz"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Grup"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Gruplar"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Saatlik"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Değişmediyse"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Şimdi kapatırsanız pencere gizlenir ve uygulama işlemler bitene kadar arka planda çalışmayı sürdürür. İlerlemeyi veya uyarıları görmezsiniz."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Önemli"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "“{cfg}” yapılandırmasında, ayarlarına göre şunlar silinecek: {what}. Bu, Snapper’ın otomatik temizliğiyle aynıdır. Geri alınamaz."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Bilgi"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Değişiklik listesinde geçersiz satır: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Sakla"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Sakla (otomatik temizlik yok)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Klavye kısayolları"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Dil"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Dil kaydedildi. Uygulamak için uygulamayı yeniden başlatın."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Son değişiklik"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Açık"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Bağlantı hedefi"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Klasör yükleniyor…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Yükleniyor…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Ana menü"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "En fazla"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "En fazla önemli"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Anlık görüntülerin en fazla kullanımı"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Silme için en az yaş"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "En az boş alan"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Dakika"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Değiştirildi"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Değiştirilen ögeler"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Yalnızca değiştirilenler"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Aylık"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Daha fazla"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Ad (ör. home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Yeni"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Yeni yapılandırma"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Yeni yapılandırma…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Yalnızca yeniler"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Yeni anlık görüntü"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Sonraki: {next} · Son: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Değişiklik yok"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "Bu klasörde bu türden değişiklik yok"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Bu ögede değişiklik yok"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "Geri alınacak değişiklik yok"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "Yapılandırma yok"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Açıklama yok"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "İzin yok"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "İzin yok: kullanıcınız ALLOW_USERS veya ALLOW_GROUPS içinde değil"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Sonuç yok"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Anlık görüntü yok"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Seçili yok"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "Yetkili değil"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "Kurulu değil"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "Kaydedilmedi (geçersiz değer): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Hiçbir şey seçilmedi"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Gösterilecek bir şey yok"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Numara"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Sayıya göre temizlik"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Aç"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Dosyalar’da aç"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "İşlem iptal edildi"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "İşlem sürüyor"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Süren işlemler var"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Diğer"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Diğer: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Sahibi"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Üst klasör (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Yol"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Yol (ör. /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Yol kopyalandı"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "İzin verilmedi. Bir yöneticiden bu Snapper yapılandırmasındaki ALLOW_USERS ve ALLOW_GROUPS değerlerini denetlemesini isteyin."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "İzinler"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Boru (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Hazırlanıyor…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "İlkini oluşturmak için + düğmesine basın."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Değişiklikler işleniyor ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Özellikler"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Bu klasörün özellikleri"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Üç aylık"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Kota grubu"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Salt Okunur"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Yeniden yükle"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "İncelemek ve farkları görmek için gerekli"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Btrfs kotaları (QGROUP) gerektirir. Temizlik sırasında uygulanır."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Bitirmek için yeniden başlatın"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Geri yükleme tamamlanmadı: {arg0}. Bazı dosyalar geri yüklenmiş olabilir ({done} öge işlendi); yeniden denemeden önce değişiklikleri gözden geçirin."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "#{a} tümüyle geri yüklensin mi?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "{old_label} içindeki haline geri yükle"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "İçindeki her şeyi geri yükle…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Gösterilen ögeleri geri yükle…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Anlık görüntünün tamamını geri yükle…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "{n} öge geri yüklensin mi?"
+msgstr[1] "{n} öge geri yüklensin mi?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "Geri yüklensin mi?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Geri Yükle…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "#{a} tümüyle geri yükleniyor"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0} geri yükleniyor"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "{arg0} öge #{a} durumuna geri yükleniyor"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Yeniden Dene"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "#{n} anlık görüntüsüne dönülüyor"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Şimdi çalıştır"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "Çalışıyor, ancak açılışta başlamayacak"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Değişiklik günlüğünü kaydet"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Ara (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Değişikliklerde ara"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Seç"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Tümünü Seç"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Gösterilenlerin tümünü seç"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Seç: {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Seç: {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "“{cfg}” ayarları"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Ayarlar kaydedildi"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Göster"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Değişmeyen dosyaları göster"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "{arg0} tane daha göster"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "{f} sonuçtan {n} tanesi gösteriliyor; aramayı daraltın"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Tekil"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Boyut"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper silme isteğini kabul etti, ancak sonuç doğrulanamadı; listeyi yeniden yükleyin"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper, #{n} anlık görüntüsünden açılışı hazırladı. Yeniden başlatana kadar geçerli sistem değişmez."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "#{n} anlık görüntüsü oluşturuldu"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Açılışta anlık görüntü"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Anlık görüntünün bağı kaldırıldı"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Anlık görüntü güncellendi"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Anlık görüntüler"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "#{a} ve #{b} anlık görüntüleri değişmez. #{a} ile #{b} arasında değişen dosyalar, #{b} sonrasında yeniden değişmiş olsalar bile #{a} içindeki sürümlerine döner: sonraki değişiklikler kaybolur. Diğer dosyalara dokunulmaz."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Alan"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Başlatılıyor…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Durum"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Durduruluyor…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Alt birim"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Alt birim kökü"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Sembolik bağ"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Sistem dili"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Yönetici oturumu kapandı"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Değişiklik listesi eksikti: {expected} dosyadan {arg0} tanesi"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Karşılaştırma değişti; yeniden açın"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Yapılandırma ve tüm anlık görüntüleri silinecek. Bu işlem geri alınamaz."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Geçerli sistem değiştirilecek ({arg0}): {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Aşağıdakiler kalıcı olarak silinecek:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Görev yalnızca burada etkinleştirilen yapılandırmalar için anlık görüntü oluşturur."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Seçim başka bir yapılandırmaya aitti ve bırakıldı"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "“default” şablonu kullanılacak. Yol bir Btrfs alt birimi ya da ince ayrılmış (thin) bir LVM biriminin bağlama noktası olmalıdır."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "Burada geri yüklenecek değişiklik yok"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Silinecek bir şey yoktu"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Bu snapper sürümü yazılabilir anlık görüntü oluşturmayı desteklemiyor"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Düzenli"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Düzenli (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Düzenli anlık görüntüler"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Düzenli anlık görüntüler etkin"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Yapılandırma başına düzenli anlık görüntüler"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Zamanlayıcılar"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Başka bir ad deneyin veya süzgeci kaldırın"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Tür"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Değişmemiş pre/post çifti"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Değişmemiş pre/post çiftleri"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Bağı Kaldır"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Kullanıcı"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Kullanıcı verileri (anahtar=değer, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Kullanıcı verileri virgül içeriyor; snapper ile düzenleyin"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Kullanıcılar"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Root olmadan bu yapılandırmayı kullanabilen kullanıcılar ve gruplar"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Özellikleri görüntüle"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Karşılaştırmanın yüklenmesini bekleyin"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Listenin güncellenmesini bekleyin"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Yetkilendirme bekleniyor…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Uyarılar"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Uyarılar ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Haftalık"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Yıllık"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Vazgeç"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Temizle"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Bitince kapat"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Oluştur"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Sil"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_Tamam"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Geri Yükle"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Bu anlık görüntüye dön"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Kaydet"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Burada kal"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Tüm değişiklikleri geri al"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "az önce"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "#{a} ile #{b} arasında"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "“{cfg}” yapılandırması"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "“{cfg}” yapılandırması ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "içerik"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "#{a} anlık görüntüsünden şimdiye kadar"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "{arg0} konumundaki"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "grup"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "{arg0} içindeki"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s} sonra"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "“{arg0}” ile eşleşen"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "hiçbir zaman"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "hata çıktısı yok"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "çıktı yok"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "şimdi"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "sahip"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "izinler"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "“Değişmediyse” temizliği kullanan ve değişiklik içermeyen pre/post çiftleri"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "seçili"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd kullanılamıyor. Snapper kurulu mu?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "“Sayıya göre” temizliği kullanan ve sayı sınırlarını aşan anlık görüntüler"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd henüz bitirmedi (görevin durumu: “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd kullanılamıyor"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd hata bildirmedi, ancak görev kurulu görünmüyor"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd hata bildirmedi, ancak görev devre dışı ve durdurulmuş değil"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd hata bildirmedi, ancak görev etkin ve çalışır durumda değil"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd görevleri. Tüm yapılandırmalara uygulanır."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "saatlik, günlük, aylık ve yıllık sınırları aşan düzenli anlık görüntüler"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "tür"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "#{a} içindeki durumuna dönecek"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "#{a} içindeki durumuna dönecek (#{a} ile #{b} arasındaki değişiklikleri geri alınacak)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "#{a} içindeki durumlarına dönecek"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "#{a} içindeki durumlarına dönecek (#{a} ile #{b} arasında yapılan değişiklikler geri alınacak)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (oran veya boyut)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (geçersiz kodlama)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (sayı veya “min-max” aralığı)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} gün"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0}, {c} koduyla sonlandı"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0} yarıda kesildi"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: “{arg1}” temizliği"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "{done} öge geri yüklendi"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "{done} öge uyarılarla geri yüklendi"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} / {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (yalnızca çiftler)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label} kalıcı olarak silinecek."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "Kalan: {left} / {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} silinmiş öge"
+msgstr[1] "{n} silinmiş öge"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} öge seçildi"
+msgstr[1] "{n} öge seçildi"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} değiştirilmiş öge"
+msgstr[1] "{n} değiştirilmiş öge"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} yeni öge"
+msgstr[1] "{n} yeni öge"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "{n} işlem sürüyor"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} sonuç"
+msgstr[1] "{n} sonuç"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} anlık görüntü"
+msgstr[1] "{n} anlık görüntü"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} anlık görüntü silindi"
+msgstr[1] "{n} anlık görüntü silindi"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} anlık görüntü seçildi"
+msgstr[1] "{n} anlık görüntü seçildi"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, uyarılarla"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} önce"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” çalışıyor"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” için anahtar yok"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” anahtar=değer biçiminde değil"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… ve {arg0} tane daha"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Türkçe"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs kotaları"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Kurulmadı: alan sınırları uygulanmaz ve her anlık görüntünün kullandığı alan bilinmez"
+
+msgid "Set up"
+msgstr "Kur"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs kotaları kuruldu"
+
+msgid "{size} used"
+msgstr "{size} kullanılıyor"

@@ -1,0 +1,1554 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: ha\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"Yin wannan a kan “/” yayin da tsarin ke aiki zai iya sa shi ya rasa daidaito."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Ana iya rubutawa a cikin hoton lokaci {arg0}: wataƙila ya canza tun bayan da aka lissafa kwatancen. Idan ya canza, sake buɗe kwatancen kafin a maido."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Ana iya rubutawa a cikin hotunan lokaci {arg0}: wataƙila sun canza tun bayan da aka lissafa kwatancen. Idan sun canza, sake buɗe kwatancen kafin a maido."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"An yi wa hoton lokaci {n} alamar a ajiye shi."
+msgstr[1] ""
+"\n"
+"\n"
+"An yi wa hotunan lokaci {n} alamar a ajiye su."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… da ƙarin {arg0}"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} ba su canza ba: ba nau’i-nau’i na pre/post ba ne)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper yana ba da shawarar “Koma zuwa wannan hoton lokaci” sannan a sake kunnawa."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " da "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → na yanzu"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% na tsarin fayil"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "Game da Wuraren dubawa"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Samun dama"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Bisa ga iyakokin da ke ƙasa"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Abubuwan da aka ƙara"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Na ci gaba"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "Bayan an ƙirƙiri nau’i-nau’i na pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Duk canje-canje"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Za a goge duk hotunan lokacinsa ma"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Wani aiki ya gaza"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "Akwai wani aiki da ke gudana a “{cfg}”; jira ya ƙare"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Kamanni"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "An soke tantancewa"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Tsaftacewa ta atomatik"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Ayyuka na atomatik"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Baya"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Sigogin biyu iri ɗaya ne"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "Bisa ga adadi"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "Ba a iya samun damar hoton lokaci ba"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "Ba za a iya karanta abin da ke cikin hoton lokaci ba: kunna “Ba da damar shiga babban fayil na .snapshots” (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "Ba za a iya karanta hotunan lokaci ba."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Canji"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "An canza"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Rajistar canje-canje"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "An ajiye jerin canje-canje"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Wuraren dubawa"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Tsaftace bisa ga adadi"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Tsaftace yanzu"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "A tsaftace yanzu?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Tsaftace tsofaffin hotunan lokaci"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Ana tsaftace “{cfg}”"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Tsaftacewa"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "An gama tsaftacewa"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Tsaftacewar “{name}” a kan hoton lokaci {n}"
+msgstr[1] "Tsaftacewar “{name}” a kan hotunan lokaci {n}"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Tsaftacewa: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Rufe"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Yana rufe nau’in da aka fara da"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Kwatanta a bango"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Kwatanta da"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Ana kwatanta hotunan lokaci…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Kwatance"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "An gama"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "An gama tare da gargaɗi"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Tsari"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Saituna"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Saituna…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "An goge tsarin “{cfg}”"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "An ƙirƙiri tsarin “{n}”"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Kwafi hanya"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "Ba a iya kwatantawa ba"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "Ba a iya haɗawa da snapperd ba"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "Ba a iya loda canje-canje ba"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "Ba a iya karanta tsare-tsare ba"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "Ba a iya karanta matsayinsa ba"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "Ba a iya karanta hotunan lokaci ba"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "Ba a iya karanta amsa ba: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "Ba a iya ajiyewa ba"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "Ba a iya ajiye kamanni ba"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "Ba a iya ajiye harshe ba: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "Ba a iya ajiye saituna ba: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "Ba a iya tabbatar da matsayin ƙarshe ba"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "Ba a iya tabbatar da matsayin ƙarshe ba: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "Ana ƙirga shi a cikin “Iyakar masu muhimmanci”"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Ƙirƙiri ɗaya daga babban menu → “Sabon tsari…”"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Ƙirƙiri hotunan lokaci na lokaci-lokaci"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Aikin “Hotunan lokaci na lokaci-lokaci” ne ya ƙirƙira su. Nawa za a ajiye na kowane iri:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Yana ƙirƙirar hoton lokaci na “root” a kowane kunnawa"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Yana ƙirƙirar hotunan lokaci a tsare-tsaren da aka kunna “Ƙirƙiri hotunan lokaci na lokaci-lokaci”"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Tsarin na yanzu"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Kullum"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Duhu"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Kwanan wata"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Kwanan wata (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Goge"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Goge tsari"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "A goge hoton lokaci?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Goge hoton lokaci…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Goge nau’i-nau’i marasa canji"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "A goge hoton lokaci {n}?"
+msgstr[1] "A goge hotunan lokaci {n}?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "A goge “{cfg}”?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "An goge"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Abubuwan da aka goge"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Waɗanda aka goge kawai"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "An goge {deleted} daga cikin {arg0}; snapper bai goge {arg1} ba (wataƙila ana amfani da su ko an kare su)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Yana goge ƙarin hotunan lokaci bisa ga iyakokin kowane tsari"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Bayani"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Cire zaɓi"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Na’ura"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Kashe don ba da damar canje-canje daga baya"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Kashe don ba da damar canje-canje a hoton lokaci"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "A kashe"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Watsar"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "Babu shi a kowace siga"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "An gama. Sake kunnawa don farawa daga hoton lokaci."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Nau’i-nau’i na pre/post marasa komai"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "A kunne yake, amma ya tsaya a yanzu"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Kuskure wajen sarrafa canje-canje"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Kuskure wajen karanta jerin canje-canje"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Yana nan a"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Duba a Fayiloli"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Fayil"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Za a canza fayilolin tsarin na yanzu a {arg0}. Abubuwa {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Za a canza fayilolin tsarin na yanzu a {arg0}: za a soke canje-canjen da aka yi {interval}. Za a goge sabbin abubuwa {arg1}, abubuwan da aka gyara {arg2} za su koma sigarsu ta #{a}, kuma za a maido da abubuwan da aka goge {arg3}."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Tsarin fayil"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Matata"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Babban fayil"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Bi tsarin na’ura"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Don hotunan lokaci masu tsaftacewar “number”, kamar na shigar da fakiti"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "Gabaɗaya"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Ba da damar shiga babban fayil na .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Fuskar zane don Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Ƙungiya"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Ƙungiyoyi"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Kowace awa"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Idan bai canza ba"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Idan ka rufe yanzu, taga za ta ɓoye kuma manhajar za ta ci gaba da aiki a bango har sai ayyukan sun ƙare. Ba za ka ga ci gaba ko gargaɗi ba."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Mai muhimmanci"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "A tsarin “{cfg}”, za a goge {what} bisa ga saitunansa. Daidai yake da tsaftacewar atomatik ta Snapper. Ba za a iya soke wannan ba."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Bayani"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Layi mara inganci a jerin canje-canje: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Ajiye"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Ajiye (babu tsaftacewa ta atomatik)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Gajerun hanyoyin madannai"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Harshe"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "An ajiye harshe. Sake kunna manhajar don a yi amfani da shi."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Canji na ƙarshe"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Haske"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Mahaɗi zuwa"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Ana loda babban fayil…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Ana lodawa…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Babban menu"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Iyaka"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Iyakar masu muhimmanci"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Iyakar sarari na hotunan lokaci"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Mafi ƙarancin shekaru kafin gogewa"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Mafi ƙarancin sarari kyauta"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Mintuna"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "An gyara"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Abubuwan da aka gyara"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Waɗanda aka gyara kawai"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Kowane wata"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Ƙari"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Suna (misali home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Sabo"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Sabon tsari"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Sabon tsari…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Sababbi kawai"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Sabon hoton lokaci"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Na gaba: {next} · Na ƙarshe: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Babu canje-canje"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "Babu canje-canje irin wannan a cikin wannan babban fayil"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Wannan abu ba shi da canje-canje"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "Babu canje-canjen da za a soke"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "Babu tsari"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Babu bayani"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "Babu izini"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Babu izini: mai amfaninka ba ya cikin ALLOW_USERS ko ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Babu sakamako"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Babu hotunan lokaci"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Ba a zaɓi komai ba"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "Ba a ba da izini ba"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "Ba a shigar ba"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "Ba a ajiye ba (ƙima mara inganci): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Ba a zaɓi komai ba"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Babu abin nunawa"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Lamba"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Tsaftacewa bisa ga adadi"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Buɗe"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Buɗe a Fayiloli"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "An soke aiki"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Aiki yana gudana"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Ayyuka suna gudana"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Wani"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Wani: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Mai shi"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Babban fayil na sama (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Hanya"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Hanya (misali /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "An kwafi hanya"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "An hana izini. Nemi mai gudanarwa ya duba ALLOW_USERS da ALLOW_GROUPS na wannan tsarin Snapper."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Izini"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Bututu (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Ana shiryawa…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Danna + don ƙirƙirar na farko."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Ana sarrafa canje-canje ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Kaddarori"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Kaddarorin wannan babban fayil"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Kowane wata uku"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Ƙungiyar kaso"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Karantawa kawai"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Sake lodawa"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "Ana buƙata don duba abin da ke ciki da bambance-bambance"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Yana buƙatar kason Btrfs (QGROUP). Ana amfani da shi yayin tsaftacewa."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Sake kunnawa don kammalawa"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Maidowa bai cika ba: {arg0}. Wataƙila an riga an maido da wasu fayiloli (an sarrafa abubuwa {done}); duba canje-canje kafin a sake gwadawa."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "A maido da komai na #{a}?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Maido kamar yadda yake a {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Maido da duk abin da ke ciki…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Maido da abubuwan da ake nunawa…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Maido da hoton lokaci gaba ɗaya…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "A maido da abu {n}?"
+msgstr[1] "A maido da abubuwa {n}?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "A maido?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Maido…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Ana maido da komai na #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Ana maido da {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Ana maido da abubuwa {arg0} zuwa #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Sake gwadawa"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Ana komawa zuwa #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Gudanar yanzu"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "Yana gudana, amma ba zai fara a kunnawa ba"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Ajiye jerin canje-canje"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Nema (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Nemi canje-canje"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Zaɓa"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Zaɓi duka"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Zaɓi duk waɗanda ake nunawa"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Zaɓi {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Zaɓi {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Saitunan “{cfg}”"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "An ajiye saituna"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Nuna"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Nuna fayilolin da ba su canza ba"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Nuna ƙarin {arg0}"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Ana nuna sakamako {n} daga cikin {f}; ƙara takamaiman nema"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Guda ɗaya"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Girma"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper ya karɓi gogewa, amma ba a iya tabbatar da sakamakon ba; sake loda jerin"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper ya shirya farawa daga hoton lokaci #{n}. Tsarin na yanzu ba zai canza ba har sai ka sake kunnawa."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "An ƙirƙiri hoton lokaci #{n}"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Hoton lokaci a kunnawa"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "An sauke hoton lokaci"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "An sabunta hoton lokaci"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Kwafin lokaci"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Hotunan lokaci #{a} da #{b} ba sa canzawa. Fayilolin da suka canza tsakanin #{a} da #{b} suna komawa sigarsu ta #{a}, ko da sun sake canzawa bayan #{b}: waɗannan canje-canjen na baya sun ɓace. Ba a taɓa sauran fayiloli ba."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Sarari"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Ana farawa…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Matsayi"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Ana tsayarwa…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Ƙaramin ɓangare"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Tushen ƙaramin ɓangare"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Mahaɗi na alama"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Harshen na’ura"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Zaman mai gudanarwa ya rufe"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Jerin canje-canje bai cika ba: fayiloli {arg0} daga cikin {expected}"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Kwatancen ya canza; sake buɗe shi"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Za a goge tsarin da duk hotunan lokacinsa. Ba za a iya soke wannan ba."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Za a canza tsarin na yanzu a {arg0}: {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Za a goge waɗannan har abada:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Wannan aikin yana ƙirƙirar hotunan lokaci ne kawai don tsare-tsaren da aka kunna a nan."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Zaɓin na wani tsari ne kuma an watsar da shi"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Za a yi amfani da samfurin “default”. Dole ne hanyar ta zama ƙaramin ɓangaren Btrfs ko wurin hawa na ɓangaren LVM mai siraran tanadi (thin)."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "Babu canje-canjen da za a maido a nan"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Babu abin da za a goge"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Wannan sigar snapper ba ta goyon bayan ƙirƙirar hotunan lokaci masu rubutuwa"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Na lokaci-lokaci"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Na lokaci-lokaci (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Hotunan lokaci na lokaci-lokaci"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "An kunna hotunan lokaci na lokaci-lokaci"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Hotunan lokaci na lokaci-lokaci ga kowane tsari"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Masu ƙidaya lokaci"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Gwada wani suna ko cire matata"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Nau'i"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Nau’in pre/post mara canji"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Nau’i-nau’i na pre/post marasa canji"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Sauke"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Mai amfani"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Bayanan mai amfani (maɓalli=ƙima, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Bayanan mai amfani suna da waƙafi; gyara su da snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Masu amfani"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Masu amfani da ƙungiyoyin da za su iya amfani da wannan tsari ba tare da zama root ba"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Duba kaddarori"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Jira kwatancen ya loda"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Jira jerin ya sabunta"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Ana jiran izini…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Gargaɗi"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Gargaɗi ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Kowane mako"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Kowace shekara"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Soke"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Tsaftace"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Rufe idan an gama"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Ƙirƙira"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Goge"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_To"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Maido"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Koma zuwa wannan hoton lokaci"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Ajiye"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Zauna a nan"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Soke duk canje-canje"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "yanzun nan"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "tsakanin #{a} da #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "tsari “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "tsari “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "abin da ke ciki"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "daga #{a} zuwa yanzu"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "na {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "ƙungiya"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "da ke cikin {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "cikin {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "da suka dace da “{arg0}”"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "ba taɓa ba"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "babu fitowar kuskure"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "babu fitarwa"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "yanzu"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "mai shi"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "izini"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "nau’i-nau’i na pre/post masu tsaftacewar “Idan bai canza ba” kuma ba su da canje-canje"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "da aka zaɓa"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "Babu snapperd. An shigar da snapper?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "hotunan lokaci masu tsaftacewar “Bisa ga adadi” da suka wuce iyakokin adadi"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd bai gama ba tukuna (matsayin aikin shi ne “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "Babu systemd"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd bai bayar da rahoton kuskure ba, amma aikin bai bayyana an shigar da shi ba"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd bai bayar da rahoton kuskure ba, amma aikin ba a kashe shi kuma ya tsaya ba"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd bai bayar da rahoton kuskure ba, amma aikin ba a kunne yake kuma yana gudana ba"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "Ayyukan systemd. Suna shafar duk tsare-tsare."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "hotunan lokaci na lokaci-lokaci da suka wuce iyakokin kowace awa, kowace rana, kowane wata da kowace shekara"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "nau'i"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "zai koma yanayinsa na #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "zai koma yanayinsa na #{a} (za a soke canje-canjensa tsakanin #{a} da #{b})"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "za su koma yanayinsu na #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "za su koma yanayinsu na #{a} (za a soke canje-canjen da aka yi tsakanin #{a} da #{b})"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (kashi ko girma)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (rubutun lamba mara inganci)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (lamba ko kewayon “min-max”)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "kwanaki {arg0}"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} ya ƙare da lamba {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "An katse {arg0}"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: tsaftacewar “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "an maido da abubuwa {done}"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "an maido da abubuwa {done} tare da gargaɗi"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} daga cikin {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (nau’i-nau’i kawai)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "Za a goge {label} har abada."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "saura {left} daga cikin {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "abu {n} da aka goge"
+msgstr[1] "abubuwa {n} da aka goge"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "an zaɓi abu {n}"
+msgstr[1] "an zaɓi abubuwa {n}"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "abu {n} da aka gyara"
+msgstr[1] "abubuwa {n} da aka gyara"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "sabon abu {n}"
+msgstr[1] "sababbin abubuwa {n}"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "ayyuka {n} suna gudana"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "sakamako {n}"
+msgstr[1] "sakamako {n}"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "hoton lokaci {n}"
+msgstr[1] "hotunan lokaci {n}"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "an goge hoton lokaci {n}"
+msgstr[1] "an goge hotunan lokaci {n}"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "an zaɓi hoton lokaci {n}"
+msgstr[1] "an zaɓi hotunan lokaci {n}"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, tare da gargaɗi"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} da suka wuce"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” yana gudana"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}” ba shi da maɓalli"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}” ba ya cikin sigar maɓalli=ƙima"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… da ƙarin {arg0}"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Hausa"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Kason Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Ba a saita ba: ba a aiwatar da iyakokin sarari ba kuma ba a san sararin da kowane hoton lokaci ke amfani da shi ba"
+
+msgid "Set up"
+msgstr "Saita"
+
+msgid "Btrfs quotas set up"
+msgstr "An saita kason Btrfs"
+
+msgid "{size} used"
+msgstr "An yi amfani da {size}"

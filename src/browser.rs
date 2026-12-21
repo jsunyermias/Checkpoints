@@ -1,0 +1,793 @@
+//! Browser for the changes of a snapshot (in the style of Back In Time).
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+use crate::changes;
+use crate::props::push_props;
+use crate::settings;
+use crate::snapper::{self, SnapperProxy, Snapshot};
+use crate::window::{confirm_delete, numbers_label, title_of, Ui};
+
+/// Lets a callback reach the refresh function that owns it, without a cycle.
+type WeakRefresh = Rc<RefCell<Option<std::rc::Weak<dyn Fn()>>>>;
+
+/// State of the changes view of a snapshot.
+pub(crate) struct Browser {
+    pub(crate) cfg: String,
+    /// Old and new version of the comparison (0 = current system).
+    pub(crate) a: u32,
+    pub(crate) b: u32,
+    tree: Option<std::sync::Arc<changes::Tree>>,
+    /// Mount points of the new version (b) and the old one (a).
+    pub(crate) base_new: Option<String>,
+    pub(crate) base_old: Option<String>,
+    /// LVM: snapshots are separate filesystems, mounted only while they are read.
+    pub(crate) separate: bool,
+    /// LVM: type and size of the changed paths, read when comparing.
+    cache: Option<std::sync::Arc<changes::MetaCache>>,
+    path: String,
+    filter: Option<changes::Class>,
+    show_unchanged: bool,
+    query: String,
+    entries: Vec<changes::Entry>,
+    /// Comparison in progress (discards stale results).
+    pub(crate) generation: u64,
+    /// Listing in progress (discards stale listings).
+    list_generation: u64,
+    /// Last listing applied on screen.
+    shown_generation: u64,
+    /// Which comparison (`generation`) the visible list belongs to. When a new
+    /// comparison loads, the previous list stays on screen until it is
+    /// listed again: meanwhile nothing can be restored from it.
+    pub(crate) listed_for: u64,
+    /// While the comparison is being recalculated nothing can be restored.
+    busy: bool,
+    /// Some comparison has already loaded (to keep the folder when changing it).
+    loaded_once: bool,
+    /// Selected paths (canonical forms)
+    selected: std::collections::BTreeSet<String>,
+    /// To reload the comparison after restoring something.
+    pub(crate) on_restored: Option<std::rc::Weak<dyn Fn()>>,
+}
+
+impl Browser {
+    /// The newest version first.
+    pub(crate) fn tree(&self) -> Option<std::sync::Arc<changes::Tree>> {
+        self.tree.clone()
+    }
+
+    pub(crate) fn filter(&self) -> Option<changes::Class> {
+        self.filter
+    }
+
+    fn bases(&self) -> changes::Bases {
+        changes::Bases { new: self.base_new.clone(), old: self.base_old.clone(), cache: self.cache.clone() }
+    }
+
+    /// The single check for any restore: there is a complete, up-to-date
+    /// comparison, and it is the same one (`generation`) shown to the user.
+    pub(crate) fn can_restore(&self, generation: u64) -> Result<(), &'static str> {
+        if self.busy || self.tree.is_none() {
+            return Err(crate::i18n::tr("Wait for the comparison to load"));
+        }
+        if self.generation != generation {
+            return Err(crate::i18n::tr("The comparison has changed; open it again"));
+        }
+        // What is shown has to be the latest request: after changing
+        // folder, filter or search, until the new listing arrives what is
+        // on screen does not match what would be restored
+        if self.listed_for != generation || self.shown_generation != self.list_generation {
+            return Err(crate::i18n::tr("Wait for the list to update"));
+        }
+        Ok(())
+    }
+}
+
+/// What happens to changes after #b when undoing the changes between #a and #b. Snapper
+/// returns each file that changed between the two to its #a version, even if
+/// it changed again afterwards: that is lost. Only the other files
+/// stay as they are.
+pub(crate) fn later_changes_note(a: u32, b: u32) -> String {
+    crate::trf!("Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched.", a = a, b = b)
+}
+
+/// Runs `snapper -v undochange` and reports progress in the operations
+/// indicator. Without `paths` it undoes all changes (whole snapshot).
+/// Returns whether it finished successfully.
+/// How a restore ended.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Restored {
+    /// Finished (perhaps with snapper warnings).
+    Done,
+    /// Failed, but it may have changed files before that: recalculate.
+    Partial,
+    /// Did not touch anything (cancelled, locked…).
+    Nothing,
+}
+
+impl Restored {
+    /// Whether the current system may have changed (to recalculate the comparison).
+    pub(crate) fn touched(self) -> bool {
+        self != Restored::Nothing
+    }
+}
+
+/// `paths` in canonical form; `removes` says which ones the restore will delete.
+pub(crate) async fn restore_with_progress(
+    ui: &Rc<Ui>,
+    cfg: &str,
+    a: u32,
+    b: u32,
+    paths: &[String],
+    removes: impl Fn(&str) -> bool,
+) -> Restored {
+    // One destructive operation at a time per configuration
+    let Some(_lock) = crate::window::lock_config(ui, cfg) else {
+        return Restored::Nothing;
+    };
+    let items: Vec<snapper::UndoItem> =
+        paths.iter().map(|p| snapper::UndoItem { path: p.clone(), removes: removes(p) }).collect();
+    restore_locked(ui, cfg, a, b, &items).await
+}
+
+async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper::UndoItem]) -> Restored {
+    let paths: Vec<&str> = items.iter().map(|i| i.path.as_str()).collect();
+    let title = if paths.is_empty() {
+        crate::trf!("Restoring all of #{a}", a = a)
+    } else if paths.len() == 1 {
+        crate::trf!("Restoring {arg0}", arg0 = changes::display(paths[0].rsplit('/').next().unwrap_or(paths[0])))
+    } else {
+        crate::trf!("Restoring {arg0} items to #{a}", arg0 = paths.len(), a = a)
+    };
+    let op = ui.ops.start(&title);
+
+    let mut done = 0;
+    let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
+    let Some(subvolume) = subvolume else {
+        op.failed(crate::i18n::tr("Could not read snapshots"));
+        return Restored::Nothing;
+    };
+    let res = snapper::undo_change(cfg, &subvolume, a, b, items, |p| {
+        op.progress(p.done, p.total, &p.current);
+        done = p.done;
+    })
+    .await;
+
+    match res {
+        Ok(warnings) if warnings.is_empty() => {
+            op.done(&crate::trf!("{done} items restored", done = done));
+            Restored::Done
+        }
+        Ok(warnings) => {
+            op.warning(&crate::trf!("{done} items restored, with warnings", done = done), &warnings);
+            Restored::Done
+        }
+        Err(e) if e.touched => {
+            op.failed_with(
+                &crate::trf!("Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying.", arg0 = e.message, done = done),
+                &e.warnings,
+            );
+            Restored::Partial
+        }
+        Err(e) => {
+            op.failed(&e.message);
+            Restored::Nothing
+        }
+    }
+}
+
+/// Warning for the restore dialogs if #a or #b are writable: their
+/// contents may have changed after the comparison was calculated. Empty otherwise.
+pub(crate) async fn writable_note(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32) -> String {
+    let Some(proxy) = ui.proxy() else { return String::new() };
+    let mut writable = Vec::new();
+    for n in [a, b] {
+        // #0 is the current system; if snapperd cannot answer, no warning is shown
+        if n != 0 && proxy.is_snapshot_read_only(cfg, n).await == Ok(false) {
+            writable.push(format!("#{n}"));
+        }
+    }
+    match writable.len() {
+        0 => String::new(),
+        1 => crate::trf!("\n\nSnapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring.", arg0 = writable[0]),
+        _ => crate::trf!("\n\nSnapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring.", arg0 = writable.join(crate::i18n::tr(" and "))),
+    }
+}
+
+/// Confirmation and restore of `paths` (canonical forms) in the current
+/// comparison. Every restore in the browser goes through here.
+/// `generation`: the comparison `paths` come from (the one the user saw).
+pub(crate) fn confirm_restore(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, generation: u64, paths: Vec<String>, scope: String) {
+    confirm_restore_then(ui, st, generation, paths, scope, None);
+}
+
+/// Same, with something to do if the restore finishes successfully.
+pub(crate) fn confirm_restore_then(
+    ui: &Rc<Ui>,
+    st: &Rc<RefCell<Browser>>,
+    generation: u64,
+    paths: Vec<String>,
+    scope: String,
+    on_done: Option<Rc<dyn Fn()>>,
+) {
+    let (cfg, a, b, on_restored) = {
+        let s = st.borrow();
+        if let Err(msg) = s.can_restore(generation) {
+            return ui.toast(msg);
+        }
+        (s.cfg.clone(), s.a, s.b, s.on_restored.clone())
+    };
+    if paths.is_empty() {
+        return ui.toast(crate::i18n::tr("There are no changes to restore here"));
+    }
+    let (ui, st) = (ui.clone(), st.clone());
+    glib::spawn_future_local(async move {
+        let preview: Vec<String> = paths.iter().take(5).map(|p| changes::display_marked(p)).collect();
+        let more = if paths.len() > 5 { crate::trf!("\n… and {arg0} more", arg0 = paths.len() - 5) } else { String::new() };
+        let to = if b == 0 {
+            crate::trf!("will return to their state in #{a}", a = a)
+        } else {
+            crate::trf!("will return to their state in #{a} (changes made between #{a} and #{b} will be undone)", a = a, b = b)
+        };
+        let heading = crate::trnf!("Restore {n} item?", "Restore {n} items?", paths.len(), n = paths.len());
+        let dialog = adw::AlertDialog::new(
+            Some(&heading),
+            Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n\n{arg1}{more}{arg2}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = preview.join("\n"), more = more, arg2 = writable_note(&ui, &cfg, a, b).await)),
+        );
+        dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("restore", crate::i18n::tr("_Restore"))]);
+        dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        if dialog.choose_future(Some(&ui.window)).await != "restore" {
+            return;
+        }
+        // The comparison may have changed while the dialog was open
+        if let Err(msg) = st.borrow().can_restore(generation) {
+            return ui.toast(msg);
+        }
+        // What the restore will delete: whatever did not exist in #a
+        let tree = st.borrow().tree.clone();
+        let removes = move |p: &str| {
+            tree.as_ref()
+                .and_then(|t| t.find(p).and_then(|i| t.node(i).status))
+                .is_some_and(|s| s & snapper::CREATED != 0)
+        };
+        let result = restore_with_progress(&ui, &cfg, a, b, &paths, removes).await;
+        if result == Restored::Done {
+            if let Some(f) = on_done {
+                f();
+            }
+        }
+        // Also after a partial failure: the comparison is no longer the previous one
+        if result.touched()
+            && b == 0 {
+                if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
+                    f();
+                }
+            }
+    });
+}
+
+/// Context menu of a file or folder (browser and changelog).
+/// `generation`: the comparison `e` comes from (the list or the changelog).
+pub(crate) fn attach_entry_menu(widget: &impl IsA<gtk::Widget>, ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, e: &changes::Entry, generation: u64) {
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, enabled: bool, f: Box<dyn Fn()>| {
+        let a = gio::SimpleAction::new(name, None);
+        a.set_enabled(enabled);
+        a.connect_activate(move |_, _| f());
+        group.add_action(&a);
+    };
+    let changed = e.status.is_some() || e.counts.total() > 0;
+    {
+        let (ui, st, e) = (ui.clone(), st.clone(), e.clone());
+        add("props", true, Box::new(move || push_props(&ui, &st, &e.path, e.status, generation)));
+    }
+    {
+        let (ui, st, e) = (ui.clone(), st.clone(), e.clone());
+        add(
+            "restore",
+            changed,
+            Box::new(move || {
+                let paths = if e.is_dir {
+                    match st.borrow().tree.as_ref() {
+                        Some(t) => t.changed_under(&e.path, None),
+                        None => return ui.toast(crate::i18n::tr("Wait for the comparison to load")),
+                    }
+                } else {
+                    vec![e.path.clone()]
+                };
+                let scope = if e.is_dir {
+                    crate::trf!("in {arg0}", arg0 = changes::display_marked(&e.path))
+                } else {
+                    crate::trf!("from {arg0}", arg0 = changes::display_marked(&e.path))
+                };
+                confirm_restore(&ui, &st, generation, paths, scope);
+            }),
+        );
+    }
+    {
+        let (ui, st, e) = (ui.clone(), st.clone(), e.clone());
+        add(
+            "open",
+            true,
+            Box::new(move || {
+                let s = st.borrow();
+                if s.separate {
+                    // The snapshot's version (the old one); if it did not exist there, the new one
+                    let in_old = s.cache.as_ref().and_then(|c| c.get(&e.path)).is_none_or(|[_, old]| old.is_some());
+                    let number = if in_old { s.a } else { s.b };
+                    if number != 0 {
+                        let (cfg, how) = (s.cfg.clone(), if e.is_dir { Launch::Open } else { Launch::Containing });
+                        drop(s);
+                        return crate::window::launch_in_snapshot(&ui, &cfg, number, &e.path, how);
+                    }
+                }
+                // The snapshot's version (the old one); if it does not exist there, the new one.
+                let in_old = s.base_old.as_ref().filter(|b| std::fs::symlink_metadata(changes::join(b, &e.path)).is_ok());
+                let Some(base) = in_old.or(s.base_new.as_ref()).cloned() else {
+                    return ui.toast(crate::i18n::tr("Cannot access the snapshot"));
+                };
+                drop(s);
+                let file = gio::File::for_path(changes::join(&base, &e.path));
+                let (ui, is_dir) = (ui.clone(), e.is_dir);
+                glib::spawn_future_local(async move {
+                    let launcher = gtk::FileLauncher::new(Some(&file));
+                    let res = if is_dir {
+                        launcher.launch_future(Some(&ui.window)).await
+                    } else {
+                        launcher.open_containing_folder_future(Some(&ui.window)).await
+                    };
+                    if let Err(err) = res {
+                        ui.toast(&err.to_string());
+                    }
+                });
+            }),
+        );
+    }
+    {
+        let (ui, e) = (ui.clone(), e.clone());
+        add(
+            "copy",
+            true,
+            Box::new(move || {
+                ui.window.clipboard().set_text(&changes::display(&e.path));
+                ui.toast(crate::i18n::tr("Path copied"));
+            }),
+        );
+    }
+    widget.insert_action_group("entry", Some(&group));
+
+    let menu = gio::Menu::new();
+    let s1 = gio::Menu::new();
+    crate::menu::append(&s1, crate::i18n::tr("View properties"), "entry.props", "document-properties-symbolic");
+    crate::menu::append(&s1,
+        if e.is_dir { crate::i18n::tr("Restore everything inside…") } else { crate::i18n::tr("Restore…") },
+        "entry.restore", "edit-undo-symbolic",
+    );
+    menu.append_section(None, &s1);
+    let s2 = gio::Menu::new();
+    crate::menu::append(&s2, crate::i18n::tr("Open in Files"), "entry.open", "folder-symbolic");
+    crate::menu::append(&s2, crate::i18n::tr("Copy path"), "entry.copy", "edit-copy-symbolic");
+    menu.append_section(None, &s2);
+    crate::window::attach_context_menu(widget, &menu);
+}
+
+/// How to open a path of a snapshot (see window::launch_in_snapshot).
+#[derive(Clone, Copy)]
+pub(crate) enum Launch {
+    /// The file with its application, or the folder in Files.
+    Open,
+    /// The folder that contains it.
+    Containing,
+}
+
+/// LVM: mounts `numbers` (0, the current system, needs nothing) as snapper does
+/// for each of its own commands: not as a user request, so snapperd unmounts them
+/// once nobody uses them. Returns the ones mounted, for [`release`]; if snapper
+/// cannot mount one, its error (and nothing stays mounted), since reading the
+/// empty mount point would show the versions as missing.
+pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
+    let mut mounted = Vec::new();
+    for &n in numbers.iter().filter(|n| **n != 0) {
+        if let Err(e) = proxy.mount_snapshot(cfg, n, false).await {
+            release(proxy, cfg, mounted).await;
+            return Err(e);
+        }
+        mounted.push(n);
+    }
+    Ok(mounted)
+}
+
+pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: Vec<u32>) {
+    for n in mounted {
+        if let Err(e) = proxy.umount_snapshot(cfg, n, false).await {
+            glib::g_debug!("snapper-gtk", "UmountSnapshot {n}: {e}");
+        }
+    }
+}
+
+/// Runs `read` (in a thread) with the snapshots mounted only meanwhile.
+async fn with_snapshots<T: Send + 'static>(
+    proxy: &SnapperProxy<'static>,
+    cfg: &str,
+    numbers: &[u32],
+    read: impl FnOnce() -> T + Send + 'static,
+) -> zbus::Result<T> {
+    let mounted = mount_for_read(proxy, cfg, numbers).await?;
+    let out = gio::spawn_blocking(read).await;
+    release(proxy, cfg, mounted).await;
+    out.map_err(|_| zbus::Error::Failure("the read failed".into()))
+}
+
+/// `snapper rollback`: the system will boot from snapshot `n` after rebooting.
+async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32) {
+    let Some(lock) = crate::window::lock_config(ui, cfg) else {
+        return;
+    };
+    let op = ui.ops.start(&crate::trf!("Rolling back to #{n}", n = n));
+    let res = snapper::rollback(cfg, n, |line| op.progress(0, 0, line)).await;
+    drop(lock);
+    match res {
+        Ok(_) => {
+            op.done(crate::i18n::tr("Done. Restart to boot from the snapshot."));
+            let alert = adw::AlertDialog::new(
+                Some(crate::i18n::tr("Restart to finish")),
+                Some(&crate::trf!("Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart.", n = n)),
+            );
+            alert.add_response("ok", crate::i18n::tr("_OK"));
+            alert.present(Some(&ui.window));
+        }
+        Err(e) => op.failed(crate::privileged::display_error(&e)),
+    }
+}
+
+/// Restore the whole snapshot: undo all changes between a and b
+/// (`undochange` without paths) or, for “/”, `rollback`.
+/// “Configuration “root” (/)”, so it is clear which volume is affected.
+pub(crate) fn volume_label(ui: &Rc<Ui>, cfg: &str) -> String {
+    let sub = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
+    match sub {
+        Some(sub) => crate::trf!("configuration “{cfg}” ({arg0})", cfg = cfg, arg0 = sub),
+        None => crate::trf!("configuration “{cfg}”", cfg = cfg),
+    }
+}
+
+fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
+    let s = st.borrow();
+    if let Err(msg) = s.can_restore(s.listed_for) {
+        return ui.toast(msg);
+    }
+    let Some(tree) = s.tree.as_ref() else { return };
+    let counts = tree.node(0).counts;
+    // The comparison the user is viewing when the dialog opens
+    let (cfg, a, b, generation) = (s.cfg.clone(), s.a, s.b, s.listed_for);
+    drop(s);
+
+    if counts.total() == 0 {
+        return ui.toast(crate::i18n::tr("No changes to undo"));
+    }
+    let Some(proxy) = ui.proxy() else { return };
+    let (ui, st) = (ui.clone(), st.clone());
+    glib::spawn_future_local(async move {
+        // Rollback only where snapper supports it: “/” on btrfs
+        let attrs = proxy.get_config(&cfg).await.map(|c| (c.subvolume, c.attrs)).ok();
+        let can_rollback = attrs
+            .as_ref()
+            .is_some_and(|(sub, at)| sub == "/" && at.get("FSTYPE").is_some_and(|f| f == "btrfs"));
+        // If snapperd does not answer, use the subvolume already loaded for the
+        // sidebar; if that is unknown too, warn as if it were “/” (never omit it)
+        let subvolume = attrs.as_ref().map(|(sub, _)| sub.clone()).or_else(|| {
+            ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone())
+        });
+        let is_root = subvolume.as_deref().is_none_or(|sub| sub == "/");
+
+        let interval = if b == 0 {
+            crate::trf!("from #{a} until now", a = a)
+        } else {
+            crate::trf!("between #{a} and #{b}", a = a, b = b)
+        };
+        let mut body = crate::trf!("Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered.", arg0 = volume_label(&ui, &cfg), interval = interval, arg1 = counts.created, arg2 = counts.modified, a = a, arg3 = counts.deleted);
+        if b != 0 {
+            body.push_str(&format!("\n\n{}", later_changes_note(a, b)));
+        }
+        body.push_str(&writable_note(&ui, &cfg, a, b).await);
+        if is_root {
+            body.push_str(crate::i18n::tr("\n\nDoing this on “/” while the system is running can make it unstable."));
+            if can_rollback {
+                body.push_str(crate::i18n::tr(" Snapper recommends “Roll back to this snapshot” and restarting."));
+            }
+        }
+        let dialog = adw::AlertDialog::new(Some(&crate::trf!("Restore all of #{a}?", a = a)), Some(&body));
+        dialog.add_response("cancel", crate::i18n::tr("_Cancel"));
+        dialog.add_response("undo", crate::i18n::tr("_Undo all changes"));
+        if can_rollback {
+            // The recommended option for “/”, the most visible one
+            dialog.add_response("rollback", crate::i18n::tr("_Roll back to this snapshot"));
+            dialog.set_response_appearance("rollback", adw::ResponseAppearance::Suggested);
+        }
+        dialog.set_response_appearance("undo", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+
+        match dialog.choose_future(Some(&ui.window)).await.as_str() {
+            "undo" => {
+                // If the comparison changed while the dialog was open, it is not applied
+                if let Err(msg) = st.borrow().can_restore(generation) {
+                    return ui.toast(msg);
+                }
+                let on_restored = st.borrow().on_restored.clone();
+                if restore_with_progress(&ui, &cfg, a, b, &[], |_| false).await.touched() && b == 0 {
+                    if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
+                        f();
+                    }
+                }
+            }
+            "rollback" => {
+                if let Err(msg) = st.borrow().can_restore(generation) {
+                    return ui.toast(msg);
+                }
+                rollback_with_progress(&ui, &cfg, a).await
+            }
+            _ => {}
+        }
+    });
+}
+
+/// Maximum number of search results.
+const MAX_RESULTS: usize = 2000;
+
+pub(crate) fn entry_widget(e: &changes::Entry) -> gtk::Box {
+    let row = gtk::Box::builder()
+        .spacing(12)
+        .margin_top(6)
+        .margin_bottom(6)
+        .margin_start(6)
+        .margin_end(6)
+        .build();
+
+    let icon = gtk::Image::from_icon_name(if e.is_dir {
+        "folder-symbolic"
+    } else if e.is_link {
+        "insert-link-symbolic"
+    } else {
+        "text-x-generic-symbolic"
+    });
+    row.append(&icon);
+
+    let labels = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .valign(gtk::Align::Center)
+        .hexpand(true)
+        .build();
+    let name = gtk::Label::builder()
+        .label(changes::display_marked(&e.name))
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::Middle)
+        .build();
+    labels.append(&name);
+
+    let mut sub = Vec::new();
+    if e.show_parent {
+        let parent = e.path.rsplit_once('/').map(|(p, _)| p).unwrap_or("");
+        sub.push(if parent.is_empty() { "/".to_string() } else { changes::display(parent) });
+    }
+    if let Some(s) = e.status {
+        if changes::Class::of(s) == changes::Class::Modified {
+            let what = snapper::status_details(s).replacen(crate::i18n::tr("Modified"), "", 1);
+            let what = what.trim_start_matches(" · ");
+            if !what.is_empty() {
+                sub.push(what.to_string());
+            }
+        }
+        if !e.is_dir {
+            let size = |v: Option<u64>| v.map(|n| glib::format_size(n).to_string());
+            match (size(e.size_old), size(e.size_new)) {
+                (Some(x), Some(y)) if x != y => sub.push(format!("{x} → {y}")),
+                (Some(x), _) | (None, Some(x)) => sub.push(x),
+                _ => {}
+            }
+        }
+    }
+    if e.is_dir && e.counts.total() > 0 {
+        sub.push(e.counts.summary());
+    }
+    if !sub.is_empty() {
+        labels.append(
+            &gtk::Label::builder()
+                .label(sub.join(" — "))
+                .xalign(0.0)
+                .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                .css_classes(["caption", "dim-label"])
+                .build(),
+        );
+    }
+    row.append(&labels);
+
+    match e.status {
+        Some(s) => {
+            let class = changes::Class::of(s);
+            row.append(
+                &gtk::Label::builder()
+                    .label(class.label())
+                    .valign(gtk::Align::Center)
+                    .css_classes(["caption-heading", class.css()])
+                    .build(),
+            );
+        }
+        None if e.counts.total() == 0 => {
+            name.add_css_class("dim-label");
+            icon.add_css_class("dim-label");
+        }
+        None => {}
+    }
+    if e.is_dir {
+        row.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+    }
+    row
+}
+
+fn comparison_date(timestamp: i64) -> String {
+    glib::DateTime::from_unix_local(timestamp)
+        .ok()
+        .and_then(|date| date.format("%d/%m/%Y %H:%M").ok())
+        .map(|date| date.to_string())
+        .unwrap_or_default()
+}
+
+fn comparison_label(snapshot: &Snapshot) -> String {
+    let name = if snapshot.description.trim().is_empty() {
+        snapshot.kind_label().to_owned()
+    } else {
+        changes::display(&snapshot.description).replace(['\r', '\n'], " ")
+    };
+    format!("#{} {name}\n{}", snapshot.number, comparison_date(snapshot.date))
+}
+
+// Update only the label, without changing the selection or starting another comparison.
+fn update_current_time(label: &gtk::Label) {
+    let now = glib::real_time();
+    label.set_text(&comparison_date(now / 1_000_000));
+    let delay = 60_000_000 - now.rem_euclid(60_000_000);
+    let weak = label.downgrade();
+    glib::timeout_add_local_once(std::time::Duration::from_micros(delay as u64), move || {
+        if let Some(label) = weak.upgrade() {
+            update_current_time(&label);
+        }
+    });
+}
+
+/// Only the dropdown uses two lines.
+fn comparison_factory(in_popup: bool) -> gtk::SignalListItemFactory {
+    let factory = gtk::SignalListItemFactory::new();
+    // The button is at least as wide as “Current system” in the user's language,
+    // or as a timestamp if that is shorter (measured in the label's own font)
+    let shortest = [
+        crate::i18n::tr("Current system").to_string(),
+        comparison_date(glib::DateTime::now_local().map_or(0, |d| d.to_unix())),
+    ];
+    factory.connect_bind(move |_, obj| {
+        let Some(item) = obj.downcast_ref::<gtk::ListItem>() else { return };
+        let Some(value) = item.item().and_downcast::<gtk::StringObject>() else { return };
+        let text = value.string();
+        let (name, date) = text.split_once('\n').unwrap_or((&text, ""));
+        let title = gtk::Label::builder()
+            .label(name)
+            .xalign(0.0)
+            .single_line_mode(true)
+            // In the menu, the name wraps to the available width without widening it.
+            .hexpand(in_popup)
+            .max_width_chars(if in_popup { 1 } else { 22 })
+            .ellipsize(gtk::pango::EllipsizeMode::End)
+            .build();
+        if !in_popup {
+            // On the button, it shrinks with the window down to `shortest`
+            let minimum = shortest.iter().map(|s| title.create_pango_layout(Some(s)).pixel_size().0).max();
+            title.set_size_request(minimum.unwrap_or(-1), -1);
+            item.set_child(Some(&title));
+            return;
+        }
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 1);
+        row.set_valign(gtk::Align::Center);
+        row.set_margin_top(3);
+        row.set_margin_bottom(3);
+        row.append(&title);
+        let timestamp = gtk::Label::builder()
+            .label(date)
+            .xalign(0.0)
+            .css_classes(["caption", "dim-label"])
+            .build();
+        if !text.contains('\n') {
+            update_current_time(&timestamp);
+        }
+        row.append(&timestamp);
+        item.set_child(Some(&row));
+    });
+    factory
+}
+
+#[path = "detail.rs"]
+mod detail;
+pub(crate) use detail::push_detail;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn comparison_label_keeps_the_local_timestamp_on_its_own_line() {
+        let mut snap = Snapshot {
+            number: 42, kind: 1, pre_number: 0, date: 1_700_000_000, user: 0,
+            description: "Before\nupdating".into(), cleanup: String::new(),
+            userdata: Default::default(),
+        };
+        let local = glib::DateTime::from_local(2026, 3, 5, 9, 7, 0.0).unwrap();
+        snap.date = local.to_unix();
+        let date = comparison_date(snap.date);
+        assert_eq!(date, "05/03/2026 09:07");
+        assert_eq!(comparison_label(&snap), format!("#42 Before updating\n{date}"));
+        snap.description.clear();
+        assert_eq!(comparison_label(&snap), format!("#42 Pre\n{date}"));
+    }
+
+    fn browser(generation: u64, listed_for: u64) -> Browser {
+        let tree = changes::Tree::build(&[snapper::FileChange { name: "/etc/x".into(), status: snapper::CREATED }]);
+        Browser {
+            cfg: "root".into(),
+            a: 1,
+            b: 2,
+            tree: Some(std::sync::Arc::new(tree)),
+            base_new: None,
+            base_old: None,
+            separate: false,
+            cache: None,
+            path: "/".into(),
+            filter: None,
+            show_unchanged: true,
+            query: String::new(),
+            entries: Vec::new(),
+            generation,
+            list_generation: 1,
+            shown_generation: 1,
+            listed_for,
+            busy: false,
+            loaded_once: true,
+            selected: Default::default(),
+            on_restored: None,
+        }
+    }
+
+    #[test]
+    fn restore_needs_the_comparison_that_is_shown() {
+        // The loaded comparison is 2, but the list from 1 is still on screen
+        let b = browser(2, 1);
+        assert!(b.can_restore(1).is_err(), "the old list");
+        assert!(b.can_restore(2).is_err(), "the displayed list is not yet generation 2");
+        // Already listed
+        let b = browser(2, 2);
+        assert!(b.can_restore(2).is_ok());
+        assert!(b.can_restore(1).is_err(), "something opened with the previous comparison (properties, history)");
+        // While recalculating, nothing
+        let mut b = browser(2, 2);
+        b.busy = true;
+        assert!(b.can_restore(2).is_err());
+        // Another folder, filter or search requested and not listed yet (also
+        // without an active search): what is on screen is not what would be restored
+        let mut b = browser(2, 2);
+        b.list_generation = 2;
+        assert!(b.can_restore(2).is_err());
+        b.shown_generation = 2;
+        assert!(b.can_restore(2).is_ok());
+    }
+
+    #[test]
+    fn no_promise_about_later_changes() {
+        let note = later_changes_note(3, 7);
+        assert!(!note.contains("are preserved"));
+        assert!(note.contains("are lost"));
+    }
+}

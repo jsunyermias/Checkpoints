@@ -1,0 +1,1569 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=((n%10==1 && n%100!=11) ? 0 : ((n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20)) ? 1 : 2));\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"Выполнение этой операции для «/» во время работы системы может сделать её нестабильной."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Снимок {arg0} доступен для записи: он мог измениться после расчёта сравнения. Если он изменился, откройте сравнение заново перед восстановлением."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"Снимки {arg0} доступны для записи: они могли измениться после расчёта сравнения. Если они изменились, откройте сравнение заново перед восстановлением."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"{n} снимок помечен для хранения."
+msgstr[1] ""
+"\n"
+"\n"
+"{n} снимка помечены для хранения."
+msgstr[2] ""
+"\n"
+"\n"
+"{n} снимков помечены для хранения."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… и ещё {arg0}"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " (без изменений: {skipped}, это не пары pre/post)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper рекомендует выбрать «Вернуться к этому снимку» и перезагрузиться."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " и "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → текущая система"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% файловой системы"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "О приложении «Контрольные точки»"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "Доступ"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "Согласно ограничениям ниже"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "Добавленные объекты"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "Дополнительно"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "После создания пар pre/post"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "Все изменения"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "Все её снимки также будут удалены"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "Не удалось выполнить операцию"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "В «{cfg}» уже выполняется операция; дождитесь её завершения"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "Внешний вид"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "Аутентификация отменена"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "Автоматическая очистка"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "Автоматические задачи"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "Назад"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "Обе версии одинаковы"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "По количеству"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "Нет доступа к снимку"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "Не удаётся прочитать содержимое снимка: включите «Предоставить доступ к папке .snapshots» (SYNC_ACL)"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "Не удаётся прочитать снимки."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "Изменение"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "Изменено"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "Журнал изменений"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "Журнал изменений сохранён"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "Контрольные точки"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "Очистить по количеству"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "Очистить сейчас"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "Очистить сейчас?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "Очистить старые снимки"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "Очистка «{cfg}»"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "Очистка"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "Очистка завершена"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Очистка «{name}»: {n} снимок"
+msgstr[1] "Очистка «{name}»: {n} снимка"
+msgstr[2] "Очистка «{name}»: {n} снимков"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "Очистка: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "Закрыть"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "Закрывает пару, начатую снимком"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "Сравнить в фоновом режиме"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "Сравнить с"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "Сравнение снимков…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "Сравнение"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "Завершено"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "Завершено с предупреждениями"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "Конфигурация"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "Настройки"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "Настройки…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "Конфигурация «{cfg}» удалена"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "Конфигурация «{n}» создана"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "Копировать путь"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "Не удалось сравнить"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "Не удалось подключиться к snapperd"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "Не удалось загрузить изменения"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "Не удалось прочитать конфигурации"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "Не удалось прочитать состояние"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "Не удалось прочитать снимки"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "Не удалось прочитать ответ: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "Не удалось сохранить"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "Не удалось сохранить внешний вид"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "Не удалось сохранить язык: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "Не удалось сохранить настройки: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "Не удалось проверить итоговое состояние"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "Не удалось проверить итоговое состояние: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "Учитывается в «Максимум важных»"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Создайте её в главном меню → «Новая конфигурация…»"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "Создавать периодические снимки"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Создаются задачей «Периодические снимки». Сколько хранить каждого вида:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Создаёт снимок «root» при каждой загрузке"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Создаёт снимки в конфигурациях, где включено «Создавать периодические снимки»"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "Текущая система"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "Ежедневные"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "Тёмная"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "Дата"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "Дата (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "Удалить"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "Удалить конфигурацию"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "Удалить снимок?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "Удалить снимок…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "Удалить пары без изменений"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "Удалить {n} снимок?"
+msgstr[1] "Удалить {n} снимка?"
+msgstr[2] "Удалить {n} снимков?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "Удалить «{cfg}»?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "Удалено"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "Удалённые объекты"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "Только удалённые"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "Удалено {deleted} из {arg0}; snapper не удалил {arg1} (возможно, они используются или защищены)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Удаляет лишние снимки согласно ограничениям каждой конфигурации"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "Описание"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "Снять выделение"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "Устройство"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "Отключите, чтобы разрешить изменения в дальнейшем"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Отключите, чтобы разрешить изменение снимка"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "Выключено"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "Скрыть"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "Отсутствует в обеих версиях"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Готово. Перезагрузитесь, чтобы загрузиться со снимка."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "Пустые пары pre/post"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "Включено, но сейчас остановлено"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "Ошибка при обработке изменений"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "Ошибка чтения списка изменений"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "Существует в"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "Просмотреть в Файлах"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "Файл"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"Будут изменены файлы текущей системы: {arg0}. Объекты {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Будут изменены файлы текущей системы: {arg0}. Изменения, сделанные {interval}, будут отменены. Новых объектов будет удалено: {arg1}; изменённых будет возвращено к версии из #{a}: {arg2}; удалённых будет восстановлено: {arg3}."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "Файловая система"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "Фильтр"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "Папка"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "Как в системе"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Для снимков с очисткой «number», например создаваемых при установке пакетов"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "Общее"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr "Предоставить доступ к папке .snapshots"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Графический интерфейс для Snapper"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "Группа"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "Группы"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "Ежечасные"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "Если нет изменений"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Если закрыть сейчас, окно будет скрыто, а приложение продолжит работать в фоновом режиме до завершения операций. Вы не увидите ход выполнения и предупреждения."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "Важный"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "В конфигурации «{cfg}» согласно её настройкам будут удалены {what}. Это то же самое, что автоматическая очистка Snapper. Отменить это действие нельзя."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "Сведения"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "Недопустимая строка в списке изменений: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "Хранить"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "Хранить (без автоматической очистки)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "Комбинации клавиш"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "Язык"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "Язык сохранён. Перезапустите приложение, чтобы применить его."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "Последнее изменение"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "Светлая"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "Ссылка на"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "Загрузка папки…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "Главное меню"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "Максимум"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "Максимум важных"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "Максимальный объём снимков"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "Минимальный возраст для удаления"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "Минимум свободного места"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "Минуты"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "Изменено"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "Изменённые объекты"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "Только изменённые"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "Ежемесячные"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "Ещё"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "Имя (например, home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "Новый"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "Новая конфигурация"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "Новая конфигурация…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "Только новые"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "Новый снимок"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "Следующий запуск: {next} · Последний: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "Нет изменений"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "В этой папке нет таких изменений"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "Этот объект не изменён"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "Нет изменений для отмены"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "Нет конфигураций"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "Нет описания"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "Нет прав доступа"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Нет прав доступа: ваш пользователь не указан в ALLOW_USERS или ALLOW_GROUPS"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "Нет результатов"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "Нет снимков"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "Ничего не выбрано"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "Нет разрешения"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "Не установлено"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "Не сохранено (недопустимое значение): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "Ничего не выбрано"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "Нечего показать"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "Номер"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "Очистка по количеству"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "Открыть"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "Открыть в Файлах"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "Операция отменена"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "Выполняется операция"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "Выполняются операции"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "Другое"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "Другое: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "Владелец"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "Родительская папка (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "Путь"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "Путь (например, /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "Путь скопирован"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Доступ запрещён. Попросите администратора проверить ALLOW_USERS и ALLOW_GROUPS в этой конфигурации Snapper."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "Права доступа"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "Канал (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "Подготовка…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "Нажмите +, чтобы создать первый."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "Обработка изменений ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "Свойства"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "Свойства этой папки"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "Ежеквартальные"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "Группа квот"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "Только чтение"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "Перезагрузить"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "Требуется для просмотра содержимого и различий"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Требуются квоты Btrfs (QGROUP). Применяется при очистке."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "Перезагрузитесь для завершения"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Восстановление не завершено: {arg0}. Некоторые файлы уже могли быть восстановлены (обработано объектов: {done}); проверьте изменения перед повторной попыткой."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "Восстановить всё из #{a}?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "Восстановить как в {old_label}"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "Восстановить всё содержимое…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "Восстановить показанные объекты…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "Восстановить весь снимок…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "Восстановить {n} объект?"
+msgstr[1] "Восстановить {n} объекта?"
+msgstr[2] "Восстановить {n} объектов?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "Восстановить?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "Восстановить…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "Восстановление всего из #{a}"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "Восстановление {arg0}"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "Восстановление объектов ({arg0}) до #{a}"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "Повторить"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "Возврат к #{n}"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "Запустить сейчас"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "Выполняется, но не будет запускаться при загрузке"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "Сохранить журнал изменений"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "Поиск (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "Поиск изменений"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "Выбрать"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "Выделить всё"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "Выделить всё показанное"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "Выделить {arg0}"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "Выделить {arg0} {arg1}"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "Настройки «{cfg}»"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "Настройки сохранены"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "Показать"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "Показывать файлы без изменений"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "Показать ещё {arg0}"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Показано результатов: {n} из {f}; уточните запрос"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "Одиночный"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "Размер"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper принял запрос на удаление, но проверить результат не удалось; обновите список"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper подготовил загрузку со снимка #{n}. Текущая система не изменится до перезагрузки."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "Снимок #{n} создан"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "Снимок при загрузке"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "Снимок размонтирован"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "Снимок обновлён"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "Снимки"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Снимки #{a} и #{b} не изменяются. Файлы, изменённые между #{a} и #{b}, вернутся к версии из #{a}, даже если они снова менялись после #{b}: эти более поздние изменения будут потеряны. Другие файлы не затрагиваются."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "Место"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "Запуск…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "Состояние"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "Остановка…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "Подтом"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "Корень подтома"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "Символическая ссылка"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "Язык системы"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "Сеанс администратора закрыт"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "Список изменений неполный: {arg0} из {expected} файлов"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "Сравнение изменилось; откройте его заново"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Конфигурация и все её снимки будут удалены. Отменить это действие нельзя."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Текущая система будет изменена: {arg0}. {arg1} {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"Будет безвозвратно удалено:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "Задача создаёт снимки только для включённых здесь конфигураций."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "Выделение относилось к другой конфигурации и было сброшено"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Будет использован шаблон «default». Путь должен быть подтомом Btrfs или точкой монтирования тонкого тома LVM."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "Здесь нет изменений для восстановления"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "Удалять было нечего"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Эта версия snapper не поддерживает создание снимков, доступных для записи"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "Периодическая"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "Периодическая (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "Периодические снимки"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "Периодические снимки включены"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "Периодические снимки по конфигурациям"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "Таймеры"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "Попробуйте другое имя или уберите фильтр"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "Тип"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "Пара pre/post без изменений"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "Пары pre/post без изменений"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "Размонтировать"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "Пользователь"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "Данные пользователя (ключ=значение, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "Данные пользователя содержат запятые; измените их с помощью snapper"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "Пользователи"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Пользователи и группы, которые могут использовать эту конфигурацию без прав root"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "Просмотреть свойства"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "Дождитесь загрузки сравнения"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "Дождитесь обновления списка"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "Ожидание авторизации…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "Предупреждения"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "Предупреждения ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "Еженедельные"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "Ежегодные"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_Отмена"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "_Очистить"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "_Закрыть по завершении"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_Создать"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_Удалить"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "_ОК"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "_Восстановить"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "_Вернуться к этому снимку"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_Сохранить"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "_Остаться здесь"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "_Отменить все изменения"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "только что"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "между #{a} и #{b}"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "конфигурация «{cfg}»"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "конфигурация «{cfg}» ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "содержимое"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "с #{a} до настоящего момента"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "из {arg0}"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "группа"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "в {arg0}"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "через {s}"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "по запросу «{arg0}»"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "никогда"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "ошибки не выводились"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "вывода нет"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "сейчас"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "владелец"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "права доступа"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "пары pre/post с очисткой «Если нет изменений», в которых нет изменений"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "из выбранных"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd недоступен. Установлен ли snapper?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "снимки с очисткой «По количеству», превышающие ограничения по количеству"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd ещё не завершил операцию (состояние задачи: «{s}»)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd недоступен"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd не сообщил об ошибке, но задача, по-видимому, не установлена"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd не сообщил об ошибке, но задача не отключена и не остановлена"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd не сообщил об ошибке, но задача не включена и не запущена"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "Задачи systemd. Применяются ко всем конфигурациям."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "периодические снимки, превышающие почасовые, дневные, месячные и годовые ограничения"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "тип"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "вернётся к состоянию в #{a}"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "вернётся к состоянию в #{a} (изменения между #{a} и #{b} будут отменены)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "вернутся к состоянию в #{a}"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "вернутся к состоянию в #{a} (изменения между #{a} и #{b} будут отменены)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (доля или размер)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (недопустимая кодировка)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (число или диапазон «min-max»)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0} дн."
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} завершился с кодом {c}"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "Работа {arg0} прервана"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: очистка «{arg1}»"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "Восстановлено объектов: {done}"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "Восстановлено объектов: {done}, с предупреждениями"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{done} из {total}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (только пары)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "Будет безвозвратно удалено: {label}."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "Осталось {left} из {arg0}"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} удалённый объект"
+msgstr[1] "{n} удалённых объекта"
+msgstr[2] "{n} удалённых объектов"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "Выбран {n} объект"
+msgstr[1] "Выбрано {n} объекта"
+msgstr[2] "Выбрано {n} объектов"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} изменённый объект"
+msgstr[1] "{n} изменённых объекта"
+msgstr[2] "{n} изменённых объектов"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} новый объект"
+msgstr[1] "{n} новых объекта"
+msgstr[2] "{n} новых объектов"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "Выполняется операций: {n}"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} результат"
+msgstr[1] "{n} результата"
+msgstr[2] "{n} результатов"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} снимок"
+msgstr[1] "{n} снимка"
+msgstr[2] "{n} снимков"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "Удалён {n} снимок"
+msgstr[1] "Удалено {n} снимка"
+msgstr[2] "Удалено {n} снимков"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "Выбран {n} снимок"
+msgstr[1] "Выбрано {n} снимка"
+msgstr[2] "Выбрано {n} снимков"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed}, с предупреждениями"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} назад"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "«{arg0}» выполняется"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "В «{part}» нет ключа"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "«{part}» не соответствует формату ключ=значение"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… и ещё {arg0}"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "Русский"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Квоты Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Не настроены: ограничения по месту не применяются, и неизвестно, сколько места занимает каждый снимок"
+
+msgid "Set up"
+msgstr "Настроить"
+
+msgid "Btrfs quotas set up"
+msgstr "Квоты Btrfs настроены"
+
+msgid "{size} used"
+msgstr "Занято: {size}"

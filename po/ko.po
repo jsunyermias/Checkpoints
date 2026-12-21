@@ -1,0 +1,1539 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/browser.rs:447
+msgid ""
+"\n"
+"\n"
+"Doing this on “/” while the system is running can make it unstable."
+msgstr ""
+"\n"
+"\n"
+"시스템이 실행 중일 때 “/”에 이 작업을 하면 시스템이 불안정해질 수 있습니다."
+
+#: src/browser.rs:184
+msgid ""
+"\n"
+"\n"
+"Snapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"스냅샷 {arg0}은(는) 쓰기 가능합니다. 비교를 계산한 뒤 변경되었을 수 있습니다. 변경되었다면 복원하기 전에 비교를 다시 여십시오."
+
+#: src/browser.rs:185
+msgid ""
+"\n"
+"\n"
+"Snapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr ""
+"\n"
+"\n"
+"스냅샷 {arg0}은(는) 쓰기 가능합니다. 비교를 계산한 뒤 변경되었을 수 있습니다. 변경되었다면 복원하기 전에 비교를 다시 여십시오."
+
+#: src/window.rs:1280
+msgid ""
+"\n"
+"\n"
+"{n} snapshot is marked to be kept."
+msgid_plural ""
+"\n"
+"\n"
+"{n} snapshots are marked to be kept."
+msgstr[0] ""
+"\n"
+"\n"
+"스냅샷 {n}개가 보존하도록 표시되어 있습니다."
+
+#: src/browser.rs:218
+msgid ""
+"\n"
+"… and {arg0} more"
+msgstr ""
+"\n"
+"… 외 {arg0}개"
+
+#: src/window.rs:1245
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped}개 변경 없음: pre/post 쌍이 아님)"
+
+#: src/browser.rs:449
+msgid " Snapper recommends “Roll back to this snapshot” and restarting."
+msgstr " Snapper는 “이 스냅샷으로 되돌리기”를 실행한 뒤 다시 시작할 것을 권장합니다."
+
+#: src/browser.rs:185
+msgid " and "
+msgstr " 및 "
+
+#: src/browser.rs:1121
+msgid "#{a} → current"
+msgstr "#{a} → 현재"
+
+#: src/settings.rs:80 src/settings.rs:81
+msgid "% of the filesystem"
+msgstr "% (파일 시스템 대비)"
+
+#: src/window.rs:155
+msgid "About Checkpoints"
+msgstr "체크포인트 정보"
+
+#: src/settings.rs:85
+msgid "Access"
+msgstr "접근"
+
+#: src/settings.rs:48
+msgid "According to the limits below"
+msgstr "아래 한도에 따름"
+
+#: src/history.rs:20
+msgid "Added items"
+msgstr "추가된 항목"
+
+#: src/settings.rs:94
+msgid "Advanced"
+msgstr "고급"
+
+#: src/settings.rs:99
+msgid "After creating pre/post pairs"
+msgstr "pre/post 쌍을 만든 후"
+
+#: src/browser.rs:882
+msgid "All changes"
+msgstr "모든 변경 사항"
+
+#: src/settings.rs:261
+msgid "All its snapshots will also be deleted"
+msgstr "이 구성의 모든 스냅샷도 삭제됩니다"
+
+#: src/ops.rs:311
+msgid "An operation failed"
+msgstr "작업에 실패했습니다"
+
+#: src/window.rs:121
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "“{cfg}”에서 이미 작업이 진행 중입니다. 끝날 때까지 기다리십시오"
+
+#: src/window.rs:152
+msgid "Appearance"
+msgstr "모양"
+
+#: src/privileged.rs:15
+msgid "Authentication cancelled"
+msgstr "인증이 취소되었습니다"
+
+#: src/systemd.rs:69 src/window.rs:1313 src/window.rs:1336 src/window.rs:276
+msgid "Automatic cleanup"
+msgstr "자동 정리"
+
+#: src/settings.rs:510 src/window.rs:147
+msgid "Automatic routines"
+msgstr "자동 작업"
+
+#: src/window.rs:132
+msgid "Back"
+msgstr "뒤로"
+
+#: src/browser.rs:1080
+msgid "Both versions are identical"
+msgstr "두 버전이 동일합니다"
+
+#: src/snapper.rs:208 src/window.rs:598
+msgid "By number"
+msgstr "개수 기준"
+
+#: src/browser.rs:311
+msgid "Cannot access the snapshot"
+msgstr "스냅샷에 접근할 수 없습니다"
+
+#: src/changes.rs:423
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "스냅샷 내용을 읽을 수 없습니다. “.snapshots 폴더 접근 허용”(SYNC_ACL)을 켜십시오"
+
+#: src/props.rs:226
+msgid "Cannot read the snapshots."
+msgstr "스냅샷을 읽을 수 없습니다."
+
+#: src/props.rs:251
+msgid "Change"
+msgstr "변경"
+
+#: src/props.rs:160
+msgid "Changed"
+msgstr "변경됨"
+
+#: src/browser.rs:876 src/history.rs:107 src/history.rs:113 src/history.rs:120
+#: src/history.rs:55
+msgid "Changelog"
+msgstr "변경 기록"
+
+#: src/history.rs:221
+msgid "Changelog saved"
+msgstr "변경 기록을 저장했습니다"
+
+#: src/main.rs:20
+msgid "Checkpoints"
+msgstr "체크포인트"
+
+#: src/settings.rs:62
+msgid "Clean up by number"
+msgstr "개수 기준으로 정리"
+
+#: src/window.rs:149 src/window.rs:158 src/window.rs:587
+msgid "Clean up now"
+msgstr "지금 정리"
+
+#: src/window.rs:683
+msgid "Clean up now?"
+msgstr "지금 정리할까요?"
+
+#: src/settings.rs:48
+msgid "Clean up old snapshots"
+msgstr "오래된 스냅샷 정리"
+
+#: src/window.rs:705
+msgid "Cleaning up “{cfg}”"
+msgstr "“{cfg}” 정리 중"
+
+#: src/settings.rs:746 src/window.rs:1564 src/window.rs:278
+msgid "Cleanup"
+msgstr "정리"
+
+#: src/window.rs:719
+msgid "Cleanup completed"
+msgstr "정리를 완료했습니다"
+
+#: src/window.rs:1243
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "스냅샷 {n}개에 정리 방식 “{name}” 적용"
+
+#: src/window.rs:1353
+msgid "Cleanup: {long}"
+msgstr "정리: {long}"
+
+#: src/window.rs:1781
+msgid "Close"
+msgstr "닫기"
+
+#: src/window.rs:1554
+msgid "Closes the pair started by"
+msgstr "다음으로 시작한 쌍을 닫음"
+
+#: src/settings.rs:98
+msgid "Compare in the background"
+msgstr "백그라운드에서 비교"
+
+#: src/browser.rs:834
+msgid "Compare with"
+msgstr "비교 대상"
+
+#: src/browser.rs:1123
+msgid "Comparing snapshots…"
+msgstr "스냅샷 비교 중…"
+
+#: src/history.rs:124 src/history.rs:93 src/props.rs:256
+msgid "Comparison"
+msgstr "비교"
+
+#: src/ops.rs:313
+msgid "Completed"
+msgstr "완료됨"
+
+#: src/ops.rs:312
+msgid "Completed with warnings"
+msgstr "경고와 함께 완료됨"
+
+#: src/settings.rs:226
+msgid "Configuration"
+msgstr "구성"
+
+#: src/window.rs:1777
+msgid "Configuration settings"
+msgstr "설정"
+
+#: src/window.rs:150
+msgid "Configuration settings…"
+msgstr "설정…"
+
+#: src/settings.rs:300
+msgid "Configuration “{cfg}” deleted"
+msgstr "구성 “{cfg}”을(를) 삭제했습니다"
+
+#: src/settings.rs:641
+msgid "Configuration “{n}” created"
+msgstr "구성 “{n}”을(를) 만들었습니다"
+
+#: src/browser.rs:353
+msgid "Copy path"
+msgstr "경로 복사"
+
+#: src/browser.rs:1184
+msgid "Could not compare"
+msgstr "비교할 수 없습니다"
+
+#: src/window.rs:740
+msgid "Could not connect to snapperd"
+msgstr "snapperd에 연결할 수 없습니다"
+
+#: src/history.rs:120
+msgid "Could not load changes"
+msgstr "변경 사항을 불러올 수 없습니다"
+
+#: src/window.rs:767
+msgid "Could not read configurations"
+msgstr "구성을 읽을 수 없습니다"
+
+#: src/settings.rs:355
+msgid "Could not read its status"
+msgstr "상태를 읽을 수 없습니다"
+
+#: src/window.rs:919
+msgid "Could not read snapshots"
+msgstr "스냅샷을 읽을 수 없습니다"
+
+#: src/privileged.rs:121
+msgid "Could not read the response: {e}"
+msgstr "응답을 읽을 수 없습니다: {e}"
+
+#: src/history.rs:210
+msgid "Could not save"
+msgstr "저장할 수 없습니다"
+
+#: src/appearance.rs:39
+msgid "Could not save appearance"
+msgstr "모양을 저장할 수 없습니다"
+
+#: src/i18n.rs:289
+msgid "Could not save language: {error}"
+msgstr "언어를 저장할 수 없습니다: {error}"
+
+#: src/settings.rs:325
+msgid "Could not save settings: {e}"
+msgstr "설정을 저장할 수 없습니다: {e}"
+
+#: src/systemd.rs:134
+msgid "Could not verify the resulting status"
+msgstr "최종 상태를 확인할 수 없습니다"
+
+#: src/systemd.rs:109
+msgid "Could not verify the resulting status: {e}"
+msgstr "최종 상태를 확인할 수 없습니다: {e}"
+
+#: src/settings.rs:753 src/window.rs:1570
+msgid "Counts towards “Maximum important”"
+msgstr "“중요 항목 최대 개수”에 포함됨"
+
+#: src/window.rs:798
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "주 메뉴 → “새 구성…”에서 만드십시오"
+
+#: src/settings.rs:47
+msgid "Create timeline snapshots"
+msgstr "주기적 스냅샷 만들기"
+
+#: src/settings.rs:45
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "“주기적 스냅샷” 작업이 만듭니다. 종류별 보존 개수:"
+
+#: src/systemd.rs:77
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "부팅할 때마다 “root”의 스냅샷을 만듭니다"
+
+#: src/systemd.rs:63
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "“주기적 스냅샷 만들기”를 켠 구성에서 스냅샷을 만듭니다"
+
+#: src/browser.rs:1488 src/history.rs:80 src/props.rs:238
+msgid "Current system"
+msgstr "현재 시스템"
+
+#: src/settings.rs:50
+msgid "Daily"
+msgstr "매일"
+
+#: src/appearance.rs:18
+msgid "Dark"
+msgstr "어둡게"
+
+#: src/settings.rs:721
+msgid "Date"
+msgstr "날짜"
+
+#: src/settings.rs:723
+msgid "Date (post)"
+msgstr "날짜 (post)"
+
+#: src/settings.rs:264 src/window.rs:1311 src/window.rs:263
+msgid "Delete"
+msgstr "삭제"
+
+#: src/settings.rs:260
+msgid "Delete configuration"
+msgstr "구성 삭제"
+
+#: src/window.rs:1654
+msgid "Delete snapshot?"
+msgstr "스냅샷을 삭제할까요?"
+
+#: src/browser.rs:891
+msgid "Delete snapshot…"
+msgstr "스냅샷 삭제…"
+
+#: src/settings.rs:72
+msgid "Delete unchanged pairs"
+msgstr "변경 없는 쌍 삭제"
+
+#: src/window.rs:1282
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "스냅샷 {n}개를 삭제할까요?"
+
+#: src/settings.rs:282
+msgid "Delete “{cfg}”?"
+msgstr "“{cfg}”을(를) 삭제할까요?"
+
+#: src/changes.rs:43 src/snapper.rs:75
+msgid "Deleted"
+msgstr "삭제됨"
+
+#: src/history.rs:22
+msgid "Deleted items"
+msgstr "삭제된 항목"
+
+#: src/browser.rs:885
+msgid "Deleted only"
+msgstr "삭제된 항목만"
+
+#: src/window.rs:1700
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "{arg0}개 중 {deleted}개를 삭제했습니다. snapper가 {arg1}개는 삭제하지 않았습니다(사용 중이거나 보호된 항목일 수 있음)"
+
+#: src/systemd.rs:70
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "각 구성의 한도에 따라 초과된 스냅샷을 삭제합니다"
+
+#: src/settings.rs:732 src/window.rs:1559
+msgid "Description"
+msgstr "설명"
+
+#: src/browser.rs:705 src/window.rs:286
+msgid "Deselect"
+msgstr "선택 해제"
+
+#: src/props.rs:78
+msgid "Device"
+msgstr "장치"
+
+#: src/window.rs:1575
+msgid "Disable to allow modifications later"
+msgstr "나중에 수정할 수 있게 하려면 끄십시오"
+
+#: src/settings.rs:773
+msgid "Disable to allow modifications to the snapshot"
+msgstr "스냅샷을 수정할 수 있게 하려면 끄십시오"
+
+#: src/settings.rs:367
+msgid "Disabled"
+msgstr "사용 않음"
+
+#: src/ops.rs:215
+msgid "Dismiss"
+msgstr "닫기"
+
+#: src/props.rs:204
+msgid "Does not exist in either version"
+msgstr "두 버전 모두에 없습니다"
+
+#: src/browser.rs:384
+msgid "Done. Restart to boot from the snapshot."
+msgstr "완료했습니다. 다시 시작하면 스냅샷으로 부팅합니다."
+
+#: src/settings.rs:69
+msgid "Empty pre/post pairs"
+msgstr "빈 pre/post 쌍"
+
+#: src/settings.rs:368
+msgid "Enabled, but currently stopped"
+msgstr "켜져 있지만 현재 중지됨"
+
+#: src/snapper.rs:290
+msgid "Error processing changes"
+msgstr "변경 사항을 처리하는 중 오류가 발생했습니다"
+
+#: src/snapper.rs:327
+msgid "Error reading the change list"
+msgstr "변경 목록을 읽는 중 오류가 발생했습니다"
+
+#: src/props.rs:196
+msgid "Exists in"
+msgstr "존재하는 위치"
+
+#: src/browser.rs:879 src/window.rs:1315
+msgid "Explore in Files"
+msgstr "파일에서 탐색"
+
+#: src/props.rs:75
+msgid "File"
+msgstr "파일"
+
+#: src/browser.rs:227
+msgid ""
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+msgstr ""
+"현재 시스템({arg0})의 파일이 수정됩니다. {scope} 항목이 {to}.\n"
+"\n"
+"{arg1}{more}{arg2}"
+
+#: src/browser.rs:441
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "현재 시스템({arg0})의 파일이 수정됩니다. {interval} 변경된 내용이 취소됩니다. 새 항목 {arg1}개는 삭제되고, 수정된 항목 {arg2}개는 #{a}의 버전으로 돌아가며, 삭제된 항목 {arg3}개는 복구됩니다."
+
+#: src/settings.rs:228
+msgid "Filesystem"
+msgstr "파일 시스템"
+
+#: src/history.rs:86
+msgid "Filter"
+msgstr "필터"
+
+#: src/props.rs:73
+msgid "Folder"
+msgstr "폴더"
+
+#: src/appearance.rs:16
+msgid "Follow system"
+msgstr "시스템 설정 따르기"
+
+#: src/settings.rs:60
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "패키지 설치 스냅샷처럼 “number” 정리 방식을 쓰는 스냅샷용"
+
+#: src/window.rs:1779
+msgid "General"
+msgstr "일반"
+
+#: src/settings.rs:90
+msgid "Grant access to the .snapshots folder"
+msgstr ".snapshots 폴더 접근 허용"
+
+#: src/window.rs:1792
+msgid "Graphical interface for Snapper"
+msgstr "Snapper용 그래픽 인터페이스"
+
+#: src/props.rs:176
+msgid "Group"
+msgstr "그룹"
+
+#: src/settings.rs:89
+msgid "Groups"
+msgstr "그룹"
+
+#: src/settings.rs:49
+msgid "Hourly"
+msgstr "매시간"
+
+#: src/snapper.rs:210
+msgid "If unchanged"
+msgstr "변경이 없는 경우"
+
+#: src/window.rs:471
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "지금 닫으면 창은 숨겨지고 작업이 끝날 때까지 앱이 백그라운드에서 계속 실행됩니다. 진행 상황이나 경고는 표시되지 않습니다."
+
+#: src/settings.rs:752 src/window.rs:1569
+msgid "Important"
+msgstr "중요"
+
+#: src/window.rs:684
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "구성 “{cfg}”에서 설정에 따라 {what}이(가) 삭제됩니다. Snapper의 자동 정리와 같습니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/history.rs:91
+msgid "Information"
+msgstr "정보"
+
+#: src/snapper.rs:352
+msgid "Invalid line in the change list: {line}"
+msgstr "변경 목록에 잘못된 줄이 있습니다: {line}"
+
+#: src/snapper.rs:207
+msgid "Keep"
+msgstr "보존"
+
+#: src/snapper.rs:207
+msgid "Keep (no automatic cleanup)"
+msgstr "보존 (자동 정리 안 함)"
+
+#: src/window.rs:154 src/window.rs:1761 src/window.rs:1780
+msgid "Keyboard shortcuts"
+msgstr "키보드 바로 가기"
+
+#: src/window.rs:153 src/window.rs:159
+msgid "Language"
+msgstr "언어"
+
+#: src/i18n.rs:286
+msgid "Language saved. Restart the application to apply it."
+msgstr "언어를 저장했습니다. 적용하려면 앱을 다시 시작하십시오."
+
+#: src/props.rs:177
+msgid "Last modified"
+msgstr "마지막 수정"
+
+#: src/appearance.rs:17
+msgid "Light"
+msgstr "밝게"
+
+#: src/props.rs:172
+msgid "Link to"
+msgstr "링크 대상"
+
+#: src/browser.rs:1175
+msgid "Loading folder…"
+msgstr "폴더 불러오는 중…"
+
+#: src/history.rs:93
+msgid "Loading…"
+msgstr "불러오는 중…"
+
+#: src/window.rs:162
+msgid "Main menu"
+msgstr "주 메뉴"
+
+#: src/settings.rs:63
+msgid "Maximum"
+msgstr "최대"
+
+#: src/settings.rs:64
+msgid "Maximum important"
+msgstr "중요 항목 최대 개수"
+
+#: src/settings.rs:80
+msgid "Maximum snapshot usage"
+msgstr "스냅샷 최대 사용량"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minimum age for deletion"
+msgstr "삭제 가능한 최소 보존 기간"
+
+#: src/settings.rs:81
+msgid "Minimum free space"
+msgstr "최소 여유 공간"
+
+#: src/settings.rs:55 src/settings.rs:65 src/settings.rs:73
+msgid "Minutes"
+msgstr "분"
+
+#: src/browser.rs:528 src/changes.rs:44 src/snapper.rs:86
+msgid "Modified"
+msgstr "수정됨"
+
+#: src/history.rs:21
+msgid "Modified items"
+msgstr "수정된 항목"
+
+#: src/browser.rs:884
+msgid "Modified only"
+msgstr "수정된 항목만"
+
+#: src/settings.rs:52
+msgid "Monthly"
+msgstr "매월"
+
+#: src/browser.rs:896
+msgid "More"
+msgstr "더 보기"
+
+#: src/settings.rs:594
+msgid "Name (e.g. home)"
+msgstr "이름 (예: home)"
+
+#: src/changes.rs:42 src/snapper.rs:72
+msgid "New"
+msgstr "새 항목"
+
+#: src/settings.rs:607
+msgid "New configuration"
+msgstr "새 구성"
+
+#: src/window.rs:146
+msgid "New configuration…"
+msgstr "새 구성…"
+
+#: src/browser.rs:883
+msgid "New only"
+msgstr "새 항목만"
+
+#: src/window.rs:1602 src/window.rs:1775 src/window.rs:185
+msgid "New snapshot"
+msgstr "새 스냅샷"
+
+#: src/settings.rs:374
+msgid "Next: {next} · Last: {last}"
+msgstr "다음: {next} · 마지막: {last}"
+
+#: src/browser.rs:1079 src/history.rs:126 src/history.rs:66
+msgid "No changes"
+msgstr "변경 사항 없음"
+
+#: src/browser.rs:1088
+msgid "No changes of this kind in this folder"
+msgstr "이 폴더에는 이러한 변경 사항이 없습니다"
+
+#: src/props.rs:254
+msgid "No changes to this item"
+msgstr "이 항목에는 변경 사항이 없습니다"
+
+#: src/browser.rs:419
+msgid "No changes to undo"
+msgstr "취소할 변경 사항이 없습니다"
+
+#: src/window.rs:797
+msgid "No configurations"
+msgstr "구성 없음"
+
+#: src/window.rs:1009
+msgid "No description"
+msgstr "설명 없음"
+
+#: src/window.rs:571
+msgid "No permission"
+msgstr "권한 없음"
+
+#: src/window.rs:562
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "권한 없음: 사용자가 ALLOW_USERS 또는 ALLOW_GROUPS에 없습니다"
+
+#: src/browser.rs:1025 src/browser.rs:1084
+msgid "No results"
+msgstr "결과 없음"
+
+#: src/window.rs:1085
+msgid "No snapshots"
+msgstr "스냅샷 없음"
+
+#: src/window.rs:1180 src/window.rs:254
+msgid "None selected"
+msgstr "선택 안 함"
+
+#: src/privileged.rs:16
+msgid "Not authorized"
+msgstr "권한이 없습니다"
+
+#: src/settings.rs:358
+msgid "Not installed"
+msgstr "설치되지 않음"
+
+#: src/settings.rs:316
+msgid "Not saved (invalid value): {arg0}"
+msgstr "저장되지 않음 (잘못된 값): {arg0}"
+
+#: src/browser.rs:694 src/browser.rs:727
+msgid "Nothing selected"
+msgstr "선택한 항목 없음"
+
+#: src/browser.rs:1084
+msgid "Nothing to show"
+msgstr "표시할 항목 없음"
+
+#: src/settings.rs:720
+msgid "Number"
+msgstr "번호"
+
+#: src/settings.rs:59
+msgid "Number cleanup"
+msgstr "개수 기준 정리"
+
+#: src/window.rs:1309
+msgid "Open"
+msgstr "열기"
+
+#: src/browser.rs:352
+msgid "Open in Files"
+msgstr "파일에서 열기"
+
+#: src/window.rs:1682
+msgid "Operation cancelled"
+msgstr "작업이 취소되었습니다"
+
+#: src/window.rs:554
+msgid "Operation in progress"
+msgstr "작업 진행 중"
+
+#: src/window.rs:470
+msgid "Operations are in progress"
+msgstr "진행 중인 작업이 있습니다"
+
+#: src/props.rs:79 src/snapper.rs:257
+msgid "Other"
+msgstr "기타"
+
+#: src/settings.rs:741
+msgid "Other: {arg0}"
+msgstr "기타: {arg0}"
+
+#: src/props.rs:175
+msgid "Owner"
+msgstr "소유자"
+
+#: src/browser.rs:822
+msgid "Parent folder (Alt+↑)"
+msgstr "상위 폴더 (Alt+↑)"
+
+#: src/props.rs:249
+msgid "Path"
+msgstr "경로"
+
+#: src/settings.rs:596
+msgid "Path (e.g. /home)"
+msgstr "경로 (예: /home)"
+
+#: src/browser.rs:337
+msgid "Path copied"
+msgstr "경로를 복사했습니다"
+
+#: src/snapper.rs:595
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "권한이 거부되었습니다. 관리자에게 이 Snapper 구성의 ALLOW_USERS와 ALLOW_GROUPS를 확인해 달라고 요청하십시오."
+
+#: src/props.rs:174
+msgid "Permissions"
+msgstr "권한"
+
+#: src/props.rs:76
+msgid "Pipe (FIFO)"
+msgstr "파이프 (FIFO)"
+
+#: src/ops.rs:390
+msgid "Preparing…"
+msgstr "준비 중…"
+
+#: src/window.rs:1086
+msgid "Press + to create the first one."
+msgstr "+를 눌러 첫 스냅샷을 만드십시오."
+
+#: src/browser.rs:1154
+msgid "Processing changes ({n})…"
+msgstr "변경 사항 처리 중 ({n})…"
+
+#: src/browser.rs:920 src/props.rs:259 src/settings.rs:813 src/window.rs:1310
+msgid "Properties"
+msgstr "속성"
+
+#: src/browser.rs:878
+msgid "Properties of this folder"
+msgstr "이 폴더의 속성"
+
+#: src/settings.rs:53
+msgid "Quarterly"
+msgstr "분기별"
+
+#: src/settings.rs:228
+msgid "Quota group"
+msgstr "할당량 그룹"
+
+#: src/settings.rs:772 src/window.rs:1574
+msgid "Read-only"
+msgstr "읽기 전용"
+
+#: src/window.rs:1776
+msgid "Reload"
+msgstr "다시 불러오기"
+
+#: src/settings.rs:90
+msgid "Required to explore and view differences"
+msgstr "탐색하고 차이를 보려면 필요합니다"
+
+#: src/settings.rs:78
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Btrfs 할당량(QGROUP)이 필요합니다. 정리할 때 적용됩니다."
+
+#: src/browser.rs:386
+msgid "Restart to finish"
+msgstr "완료하려면 다시 시작하십시오"
+
+#: src/browser.rs:159
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "복원이 완료되지 않았습니다: {arg0}. 일부 파일은 이미 복원되었을 수 있습니다(항목 {done}개 처리됨). 다시 시도하기 전에 변경 사항을 확인하십시오."
+
+#: src/browser.rs:452
+msgid "Restore all of #{a}?"
+msgstr "#{a} 전체를 복원할까요?"
+
+#: src/props.rs:268
+msgid "Restore as it was in {old_label}"
+msgstr "{old_label} 상태로 복원"
+
+#: src/browser.rs:347
+msgid "Restore everything inside…"
+msgstr "안의 모든 항목 복원…"
+
+#: src/browser.rs:889
+msgid "Restore items shown…"
+msgstr "표시된 항목 복원…"
+
+#: src/browser.rs:890
+msgid "Restore the entire snapshot…"
+msgstr "스냅샷 전체 복원…"
+
+#: src/browser.rs:224
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "항목 {n}개를 복원할까요?"
+
+#: src/props.rs:285
+msgid "Restore?"
+msgstr "복원할까요?"
+
+#: src/browser.rs:347 src/browser.rs:699
+msgid "Restore…"
+msgstr "복원…"
+
+#: src/browser.rs:133
+msgid "Restoring all of #{a}"
+msgstr "#{a} 전체 복원 중"
+
+#: src/browser.rs:135
+msgid "Restoring {arg0}"
+msgstr "{arg0} 복원 중"
+
+#: src/browser.rs:137
+msgid "Restoring {arg0} items to #{a}"
+msgstr "항목 {arg0}개를 #{a}(으)로 복원 중"
+
+#: src/window.rs:236
+msgid "Retry"
+msgstr "다시 시도"
+
+#: src/browser.rs:379
+msgid "Rolling back to #{n}"
+msgstr "#{n}(으)로 되돌리는 중"
+
+#: src/settings.rs:399
+msgid "Run now"
+msgstr "지금 실행"
+
+#: src/settings.rs:369
+msgid "Running, but will not start at boot"
+msgstr "실행 중이지만 부팅할 때 시작되지 않습니다"
+
+#: src/history.rs:101 src/history.rs:202
+msgid "Save changelog"
+msgstr "변경 기록 저장"
+
+#: src/browser.rs:901
+msgid "Search (Ctrl+F)"
+msgstr "검색 (Ctrl+F)"
+
+#: src/browser.rs:863
+msgid "Search changes"
+msgstr "변경 사항 검색"
+
+#: src/browser.rs:766 src/window.rs:1140
+msgid "Select"
+msgstr "선택"
+
+#: src/window.rs:260
+msgid "Select all"
+msgstr "모두 선택"
+
+#: src/browser.rs:709
+msgid "Select everything shown"
+msgstr "표시된 항목 모두 선택"
+
+#: src/browser.rs:770
+msgid "Select {arg0}"
+msgstr "{arg0} 선택"
+
+#: src/window.rs:1144
+msgid "Select {arg0} {arg1}"
+msgstr "{arg0} {arg1} 선택"
+
+#: src/settings.rs:221
+msgid "Settings for “{cfg}”"
+msgstr "“{cfg}” 설정"
+
+#: src/settings.rs:324 src/settings.rs:578
+msgid "Settings saved"
+msgstr "설정을 저장했습니다"
+
+#: src/browser.rs:887
+msgid "Show"
+msgstr "보이기"
+
+#: src/browser.rs:886
+msgid "Show unchanged files"
+msgstr "변경 없는 파일 표시"
+
+#: src/history.rs:185
+msgid "Show {arg0} more"
+msgstr "{arg0}개 더 표시"
+
+#: src/browser.rs:1026
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "결과 {f}개 중 {n}개 표시 중. 검색 범위를 좁히십시오"
+
+#: src/snapper.rs:46 src/window.rs:1541
+msgid "Single"
+msgstr "단일"
+
+#: src/props.rs:173
+msgid "Size"
+msgstr "크기"
+
+#: src/window.rs:1693
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper가 삭제를 받아들였지만 결과를 확인할 수 없습니다. 목록을 다시 불러오십시오"
+
+#: src/browser.rs:387
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper가 스냅샷 #{n}(으)로 부팅하도록 준비했습니다. 다시 시작하기 전까지 현재 시스템은 바뀌지 않습니다."
+
+#: src/window.rs:1634
+msgid "Snapshot #{n} created"
+msgstr "스냅샷 #{n}을(를) 만들었습니다"
+
+#: src/systemd.rs:76
+msgid "Snapshot at boot"
+msgstr "부팅 시 스냅샷"
+
+#: src/window.rs:1405
+msgid "Snapshot unmounted"
+msgstr "스냅샷을 마운트 해제했습니다"
+
+#: src/settings.rs:880
+msgid "Snapshot updated"
+msgstr "스냅샷을 업데이트했습니다"
+
+#: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
+msgid "Snapshots"
+msgstr "스냅샷"
+
+#: src/browser.rs:88
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "스냅샷 #{a}와(과) #{b}은(는) 바뀌지 않습니다. #{a}와(과) #{b} 사이에 변경된 파일은 #{b} 이후 다시 변경되었더라도 #{a}의 버전으로 돌아가며, 이후의 변경 내용은 사라집니다. 다른 파일은 건드리지 않습니다."
+
+#: src/settings.rs:77
+msgid "Space"
+msgstr "공간"
+
+#: src/settings.rs:362
+msgid "Starting…"
+msgstr "시작하는 중…"
+
+#: src/props.rs:204
+msgid "Status"
+msgstr "상태"
+
+#: src/settings.rs:361
+msgid "Stopping…"
+msgstr "중지하는 중…"
+
+#: src/settings.rs:227
+msgid "Subvolume"
+msgstr "하위 볼륨"
+
+#: src/browser.rs:1052
+msgid "Subvolume root"
+msgstr "하위 볼륨 루트"
+
+#: src/props.rs:74
+msgid "Symbolic link"
+msgstr "심볼릭 링크"
+
+#: src/i18n.rs:299
+msgid "System language"
+msgstr "시스템 언어"
+
+#: src/admin.rs:22
+msgid "The administrator session has closed"
+msgstr "관리자 세션이 종료되었습니다"
+
+#: src/snapper.rs:302
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "변경 목록이 완전하지 않습니다: 파일 {expected}개 중 {arg0}개"
+
+#: src/browser.rs:71
+msgid "The comparison has changed; open it again"
+msgstr "비교가 변경되었습니다. 다시 여십시오"
+
+#: src/settings.rs:283
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "이 구성과 모든 스냅샷이 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
+
+#: src/props.rs:279
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "현재 시스템({arg0})이 수정됩니다: {arg1} 항목이 {arg2}."
+
+#: src/window.rs:1278
+msgid ""
+"The following will be permanently deleted:\n"
+"\n"
+"{arg0}"
+msgstr ""
+"다음 항목이 영구적으로 삭제됩니다:\n"
+"\n"
+"{arg0}"
+
+#: src/settings.rs:534
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "이 작업은 여기에서 켠 구성의 스냅샷만 만듭니다."
+
+#: src/window.rs:1216 src/window.rs:1259
+msgid "The selection was from another configuration and has been discarded"
+msgstr "다른 구성에서 선택한 항목이어서 선택을 취소했습니다"
+
+#: src/settings.rs:608
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "“default” 템플릿을 사용합니다. 경로는 Btrfs 하위 볼륨이거나 씬 프로비저닝된 LVM 볼륨의 마운트 지점이어야 합니다."
+
+#: src/browser.rs:1406 src/browser.rs:213
+msgid "There are no changes to restore here"
+msgstr "여기에는 복원할 변경 사항이 없습니다"
+
+#: src/window.rs:716
+msgid "There was nothing to delete"
+msgstr "삭제할 항목이 없었습니다"
+
+#: src/window.rs:1638
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "이 버전의 snapper는 쓰기 가능한 스냅샷 만들기를 지원하지 않습니다"
+
+#: src/snapper.rs:209 src/window.rs:599
+msgid "Timeline"
+msgstr "주기적"
+
+#: src/snapper.rs:209
+msgid "Timeline (timeline)"
+msgstr "주기적 (timeline)"
+
+#: src/settings.rs:44 src/systemd.rs:62
+msgid "Timeline snapshots"
+msgstr "주기적 스냅샷"
+
+#: src/window.rs:557 src/window.rs:570
+msgid "Timeline snapshots enabled"
+msgstr "주기적 스냅샷 켜짐"
+
+#: src/settings.rs:533
+msgid "Timeline snapshots per configuration"
+msgstr "구성별 주기적 스냅샷"
+
+#: src/settings.rs:514
+msgid "Timers"
+msgstr "타이머"
+
+#: src/browser.rs:1086
+msgid "Try a different name or remove the filter"
+msgstr "다른 이름을 입력하거나 필터를 해제하십시오"
+
+#: src/props.rs:171 src/settings.rs:727 src/window.rs:1547
+msgid "Type"
+msgstr "형식"
+
+#: src/snapper.rs:210
+msgid "Unchanged pre/post pair"
+msgstr "변경 없는 pre/post 쌍"
+
+#: src/window.rs:600
+msgid "Unchanged pre/post pairs"
+msgstr "변경 없는 pre/post 쌍"
+
+#: src/window.rs:1127
+msgid "Unmount"
+msgstr "마운트 해제"
+
+#: src/settings.rs:725
+msgid "User"
+msgstr "사용자"
+
+#: src/window.rs:1515
+msgid "User data (key=value, …)"
+msgstr "사용자 데이터 (키=값, …)"
+
+#: src/settings.rs:762
+msgid "User data contains commas; edit it using snapper"
+msgstr "사용자 데이터에 쉼표가 있습니다. snapper로 편집하십시오"
+
+#: src/settings.rs:88
+msgid "Users"
+msgstr "사용자"
+
+#: src/settings.rs:86
+msgid "Users and groups that can use this configuration without being root"
+msgstr "root가 아니어도 이 구성을 사용할 수 있는 사용자와 그룹"
+
+#: src/browser.rs:345
+msgid "View properties"
+msgstr "속성 보기"
+
+#: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
+#: src/history.rs:75
+msgid "Wait for the comparison to load"
+msgstr "비교를 불러올 때까지 기다리십시오"
+
+#: src/browser.rs:77
+msgid "Wait for the list to update"
+msgstr "목록이 업데이트될 때까지 기다리십시오"
+
+#: src/ops.rs:201
+msgid "Waiting for authorization…"
+msgstr "권한 승인을 기다리는 중…"
+
+#: src/ops.rs:212
+msgid "Warnings"
+msgstr "경고"
+
+#: src/ops.rs:404
+msgid "Warnings ({arg0})"
+msgstr "경고 ({arg0})"
+
+#: src/settings.rs:51
+msgid "Weekly"
+msgstr "매주"
+
+#: src/settings.rs:54
+msgid "Yearly"
+msgstr "매년"
+
+#: src/browser.rs:229 src/browser.rs:453 src/props.rs:286 src/settings.rs:285
+#: src/settings.rs:610 src/settings.rs:800 src/window.rs:1284
+#: src/window.rs:1603 src/window.rs:1657 src/window.rs:686
+msgid "_Cancel"
+msgstr "_취소"
+
+#: src/window.rs:686
+msgid "_Clean up"
+msgstr "정리(_C)"
+
+#: src/window.rs:473
+msgid "_Close when finished"
+msgstr "완료되면 닫기(_C)"
+
+#: src/settings.rs:610 src/window.rs:1603
+msgid "_Create"
+msgstr "_만들기"
+
+#: src/settings.rs:285 src/window.rs:1284 src/window.rs:1657
+msgid "_Delete"
+msgstr "_삭제"
+
+#: src/browser.rs:389
+msgid "_OK"
+msgstr "확인(_O)"
+
+#: src/browser.rs:229 src/props.rs:286
+msgid "_Restore"
+msgstr "복원(_R)"
+
+#: src/browser.rs:457
+msgid "_Roll back to this snapshot"
+msgstr "이 스냅샷으로 되돌리기(_R)"
+
+#: src/settings.rs:803
+msgid "_Save"
+msgstr "_저장"
+
+#: src/window.rs:473
+msgid "_Stay here"
+msgstr "여기에 머물기(_S)"
+
+#: src/browser.rs:454
+msgid "_Undo all changes"
+msgstr "모든 변경 사항 취소(_U)"
+
+#: src/settings.rs:342
+msgid "a moment ago"
+msgstr "방금 전"
+
+#: src/browser.rs:439
+msgid "between #{a} and #{b}"
+msgstr "#{a}와(과) #{b} 사이에"
+
+#: src/browser.rs:403
+msgid "configuration “{cfg}”"
+msgstr "구성 “{cfg}”"
+
+#: src/browser.rs:402
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "구성 “{cfg}” ({arg0})"
+
+#: src/snapper.rs:79
+msgid "content"
+msgstr "내용"
+
+#: src/browser.rs:437
+msgid "from #{a} until now"
+msgstr "#{a}부터 지금까지"
+
+#: src/browser.rs:295
+msgid "from {arg0}"
+msgstr "{arg0}의"
+
+#: src/snapper.rs:82
+msgid "group"
+msgstr "그룹"
+
+#: src/browser.rs:1409 src/browser.rs:293
+msgid "in {arg0}"
+msgstr "{arg0}에 있는"
+
+#: src/settings.rs:350
+msgid "in {s}"
+msgstr "{s} 후"
+
+#: src/browser.rs:1411
+msgid "matching “{arg0}”"
+msgstr "“{arg0}”과(와) 일치하는"
+
+#: src/settings.rs:373
+msgid "never"
+msgstr "없음"
+
+#: src/privileged.rs:119 src/privileged.rs:69
+msgid "no error output"
+msgstr "오류 출력 없음"
+
+#: src/privileged.rs:115
+msgid "no output"
+msgstr "출력 없음"
+
+#: src/settings.rs:342
+msgid "now"
+msgstr "지금"
+
+#: src/snapper.rs:81
+msgid "owner"
+msgstr "소유자"
+
+#: src/snapper.rs:80
+msgid "permissions"
+msgstr "권한"
+
+#: src/window.rs:680
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "정리 방식이 “변경이 없는 경우”이고 변경 사항이 없는 pre/post 쌍"
+
+#: src/browser.rs:1244
+msgid "selected"
+msgstr "선택한"
+
+#: src/snapper.rs:598
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd를 사용할 수 없습니다. snapper가 설치되어 있습니까?"
+
+#: src/window.rs:678
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "정리 방식이 “개수 기준”이고 개수 한도를 초과한 스냅샷"
+
+#: src/systemd.rs:115
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd가 아직 끝나지 않았습니다 (작업 상태: “{s}”)"
+
+#: src/settings.rs:526
+msgid "systemd is not available"
+msgstr "systemd를 사용할 수 없습니다"
+
+#: src/systemd.rs:112
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd가 오류를 보고하지 않았지만 작업이 설치되지 않은 것 같습니다"
+
+#: src/systemd.rs:120
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd가 오류를 보고하지 않았지만 작업이 꺼지고 중지된 상태가 아닙니다"
+
+#: src/systemd.rs:119
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd가 오류를 보고하지 않았지만 작업이 켜지고 실행 중인 상태가 아닙니다"
+
+#: src/settings.rs:515
+msgid "systemd routines. They apply to all configurations."
+msgstr "systemd 작업입니다. 모든 구성에 적용됩니다."
+
+#: src/window.rs:679
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "시간별, 일별, 월별, 연도별 한도를 초과한 주기적 스냅샷"
+
+#: src/snapper.rs:78
+msgid "type"
+msgstr "형식"
+
+#: src/props.rs:280
+msgid "will return to its state in #{a}"
+msgstr "#{a}의 상태로 돌아갑니다"
+
+#: src/props.rs:282
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "#{a}의 상태로 돌아갑니다 (#{a}와(과) #{b} 사이의 변경 내용은 취소됨)"
+
+#: src/browser.rs:220
+msgid "will return to their state in #{a}"
+msgstr "#{a}의 상태로 돌아갑니다"
+
+#: src/browser.rs:222
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "#{a}의 상태로 돌아갑니다 (#{a}와(과) #{b} 사이의 변경 내용은 취소됨)"
+
+#: src/settings.rs:177
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (비율 또는 크기)"
+
+#: src/changes.rs:193
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (잘못된 인코딩)"
+
+#: src/settings.rs:175
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (숫자 또는 “min-max” 범위)"
+
+#: src/settings.rs:348
+msgid "{arg0} days"
+msgstr "{arg0}일"
+
+#: src/privileged.rs:30
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0}이(가) 코드 {c}(으)로 종료되었습니다"
+
+#: src/privileged.rs:31
+msgid "{arg0} was interrupted"
+msgstr "{arg0}이(가) 중단되었습니다"
+
+
+#: src/window.rs:1437
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: 정리 방식 “{arg1}”"
+
+#: src/browser.rs:150
+msgid "{done} items restored"
+msgstr "항목 {done}개를 복원했습니다"
+
+#: src/browser.rs:154
+msgid "{done} items restored, with warnings"
+msgstr "항목 {done}개를 복원했습니다 (경고 있음)"
+
+#: src/ops.rs:383
+msgid "{done} of {total}"
+msgstr "{total} 중 {done}"
+
+#: src/window.rs:271
+msgid "{label} (pairs only)"
+msgstr "{label} (쌍만)"
+
+#: src/window.rs:1655
+msgid "{label} will be permanently deleted."
+msgstr "{label}이(가) 영구적으로 삭제됩니다."
+
+#: src/history.rs:186
+msgid "{left} of {arg0} remaining"
+msgstr "{arg0} 중 {left} 남음"
+
+#: src/changes.rs:96
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "삭제된 항목 {n}개"
+
+#: src/browser.rs:728
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "항목 {n}개 선택됨"
+
+#: src/changes.rs:93
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "수정된 항목 {n}개"
+
+#: src/changes.rs:90
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "새 항목 {n}개"
+
+#: src/ops.rs:310
+msgid "{n} operations in progress"
+msgstr "작업 {n}개 진행 중"
+
+#: src/browser.rs:1027
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "결과 {n}개"
+
+#: src/window.rs:645
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "스냅샷 {n}개"
+
+#: src/window.rs:1697 src/window.rs:717
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "스냅샷 {n}개를 삭제했습니다"
+
+#: src/window.rs:1181
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "스냅샷 {n}개 선택됨"
+
+#: src/window.rs:723
+msgid "{removed}, with warnings"
+msgstr "{removed} (경고 있음)"
+
+#: src/settings.rs:350
+msgid "{s} ago"
+msgstr "{s} 전"
+
+#: src/settings.rs:459
+msgid "“{arg0}” running"
+msgstr "“{arg0}” 실행 중"
+
+#: src/snapper.rs:237
+msgid "“{part}” has no key"
+msgstr "“{part}”에 키가 없습니다"
+
+#: src/snapper.rs:233
+msgid "“{part}” is not in key=value form"
+msgstr "“{part}”이(가) 키=값 형식이 아닙니다"
+
+#: src/window.rs:1275
+msgid "… and {arg0} more"
+msgstr "… 외 {arg0}개"
+
+#: src/i18n.rs:306
+msgctxt "language autonym"
+msgid "English"
+msgstr "한국어"
+
+#: src/snapper.rs:45 src/window.rs:1543
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+#: src/snapper.rs:44 src/window.rs:1542
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+#: src/snapper.rs:38
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Btrfs 할당량"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "설정되지 않음: 공간 제한이 적용되지 않으며 각 스냅샷이 사용하는 공간을 알 수 없습니다"
+
+msgid "Set up"
+msgstr "설정"
+
+msgid "Btrfs quotas set up"
+msgstr "Btrfs 할당량을 설정했습니다"
+
+msgid "{size} used"
+msgstr "{size} 사용"
