@@ -5,6 +5,8 @@ Rust with GTK 4 and libadwaita. It exposes Snapper's existing functionality
 through snapperd, its command-line tools and its systemd timers. It does not
 introduce a separate snapshot engine or store additional Snapper data.
 
+![Checkpoints showing snapshots and their cleanup policies](docs/overview.png)
+
 ## Features
 
 - Browse configurations and snapshots, including paired pre/post snapshots.
