@@ -1,6 +1,7 @@
 mod admin;
 mod appearance;
 mod browser;
+mod breadcrumbs;
 mod changes;
 mod history;
 mod menu;

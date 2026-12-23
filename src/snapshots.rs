@@ -87,6 +87,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     ui.snap_list.remove_all();
     ui.checks.borrow_mut().clear();
     let started = std::time::Instant::now();
+    ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
     let entries = group(snaps);
     // Selected items that no longer exist leave the selection
     // and the rest are updated with the new data (it may have changed elsewhere)

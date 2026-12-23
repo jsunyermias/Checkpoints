@@ -13,10 +13,12 @@ struct View {
     up_btn: gtk::Button,
     crumbs: gtk::Box,
     crumbs_scroll: gtk::ScrolledWindow,
+    address: gtk::Entry,
+    edit: gtk::ToggleButton,
+    source: gtk::DropDown,
     compare: gtk::DropDown,
     search_entry: gtk::SearchEntry,
     search_bar: gtk::SearchBar,
-    header_title: adw::WindowTitle,
     view: adw::ToolbarView,
     page: adw::NavigationPage,
 }
@@ -33,6 +35,19 @@ struct SelectionBar {
 }
 
 pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) {
+    push_detail_at(ui, cfg, pre, post, None);
+}
+
+pub(crate) enum ExplorerAction {
+    Show,
+    Filter(&'static str),
+    Action(&'static str),
+    Restore(Vec<String>),
+}
+
+/// Use the ordinary comparison, including its generation and restore checks.
+pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>,
+    initial: Option<(String, ExplorerAction)>) {
     let Some(proxy) = ui.proxy() else { return };
     let subvolume = ui
         .configs
@@ -58,7 +73,7 @@ pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<
         base_old: None,
         separate: separate_mounts,
         cache: None,
-        path: "/".into(),
+        path: initial.as_ref().map(|(path, _)| path.clone()).unwrap_or_else(|| "/".into()),
         filter: None,
         show_unchanged: true,
         query: String::new(),
@@ -68,7 +83,7 @@ pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<
         shown_generation: 0,
         listed_for: 0,
         busy: false,
-        loaded_once: false,
+        loaded_once: initial.is_some(),
         selected: Default::default(),
         on_restored: None,
     }));
@@ -81,14 +96,53 @@ pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<
     *sel.view.borrow_mut() = Some(v.view.clone());
     connect_selection(ui, &st, &sel, &refresh);
     connect_navigation(ui, &st, &v, &refresh);
-    let actions = detail_actions(ui, &st, &proxy, &v, &refresh, cfg, pre, post);
+    let mut snapshots = ui.listed_snapshots.borrow().as_ref()
+        .filter(|(name, _)| name == cfg)
+        .map(|(_, rows)| rows.clone()).unwrap_or_default();
+    snapshots.extend(std::iter::once(pre).chain(post.iter()).cloned());
+    snapshots.retain(|row| row.number != 0);
+    snapshots.sort_by_key(|row| std::cmp::Reverse(row.number));
+    snapshots.dedup_by_key(|row| row.number);
+    let snapshots = Rc::new(snapshots);
+    let actions = detail_actions(ui, &st, &proxy, &v, &refresh, cfg, &snapshots);
     v.page.insert_action_group("detail", Some(&actions));
+
+    if let Some((folder, action)) = initial {
+        let pending = RefCell::new(Some(action));
+        let page = v.page.downgrade();
+        let st = st.clone();
+        let ui = ui.clone();
+        v.stack.connect_visible_child_name_notify(move |stack| {
+            if stack.visible_child_name().as_deref() == Some("loading") { return; }
+            let Some(action) = pending.take() else { return };
+            let Some(page) = page.upgrade() else { return };
+            let s = st.borrow();
+            if (stack.visible_child_name().as_deref() == Some("status") && s.entries.is_empty() && s.separate)
+                || ui.content_nav.visible_page().as_ref() != Some(&page) || s.generation != 1
+                || s.path != folder || s.b != 0 || s.can_restore(1).is_err() { return; }
+            drop(s);
+            match action {
+                ExplorerAction::Show => (),
+                ExplorerAction::Filter(id) => actions.activate_action("filter", Some(&id.to_variant())),
+                ExplorerAction::Action(id) => actions.activate_action(id, None),
+                ExplorerAction::Restore(entries) => {
+                    let paths = {
+                        let s = st.borrow();
+                        let Some(tree) = &s.tree else { return };
+                        entries.iter().flat_map(|item| tree.changed_under(item, None)).collect()
+                    };
+                    let scope = crate::trf!("in {arg0}", arg0 = changes::display_marked(&folder));
+                    confirm_restore(&ui, &st, 1, paths, scope);
+                }
+            }
+        });
+    }
 
     // Keep the details visible if the sidebar collapses.
     ui.split.set_show_content(true);
     ui.content_nav.push(&v.page);
     recompare();
-    comparison_selector(&st, &proxy, &v, &recompare, cfg, pre.number, b);
+    comparison_selectors(&st, &v, &recompare, &snapshots);
 }
 
 /// The selection bar, created first because the list updates it.
@@ -230,32 +284,9 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .tooltip_text(crate::i18n::tr("Parent folder (Alt+↑)"))
         .build();
     let crumbs = gtk::Box::builder().spacing(0).build();
-    let crumbs_scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::External)
-        .vscrollbar_policy(gtk::PolicyType::Never)
-        .hexpand(true)
-        .child(&crumbs)
-        .build();
-    let compare = gtk::DropDown::builder()
-        .factory(&comparison_factory(false))
-        .list_factory(&comparison_factory(true))
-        .tooltip_text(crate::i18n::tr("Compare with"))
-        .sensitive(false)
-        .build();
-    // Take the real size when opening, also after resizing the window.
-    let mut child = compare.first_child();
-    while let Some(widget) = child {
-        if let Some(popup) = widget.downcast_ref::<gtk::Popover>() {
-            let selector = compare.downgrade();
-            popup.connect_show(move |popup| {
-                if let Some(selector) = selector.upgrade() {
-                    popup.set_width_request(selector.width());
-                }
-            });
-            break;
-        }
-        child = widget.next_sibling();
-    }
+    let crumbs_scroll = crate::breadcrumbs::scroller(&crumbs);
+    let source = version_selector(crate::i18n::tr("Snapshot to display"));
+    let compare = version_selector(crate::i18n::tr("Compare with"));
     let pathbar = gtk::Box::builder()
         .spacing(6)
         .margin_start(6)
@@ -265,7 +296,9 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .build();
     pathbar.append(&up_btn);
     pathbar.append(&crumbs_scroll);
-    pathbar.append(&compare);
+    let (address, edit) = crate::breadcrumbs::editor();
+    pathbar.append(&address);
+    pathbar.append(&edit);
 
     let search_entry = gtk::SearchEntry::builder()
         .placeholder_text(crate::i18n::tr("Search changes"))
@@ -293,9 +326,15 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .build();
 
     let header = adw::HeaderBar::new();
-    // The title always says what is being compared (it changes with “Compare with”)
-    let header_title = adw::WindowTitle::new(&numbers_label(pre, post), &title_of(pre, post));
-    header.set_title_widget(Some(&header_title));
+    let versions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    versions.set_direction(gtk::TextDirection::Ltr);
+    let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+    widths.add_widget(&source);
+    widths.add_widget(&compare);
+    versions.append(&source);
+    versions.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+    versions.append(&compare);
+    header.set_title_widget(Some(&versions));
     let nav = ui.content_nav.downgrade();
     crate::window::back_button(&header, move || {
         if let Some(nav) = nav.upgrade() {
@@ -321,8 +360,8 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
     let page = adw::NavigationPage::new(&view, &numbers_label(pre, post));
     search_bar.set_key_capture_widget(Some(&page));
     View {
-        model, list, stack, status, stage, up_btn, crumbs, crumbs_scroll, compare,
-        search_entry, search_bar, header_title, view, page,
+        model, list, stack, status, stage, up_btn, crumbs, crumbs_scroll, address, edit, source, compare,
+        search_entry, search_bar, view, page,
     }
 }
 
@@ -484,37 +523,13 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
                         crumbs.set_sensitive(true);
                     }
                     if total_found.is_none() {
-                        let mut acc = String::new();
-                        let comps: Vec<&str> = path.split('/').filter(|c| !c.is_empty()).collect();
-                        for (i, comp) in std::iter::once("").chain(comps.iter().copied()).enumerate() {
-                            if i > 0 {
-                                acc.push('/');
-                                acc.push_str(comp);
-                                crumbs.append(&gtk::Label::builder().label("/").css_classes(["dim-label"]).build());
+                        let (st, weak_refresh) = (st.clone(), weak_refresh.clone());
+                        crate::breadcrumbs::append(&crumbs, &path, move |target| {
+                            st.borrow_mut().path = target.to_owned();
+                            if let Some(r) = weak_refresh.borrow().as_ref().and_then(|w| w.upgrade()) {
+                                r();
                             }
-                            let last = i == comps.len();
-                            let btn = gtk::Button::builder().css_classes(["flat"]).build();
-                            if i == 0 {
-                                btn.set_icon_name("drive-harddisk-symbolic");
-                                btn.set_tooltip_text(Some(crate::i18n::tr("Subvolume root")));
-                            } else {
-                                let label = gtk::Label::new(Some(&changes::display(comp)));
-                                if last {
-                                    label.add_css_class("heading");
-                                }
-                                btn.set_child(Some(&label));
-                            }
-                            let target = if i == 0 { "/".to_string() } else { acc.clone() };
-                            let (st, weak_refresh) = (st.clone(), weak_refresh.clone());
-                            btn.connect_clicked(move |_| {
-                                st.borrow_mut().path = target.clone();
-                                if let Some(r) = weak_refresh.borrow().as_ref().and_then(|w| w.upgrade()) {
-                                    r();
-                                }
-                            });
-                            crumbs.append(&btn);
-                        }
-
+                        });
                     }
                     let adj = crumbs_scroll.hadjustment();
                     glib::idle_add_local_once(move || adj.set_value(adj.upper()));
@@ -549,12 +564,11 @@ fn comparer(
     st: &Rc<RefCell<Browser>>, proxy: &SnapperProxy<'static>, v: &View, refresh: &Rc<dyn Fn()>,
     update_sel: &Rc<dyn Fn()>, subvolume: String, separate_mounts: bool,
 ) -> Rc<dyn Fn()> {
-    let (stack, status, stage, header_title) = (&v.stack, &v.status, v.stage.clone(), &v.header_title);
+    let (stack, status, stage, page) = (&v.stack, &v.status, v.stage.clone(), v.page.downgrade());
     {
         let (st, proxy, stack, status, refresh, subvolume) =
             (st.clone(), proxy.clone(), stack.clone(), status.clone(), refresh.clone(), subvolume.clone());
         let update_sel = update_sel.clone();
-        let header_title = header_title.clone();
         Rc::new(move || {
             let (cfg, a, b, generation) = {
                 let mut s = st.borrow_mut();
@@ -571,7 +585,9 @@ fn comparer(
                 (s.cfg.clone(), s.a, s.b, s.generation)
             };
             update_sel();
-            header_title.set_title(&if b == 0 { crate::trf!("#{a} → current", a = a) } else { format!("#{a} → #{b}") });
+            if let Some(page) = page.upgrade() {
+                page.set_title(&if b == 0 { crate::trf!("#{a} → current", a = a) } else { format!("#{a} → #{b}") });
+            }
             let stage = stage.clone();
             stage.set_label(crate::i18n::tr("Comparing snapshots…"));
             stack.set_visible_child_name("loading");
@@ -717,6 +733,67 @@ fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar,
 fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh: &Rc<dyn Fn()>) {
     let (list, up_btn, search_entry, search_bar, page) = (&v.list, &v.up_btn, &v.search_entry, &v.search_bar, &v.page);
     {
+        let (st, address, scroll) = (st.clone(), v.address.clone(), v.crumbs_scroll.clone());
+        let (search, page) = (search_bar.clone(), page.downgrade());
+        v.edit.connect_toggled(move |button| {
+            let editing = button.is_active();
+            scroll.set_visible(!editing);
+            address.set_visible(editing);
+            if editing {
+                search.set_key_capture_widget(gtk::Widget::NONE);
+                address.set_text(&st.borrow().path);
+                address.grab_focus();
+                address.select_region(0, -1);
+            } else {
+                search.set_key_capture_widget(page.upgrade().as_ref());
+            }
+        });
+    }
+    {
+        let (st, refresh, edit) = (st.clone(), refresh.clone(), v.edit.downgrade());
+        let (search, query) = (search_bar.clone(), search_entry.clone());
+        v.address.connect_activate(move |entry| {
+            let Some(edit) = edit.upgrade() else { return };
+            let current = changes::join("", &st.borrow().path);
+            let base = current.strip_prefix("/").unwrap_or(&current);
+            let Some(path) = crate::breadcrumbs::edited_path(base, &entry.text()) else {
+                entry.add_css_class("error");
+                return;
+            };
+            edit.set_active(false);
+            query.set_text("");
+            search.set_search_mode(false);
+            {
+                let mut s = st.borrow_mut();
+                // Keep explicit navigation even if the first comparison is still loading.
+                s.loaded_once = true;
+                s.path = crate::breadcrumbs::canonical(&path);
+                s.query.clear();
+            }
+            refresh();
+            edit.grab_focus();
+        });
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let edit = v.edit.clone();
+        let address = v.address.clone();
+        keys.connect_key_pressed(move |_, key, _, mods| {
+            if key == gtk::gdk::Key::l && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                edit.set_active(true);
+                address.grab_focus();
+                address.select_region(0, -1);
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::Escape && edit.is_active() {
+                edit.set_active(false);
+                edit.grab_focus();
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        });
+        page.add_controller(keys);
+    }
+    {
         let (st, refresh, ui, search_entry) = (st.clone(), refresh.clone(), ui.clone(), search_entry.clone());
         list.connect_activate(move |_, pos| {
             let Some(e) = st.borrow().entries.get(pos as usize).cloned() else { return };
@@ -748,8 +825,10 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
     }
 
     let go_up = {
+        let edit = v.edit.clone();
         let (st, refresh) = (st.clone(), refresh.clone());
         move || {
+            edit.set_active(false);
             let mut s = st.borrow_mut();
             if s.path == "/" || !s.query.is_empty() {
                 return;
@@ -800,9 +879,17 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
 #[allow(clippy::too_many_arguments)]
 fn detail_actions(
     ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, proxy: &SnapperProxy<'static>, v: &View,
-    refresh: &Rc<dyn Fn()>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>,
+    refresh: &Rc<dyn Fn()>, cfg: &str, snapshots: &Rc<Vec<Snapshot>>,
 ) -> gio::SimpleActionGroup {
-    let target = post.as_ref().map(|p| p.number).unwrap_or(pre.number);
+    let subject = {
+        let (st, snapshots) = (st.clone(), snapshots.clone());
+        move || {
+            let s = st.borrow();
+            let pre = snapshots.iter().find(|row| row.number == s.a)?.clone();
+            let post = snapshots.iter().find(|row| row.number == s.b && row.kind == 2 && row.pre_number == s.a).cloned();
+            Some((pre, post))
+        }
+    };
     let search_entry = &v.search_entry;
     let actions = gio::SimpleActionGroup::new();
     let add = |name: &str, f: Box<dyn Fn()>| {
@@ -830,18 +917,22 @@ fn detail_actions(
         );
     }
     {
-        let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
-        add("properties", Box::new(move || settings::snapshot_properties_dialog(&ui, &cfg, &pre, &post)));
+        let (ui, cfg, subject) = (ui.clone(), cfg.to_string(), subject.clone());
+        add("properties", Box::new(move || {
+            if let Some((pre, post)) = subject() {
+                settings::snapshot_properties_dialog(&ui, &cfg, &pre, &post);
+            }
+        }));
     }
     {
-        let (ui, cfg, pre, post, st) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone(), st.clone());
+        let (ui, cfg, st) = (ui.clone(), cfg.to_string(), st.clone());
         add("delete", Box::new(move || {
             // snapperd is still reading the snapshot for this comparison, or
             // (LVM) the app has it mounted to list a folder
             if st.borrow().busy || st.borrow().shown_generation != st.borrow().list_generation {
                 return ui.toast(crate::i18n::tr("Wait for the comparison to load"));
             }
-            confirm_delete(&ui, &cfg, &pre, &post)
+            if let Some((pre, post)) = subject() { confirm_delete(&ui, &cfg, &pre, &post); }
         }));
     }
     {
@@ -851,6 +942,7 @@ fn detail_actions(
             Box::new(move || {
                 let (ui, cfg, proxy) = (ui.clone(), cfg.clone(), proxy.clone());
                 let path = st.borrow().path.clone();
+                let target = st.borrow().a;
                 glib::spawn_future_local(async move {
                     match proxy.mount_snapshot(&cfg, target, true).await {
                         Ok(base) => {
@@ -940,37 +1032,91 @@ fn detail_actions(
     actions
 }
 
-/// The “Compare with” selector, filled once the snapshot list is read.
-fn comparison_selector(
-    st: &Rc<RefCell<Browser>>, proxy: &SnapperProxy<'static>, v: &View, recompare: &Rc<dyn Fn()>,
-    cfg: &str, base: u32, b: u32,
-) {
-    let compare = v.compare.clone();
-    let (st, proxy, cfg, recompare) = (st.clone(), proxy.clone(), cfg.to_string(), recompare.clone());
-    glib::spawn_future_local(async move {
-        let Ok(mut snaps) = proxy.list_snapshots(&cfg).await else { return };
-        snaps.retain(|s| s.number != 0 && s.number != base);
-        snaps.sort_by_key(|snapshot| std::cmp::Reverse(snapshot.number));
-        let mut targets = vec![0u32];
-        let mut labels = vec![crate::i18n::tr("Current system").to_string()];
-        for s in &snaps {
-            targets.push(s.number);
-            labels.push(comparison_label(s));
+fn version_selector(label: &str) -> gtk::DropDown {
+    let compare = gtk::DropDown::builder()
+        .css_classes(["flat"])
+        .factory(&comparison_factory(false))
+        .list_factory(&comparison_factory(true))
+        .tooltip_text(label)
+        .hexpand(true)
+        .build();
+    // Take the real size when opening, also after resizing the window.
+    let mut child = compare.first_child();
+    while let Some(widget) = child {
+        if let Some(popup) = widget.downcast_ref::<gtk::Popover>() {
+            let selector = compare.downgrade();
+            popup.connect_show(move |popup| {
+                if let Some(selector) = selector.upgrade() {
+                    popup.set_width_request(selector.width());
+                }
+            });
+            break;
         }
-        let strs: Vec<&str> = labels.iter().map(String::as_str).collect();
-        compare.set_model(Some(&gtk::StringList::new(&strs)));
-        let current = if st.borrow().b == 0 { st.borrow().a } else { st.borrow().b };
-        let initial = if b == 0 { 0 } else { current };
-        compare.set_selected(targets.iter().position(|&t| t == initial).unwrap_or(0) as u32);
-        compare.set_sensitive(true);
-        compare.connect_selected_notify(move |dd| {
-            let Some(&t) = targets.get(dd.selected() as usize) else { return };
-            {
-                let mut s = st.borrow_mut();
-                // The old one always first; 0 (current system) is the newest.
-                (s.a, s.b) = if t != 0 && t < base { (t, base) } else { (base, t) };
+        child = widget.next_sibling();
+    }
+    compare.update_property(&[gtk::accessible::Property::Label(label)]);
+    compare
+}
+
+// Snapper undo runs from the old version to the new one. Zero is the live system.
+fn ordered_versions(left: u32, right: u32) -> Option<(u32, u32)> {
+    if left == right || left == 0 { return None; }
+    Some(if right != 0 && right < left { (right, left) } else { (left, right) })
+}
+
+fn comparison_selectors(st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn Fn()>, snapshots: &[Snapshot]) {
+    let labels: Vec<_> = snapshots.iter().map(comparison_label).collect();
+    let mut names: Vec<_> = labels.iter().map(String::as_str).collect();
+    v.source.set_model(Some(&gtk::StringList::new(&names)));
+    names.insert(0, crate::i18n::tr("Current system"));
+    v.compare.set_model(Some(&gtk::StringList::new(&names)));
+    let ids: Vec<_> = std::iter::once(0).chain(snapshots.iter().map(|s| s.number)).collect();
+    let left = v.source.downgrade();
+    let right = v.compare.downgrade();
+    let select = {
+        let ids = ids.clone();
+        let (left, right) = (left.clone(), right.clone());
+        move |a, b| {
+            let (Some(left), Some(right)) = (left.upgrade(), right.upgrade()) else { return };
+            let index = |id| ids.iter().position(|&n| n == id).map(|pos| pos as u32);
+            if let (Some(i), Some(j)) = (index(a), index(b)) {
+                left.set_selected(i - 1);
+                right.set_selected(j);
             }
+        }
+    };
+    select(st.borrow().a, st.borrow().b);
+    let (st, recompare) = (st.clone(), recompare.clone());
+    let updating = Rc::new(std::cell::Cell::new(false));
+    let changed = move |_: &gtk::DropDown| {
+        if updating.get() { return; }
+        let (Some(left), Some(right)) = (left.upgrade(), right.upgrade()) else { return };
+        let (Some(&a), Some(&b)) = (ids.get(left.selected() as usize + 1), ids.get(right.selected() as usize)) else { return };
+        let old = { let s = st.borrow(); (s.a, s.b) };
+        let pair = ordered_versions(a, b).unwrap_or(old);
+        updating.set(true);
+        select(pair.0, pair.1);
+        updating.set(false);
+        if pair != old {
+            let mut s = st.borrow_mut();
+            (s.a, s.b) = pair;
+            drop(s);
             recompare();
-        });
-    });
+        }
+    };
+    v.source.connect_selected_notify(changed.clone());
+    v.compare.connect_selected_notify(changed);
+}
+
+#[cfg(test)]
+mod selector_tests {
+    #[test]
+    fn compares_distinct_snapshots_in_time_order() {
+        use super::ordered_versions;
+        assert_eq!(ordered_versions(12, 0), Some((12, 0)));
+        assert_eq!(ordered_versions(12, 13), Some((12, 13)));
+        assert_eq!(ordered_versions(13, 12), Some((12, 13)));
+        assert_eq!(ordered_versions(12, 12), None);
+        assert_eq!(ordered_versions(0, 12), None);
+    }
 }
