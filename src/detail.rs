@@ -950,7 +950,7 @@ fn comparison_selector(
     glib::spawn_future_local(async move {
         let Ok(mut snaps) = proxy.list_snapshots(&cfg).await else { return };
         snaps.retain(|s| s.number != 0 && s.number != base);
-        snaps.sort_by(|x, y| y.number.cmp(&x.number));
+        snaps.sort_by_key(|snapshot| std::cmp::Reverse(snapshot.number));
         let mut targets = vec![0u32];
         let mut labels = vec![crate::i18n::tr("Current system").to_string()];
         for s in &snaps {

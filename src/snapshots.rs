@@ -19,7 +19,7 @@ pub(super) fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
             (s, post)
         })
         .collect();
-    out.sort_by(|a, b| b.0.number.cmp(&a.0.number));
+    out.sort_by_key(|(snapshot, _)| std::cmp::Reverse(snapshot.number));
     out
 }
 
