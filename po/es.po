@@ -1553,3 +1553,51 @@ msgstr "Cuotas de Btrfs configuradas"
 
 msgid "{size} used"
 msgstr "{size} usados"
+
+msgid "Multi-Comparison"
+msgstr "Multicomparación"
+
+msgid "Match Folder"
+msgstr "Igualar carpeta"
+
+msgid "Add snapshot"
+msgstr "Añadir instantánea"
+
+msgid "Remove explorer"
+msgstr "Quitar explorador"
+
+msgid "Choose up to four snapshots"
+msgstr "Elige hasta cuatro instantáneas"
+
+msgid "No selected snapshots are available"
+msgstr "Ninguna de las instantáneas seleccionadas está disponible"
+
+msgid "Snapshot to display"
+msgstr "Instantánea que se va a mostrar"
+
+msgid "More Options"
+msgstr "Más opciones"
+
+msgid "Parent folder"
+msgstr "Carpeta superior"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Refresh"
+msgstr "Actualizar"
+
+msgid "Go to Snapshot Root"
+msgstr "Ir a la raíz de la instantánea"
+
+msgid "Empty folder"
+msgstr "Carpeta vacía"
+
+msgid "This folder does not exist in this snapshot"
+msgstr "Esta carpeta no existe en esta instantánea"
+
+msgid "Could not open folder: {error}"
+msgstr "No se pudo abrir la carpeta: {error}"
+
+msgid "Could not read the snapshot"
+msgstr "No se pudo leer la instantánea"

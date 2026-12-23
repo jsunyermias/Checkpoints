@@ -4,6 +4,7 @@ mod browser;
 mod changes;
 mod history;
 mod menu;
+mod multicompare;
 mod ops;
 mod i18n;
 mod privileged;
@@ -52,6 +53,9 @@ fn main() -> glib::ExitCode {
 
     app.connect_startup(|_| {
         i18n::apply_direction();
+        if let Some(display) = gtk::gdk::Display::default() {
+            multicompare::install_style(&display);
+        }
         #[cfg(debug_assertions)]
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::IconTheme::for_display(&display)
