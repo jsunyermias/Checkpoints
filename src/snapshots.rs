@@ -236,6 +236,7 @@ pub(super) fn update_selection_bar(ui: &Rc<Ui>) {
         n => crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n),
     });
     ui.sel_delete.set_sensitive(n > 0);
+    ui.sel_multicompare.set_sensitive(n > 0);
     ui.sel_cleanup.set_sensitive(n > 0);
     // The action bar appears as soon as something is selected
     ui.snap_view.set_reveal_bottom_bars(n > 0);
@@ -277,6 +278,17 @@ pub(super) fn clear_selection(ui: &Rc<Ui>) {
 }
 
 /// Changes the cleanup algorithm of the selected snapshots.
+pub(super) fn multicompare_selected(ui: &Rc<Ui>) {
+    let Some(cfg) = ui.selected_cfg.borrow().clone() else { return };
+    if ui.current_config().as_deref() != Some(cfg.as_str()) {
+        return;
+    }
+    let numbers = ui.selected.borrow().values().flat_map(|(pre, post)| {
+        std::iter::once(pre.number).chain(post.iter().map(|snapshot| snapshot.number))
+    }).collect();
+    crate::multicompare::open(ui, &cfg, numbers);
+}
+
 pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
     if ui.current_config().as_deref() != Some(cfg.as_str()) {
@@ -375,6 +387,7 @@ pub(super) fn snapshot_context_menu() -> gio::Menu {
     let menu = gio::Menu::new();
     let actions = gio::Menu::new();
     crate::menu::append(&actions, tr("Open"), "snap.open", "document-open-symbolic");
+    crate::menu::append(&actions, tr("Multi-Comparison"), "snap.multicompare", "view-dual-symbolic");
     crate::menu::append(&actions, tr("Properties"), "snap.edit", "document-properties-symbolic");
     crate::menu::append(&actions, tr("Delete"), "snap.delete", "user-trash-symbolic");
     menu.append_section(None, &actions);
@@ -441,6 +454,11 @@ pub(super) fn snapshot_actions(
     {
         let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
         add("open", Box::new(move || push_detail(&ui, &cfg, &pre, &post)));
+    }
+    {
+        let (ui, cfg) = (ui.clone(), cfg.to_owned());
+        let numbers: Vec<_> = std::iter::once(pre.number).chain(post.iter().map(|snapshot| snapshot.number)).collect();
+        add("multicompare", Box::new(move || crate::multicompare::open(&ui, &cfg, numbers.clone())));
     }
     {
         let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
@@ -517,8 +535,15 @@ pub(crate) fn explore_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str) 
 /// Opens `path` of snapshot `number` with snapper's “mount” (a user request:
 /// it stays mounted until “Unmount”, as with `snapper mount`).
 pub(crate) fn launch_in_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str, how: crate::browser::Launch) {
+    launch_in_snapshot_for(ui, ui.window.upcast_ref(), cfg, number, path, how);
+}
+
+pub(crate) fn launch_in_snapshot_for(
+    ui: &Rc<Ui>, parent: &gtk::Window, cfg: &str, number: u32, path: &str, how: crate::browser::Launch,
+) {
     let Some(proxy) = ui.proxy() else { return };
     let (ui, cfg, path) = (ui.clone(), cfg.to_string(), path.to_string());
+    let parent = parent.downgrade();
     glib::spawn_future_local(async move {
         match proxy.mount_snapshot(&cfg, number, true).await {
             Ok(base) => {
@@ -526,11 +551,12 @@ pub(crate) fn launch_in_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str
                 if ui.current_config().as_deref() == Some(cfg.as_str()) {
                     reload(&ui);
                 }
+                let Some(parent) = parent.upgrade() else { return };
                 let file = gio::File::for_path(crate::changes::join(&base, &path));
                 let launcher = gtk::FileLauncher::new(Some(&file));
                 let res = match how {
-                    crate::browser::Launch::Open => launcher.launch_future(Some(&ui.window)).await,
-                    crate::browser::Launch::Containing => launcher.open_containing_folder_future(Some(&ui.window)).await,
+                    crate::browser::Launch::Open => launcher.launch_future(Some(&parent)).await,
+                    crate::browser::Launch::Containing => launcher.open_containing_folder_future(Some(&parent)).await,
                 };
                 if let Err(e) = res {
                     ui.toast(&e.to_string());
