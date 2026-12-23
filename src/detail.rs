@@ -1034,7 +1034,6 @@ fn detail_actions(
 
 fn version_selector(label: &str) -> gtk::DropDown {
     let compare = gtk::DropDown::builder()
-        .css_classes(["flat"])
         .factory(&comparison_factory(false))
         .list_factory(&comparison_factory(true))
         .tooltip_text(label)
@@ -1043,6 +1042,10 @@ fn version_selector(label: &str) -> gtk::DropDown {
     // Take the real size when opening, also after resizing the window.
     let mut child = compare.first_child();
     while let Some(widget) = child {
+        // Adwaita draws the dropdown background on its toggle button.
+        if widget.is::<gtk::ToggleButton>() {
+            widget.add_css_class("flat");
+        }
         if let Some(popup) = widget.downcast_ref::<gtk::Popover>() {
             let selector = compare.downgrade();
             popup.connect_show(move |popup| {
@@ -1050,7 +1053,6 @@ fn version_selector(label: &str) -> gtk::DropDown {
                     popup.set_width_request(selector.width());
                 }
             });
-            break;
         }
         child = widget.next_sibling();
     }
