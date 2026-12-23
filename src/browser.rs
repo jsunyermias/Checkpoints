@@ -10,7 +10,7 @@ use crate::changes;
 use crate::props::push_props;
 use crate::settings;
 use crate::snapper::{self, SnapperProxy, Snapshot};
-use crate::window::{confirm_delete, numbers_label, title_of, Ui};
+use crate::window::{confirm_delete, numbers_label, Ui};
 
 /// Lets a callback reach the refresh function that owns it, without a cycle.
 type WeakRefresh = Rc<RefCell<Option<std::rc::Weak<dyn Fn()>>>>;
@@ -664,12 +664,6 @@ fn update_current_time(label: &gtk::Label) {
 /// Only the dropdown uses two lines.
 fn comparison_factory(in_popup: bool) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
-    // The button is at least as wide as “Current system” in the user's language,
-    // or as a timestamp if that is shorter (measured in the label's own font)
-    let shortest = [
-        crate::i18n::tr("Current system").to_string(),
-        comparison_date(glib::DateTime::now_local().map_or(0, |d| d.to_unix())),
-    ];
     factory.connect_bind(move |_, obj| {
         let Some(item) = obj.downcast_ref::<gtk::ListItem>() else { return };
         let Some(value) = item.item().and_downcast::<gtk::StringObject>() else { return };
@@ -685,9 +679,8 @@ fn comparison_factory(in_popup: bool) -> gtk::SignalListItemFactory {
             .ellipsize(gtk::pango::EllipsizeMode::End)
             .build();
         if !in_popup {
-            // On the button, it shrinks with the window down to `shortest`
-            let minimum = shortest.iter().map(|s| title.create_pango_layout(Some(s)).pixel_size().0).max();
-            title.set_size_request(minimum.unwrap_or(-1), -1);
+            title.set_width_chars(4);
+            title.set_tooltip_text(Some(name));
             item.set_child(Some(&title));
             return;
         }
@@ -698,6 +691,7 @@ fn comparison_factory(in_popup: bool) -> gtk::SignalListItemFactory {
         row.append(&title);
         let timestamp = gtk::Label::builder()
             .label(date)
+            .ellipsize(gtk::pango::EllipsizeMode::End)
             .xalign(0.0)
             .css_classes(["caption", "dim-label"])
             .build();
@@ -712,7 +706,7 @@ fn comparison_factory(in_popup: bool) -> gtk::SignalListItemFactory {
 
 #[path = "detail.rs"]
 mod detail;
-pub(crate) use detail::push_detail;
+pub(crate) use detail::{push_detail, push_detail_at, ExplorerAction};
 
 #[cfg(test)]
 mod tests {

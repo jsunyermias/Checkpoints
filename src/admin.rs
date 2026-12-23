@@ -186,6 +186,15 @@ mod tests {
                 .unwrap();
             assert!(rows[0].starts_with(b"directory"));
             assert_eq!(rows[1], b"DENIED");
+            let root = std::path::Path::new("/tmp").join(format!("checkpoints-admin-test-{}",std::process::id()));
+            std::fs::create_dir(&root).unwrap();
+            std::fs::create_dir(root.join("folder")).unwrap();
+            let mut names = Vec::new();
+            request("directory", &[&root], |b| names.push(b.to_vec())).await.unwrap();
+            assert_eq!(names, [b"dfolder"]);
+            assert!(request("directory", &["/etc"], |_| {}).await.is_err());
+            std::fs::remove_dir(root.join("folder")).unwrap();
+            std::fs::remove_dir(root).unwrap();
             for args in [
                 vec!["sh", "-c", "true"],
                 vec!["systemctl", "start", "--no-block", "other.service"],
