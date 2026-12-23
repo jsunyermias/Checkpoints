@@ -52,6 +52,7 @@ pub struct Ui {
     selected: RefCell<std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)>>,
     /// Configuration the selection belongs to (the numbers are only valid there)
     selected_cfg: RefCell<Option<String>>,
+    pub(crate) listed_snapshots: RefCell<Option<(String, Vec<Snapshot>)>>,
     /// Configurations with a destructive operation running (one at a time)
     busy_configs: RefCell<std::collections::HashSet<String>>,
     /// Sidebar rows, by configuration name
@@ -404,6 +405,7 @@ pub fn build(app: &adw::Application) {
         sel_cleanup,
         selected: RefCell::default(),
         selected_cfg: RefCell::default(),
+        listed_snapshots: RefCell::default(),
         busy_configs: RefCell::default(),
         sidebar_rows: RefCell::default(),
         config_access: RefCell::default(),

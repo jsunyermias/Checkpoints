@@ -1600,3 +1600,6 @@ msgstr "Could not open folder: {error}"
 
 msgid "Could not read the snapshot"
 msgstr "Could not read the snapshot"
+
+msgid "Could not match folders"
+msgstr "கோப்புறைகளைப் பொருத்த முடியவில்லை"
