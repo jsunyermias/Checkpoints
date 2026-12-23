@@ -759,6 +759,12 @@ pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) ->
 /// and the editable fields (description, cleanup, “Important”, user data
 /// and read-only), saved together with “Save”.
 pub fn snapshot_properties_dialog(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) {
+    snapshot_properties_dialog_for(ui, &ui.window, cfg, pre, post);
+}
+
+pub(crate) fn snapshot_properties_dialog_for(
+    ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>,
+) {
     let Some(proxy) = ui.proxy() else { return };
 
     let info = adw::PreferencesGroup::new();
@@ -928,7 +934,7 @@ pub fn snapshot_properties_dialog(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: 
             window::reload(&ui);
         });
     });
-    dialog.present(Some(&ui.window));
+    dialog.present(Some(parent));
 }
 
 #[cfg(test)]

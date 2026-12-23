@@ -46,6 +46,7 @@ pub struct Ui {
     snap_view: adw::ToolbarView,
     sel_label: gtk::Label,
     sel_delete: gtk::Button,
+    sel_multicompare: gtk::Button,
     sel_cleanup: gtk::MenuButton,
     /// Key: snapshot number (the “pre” in pairs)
     selected: RefCell<std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)>>,
@@ -319,11 +320,13 @@ pub fn build(app: &adw::Application) {
         .icon_name("edit-clear-all-symbolic")
         .tooltip_text(crate::i18n::tr("Deselect"))
         .build();
+    let sel_multicompare = gtk::Button::with_label(crate::i18n::tr("Multi-Comparison"));
     let sel_bar = gtk::ActionBar::new();
     // [count] … [select all] [deselect] [cleanup] [delete]
     sel_bar.pack_start(&sel_label);
     sel_bar.pack_end(&sel_delete);
     sel_bar.pack_end(&sel_cleanup);
+    sel_bar.pack_end(&sel_multicompare);
     sel_bar.pack_end(&sel_clear);
     sel_bar.pack_end(&sel_all);
 
@@ -397,6 +400,7 @@ pub fn build(app: &adw::Application) {
         snap_view,
         sel_label,
         sel_delete,
+        sel_multicompare,
         sel_cleanup,
         selected: RefCell::default(),
         selected_cfg: RefCell::default(),
@@ -456,6 +460,12 @@ pub fn build(app: &adw::Application) {
         ui.window.add_action(&ui.settings_action);
     }
     add_actions(&ui);
+    {
+        let weak = Rc::downgrade(&ui);
+        ui.sel_multicompare.connect_clicked(move |_| {
+            if let Some(ui) = weak.upgrade() { multicompare_selected(&ui); }
+        });
+    }
     // Resizing does not need to query Snapper again.
     {
         let ui2 = ui.clone();
@@ -889,8 +899,8 @@ mod tests {
                 model.item_attribute_value(i, attr, None).unwrap().get::<String>().unwrap()
             }).collect::<Vec<_>>()
         };
-        assert_eq!(values(section(0), "action"), ["snap.open", "snap.edit", "snap.delete"]);
-        for (i, action) in [(1, "snap.edit"), (2, "snap.delete")] {
+        assert_eq!(values(section(0), "action"), ["snap.open", "snap.multicompare", "snap.edit", "snap.delete"]);
+        for (i, action) in [(1, "snap.multicompare"), (2, "snap.edit"), (3, "snap.delete")] {
             let slot = section(0).item_attribute_value(i, "custom", None).unwrap();
             assert_eq!(slot.str(), Some(action));
         }
