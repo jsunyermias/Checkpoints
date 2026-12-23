@@ -43,6 +43,22 @@ async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Result<[Lookup; 
     Ok(parse_admin(&response))
 }
 
+pub(crate) async fn explorer_properties(paths: [Option<std::path::PathBuf>; 2], label: &str) -> Result<adw::Dialog, String> {
+    let [old, new] = props_admin(paths).await?;
+    if matches!(old, Lookup::Denied) || matches!(new, Lookup::Denied) {
+        return Err(crate::i18n::tr("Cannot read the snapshots.").to_owned());
+    }
+    let title = crate::i18n::tr("Properties");
+    let group = adw::PreferencesGroup::new();
+    fill_props(&group, &old, &new, label, crate::i18n::tr("Current system"));
+    let page = adw::PreferencesPage::new();
+    page.add(&group);
+    let view = adw::ToolbarView::new();
+    view.add_top_bar(&adw::HeaderBar::new());
+    view.set_content(Some(&page));
+    Ok(adw::Dialog::builder().title(title).content_width(460).content_height(520).child(&view).build())
+}
+
 fn parse_admin(out: &str) -> [Lookup; 2] {
     let mut lines = out.lines();
     let mut parse = || -> Lookup {

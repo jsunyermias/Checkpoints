@@ -1558,7 +1558,7 @@ msgid "Multi-Comparison"
 msgstr "Multicomparación"
 
 msgid "Match Folder"
-msgstr "Igualar carpeta"
+msgstr "Igualar carpetas"
 
 msgid "Add snapshot"
 msgstr "Añadir instantánea"
@@ -1601,3 +1601,6 @@ msgstr "No se pudo abrir la carpeta: {error}"
 
 msgid "Could not read the snapshot"
 msgstr "No se pudo leer la instantánea"
+
+msgid "Could not match folders"
+msgstr "No se pudieron igualar las carpetas"

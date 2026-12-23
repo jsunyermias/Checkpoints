@@ -11,6 +11,20 @@ helper = runpy.run_path(str(Path(__file__).resolve().parents[1] / "src/admin_hel
 
 
 class Operations(unittest.TestCase):
+    def test_directory(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            directory = helper["directory"]
+            with patch.dict(directory.__globals__, roots=(os.fsencode(root) + b"/",)):
+                Path(root, "sub").mkdir()
+                Path(root, "link").symlink_to("/")
+                Path(root, "file").touch()
+                os.mkfifo(Path(root, "pipe"))
+                self.assertEqual(set(directory(os.fsencode(root))), {b"dsub", b"olink", b"ffile", b"opipe"})
+                for path in ("/", root + "/..", root + "/link", root + "/file"):
+                    with self.assertRaises((ValueError, OSError)):
+                        list(directory(os.fsencode(path)))
+
     def test_allowed(self):
         for command in [
             "snapper -c home cleanup timeline", "snapper -c home delete-config",

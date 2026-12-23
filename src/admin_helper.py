@@ -14,6 +14,32 @@ kinds = {
 }
 
 
+def directory(path):
+    if not path.startswith(b"/") or not (path.rstrip(b"/") + b"/").startswith(roots):
+        raise ValueError("Invalid directory")
+    fd = os.open(b"/", flags)
+    try:
+        for component in path.split(b"/"):
+            if not component:
+                continue
+            if component in (b".", b".."):
+                raise ValueError("Invalid directory")
+            child = os.open(component, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        reader = os.open(b".", os.O_RDONLY | os.O_DIRECTORY, dir_fd=fd)
+        try:
+            with os.scandir(reader) as entries:
+                for entry in entries:
+                    kind = b"d" if entry.is_dir(follow_symlinks=False) else (
+                        b"f" if entry.is_file(follow_symlinks=False) else b"o")
+                    yield kind + os.fsencode(entry.name)
+        finally:
+            os.close(reader)
+    finally:
+        os.close(fd)
+
+
 def lookup(path):
     if not path.startswith(b"/") or not (path.rstrip(b"/") + b"/").startswith(roots):
         return "DENIED"
@@ -129,6 +155,10 @@ def serve():
                     except (ValueError, OSError):
                         value = "DENIED"
                     print("OUT " + value.encode().hex())
+                result, detail = 0, b""
+            elif op == b"directory" and len(args) == 1:
+                for entry in directory(args[0]):
+                    print("OUT " + entry.hex())
                 result, detail = 0, b""
             elif op in (b"run", b"list"):
                 result, detail = execute(args, op == b"list")

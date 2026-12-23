@@ -402,7 +402,22 @@ pub fn list_dir(
     show_unchanged: bool,
     bases_by_version: &Bases,
 ) -> (Vec<Entry>, Option<String>) {
-    let bases = &bases_by_version.all();
+    // A typed path must not descend through a symlink in either version.
+    let mut checked = bases_by_version.clone();
+    if path != "/" {
+        for base in [&mut checked.old, &mut checked.new] {
+            let Some(root) = base.as_ref() else { continue };
+            let mut dir = PathBuf::from(root);
+            for name in path.split('/').filter(|part| !part.is_empty()) {
+                dir.push(OsStr::from_bytes(&unescape(name)));
+                if !dir.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+                    *base = None;
+                    break;
+                }
+            }
+        }
+    }
+    let bases = &checked.all();
     let mut entries: Vec<Entry> = Vec::new();
     let child_path = |name: &str| {
         if path == "/" { format!("/{name}") } else { format!("{path}/{name}") }
@@ -460,7 +475,7 @@ pub fn list_dir(
         }
     }
 
-    read_metadata(&mut entries, bases_by_version);
+    read_metadata(&mut entries, &checked);
     entries.sort_by_cached_key(|e| (!e.is_dir, display(&e.name).to_lowercase()));
     (entries, warning)
 }
@@ -555,6 +570,9 @@ mod tests {
         for base in [&old, &new] {
             std::fs::write(base.join("unchanged"), b"same").unwrap();
         }
+        std::os::unix::fs::symlink(&new, old.join("redirect")).unwrap();
+        assert!(list_dir(&tree, "/redirect", None, true, &bases).0.is_empty());
+        std::fs::remove_file(old.join("redirect")).unwrap();
         let (rows, warning) = list_dir(&tree, "/", None, false, &bases);
         let (all, _) = list_dir(&tree, "/", None, true, &bases);
         let (filtered, _) = list_dir(&tree, "/", Some(Class::Modified), true, &bases);

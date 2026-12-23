@@ -5,6 +5,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use crate::breadcrumbs::{canonical, edited_path};
+use crate::browser::ExplorerAction;
 use crate::i18n::tr;
 use crate::snapper::{self, SnapperProxy, Snapshot};
 use crate::window::Ui;
@@ -15,12 +17,19 @@ struct Panel {
     frame: gtk::Frame,
     remove: gtk::Button,
     selector: gtk::DropDown,
-    address: gtk::Label,
+    crumbs: gtk::Box,
+    scroll_path: gtk::ScrolledWindow,
+    address: gtk::Entry,
+    edit: gtk::ToggleButton,
     up: gtk::Button,
     search: gtk::SearchEntry,
     list: gtk::ListBox,
     status: gtk::Label,
+    entries: RefCell<Vec<(PathBuf, gtk::CheckButton)>>,
+    selection: gtk::Box,
+    count: gtk::Label,
     path: RefCell<PathBuf>,
+    ready: Cell<bool>,
     generation: Cell<u64>,
 }
 
@@ -33,6 +42,7 @@ struct Comparison {
     proxy: SnapperProxy<'static>,
     config: String,
     subvolume: PathBuf,
+    btrfs: bool,
     snapshots: Vec<Snapshot>,
     panels: RefCell<Vec<Rc<Panel>>>,
     active: RefCell<std::rc::Weak<Panel>>,
@@ -40,13 +50,19 @@ struct Comparison {
 
 pub(crate) fn open(ui: &Rc<Ui>, config: &str, selected: Vec<u32>) {
     let Some(proxy) = ui.proxy() else { return };
+    // A second ListSnapshots can queue behind a long-running quota calculation.
+    let Some(mut snapshots) = ui
+        .listed_snapshots
+        .borrow()
+        .as_ref()
+        .filter(|(name, _)| name == config && ui.current_config().as_deref() == Some(config))
+        .map(|(_, rows)| rows.clone())
+    else {
+        return ui.toast(tr("No selected snapshots are available"));
+    };
     let config = config.to_owned();
     let ui = ui.clone();
     glib::spawn_future_local(async move {
-        let mut snapshots = match proxy.list_snapshots(&config).await {
-            Ok(snapshots) => snapshots,
-            Err(error) => return ui.toast(&snapper::describe_error(&error)),
-        };
         snapshots.retain(|snapshot| snapshot.number != 0);
         snapshots.sort_by_key(|snapshot| std::cmp::Reverse(snapshot.number));
         let selected: Vec<_> = selected
@@ -138,13 +154,106 @@ fn icon(name: &str, label: &str) -> gtk::Button {
 
 pub(crate) fn install_style(display: &gtk::gdk::Display) {
     let css = gtk::CssProvider::new();
-    css.load_from_string(".multicomparison-panel { border: 1px solid alpha(currentColor, 0.18); border-radius: 8px; }
-                         .multicomparison-panel.active-panel { border-color: @accent_color; }");
+    css.load_from_string(
+        r#"
+        .multicomparison-panel {
+            border: 1px solid alpha(currentColor, 0.12);
+            border-radius: 12px;
+            padding: 8px;
+            background-color: @view_bg_color;
+            transition: background-color 150ms ease;
+        }
+        .multicomparison-panel.active-panel {
+            background-color: mix(@view_bg_color, @window_fg_color, 0.075);
+        }
+        button.remove-explorer {
+            color: @destructive_color;
+            background-color: alpha(@destructive_color, 0.11);
+        }
+        button.remove-explorer:hover { background-color: alpha(@destructive_color, 0.21); }
+        button.remove-explorer:disabled { background-color: transparent; }
+        button.compare-maximize {
+            min-width: 24px;
+            min-height: 24px;
+            padding: 0;
+            margin: 0 0 0 6px;
+            border-radius: 100%;
+            background-color: alpha(currentColor, 0.10);
+        }
+        button.compare-maximize:hover { background-color: alpha(currentColor, 0.18); }
+        button.compare-maximize:active { background-color: alpha(currentColor, 0.25); }
+        .multicomparison-panel list.explorer-files { background: transparent; }
+        list.explorer-files > row { border-radius: 7px; padding: 4px 6px; }
+    "#,
+    );
     gtk::style_context_add_provider_for_display(
         display,
         &css,
         gtk::STYLE_PROVIDER_PRIORITY_APPLICATION,
     );
+}
+
+fn window_controls(parent: &adw::ApplicationWindow, window: &adw::Window, header: &adw::HeaderBar) {
+    // GTK omits the native maximize button for transient modal windows.
+    header.set_decoration_layout(Some(":close"));
+    let button = gtk::Button::builder()
+        .valign(gtk::Align::Center)
+        .css_classes(["flat", "circular", "compare-maximize"])
+        .build();
+    let update = |window: &adw::Window, button: &gtk::Button| {
+        let (name, label) = if window.is_maximized() {
+            ("window-restore-symbolic", "Restore")
+        } else {
+            ("window-maximize-symbolic", "Maximize")
+        };
+        let label = glib::dgettext(Some("gtk40"), label);
+        button.set_icon_name(name);
+        button.set_tooltip_text(Some(&label));
+        button.update_property(&[gtk::accessible::Property::Label(label.as_str())]);
+    };
+    update(window, &button);
+    let weak = window.downgrade();
+    button.connect_clicked(move |_| {
+        if let Some(window) = weak.upgrade() {
+            if window.is_maximized() {
+                window.unmaximize();
+            } else {
+                window.maximize();
+            }
+        }
+    });
+    header.pack_end(&button);
+    window.connect_maximized_notify(move |window| update(window, &button));
+
+    // The compositor can target the parent even while the modal is active.
+    let weak = window.downgrade();
+    let maximize = parent.connect_maximized_notify(move |parent| {
+        if let Some(child) = weak.upgrade().filter(|w| w.is_mapped()) {
+            if parent.is_maximized() && !parent.is_fullscreen() {
+                parent.unmaximize();
+                child.maximize();
+                child.present();
+            }
+        }
+    });
+    let weak = window.downgrade();
+    let fullscreen = parent.connect_fullscreened_notify(move |parent| {
+        if let Some(child) = weak.upgrade().filter(|w| w.is_mapped()) {
+            if parent.is_fullscreen() {
+                parent.unfullscreen();
+                child.maximize();
+                child.present();
+            }
+        }
+    });
+    let parent = parent.downgrade();
+    let handlers = Cell::new(Some((maximize, fullscreen)));
+    window.connect_unrealize(move |_| {
+        if let (Some(parent), Some((maximize, fullscreen))) = (parent.upgrade(), handlers.take()) {
+            parent.disconnect(maximize);
+            parent.disconnect(fullscreen);
+        }
+    });
 }
 
 fn show(
@@ -154,12 +263,20 @@ fn show(
     snapshots: Vec<Snapshot>,
     selected: Vec<u32>,
 ) {
-    let Some(subvolume) = ui
+    let Some((subvolume, btrfs)) = ui
         .configs
         .borrow()
         .iter()
         .find(|candidate| candidate.name == config)
-        .map(|candidate| PathBuf::from(&candidate.subvolume))
+        .map(|candidate| {
+            (
+                PathBuf::from(&candidate.subvolume),
+                candidate
+                    .attrs
+                    .get("FSTYPE")
+                    .is_some_and(|fs| fs.trim() == "btrfs"),
+            )
+        })
     else {
         return;
     };
@@ -174,6 +291,7 @@ fn show(
         .build();
     window.set_application(ui.window.application().as_ref());
     let header = adw::HeaderBar::new();
+    window_controls(&ui.window, &window, &header);
     let add = icon("list-add-symbolic", tr("Add snapshot"));
     let align = gtk::Button::with_label(tr("Match Folder"));
     header.pack_start(&add);
@@ -204,10 +322,41 @@ fn show(
         proxy,
         config,
         subvolume,
+        btrfs,
         snapshots,
         panels: RefCell::default(),
         active: RefCell::default(),
     });
+    let shortcuts = gtk::EventControllerKey::new();
+    shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(&comparison);
+    shortcuts.connect_key_pressed(move |_, key, _, mods| {
+        let Some(state) = weak.upgrade() else {
+            return glib::Propagation::Proceed;
+        };
+        let active = state.active.borrow().upgrade();
+        if let Some(panel) = active {
+            if key == gtk::gdk::Key::l && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                panel.edit.set_active(true);
+                panel.address.grab_focus();
+                panel.address.select_region(0, -1);
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::Up && mods.contains(gtk::gdk::ModifierType::ALT_MASK) {
+                if panel.up.is_sensitive() {
+                    panel.up.emit_clicked();
+                }
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::Escape && panel.edit.is_active() {
+                panel.edit.set_active(false);
+                panel.edit.grab_focus();
+                return glib::Propagation::Stop;
+            }
+        }
+        glib::Propagation::Proceed
+    });
+    window.add_controller(shortcuts);
     let state = comparison.clone();
     add.connect_clicked(move |_| {
         if state.panels.borrow().len() >= MAX_PANELS {
@@ -221,6 +370,9 @@ fn show(
         let Some(active) = state.active.borrow().upgrade() else {
             return;
         };
+        if !active.ready.get() {
+            return;
+        }
         let path = active.path.borrow().clone();
         for panel in state
             .panels
@@ -228,7 +380,7 @@ fn show(
             .iter()
             .filter(|panel| !Rc::ptr_eq(panel, &active))
         {
-            load(&state, panel, path.clone());
+            load_folder(&state, panel, path.clone(), true);
         }
     });
     for number in selected {
@@ -243,6 +395,7 @@ fn show(
     if let Some(panel) = comparison.panels.borrow().first() {
         activate(&comparison, panel);
     }
+    window.unmaximize();
     window.present();
 }
 
@@ -251,6 +404,25 @@ fn activate(state: &Comparison, panel: &Rc<Panel>) {
         previous.frame.remove_css_class("active-panel");
     }
     panel.frame.add_css_class("active-panel");
+    update_align(state, panel);
+}
+
+fn update_align(state: &Comparison, panel: &Rc<Panel>) {
+    if state
+        .active
+        .borrow()
+        .upgrade()
+        .is_some_and(|active| Rc::ptr_eq(&active, panel))
+    {
+        if let Some(button) = state.align.upgrade() {
+            button.set_sensitive(panel.ready.get() && state.panels.borrow().len() > 1);
+        }
+    }
+}
+
+fn panel_position(count: usize, index: usize) -> (i32, i32) {
+    let columns = if count == 4 { 2 } else { count };
+    ((index % columns) as i32, (index / columns) as i32)
 }
 
 fn layout(state: &Comparison) {
@@ -259,30 +431,28 @@ fn layout(state: &Comparison) {
     }
     let panels = state.panels.borrow();
     for (index, panel) in panels.iter().enumerate() {
-        let span = if panels.len() == 1 || (panels.len() == 3 && index == 2) {
-            2
-        } else {
-            1
-        };
-        state.grid.attach(
-            &panel.frame,
-            (index % 2) as i32,
-            (index / 2) as i32,
-            span,
-            1,
-        );
+        let (column, row) = panel_position(panels.len(), index);
+        state.grid.attach(&panel.frame, column, row, 1, 1);
         panel.remove.set_sensitive(panels.len() > 1);
     }
     if let Some(add) = state.add.upgrade() {
         add.set_sensitive(panels.len() < MAX_PANELS);
     }
     if let Some(align) = state.align.upgrade() {
-        align.set_sensitive(panels.len() > 1);
+        align.set_sensitive(
+            panels.len() > 1
+                && state
+                    .active
+                    .borrow()
+                    .upgrade()
+                    .is_some_and(|p| p.ready.get()),
+        );
     }
 }
 
 fn add_panel(state: &Rc<Comparison>, index: usize) {
     let remove = icon("list-remove-symbolic", tr("Remove explorer"));
+    remove.add_css_class("remove-explorer");
     let properties = icon("document-properties-symbolic", tr("Properties"));
     properties.set_sensitive(index != 0);
     let search_button = icon("system-search-symbolic", tr("Search"));
@@ -295,6 +465,7 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         .collect();
     let labels: Vec<_> = labels.iter().map(String::as_str).collect();
     let selector = gtk::DropDown::from_strings(&labels);
+    selector.set_width_request(180);
     selector.set_selected(index as u32);
     selector.set_enable_search(true);
     selector.update_property(&[gtk::accessible::Property::Label(tr("Snapshot to display"))]);
@@ -303,7 +474,7 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
             let label = gtk::Label::builder()
                 .ellipsize(gtk::pango::EllipsizeMode::End)
-                .max_width_chars(24)
+                .max_width_chars(30)
                 .build();
             item.set_child(Some(&label));
         }
@@ -320,41 +491,63 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         }
     });
     selector.set_factory(Some(&factory));
+    for button in [&remove, &properties, &search_button] {
+        button.add_css_class("flat");
+    }
+    menu.add_css_class("flat");
+    selector.set_margin_start(6);
+    selector.set_margin_end(6);
     let controls = gtk::CenterBox::new();
-    let left = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    let left = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     left.append(&remove);
     left.append(&properties);
     controls.set_start_widget(Some(&left));
     controls.set_center_widget(Some(&selector));
-    let right = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    let right = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     right.append(&search_button);
     right.append(&menu);
     controls.set_end_widget(Some(&right));
 
     let up = icon("go-up-symbolic", tr("Parent folder"));
-    let address = gtk::Label::builder()
-        .ellipsize(gtk::pango::EllipsizeMode::Start)
-        .hexpand(true)
-        .xalign(0.0)
-        .build();
+    let crumbs = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    let scroll_path = crate::breadcrumbs::scroller(&crumbs);
+    let (address, edit) = crate::breadcrumbs::editor();
     let path_bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     path_bar.append(&up);
+    path_bar.append(&scroll_path);
     path_bar.append(&address);
+    path_bar.append(&edit);
     let search = gtk::SearchEntry::builder().visible(false).build();
-    let status = gtk::Label::builder().wrap(true).selectable(true).build();
+    let status = gtk::Label::builder()
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .max_width_chars(36)
+        .justify(gtk::Justification::Center)
+        .selectable(true)
+        .build();
     let list = gtk::ListBox::builder()
+        .css_classes(["explorer-files"])
         .selection_mode(gtk::SelectionMode::None)
         .build();
     let scroll = gtk::ScrolledWindow::builder()
         .vexpand(true)
         .child(&list)
         .build();
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 8);
     content.append(&controls);
     content.append(&path_bar);
     content.append(&search);
     content.append(&status);
     content.append(&scroll);
+    let selection = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+    selection.set_visible(false);
+    let count = gtk::Label::builder()
+        .hexpand(true)
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .build();
+    selection.append(&count);
+    content.append(&selection);
     let frame = gtk::Frame::builder()
         .css_classes(["multicomparison-panel"])
         .hexpand(true)
@@ -366,18 +559,80 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         remove,
         selector,
         address,
+        crumbs,
+        scroll_path,
+        edit,
         up,
         search,
         list,
         status,
+        selection,
+        count,
+        entries: RefCell::default(),
         path: RefCell::default(),
+        ready: Cell::new(false),
         generation: Cell::new(0),
     });
+    connect_address(state, &panel);
+    connect_selection(state, &panel);
     connect_panel(state, &panel, &properties, &search_button, &menu);
     state.panels.borrow_mut().push(panel.clone());
     layout(state);
     activate(state, &panel);
     load(state, &panel, PathBuf::new());
+}
+
+fn selected_paths(panel: &Panel, all: bool) -> Vec<String> {
+    panel
+        .entries
+        .borrow()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (path, check))| {
+            let row = panel.list.row_at_index(i as i32)?;
+            (row.is_child_visible() && (all || check.is_active())).then(|| canonical(path))
+        })
+        .collect()
+}
+
+fn connect_selection(state: &Rc<Comparison>, panel: &Rc<Panel>) {
+    for (name, label, all) in [
+        (
+            "edit-select-all-symbolic",
+            tr("Select everything shown"),
+            true,
+        ),
+        ("edit-clear-all-symbolic", tr("Deselect"), false),
+    ] {
+        let button = icon(name, label);
+        let target = Rc::downgrade(panel);
+        button.connect_clicked(move |_| {
+            let Some(panel) = target.upgrade() else {
+                return;
+            };
+            for (i, (_, check)) in panel.entries.borrow().iter().enumerate() {
+                check.set_active(
+                    all && panel
+                        .list
+                        .row_at_index(i as i32)
+                        .is_some_and(|row| row.is_child_visible()),
+                );
+            }
+        });
+        panel.selection.append(&button);
+    }
+    let restore = gtk::Button::with_label(tr("Restore…"));
+    restore.add_css_class("destructive-action");
+    let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+    restore.connect_clicked(move |_| {
+        if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
+            let paths = selected_paths(&panel, false);
+            if !paths.is_empty() {
+                detail(&state, &panel, ExplorerAction::Restore(paths));
+            }
+        }
+    });
+    panel.selection.append(&restore);
 }
 
 fn connect_panel(
@@ -397,16 +652,14 @@ fn connect_panel(
     });
     panel.frame.add_controller(gesture);
 
-    let keys = gtk::EventControllerKey::new();
-    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let focus = gtk::EventControllerFocus::new();
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-    keys.connect_key_pressed(move |_, _, _, _| {
+    focus.connect_enter(move |_| {
         if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
             activate(&state, &panel);
         }
-        glib::Propagation::Proceed
     });
-    panel.frame.add_controller(keys);
+    panel.frame.add_controller(focus);
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     panel.remove.connect_clicked(move |_| {
@@ -466,7 +719,13 @@ fn connect_panel(
         }
     });
     let list = panel.list.downgrade();
+    let target = Rc::downgrade(panel);
     panel.search.connect_search_changed(move |_| {
+        if let Some(panel) = target.upgrade() {
+            for (_, check) in panel.entries.borrow().iter() {
+                check.set_active(false);
+            }
+        }
         if let Some(list) = list.upgrade() {
             list.invalidate_filter();
         }
@@ -528,11 +787,30 @@ fn connect_panel(
         });
         actions.add_action(&action);
     }
+    extra_actions(state, panel, &items, &actions);
     menu.insert_action_group("explorer", Some(&actions));
     menu.set_menu_model(Some(&items));
 }
 
 fn load(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf) {
+    load_folder(state, panel, path, false);
+}
+
+fn match_failure(number: u32, path: &Path, reason: &str) -> String {
+    let target = if number == 0 {
+        tr("Current system").to_owned()
+    } else {
+        format!("#{number}")
+    };
+    let folder = Path::new("/").join(path);
+    format!(
+        "{}\n{target} · {}\n{reason}",
+        tr("Could not match folders"),
+        folder.display()
+    )
+}
+
+fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matching: bool) {
     let number = match panel.selector.selected() {
         0 => 0,
         index => {
@@ -545,30 +823,47 @@ fn load(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf) {
     let generation = panel.generation.get() + 1;
     panel.generation.set(generation);
     panel.path.replace(path.clone());
-    let address = Path::new("/").join(&path);
-    panel.address.set_label(&address.to_string_lossy());
-    panel
-        .address
-        .set_tooltip_text(Some(&address.to_string_lossy()));
+    panel.edit.set_active(false);
+    while let Some(child) = panel.crumbs.first_child() {
+        panel.crumbs.remove(&child);
+    }
+    let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+    crate::breadcrumbs::append(&panel.crumbs, &canonical(&path), move |dest| {
+        if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
+            if let Some(path) = edited_path(Path::new(""), dest) {
+                load(&state, &panel, path);
+            }
+        }
+    });
+    let adj = panel.scroll_path.hadjustment();
+    adj.set_value(adj.upper());
     panel.up.set_sensitive(!path.as_os_str().is_empty());
+    panel.selection.set_visible(false);
+    panel.entries.borrow_mut().clear();
     panel.list.remove_all();
+    panel.ready.set(false);
+    update_align(state, panel);
+    panel.status.remove_css_class("error");
     panel.status.set_label(tr("Loading…"));
     panel.status.set_visible(true);
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+    let btrfs = state.btrfs;
     let (proxy, config, subvolume) = (
         state.proxy.clone(),
         state.config.clone(),
         state.subvolume.clone(),
     );
     glib::spawn_future_local(async move {
-        let result = read_snapshot(&proxy, &config, subvolume, number, path.clone()).await;
+        let result = read_snapshot(&proxy, &config, subvolume, btrfs, number, path.clone()).await;
         let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
             return;
         };
         if panel.generation.get() != generation {
             return;
         }
+        panel.ready.set(result.is_ok());
+        update_align(&state, &panel);
         match result {
             Ok(entries) if entries.is_empty() => panel.status.set_label(tr("Empty folder")),
             Ok(entries) => {
@@ -601,23 +896,326 @@ fn load(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf) {
                         let (weak, target) = (Rc::downgrade(&state), Rc::downgrade(&panel));
                         row.connect_activated(move |_| {
                             if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-                                open_file(&state, &panel, number, &path);
+                                open_file(&state, &panel, number, &path, false);
                             }
                         });
                     }
+                    if number != 0 {
+                        let check = gtk::CheckButton::builder()
+                            .valign(gtk::Align::Center)
+                            .css_classes(["selection-mode"])
+                            .tooltip_text(tr("Select"))
+                            .build();
+                        check.update_property(&[gtk::accessible::Property::Label(&crate::trf!(
+                            "Select {arg0}",
+                            arg0 = display
+                        ))]);
+                        let target = Rc::downgrade(&panel);
+                        check.connect_toggled(move |_| {
+                            if let Some(panel) = target.upgrade() {
+                                let n = panel
+                                    .entries
+                                    .borrow()
+                                    .iter()
+                                    .filter(|(_, c)| c.is_active())
+                                    .count();
+                                panel.count.set_label(&crate::trnf!(
+                                    "{n} item selected",
+                                    "{n} items selected",
+                                    n,
+                                    n = n
+                                ));
+                                panel.selection.set_visible(n > 0);
+                            }
+                        });
+                        row.add_prefix(&check);
+                        panel.entries.borrow_mut().push((path.join(&name), check));
+                    }
+                    entry_menu(&state, &panel, &row, number, path.join(&name), directory);
                     panel.list.append(&row);
                 }
             }
-            Err(error) => panel.status.set_label(&error),
+            Err(error) => {
+                panel.status.add_css_class("error");
+                let message = if matching {
+                    match_failure(number, &path, &error)
+                } else {
+                    error
+                };
+                panel.status.set_label(&message);
+            }
         }
     });
 }
 
-fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path) {
+fn connect_address(state: &Rc<Comparison>, panel: &Rc<Panel>) {
+    let target = Rc::downgrade(panel);
+    panel.edit.connect_toggled(move |button| {
+        let Some(panel) = target.upgrade() else {
+            return;
+        };
+        let editing = button.is_active();
+        panel.scroll_path.set_visible(!editing);
+        panel.address.set_visible(editing);
+        if editing {
+            panel.address.set_text(&canonical(&panel.path.borrow()));
+            panel.address.grab_focus();
+            panel.address.select_region(0, -1);
+        }
+    });
+    let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+    panel.address.connect_activate(move |entry| {
+        let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
+            return;
+        };
+        let path = edited_path(&panel.path.borrow(), &entry.text());
+        if let Some(path) = path {
+            panel.search.set_text("");
+            load(&state, &panel, path);
+            panel.edit.grab_focus();
+        } else {
+            entry.add_css_class("error");
+        }
+    });
+}
+
+fn selected_snapshot<'a>(state: &'a Comparison, panel: &Panel) -> Option<&'a Snapshot> {
+    state
+        .snapshots
+        .get(panel.selector.selected().checked_sub(1)? as usize)
+}
+
+fn detail(state: &Rc<Comparison>, panel: &Panel, action: ExplorerAction) {
+    let (Some(ui), Some(window), Some(snapshot)) = (
+        state.ui.upgrade(),
+        state.window.upgrade(),
+        selected_snapshot(state, panel),
+    ) else {
+        return;
+    };
+    let folder = canonical(&panel.path.borrow());
+    let origin = ui.content_nav.visible_page();
+    crate::browser::push_detail_at(&ui, &state.config, snapshot, &None, Some((folder, action)));
+    let Some(page) = ui
+        .content_nav
+        .visible_page()
+        .filter(|p| Some(p) != origin.as_ref())
+    else {
+        return;
+    };
+    window.set_visible(false);
+    ui.window.present();
+    let weak = Rc::downgrade(state);
+    let id = Rc::new(Cell::new(None));
+    let handler = id.clone();
+    let weak_window = window.downgrade();
+    id.set(Some(ui.content_nav.connect_popped(move |nav, popped| {
+        if popped != &page {
+            return;
+        }
+        if let Some(id) = handler.take() {
+            nav.disconnect(id);
+        }
+        if let (Some(window), Some(state)) = (weak_window.upgrade(), weak.upgrade()) {
+            for panel in state.panels.borrow().iter() {
+                let path = panel.path.borrow().clone();
+                load(&state, panel, path);
+            }
+            window.present();
+        }
+    })));
+}
+
+fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: PathBuf) {
+    let generation = panel.generation.get();
+    let (proxy, config, base, btrfs) = (
+        state.proxy.clone(),
+        state.config.clone(),
+        state.subvolume.clone(),
+        state.btrfs,
+    );
+    let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+    glib::spawn_future_local(async move {
+        let mounted = number != 0 && !btrfs;
+        let result = async {
+            let old = if mounted {
+                PathBuf::from(
+                    proxy
+                        .mount_snapshot(&config, number, false)
+                        .await
+                        .map_err(|e| snapper::describe_error(&e))?,
+                )
+            } else if number != 0 {
+                base.join(format!(".snapshots/{number}/snapshot"))
+            } else {
+                base.clone()
+            };
+            let label = if number == 0 {
+                tr("Current system").to_owned()
+            } else {
+                format!("#{number}")
+            };
+            let result = crate::props::explorer_properties(
+                [Some(old.join(&path)), Some(base.join(&path))],
+                &label,
+            )
+            .await;
+            if mounted {
+                crate::browser::release(&proxy, &config, vec![number]).await;
+            }
+            result
+        }
+        .await;
+        let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
+            return;
+        };
+        if panel.generation.get() != generation {
+            return;
+        }
+        let Some(window) = state.window.upgrade() else {
+            return;
+        };
+        match result {
+            Ok(dialog) => dialog.present(Some(&window)),
+            Err(e) => {
+                panel.status.set_label(crate::privileged::display_error(&e));
+                panel.status.set_visible(true);
+            }
+        }
+    });
+}
+
+fn entry_menu(
+    state: &Rc<Comparison>,
+    panel: &Rc<Panel>,
+    row: &adw::ActionRow,
+    number: u32,
+    path: PathBuf,
+    directory: bool,
+) {
+    let menu = gio::Menu::new();
+    let group = gio::SimpleActionGroup::new();
+    for (name, label, icon) in [
+        (
+            "props",
+            tr("View properties"),
+            "document-properties-symbolic",
+        ),
+        (
+            "restore",
+            if directory {
+                tr("Restore everything inside…")
+            } else {
+                tr("Restore…")
+            },
+            "edit-undo-symbolic",
+        ),
+        ("open", tr("Open in Files"), "folder-symbolic"),
+        ("copy", tr("Copy path"), "edit-copy-symbolic"),
+    ] {
+        if number == 0 && name == "restore" {
+            continue;
+        }
+        crate::menu::append(&menu, label, &format!("entry.{name}"), icon);
+        let action = gio::SimpleAction::new(name, None);
+        let (weak, target, path) = (Rc::downgrade(state), Rc::downgrade(panel), path.clone());
+        let generation = panel.generation.get();
+        action.connect_activate(move |_, _| {
+            let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
+                return;
+            };
+            if panel.generation.get() != generation {
+                return;
+            }
+            match name {
+                "props" => properties_for(&state, &panel, number, path.clone()),
+                "restore" => detail(
+                    &state,
+                    &panel,
+                    ExplorerAction::Restore(vec![canonical(&path)]),
+                ),
+                "open" => open_file(&state, &panel, number, &path, !directory),
+                _ => panel
+                    .frame
+                    .clipboard()
+                    .set_text(&crate::changes::display(&canonical(&path))),
+            }
+        });
+        group.add_action(&action);
+    }
+    row.insert_action_group("entry", Some(&group));
+    crate::window::attach_context_menu(row, &menu);
+}
+
+fn extra_actions(
+    state: &Rc<Comparison>,
+    panel: &Rc<Panel>,
+    menu: &gio::Menu,
+    actions: &gio::SimpleActionGroup,
+) {
+    let folder = gio::Menu::new();
+    let changes = gio::Menu::new();
+    let restore = gio::Menu::new();
+    for (name, label, section) in [
+        ("folder-props", tr("Properties of this folder"), &folder),
+        ("open", tr("Explore in Files"), &folder),
+        ("compare", tr("Compare with"), &changes),
+        ("history", tr("Changelog"), &changes),
+        ("all", tr("All changes"), &changes),
+        ("created", tr("New only"), &changes),
+        ("modified", tr("Modified only"), &changes),
+        ("deleted", tr("Deleted only"), &changes),
+        ("show-unchanged", tr("Show unchanged files"), &changes),
+        ("restore", tr("Restore items shown…"), &restore),
+        ("restore-all", tr("Restore the entire snapshot…"), &restore),
+        ("delete", tr("Delete snapshot…"), &restore),
+    ] {
+        section.append(Some(label), Some(&format!("explorer.{name}")));
+        let action = gio::SimpleAction::new(name, None);
+        if !matches!(name, "folder-props" | "open") {
+            action.set_enabled(panel.selector.selected() != 0);
+            let weak = action.downgrade();
+            panel.selector.connect_selected_notify(move |s| {
+                if let Some(a) = weak.upgrade() {
+                    a.set_enabled(s.selected() != 0)
+                }
+            });
+        }
+        let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+        action.connect_activate(move |_, _| {
+            let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
+                return;
+            };
+            let number = selected_snapshot(&state, &panel).map_or(0, |s| s.number);
+            let path = panel.path.borrow().clone();
+            match name {
+                "folder-props" => properties_for(&state, &panel, number, path),
+                "open" => open_file(&state, &panel, number, &path, false),
+                "compare" | "show-unchanged" => detail(&state, &panel, ExplorerAction::Show),
+                "all" | "created" | "modified" | "deleted" => {
+                    detail(&state, &panel, ExplorerAction::Filter(name))
+                }
+                "restore" => {
+                    let paths = selected_paths(&panel, true);
+                    if !paths.is_empty() {
+                        detail(&state, &panel, ExplorerAction::Restore(paths));
+                    }
+                }
+                _ => detail(&state, &panel, ExplorerAction::Action(name)),
+            }
+        });
+        actions.add_action(&action);
+    }
+    menu.append_section(None, &folder);
+    menu.append_section(Some(tr("Show")), &changes);
+    menu.append_section(None, &restore);
+}
+
+fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, containing: bool) {
     let Some(window) = state.window.upgrade() else {
         return;
     };
-    if number != 0 {
+    if number != 0 && !state.btrfs {
         use std::os::unix::ffi::OsStrExt;
         if let Some(ui) = state.ui.upgrade() {
             let path = crate::changes::escape(Path::new("/").join(path).as_os_str().as_bytes());
@@ -627,22 +1225,36 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path) {
                 &state.config,
                 number,
                 &path,
-                crate::browser::Launch::Open,
+                if containing {
+                    crate::browser::Launch::Containing
+                } else {
+                    crate::browser::Launch::Open
+                },
             );
         }
         return;
     }
-    let file = gio::File::for_path(state.subvolume.join(path));
+    let base = if number == 0 {
+        state.subvolume.clone()
+    } else {
+        state
+            .subvolume
+            .join(format!(".snapshots/{number}/snapshot"))
+    };
+    let file = gio::File::for_path(base.join(path));
     let status = panel.status.downgrade();
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         let Some(window) = window.upgrade() else {
             return;
         };
-        if let Err(error) = gtk::FileLauncher::new(Some(&file))
-            .launch_future(Some(&window))
-            .await
-        {
+        let launcher = gtk::FileLauncher::new(Some(&file));
+        let result = if containing {
+            launcher.open_containing_folder_future(Some(&window)).await
+        } else {
+            launcher.launch_future(Some(&window)).await
+        };
+        if let Err(error) = result {
             if let Some(status) = status.upgrade() {
                 status.set_label(&error.to_string());
                 status.set_visible(true);
@@ -651,14 +1263,53 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path) {
     });
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Directory,
+    File,
+    Other,
+}
+impl Kind {
+    fn is_dir(self) -> bool {
+        self == Self::Directory
+    }
+    fn is_file(self) -> bool {
+        self == Self::File
+    }
+}
+
+async fn privileged_directory(path: &Path) -> Result<Vec<(OsString, Kind)>, String> {
+    use std::os::unix::ffi::OsStringExt;
+    let mut entries = Vec::new();
+    crate::admin::request("directory", &[path], |line| {
+        if let Some((&tag, name)) = line.split_first() {
+            if name.is_empty() || name.contains(&b'/') || matches!(name, b"." | b"..") {
+                return;
+            }
+            let kind = match tag {
+                b'd' => Kind::Directory,
+                b'f' => Kind::File,
+                _ => Kind::Other,
+            };
+            entries.push((OsString::from_vec(name.to_vec()), kind));
+        }
+    })
+    .await
+    .map_err(|e| crate::privileged::display_error(&e).to_owned())?;
+    entries.sort_by(|a, b| b.1.is_dir().cmp(&a.1.is_dir()).then_with(|| a.0.cmp(&b.0)));
+    Ok(entries)
+}
+
 async fn read_snapshot(
     proxy: &SnapperProxy<'static>,
     config: &str,
     subvolume: PathBuf,
+    btrfs: bool,
     number: u32,
     path: PathBuf,
-) -> Result<Vec<(OsString, std::fs::FileType)>, String> {
-    let base = if number == 0 {
+) -> Result<Vec<(OsString, Kind)>, String> {
+    let needs_mount = number != 0 && !btrfs;
+    let base = if !needs_mount {
         subvolume
     } else {
         PathBuf::from(
@@ -668,21 +1319,50 @@ async fn read_snapshot(
                 .map_err(|error| snapper::describe_error(&error))?,
         )
     };
-    let result = gio::spawn_blocking(move || read_folder(&base, &path)).await;
-    if number != 0 {
-        crate::browser::release(proxy, config, vec![number]).await;
-    }
-    match result {
+    let actual = if btrfs && number != 0 {
+        base.join(format!(".snapshots/{number}/snapshot"))
+            .join(&path)
+    } else {
+        base.join(&path)
+    };
+    let result = gio::spawn_blocking(move || {
+        if btrfs && number != 0 {
+            read_btrfs_folder(&base, number, &path)
+        } else {
+            read_folder(&base, &path)
+        }
+    })
+    .await;
+    let result = match result {
+        Ok(Err(error)) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+            privileged_directory(&actual).await
+        }
         Ok(Ok(entries)) => Ok(entries),
         Ok(Err(error)) if number != 0 && error.kind() == std::io::ErrorKind::NotFound => {
             Err(tr("This folder does not exist in this snapshot").to_owned())
         }
         Ok(Err(error)) => Err(crate::trf!("Could not open folder: {error}", error = error)),
         Err(_) => Err(tr("Could not read the snapshot").to_owned()),
+    };
+    if needs_mount {
+        crate::browser::release(proxy, config, vec![number]).await;
     }
+    result
 }
 
-fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, std::fs::FileType)>> {
+fn read_btrfs_folder(
+    base: &Path,
+    number: u32,
+    path: &Path,
+) -> std::io::Result<Vec<(OsString, Kind)>> {
+    if path.is_absolute() {
+        return Err(std::io::ErrorKind::InvalidInput.into());
+    }
+    let relative = PathBuf::from(format!(".snapshots/{number}/snapshot")).join(path);
+    read_folder(base, &relative)
+}
+
+fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, Kind)>> {
     // Refuse symlink components, including when matching a folder from another snapshot.
     if !base.is_absolute() {
         return Err(std::io::ErrorKind::InvalidInput.into());
@@ -700,7 +1380,17 @@ fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, std::
     let mut entries = std::fs::read_dir(folder)?
         .map(|entry| {
             let entry = entry?;
-            Ok((entry.file_name(), entry.file_type()?))
+            let kind = entry.file_type()?;
+            Ok((
+                entry.file_name(),
+                if kind.is_dir() {
+                    Kind::Directory
+                } else if kind.is_file() {
+                    Kind::File
+                } else {
+                    Kind::Other
+                },
+            ))
         })
         .collect::<std::io::Result<Vec<_>>>()?;
     entries.sort_by(|(left, left_dir), (right, right_dir)| {
@@ -716,6 +1406,50 @@ fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, std::
 mod tests {
     use super::*;
     use std::os::unix::ffi::OsStringExt;
+
+    #[test]
+    fn address_stays_inside_the_panel_root() {
+        let base = Path::new("one/two");
+        assert_eq!(
+            edited_path(base, "/abc//./def").unwrap(),
+            Path::new("abc/def")
+        );
+        assert_eq!(
+            edited_path(base, "../three").unwrap(),
+            Path::new("one/three")
+        );
+        assert_eq!(edited_path(base, "../../../../").unwrap(), Path::new(""));
+        assert_eq!(edited_path(base, r"/a/\x2e\x2e/b").unwrap(), Path::new("b"));
+        assert!(edited_path(base, r"/a\x00b").is_none());
+        let raw = PathBuf::from(OsString::from_vec(b"foo/\\x41/\xff".to_vec()));
+        assert_eq!(edited_path(base, &canonical(&raw)).unwrap(), raw);
+    }
+
+    #[test]
+    fn failed_match_names_the_destination_and_path() {
+        let path = Path::new("one/<two>");
+        for n in [0, 42, 43] {
+            let message = match_failure(n, path, "reason");
+            assert!(message.contains("/one/<two>"));
+            assert!(message.ends_with("reason"));
+            if n > 0 {
+                assert!(message.contains(&format!("#{n}")));
+            }
+        }
+    }
+
+    #[test]
+    fn only_four_explorers_wrap() {
+        for count in 1..=3 {
+            for i in 0..count {
+                assert_eq!(panel_position(count, i), (i as i32, 0));
+            }
+        }
+        assert_eq!(
+            [0, 1, 2, 3].map(|i| panel_position(4, i)),
+            [(0, 0), (1, 0), (0, 1), (1, 1)]
+        );
+    }
 
     #[test]
     fn folder_listing_preserves_names_and_stays_inside_snapshot() {
@@ -754,5 +1488,13 @@ mod tests {
             read_folder(&root, Path::new("..")).unwrap_err().kind(),
             std::io::ErrorKind::InvalidInput
         );
+        let snapshot = root.join("folder/.snapshots/42/snapshot");
+        std::fs::create_dir_all(snapshot.join("folder")).unwrap();
+        assert_eq!(
+            read_btrfs_folder(&root.join("folder"), 42, Path::new("")).unwrap()[0].0,
+            "folder"
+        );
+        assert!(read_btrfs_folder(&root.join("folder"), 42, Path::new("/")).is_err());
+        assert!(read_btrfs_folder(&root.join("folder"), 42, Path::new("..")).is_err());
     }
 }
