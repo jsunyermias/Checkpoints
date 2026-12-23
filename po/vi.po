@@ -1537,3 +1537,51 @@ msgstr "Đã thiết lập hạn ngạch Btrfs"
 
 msgid "{size} used"
 msgstr "Đã dùng {size}"
+
+msgid "Multi-Comparison"
+msgstr "Multi-Comparison"
+
+msgid "Match Folder"
+msgstr "Match Folder"
+
+msgid "Add snapshot"
+msgstr "Add snapshot"
+
+msgid "Remove explorer"
+msgstr "Remove explorer"
+
+msgid "Choose up to four snapshots"
+msgstr "Choose up to four snapshots"
+
+msgid "No selected snapshots are available"
+msgstr "No selected snapshots are available"
+
+msgid "Snapshot to display"
+msgstr "Snapshot to display"
+
+msgid "More Options"
+msgstr "More Options"
+
+msgid "Parent folder"
+msgstr "Parent folder"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "Refresh"
+msgstr "Refresh"
+
+msgid "Go to Snapshot Root"
+msgstr "Go to Snapshot Root"
+
+msgid "Empty folder"
+msgstr "Empty folder"
+
+msgid "This folder does not exist in this snapshot"
+msgstr "This folder does not exist in this snapshot"
+
+msgid "Could not open folder: {error}"
+msgstr "Could not open folder: {error}"
+
+msgid "Could not read the snapshot"
+msgstr "Could not read the snapshot"
