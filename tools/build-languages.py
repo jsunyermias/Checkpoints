@@ -50,6 +50,15 @@ def compile_app(folder):
                 or names.get(f"Name[{code}]") != titles.get(code)
                 or catalog.pgettext("language autonym", "English") == "English"):
             raise ValueError(f"{po}: wrong language or application name")
+        for key in ("GenericName", "Comment", "Keywords"):
+            if not names.get(f"{key}[{code}]"):
+                raise ValueError(f"{po}: the launcher has no {key}")
+        if names["Name"] not in names[f"Keywords[{code}]"].split(";"):
+            raise ValueError(f"{po}: the launcher is not found by its original name")
+        for action in filter(None, names["Actions"].split(";")):
+            entry = desktop[f"Desktop Action {action}"]
+            if entry.get(f"Name[{code}]") != catalog.gettext(entry["Name"]):
+                raise ValueError(f"{po}: wrong name of the launcher action {action}")
         for context, key, plural in messages:
             if plural:
                 # Also cover the special cases of Russian and Arabic.

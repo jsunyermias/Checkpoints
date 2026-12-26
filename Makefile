@@ -117,7 +117,7 @@ preview-extension: extension
 	cp -R build/locale/. .preview/$(APP)/locales/
 	cp -R $(EXTENSION) .preview/share/gnome-shell/extensions/
 	cp -R data/icons .preview/share/icons
-	sed 's|^Exec=.*|Exec=env CHECKPOINTS_PREVIEW=1 "$(CURDIR)/target/debug/$(APP)"|' data/$(ID).desktop \
+	sed '/^TryExec=/d; s|^Exec=$(APP)|Exec=env CHECKPOINTS_PREVIEW=1 "$(CURDIR)/target/debug/$(APP)"|' data/$(ID).desktop \
 		> .preview/share/applications/$(ID).desktop
 	test -f .preview/glib-2.0/settings/keyfile || printf '%s\n' '[org/gnome/shell]' \
 		"enabled-extensions=['$(UUID)']" "welcome-dialog-last-shown-version='99'" > .preview/glib-2.0/settings/keyfile

@@ -57,8 +57,10 @@ msginit --no-translator --locale=ca --input=po/snapper-gtk.pot --output-file=po/
 # Edit po/ca.po and set the appropriate Plural-Forms header.
 # Translate the message with context "language autonym" into the language's
 # native name (for instance Català).
-# Add Name[ca] to data/*.desktop, <name xml:lang="ca"> to data/*.metainfo.xml
-# and a translated <description> and <message xml:lang="ca"> to data/*.policy.in.
+# Add Name[ca], GenericName[ca], Comment[ca] and Keywords[ca] to data/*.desktop, and
+# Name[ca] to each of its actions, with the text of the catalog. The keywords also keep
+# Checkpoints and the terms in English. Add <name xml:lang="ca"> to data/*.metainfo.xml and a
+# translated <description> and <message xml:lang="ca"> to data/*.policy.in.
 msgmerge --update po/ca.po po/snapper-gtk.pot
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/snapper-gtk"
 install -d "$CONFIG/locales/ca/LC_MESSAGES"

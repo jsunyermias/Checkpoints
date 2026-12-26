@@ -165,7 +165,10 @@ subvolumes that you hide in Checkpoints.
 snapper-gtk                           # open it
 snapper-gtk --config home             # open this configuration
 snapper-gtk --config home --snapshot 42
+snapper-gtk --action new-snapshot     # or routines, or new-config
 ```
+
+The three actions are also in the context menu of the application icon.
 
 ## Problems and questions
 
