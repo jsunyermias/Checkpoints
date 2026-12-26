@@ -1796,3 +1796,6 @@ msgstr "స్థాపించబడింది. ఉపయోగించడ�
 
 msgid "It needs GNOME Shell {version}"
 msgstr "GNOME Shell {version} అవసరం"
+
+msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
+msgstr "Snapper యొక్క ఈ సంస్కరణలో LVM తో లోపం ఉంది: ఇతర ప్రోగ్రామ్‌లు దాని స్నాప్‌షాట్‌లను చదవలేవు. దాన్ని ఎలా సరిచేయాలో వినియోగదారు మార్గదర్శి వివరిస్తుంది."

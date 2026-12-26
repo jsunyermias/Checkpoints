@@ -66,6 +66,14 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.3" date="2026-12-26">
+      <description>
+        <ul>
+          <li>On LVM, nothing is restored if Snapper cannot read the snapshot, as happens in Debian 13 and Ubuntu 24.04</li>
+          <li>The guide explains how to solve it, and what to do after a power cut during a rollback</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.2" date="2026-12-26">
       <description>
         <ul>

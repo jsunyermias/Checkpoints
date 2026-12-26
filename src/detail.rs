@@ -62,8 +62,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         .unwrap_or_else(|| "/".into());
     // LVM snapshots are separate filesystems that snapper mounts on request:
     // mounted only while they are read (see with_snapshots).
-    let separate_mounts = ui.configs.borrow().iter().find(|c| c.name == cfg)
-        .and_then(|c| c.attrs.get("FSTYPE")).is_some_and(|f| f != "btrfs");
+    let separate_mounts = crate::browser::is_separate(ui, cfg);
     let (a, b) = match post {
         Some(p) => (pre.number, p.number),
         None => (pre.number, 0),
@@ -1057,7 +1056,7 @@ fn detail_actions(
                 let path = st.borrow().path.clone();
                 let target = st.borrow().a;
                 glib::spawn_future_local(async move {
-                    match proxy.mount_snapshot(&cfg, target, true).await {
+                    match snapper::mount(&proxy, &cfg, target, true, crate::browser::is_separate(&ui, &cfg)).await {
                         Ok(base) => {
                             let file = gio::File::for_path(changes::join(&base, &path));
                             let launcher = gtk::FileLauncher::new(Some(&file));

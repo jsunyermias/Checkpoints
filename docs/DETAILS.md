@@ -191,6 +191,34 @@ It is refused, saying why, if:
 - no kernel in a separate `/boot` has its modules in the snapshot. If only those of the newest
   kernel are missing, the dialog tells which one to choose at boot.
 
+### After a power cut
+
+A power cut in the middle of the rollback of an entire subvolume leaves it either as it was or rolled back, never
+half done. In the worst moment, a fraction of a second, `.snapshots` and the other
+subvolumes inside it may be left in the provisional copy, called like the subvolume with
+`.checkpoints-` and eight characters added. Nothing is lost, but they have to go back by hand. Open the top of
+the filesystem and look for them (here the subvolume is `root`, in `/dev/sda3`):
+
+```sh
+sudo mount -o subvolid=5 /dev/sda3 /mnt
+sudo btrfs subvolume list /mnt | grep checkpoints-
+```
+
+For each subvolume listed *inside* the copy, such as `root.checkpoints-1a2b3c4d/.snapshots`,
+move it back:
+
+```sh
+sudo mv -T /mnt/root.checkpoints-1a2b3c4d/.snapshots /mnt/root/.snapshots
+```
+
+Leave those inside `.snapshots` alone: they move with it. Once the list only shows the copy itself, delete it
+and restart:
+
+```sh
+sudo btrfs subvolume delete /mnt/root.checkpoints-1a2b3c4d
+sudo umount /mnt
+```
+
 ## Thin-provisioned LVM
 
 Thin-provisioned LVM volumes (ext4 or xfs) work as well as Btrfs subvolumes. New Configuration
@@ -211,6 +239,11 @@ elsewhere, on LVM or Btrfs, label it first or snapperd cannot create snapshots t
 sudo semanage fcontext -a -t snapperd_data_t '/srv/data/\.snapshots(/.*)?'
 sudo restorecon -R /srv/data
 ```
+
+Snapper 0.10.6 mounts these snapshots where only snapperd sees them ([bug](https://bugzilla.suse.com/show_bug.cgi?id=1216191)),
+and `snapper undochange` would then delete the new files without restoring the others. The application checks
+that a snapshot is really mounted before reading or restoring, and otherwise refuses without touching anything:
+see [the solution](GUIDE.md#problems-and-questions).
 
 `tools/test-vm.sh` builds a small [virtual machine with LVM thin volumes](ARCHITECTURE.md#lvm-thin-test-environment)
 for testing.
