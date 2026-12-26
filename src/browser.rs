@@ -619,20 +619,17 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
 
-        match dialog.choose_future(Some(&ui.window)).await.as_str() {
-            "undo" => {
-                // If the comparison changed while the dialog was open, it is not applied
-                if let Err(msg) = st.borrow().can_restore(generation) {
-                    return ui.toast(msg);
-                }
-                let on_restored = st.borrow().on_restored.clone();
-                if restore_with_progress(&ui, &cfg, a, b, &[], |_| false).await.touched() && b == 0 {
-                    if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
-                        f();
-                    }
+        if dialog.choose_future(Some(&ui.window)).await.as_str() == "undo" {
+            // If the comparison changed while the dialog was open, it is not applied
+            if let Err(msg) = st.borrow().can_restore(generation) {
+                return ui.toast(msg);
+            }
+            let on_restored = st.borrow().on_restored.clone();
+            if restore_with_progress(&ui, &cfg, a, b, &[], |_| false).await.touched() && b == 0 {
+                if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
+                    f();
                 }
             }
-            _ => {}
         }
     });
 }

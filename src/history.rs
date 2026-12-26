@@ -13,6 +13,11 @@ use crate::i18n::tr;
 use crate::props::open_props;
 use crate::window::{info_row, Ui};
 
+/// The row of an item, with its date in the chronological order
+type MakeRow = Rc<dyn Fn(&Entry, Option<When>) -> adw::ActionRow>;
+/// The items in chronological order, once their dates are read
+type Dated = Rc<RefCell<Option<Arc<Vec<(Entry, When)>>>>>;
+
 const PAGE: usize = 200;
 const ORDER: [Class; 3] = [Class::Created, Class::Modified, Class::Deleted];
 
@@ -595,7 +600,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
         counts.add(&totals(&groups, filter));
         content.add(&counts);
 
-        let make_row: Rc<dyn Fn(&Entry, Option<When>) -> adw::ActionRow> = {
+        let make_row: MakeRow = {
             let (ui, st) = (ui.clone(), st.clone());
             Rc::new(move |e, when| {
                 let row = adw::ActionRow::builder()
@@ -657,7 +662,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
         by_time.bind_property("active", &timeline, "visible").build();
         content.add(&timeline);
         // The dates are read from the disk, only when asked for
-        let dated: Rc<RefCell<Option<Arc<Vec<(Entry, When)>>>>> = Rc::default();
+        let dated: Dated = Rc::default();
         {
             let (ui, cfg, groups, dated) = (ui.clone(), cfg.clone(), groups.clone(), dated.clone());
             // Weak: `save` keeps the search and this tab

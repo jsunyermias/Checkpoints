@@ -25,13 +25,15 @@ struct View {
     page: adw::NavigationPage,
 }
 
+/// The circles of the rows on screen, with the path of each
+type Circles = Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>>;
+
 /// What is selected in the list, which may be in several folders.
 struct Selection {
     /// Selects or deselects everything shown
     all: gtk::CheckButton,
     count: gtk::Label,
-    /// The circles of the rows on screen
-    rows: Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>>,
+    rows: Circles,
     /// The circles are being set to what is selected, not the other way round
     updating: Rc<std::cell::Cell<bool>>,
     update: Rc<dyn Fn()>,
@@ -146,7 +148,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
 fn selection(st: &Rc<RefCell<Browser>>) -> Selection {
     let all = crate::selection::circle(crate::i18n::tr("Select all"));
     let count = crate::selection::counter();
-    let rows: Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>> = Rc::default();
+    let rows: Circles = Rc::default();
     let updating = Rc::new(std::cell::Cell::new(false));
     let update: Rc<dyn Fn()> = {
         let (st, all, count, rows, updating) = (st.clone(), all.clone(), count.clone(), rows.clone(), updating.clone());
