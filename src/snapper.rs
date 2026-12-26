@@ -441,12 +441,13 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
     SnapperProxy::new(&conn).await
 }
 
-type Turn = std::rc::Rc<futures_util::lock::Mutex<()>>;
+type Turn = futures_util::lock::Mutex<()>;
+type Turns = HashMap<(String, u32, u32), std::rc::Weak<Turn>>;
 
 /// Taken by each comparison while it exists in snapperd.
-fn turn(config: &str, n1: u32, n2: u32) -> Turn {
+fn turn(config: &str, n1: u32, n2: u32) -> std::rc::Rc<Turn> {
     thread_local! {
-        static TURNS: std::cell::RefCell<HashMap<(String, u32, u32), std::rc::Weak<futures_util::lock::Mutex<()>>>> = Default::default();
+        static TURNS: std::cell::RefCell<Turns> = Default::default();
     }
     TURNS.with_borrow_mut(|turns| {
         turns.retain(|_, turn| turn.strong_count() > 0);
@@ -454,7 +455,7 @@ fn turn(config: &str, n1: u32, n2: u32) -> Turn {
         if let Some(turn) = turns.get(&key).and_then(std::rc::Weak::upgrade) {
             return turn;
         }
-        let turn = Turn::default();
+        let turn = std::rc::Rc::<Turn>::default();
         turns.insert(key, std::rc::Rc::downgrade(&turn));
         turn
     })
