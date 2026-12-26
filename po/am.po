@@ -1489,7 +1489,7 @@ msgid "Btrfs quotas"
 msgstr "የBtrfs ኮታዎች"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "አልተዋቀረም፦ የቦታ ገደቦቹ አይተገበሩም፣ እያንዳንዱ ቅጽበታዊ ምስል የሚጠቀመው ቦታም አይታወቅም"
+msgstr "አልተዋቀረም፦ የቦታ ገደቦቹ አይተገበሩም፣ እያንዳንዱ ቅጽበታዊ ቅጂ የሚጠቀመው ቦታም አይታወቅም"
 
 msgid "Set up"
 msgstr "አዋቅር"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} ጥቅም ላይ ውሏል"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "አቃፊዎችን አዛምድ"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "ቅጽበታዊ ቅጂ ጨምር"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "አሳሹን አስወግድ"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "እስከ አራት ቅጽበታዊ ቅጂዎች ይምረጡ"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "ከተመረጡት ቅጽበታዊ ቅጂዎች አንዳቸውም አይገኙም"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "የሚታይ ቅጽበታዊ ቅጂ"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "ተጨማሪ አማራጮች"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "የወላጅ አቃፊ"
 
 msgid "Search"
-msgstr "Search"
+msgstr "ፈልግ"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "አድስ"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "ባዶ አቃፊ"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "ይህ አቃፊ በዚህ ቅጽበታዊ ቅጂ ውስጥ የለም"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "አቃፊውን መክፈት አልተቻለም፦ {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "ቅጽበታዊ ቅጂውን ማንበብ አልተቻለም"
 
 msgid "Could not match folders"
 msgstr "አቃፊዎችን ማዛመድ አልተቻለም"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "እንደገና ሲጀምሩ በማስነሻ ምናሌው ውስጥ ከርነል {version}ን ይምረጡ፦ ይህ ቅጽበታዊ ቅጂ የአዲሱ ከርነል ሞጁሎች የሉትም።"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "ስርዓቱ በንዑስ ቮልዩሙ ስም (subvol=…) አይጭነውም፣ ስለዚህ እንደገና ከተጀመረ በኋላ የአሁኑን ስሪት ይጠቀማል። Checkpoints የስርዓቱን ቅንብሮች አይለውጥም።"
+msgstr "ስርዓቱ በንዑስ ቮልዩሙ ስም (subvol=…) አይጭነውም፣ ስለዚህ እንደገና ከተጀመረ በኋላ የአሁኑን ስሪት ይጠቀማል። የፍተሻ ነጥቦች የስርዓቱን ቅንብሮች አይለውጥም።"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "ቀደም ያለ መመለስ ዳግም ማስጀመርን እየጠበቀ ነው። መጀመሪያ እንደገና ያስጀምሩ።"

@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "{size} 使用"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "フォルダーをそろえる"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "スナップショットを追加"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "エクスプローラーを取り除く"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "スナップショットを 4 個まで選択"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "選択したスナップショットはどれも利用できません"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "表示するスナップショット"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "その他のオプション"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "親フォルダー"
 
 msgid "Search"
-msgstr "Search"
+msgstr "検索"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "更新"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "空のフォルダー"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "このフォルダーはこのスナップショットに存在しません"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "フォルダーを開けませんでした: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "スナップショットを読み取れませんでした"
 
 msgid "Could not match folders"
 msgstr "フォルダーを揃えられませんでした"
@@ -1636,7 +1636,7 @@ msgid "Free up space"
 msgstr "空き容量を増やす"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "このファイルシステムのほかの構成も含める"
+msgstr "このファイルシステムのほかの設定も含める"
 
 msgid "It runs as your user and without a terminal"
 msgstr "あなたのユーザー権限で、端末なしで実行されます"
@@ -1690,13 +1690,13 @@ msgid "Next match"
 msgstr "次の一致"
 
 msgid "Subvolumes without configuration"
-msgstr "構成のないサブボリューム"
+msgstr "設定のないサブボリューム"
 
 msgid "Use the existing subvolume?"
 msgstr "既存のサブボリュームを使用しますか?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "「{path}」はすでにマウントされている空のサブボリュームです。Snapper が構成を作成できるように一時的にアンマウントし、再びマウントします。スナップショットはそこに保存されます。"
+msgstr "「{path}」はすでにマウントされている空のサブボリュームです。Snapper が設定を作成できるように一時的にアンマウントし、再びマウントします。スナップショットはそこに保存されます。"
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "「{path}」はすでに存在しますが、Snapper 自身が作成する必要があります。中身が不要な場合は、名前を変更するか削除してから、もう一度お試しください。"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "再起動時に起動メニューでカーネル {version} を選んでください。このスナップショットには最新カーネルのモジュールがありません。"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "システムはサブボリューム名 (subvol=…) でマウントしていないため、再起動すると再び現在の版が使われます。Checkpoints はシステム設定を変更しません。"
+msgstr "システムはサブボリューム名 (subvol=…) でマウントしていないため、再起動すると再び現在の版が使われます。チェックポイントはシステム設定を変更しません。"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "前回のロールバックが再起動を待っています。先に再起動してください。"

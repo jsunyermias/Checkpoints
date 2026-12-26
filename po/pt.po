@@ -1489,7 +1489,7 @@ msgid "Btrfs quotas"
 msgstr "Cotas do Btrfs"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "Não configuradas: os limites de espaço não são aplicados e o espaço usado por cada snapshot é desconhecido"
+msgstr "Não configuradas: os limites de espaço não são aplicados e o espaço usado por cada instantâneo é desconhecido"
 
 msgid "Set up"
 msgstr "Configurar"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} usados"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Igualar pastas"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Adicionar instantâneo"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Remover explorador"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Escolha até quatro instantâneos"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Nenhum dos instantâneos selecionados está disponível"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Instantâneo a mostrar"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Mais opções"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Pasta superior"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Procurar"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Atualizar"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Pasta vazia"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Esta pasta não existe neste instantâneo"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Não foi possível abrir a pasta: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Não foi possível ler o instantâneo"
 
 msgid "Could not match folders"
 msgstr "Não foi possível igualar as pastas"
@@ -1666,7 +1666,7 @@ msgid "Set as default"
 msgstr "Definir como predefinido"
 
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
-msgstr "Os instantâneos que excedam os limites das definições serão eliminados até haver espaço livre suficiente. Esta ação não pode ser anulada."
+msgstr "Os instantâneos que excedam os limites das definições serão eliminados até haver espaço livre suficiente. Esta ação não pode ser desfeita."
 
 msgid "Stop"
 msgstr "Parar"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Ao reiniciar, escolha o kernel {version} no menu de arranque: este instantâneo não tem os módulos do mais recente."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "O sistema não o monta pelo nome do seu subvolume (subvol=…), pelo que após reiniciar voltaria a usar a versão atual. O Checkpoints não altera as definições do sistema."
+msgstr "O sistema não o monta pelo nome do seu subvolume (subvol=…), pelo que após reiniciar voltaria a usar a versão atual. O Pontos de controlo não altera as definições do sistema."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Uma reversão anterior aguarda o reinício. Reinicie primeiro."

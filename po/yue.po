@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "用咗 {size}"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "對齊資料夾"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "加入快照"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "移除瀏覽器"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "最多揀四個快照"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "揀咗嘅快照全部都用唔到"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "要顯示嘅快照"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "更多選項"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "上層資料夾"
 
 msgid "Search"
-msgstr "Search"
+msgstr "搜尋"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "重新整理"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "空資料夾"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "呢個快照入面冇呢個資料夾"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "無法打開資料夾：{error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "無法讀取快照"
 
 msgid "Could not match folders"
 msgstr "無法配對資料夾"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "重新開機嗰陣，請喺開機選單揀核心 {version}：呢個快照冇最新核心嘅模組。"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "系統唔係用子儲存卷嘅名（subvol=…）掛載佢，所以重新開機之後會再用返而家嘅版本。Checkpoints 唔會改系統設定。"
+msgstr "系統唔係用子儲存卷嘅名（subvol=…）掛載佢，所以重新開機之後會再用返而家嘅版本。檢查點唔會改系統設定。"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "之前嘅還原仲等緊重新開機。請先重新開機。"

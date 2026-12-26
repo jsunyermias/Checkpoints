@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} usati"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Allinea le cartelle"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Aggiungi istantanea"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Rimuovi esploratore"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Scegli fino a quattro istantanee"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Nessuna delle istantanee selezionate è disponibile"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Istantanea da mostrare"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Altre opzioni"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Cartella superiore"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Cerca"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Aggiorna"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Cartella vuota"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Questa cartella non esiste in questa istantanea"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Impossibile aprire la cartella: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Impossibile leggere l’istantanea"
 
 msgid "Could not match folders"
 msgstr "Impossibile allineare le cartelle"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Al riavvio, scegli il kernel {version} nel menu di avvio: questa istantanea non ha i moduli del più recente."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Il sistema non lo monta con il nome del suo sottovolume (subvol=…), quindi dopo il riavvio userebbe di nuovo la versione attuale. Checkpoints non modifica le impostazioni del sistema."
+msgstr "Il sistema non lo monta con il nome del suo sottovolume (subvol=…), quindi dopo il riavvio userebbe di nuovo la versione attuale. Punti di controllo non modifica le impostazioni del sistema."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Un ripristino precedente attende il riavvio. Riavvia prima."

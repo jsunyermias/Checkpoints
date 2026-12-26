@@ -229,7 +229,7 @@ msgstr "Comparar con"
 
 #: src/browser.rs:1123
 msgid "Comparing snapshots…"
-msgstr "Comparando versiones…"
+msgstr "Comparando instantáneas…"
 
 #: src/history.rs:124 src/history.rs:93 src/props.rs:256
 msgid "Comparison"
@@ -549,7 +549,7 @@ msgstr "Información"
 
 #: src/snapper.rs:352
 msgid "Invalid line in the change list: {line}"
-msgstr "línea no válida en la lista de cambios: {line}"
+msgstr "Línea no válida en la lista de cambios: {line}"
 
 #: src/snapper.rs:207
 msgid "Keep"
@@ -824,7 +824,7 @@ msgstr "Necesario para explorar y ver diferencias"
 
 #: src/settings.rs:78
 msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
-msgstr "Necesita cuotas de btrfs (QGROUP). Se respeta al limpiar."
+msgstr "Necesita cuotas de Btrfs (QGROUP). Se respeta al limpiar."
 
 #: src/browser.rs:386
 msgid "Restart to finish"
@@ -1022,7 +1022,7 @@ msgstr "La lista de cambios llegó incompleta: {arg0} de {expected} archivos"
 
 #: src/browser.rs:71
 msgid "The comparison has changed; open it again"
-msgstr "La comparación ha cambiado; vuelve a abrirlo"
+msgstr "La comparación ha cambiado; vuelve a abrirla"
 
 #: src/settings.rs:283
 msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
@@ -1679,7 +1679,7 @@ msgid "Template"
 msgstr "Plantilla"
 
 msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
-msgstr "El sistema actual se guardará en una instantánea nueva. Tras reiniciar, el sistema arrancará desde una copia modificable de la #{n}."
+msgstr "El sistema actual se guardará en una instantánea nueva. Tras reiniciar, el sistema arrancará desde una copia escribible de la #{n}."
 
 msgid "The system is running from this snapshot"
 msgstr "El sistema está funcionando desde esta instantánea"
@@ -1745,7 +1745,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Al reiniciar, elige el núcleo {version} en el menú de arranque: esta instantánea no tiene los módulos del más nuevo."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "El sistema no lo monta por el nombre de su subvolumen (subvol=…), así que al reiniciar volvería a usar la versión actual. Checkpoints no cambia la configuración del sistema."
+msgstr "El sistema no lo monta por el nombre de su subvolumen (subvol=…), así que al reiniciar volvería a usar la versión actual. Puntos de control no cambia la configuración del sistema."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Hay un rollback anterior pendiente de reiniciar. Reinicia primero."

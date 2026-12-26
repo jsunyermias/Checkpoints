@@ -15,9 +15,44 @@ display, and revalidate the comparison before restoring anything.
 
 `src/window.rs` owns the window and list actions. `src/detail.rs` assembles the
 comparison page and connects navigation, selection and actions. `src/browser.rs`
-and `src/changes.rs` manage folder state and the tree. Reject stale background
+and `src/changes.rs` manage folder state and the tree. `src/multicompare.rs` is the Compare window, `src/history.rs` the
+changelog and `src/props.rs` the properties of an item. Reject stale background
 results. A failed mount must clear the old listing. Check Btrfs and LVM thin
 separately, especially temporary mounts and deletion while a comparison is open.
+
+[The structure](DETAILS.md#structure) lists every file.
+
+`src/snapper.rs` holds the snapperd calls and `src/privileged.rs` runs commands and reads
+their progress. Long operations report to `src/ops.rs`. The window allows one destructive
+operation at a time per configuration.
+
+## Administrator helper
+
+The helper reads one request at a time from its standard input and ends when the
+application closes it. Besides the Snapper commands and timers that `allowed` accepts,
+it has these operations:
+
+| Operation | What it does | Writes |
+| --- | --- | --- |
+| `props`, `xattrs`, `blocks` | Metadata, extended attributes and changed blocks of an item | no |
+| `directory` | Lists a folder | no |
+| `settings` | Reads a configuration | no |
+| `fetch` | Reads one item inside `.snapshots/N/snapshot` | no |
+| `plan` | Says if and how a subvolume can be rolled back | no |
+| `adopt` | Creates a configuration keeping an empty mounted `.snapshots` | yes |
+| `swap` | Rolls back a subvolume by exchanging names | yes |
+
+`src/elsewhere.rs` restores to another folder. The application writes the copy as the
+user; the helper only reads what the user cannot, through `fetch`.
+
+## Extension
+
+`extension/` runs inside GNOME Shell, so it is JavaScript and shares no process with the
+application. It talks to snapperd as the user, opens the application with `--config` and
+`--snapshot`, and reads its list of hidden subvolumes. It never calls the helper. It uses the
+texts and catalogs of the application, copied into its folder when it is packaged.
+`src/companion.rs` contains its files and installs them from About. A new file in
+`extension/` has to be added there too.
 
 ## Installed resources
 
@@ -33,10 +68,18 @@ or release archive may have any name.
 
 ## Manual verification
 
-In a disposable guest, compare two snapshots, change folders, then restore one test file. Verify its contents and confirm that unrelated files are untouched.
+In a disposable guest, compare two snapshots, change folders, then restore one test
+file. Verify its contents and confirm that unrelated files are untouched. Restore it
+to another folder too, with and without read permission in the snapshot. Roll back an
+entire subvolume and check, after restarting if it was in use, that the previous
+contents are in the new snapshot.
 
 Test authentication separately on a GNOME desktop with a Polkit agent. Check
 cancellation, retry, a second operation in the same window and a fresh launch.
+
+Try the extension with `make preview-extension`, and once installed from About in a new
+session: a configuration without permission, a hidden one, and creating, deleting and
+cleaning up snapshots.
 
 ## LVM thin test environment
 

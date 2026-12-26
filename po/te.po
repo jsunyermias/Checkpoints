@@ -145,7 +145,7 @@ msgstr "స్నాప్‌షాట్‌ను ప్రాప్యత చ�
 
 #: src/changes.rs:423
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
-msgstr "స్నాప్‌షాట్ విషయాలను చదవలేము: “.snapshots సంచయానికి ప్రాప్యత ఇవ్వు” (SYNC_ACL) ప్రారంభించండి"
+msgstr "స్నాప్‌షాట్ విషయాలను చదవలేము: “.snapshots ఫోల్డర్‌కు ప్రాప్యత ఇవ్వు” (SYNC_ACL) ప్రారంభించండి"
 
 #: src/props.rs:226
 msgid "Cannot read the snapshots."
@@ -492,7 +492,7 @@ msgstr "వడపోత"
 
 #: src/props.rs:73
 msgid "Folder"
-msgstr "సంచయం"
+msgstr "ఫోల్డర్"
 
 #: src/appearance.rs:16
 msgid "Follow system"
@@ -508,7 +508,7 @@ msgstr "సాధారణం"
 
 #: src/settings.rs:90
 msgid "Grant access to the .snapshots folder"
-msgstr ".snapshots సంచయానికి ప్రాప్యత ఇవ్వు"
+msgstr ".snapshots ఫోల్డర్‌కు ప్రాప్యత ఇవ్వు"
 
 #: src/window.rs:1792
 msgid "Graphical interface for Snapper"
@@ -584,7 +584,7 @@ msgstr "దీనికి లంకె"
 
 #: src/browser.rs:1175
 msgid "Loading folder…"
-msgstr "సంచయం లోడవుతోంది…"
+msgstr "ఫోల్డర్ లోడవుతోంది…"
 
 #: src/history.rs:93
 msgid "Loading…"
@@ -668,7 +668,7 @@ msgstr "మార్పులు లేవు"
 
 #: src/browser.rs:1088
 msgid "No changes of this kind in this folder"
-msgstr "ఈ సంచయంలో ఈ రకమైన మార్పులు లేవు"
+msgstr "ఈ ఫోల్డర్‌లో ఈ రకమైన మార్పులు లేవు"
 
 #: src/props.rs:254
 msgid "No changes to this item"
@@ -759,7 +759,7 @@ msgstr "యజమాని"
 
 #: src/browser.rs:822
 msgid "Parent folder (Alt+↑)"
-msgstr "మాతృ సంచయం (Alt+↑)"
+msgstr "మాతృ ఫోల్డర్ (Alt+↑)"
 
 #: src/props.rs:249
 msgid "Path"
@@ -803,7 +803,7 @@ msgstr "లక్షణాలు"
 
 #: src/browser.rs:878
 msgid "Properties of this folder"
-msgstr "ఈ సంచయం లక్షణాలు"
+msgstr "ఈ ఫోల్డర్ లక్షణాలు"
 
 #: src/settings.rs:53
 msgid "Quarterly"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} వాడబడింది"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "ఫోల్డర్‌లను సరిపోల్చు"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "స్నాప్‌షాట్ జోడించు"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "అన్వేషకాన్ని తీసివేయి"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "నాలుగు స్నాప్‌షాట్‌ల వరకు ఎంచుకోండి"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "ఎంచుకున్న స్నాప్‌షాట్‌లలో ఏదీ అందుబాటులో లేదు"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "చూపించాల్సిన స్నాప్‌షాట్"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "మరిన్ని ఎంపికలు"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "మాతృ ఫోల్డర్"
 
 msgid "Search"
-msgstr "Search"
+msgstr "వెతుకు"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "రిఫ్రెష్ చేయి"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "ఖాళీ ఫోల్డర్"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "ఈ ఫోల్డర్ ఈ స్నాప్‌షాట్‌లో లేదు"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "ఫోల్డర్‌ను తెరవలేకపోయింది: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "స్నాప్‌షాట్‌ను చదవలేకపోయింది"
 
 msgid "Could not match folders"
 msgstr "ఫోల్డర్‌లను సరిపోల్చడం సాధ్యపడలేదు"
@@ -1654,7 +1654,7 @@ msgid "Free up space"
 msgstr "స్థలాన్ని ఖాళీ చేయి"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "ఈ ఫైల్ సిస్టమ్‌లోని ఇతర కాన్ఫిగరేషన్‌లను చేర్చు"
+msgstr "ఈ ఫైల్ సిస్టమ్‌లోని ఇతర ఆకృతీకరణలను చేర్చు"
 
 msgid "It runs as your user and without a terminal"
 msgstr "ఇది మీ వినియోగదారుగా, టెర్మినల్ లేకుండా నడుస్తుంది"
@@ -1708,13 +1708,13 @@ msgid "Next match"
 msgstr "తదుపరి సరిపోలిక"
 
 msgid "Subvolumes without configuration"
-msgstr "కాన్ఫిగరేషన్ లేని ఉపవాల్యూమ్‌లు"
+msgstr "ఆకృతీకరణ లేని ఉపవాల్యూమ్‌లు"
 
 msgid "Use the existing subvolume?"
 msgstr "ఉన్న ఉపవాల్యూమ్‌ను ఉపయోగించాలా?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "“{path}” ఇప్పటికే మౌంట్ అయిన ఖాళీ ఉపవాల్యూమ్. Snapper కాన్ఫిగరేషన్‌ను సృష్టించగలిగేలా దాన్ని కాసేపు అన్‌మౌంట్ చేసి మళ్ళీ మౌంట్ చేస్తారు. స్నాప్‌షాట్‌లు అందులో భద్రపరచబడతాయి."
+msgstr "“{path}” ఇప్పటికే మౌంట్ అయిన ఖాళీ ఉపవాల్యూమ్. Snapper ఆకృతీకరణను సృష్టించగలిగేలా దాన్ని కాసేపు అన్‌మౌంట్ చేసి మళ్ళీ మౌంట్ చేస్తారు. స్నాప్‌షాట్‌లు అందులో భద్రపరచబడతాయి."
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” ఇప్పటికే ఉంది, Snapper దాన్ని స్వయంగా సృష్టించాలి. అందులోనివి అవసరం లేకపోతే, పేరు మార్చండి లేదా తొలగించి మళ్ళీ ప్రయత్నించండి."
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "పునఃప్రారంభించేటప్పుడు బూట్ మెనూలో కెర్నల్ {version} ఎంచుకోండి: ఈ స్నాప్‌షాట్‌లో అత్యంత కొత్త కెర్నల్ మాడ్యూల్‌లు లేవు."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "సిస్టమ్ దీన్ని ఉపవాల్యూమ్ పేరుతో (subvol=…) మౌంట్ చేయదు, కాబట్టి పునఃప్రారంభం తర్వాత మళ్ళీ ప్రస్తుత సంస్కరణనే వాడుతుంది. Checkpoints సిస్టమ్ సెట్టింగ్‌లను మార్చదు."
+msgstr "సిస్టమ్ దీన్ని ఉపవాల్యూమ్ పేరుతో (subvol=…) మౌంట్ చేయదు, కాబట్టి పునఃప్రారంభం తర్వాత మళ్ళీ ప్రస్తుత సంస్కరణనే వాడుతుంది. తనిఖీ పాయింట్లు సిస్టమ్ సెట్టింగ్‌లను మార్చదు."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "మునుపటి రోల్‌బ్యాక్ పునఃప్రారంభం కోసం వేచి ఉంది. ముందుగా పునఃప్రారంభించండి."

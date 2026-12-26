@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "{size} 사용"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "폴더 맞추기"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "스냅샷 추가"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "탐색기 제거"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "스냅샷을 최대 4개까지 선택하세요"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "선택한 스냅샷 중 사용할 수 있는 것이 없습니다"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "표시할 스냅샷"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "추가 옵션"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "상위 폴더"
 
 msgid "Search"
-msgstr "Search"
+msgstr "검색"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "새로 고침"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "빈 폴더"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "이 스냅샷에는 이 폴더가 없습니다"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "폴더를 열 수 없습니다: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "스냅샷을 읽을 수 없습니다"
 
 msgid "Could not match folders"
 msgstr "폴더를 일치시킬 수 없습니다"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "다시 시작할 때 부팅 메뉴에서 커널 {version}을(를) 선택하세요. 이 스냅샷에는 최신 커널의 모듈이 없습니다."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "시스템이 하위 볼륨 이름(subvol=…)으로 마운트하지 않으므로 다시 시작하면 현재 버전을 다시 사용하게 됩니다. Checkpoints는 시스템 설정을 변경하지 않습니다."
+msgstr "시스템이 하위 볼륨 이름(subvol=…)으로 마운트하지 않으므로 다시 시작하면 현재 버전을 다시 사용하게 됩니다. 체크포인트는 시스템 설정을 변경하지 않습니다."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "이전 되돌리기가 다시 시작을 기다리고 있습니다. 먼저 다시 시작하세요."

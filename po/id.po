@@ -1474,7 +1474,7 @@ msgid "Btrfs quotas"
 msgstr "Kuota Btrfs"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "Belum disiapkan: batas ruang tidak diterapkan dan ruang yang dipakai tiap snapshot tidak diketahui"
+msgstr "Belum disiapkan: batas ruang tidak diterapkan dan ruang yang dipakai tiap rekam jepret tidak diketahui"
 
 msgid "Set up"
 msgstr "Siapkan"
@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "{size} terpakai"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Samakan folder"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Tambahkan rekam jepret"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Hapus penjelajah"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Pilih hingga empat rekam jepret"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Tidak ada rekam jepret terpilih yang tersedia"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Rekam jepret yang ditampilkan"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Opsi lainnya"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Folder induk"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Cari"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Segarkan"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Folder kosong"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Folder ini tidak ada dalam rekam jepret ini"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Tidak dapat membuka folder: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Tidak dapat membaca rekam jepret"
 
 msgid "Could not match folders"
 msgstr "Tidak dapat menyamakan folder"
@@ -1648,7 +1648,7 @@ msgid "Set as default"
 msgstr "Jadikan bawaan"
 
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
-msgstr "Rekam jepret yang melampaui batas di pengaturan akan dihapus sampai ruang kosong mencukupi. Tindakan ini tidak dapat dibatalkan."
+msgstr "Rekam jepret yang melampaui batas di pengaturan akan dihapus sampai ruang kosong mencukupi. Tindakan ini tidak dapat diurungkan."
 
 msgid "Stop"
 msgstr "Hentikan"
@@ -1705,28 +1705,28 @@ msgid "{path} cannot be rolled back"
 msgstr "{path} tidak dapat dikembalikan"
 
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
-msgstr "Isi {path} saat ini akan disimpan dalam snapshot baru, dan salinan #{n} yang dapat ditulisi akan menggantikannya. Pengaturan startup dan fstab tidak diubah."
+msgstr "Isi {path} saat ini akan disimpan dalam rekam jepret baru, dan salinan #{n} yang dapat ditulisi akan menggantikannya. Pengaturan startup dan fstab tidak diubah."
 
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
-msgstr "Jika {path} sedang dipakai, perubahan berlaku setelah memulai ulang. Segera mulai ulang: yang ditulis di sana sebelum itu tetap berada di snapshot baru."
+msgstr "Jika {path} sedang dipakai, perubahan berlaku setelah memulai ulang. Segera mulai ulang: yang ditulis di sana sebelum itu tetap berada di rekam jepret baru."
 
 msgid "Before rolling back to #{n}"
 msgstr "Sebelum kembali ke #{n}"
 
 msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
-msgstr "{path} kini seperti pada #{n}. Isi sebelumnya ada di snapshot #{m}."
+msgstr "{path} kini seperti pada #{n}. Isi sebelumnya ada di rekam jepret #{m}."
 
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
-msgstr "{path} akan seperti pada #{n} setelah memulai ulang. Yang ditulis di sana sebelum itu tetap berada di snapshot #{m}."
+msgstr "{path} akan seperti pada #{n} setelah memulai ulang. Yang ditulis di sana sebelum itu tetap berada di rekam jepret #{m}."
 
 msgid "/boot is not part of this snapshot and will not be rolled back."
-msgstr "/boot bukan bagian dari snapshot ini dan tidak akan dikembalikan."
+msgstr "/boot bukan bagian dari rekam jepret ini dan tidak akan dikembalikan."
 
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
-msgstr "Saat memulai ulang, pilih kernel {version} di menu boot: snapshot ini tidak memiliki modul kernel terbaru."
+msgstr "Saat memulai ulang, pilih kernel {version} di menu boot: rekam jepret ini tidak memiliki modul kernel terbaru."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Sistem tidak mengaitkannya dengan nama subvolumenya (subvol=…), sehingga setelah memulai ulang versi saat ini akan dipakai lagi. Checkpoints tidak mengubah pengaturan sistem."
+msgstr "Sistem tidak mengaitkannya dengan nama subvolumenya (subvol=…), sehingga setelah memulai ulang versi saat ini akan dipakai lagi. Titik Pemeriksaan tidak mengubah pengaturan sistem."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Pengembalian sebelumnya menunggu mulai ulang. Mulai ulang dahulu."
@@ -1735,16 +1735,16 @@ msgid "Something is mounted inside it: {list}"
 msgstr "Ada yang dikaitkan di dalamnya: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "Subvolume di dalamnya ini tidak memiliki tempat di snapshot ini: {list}"
+msgstr "Subvolume di dalamnya ini tidak memiliki tempat di rekam jepret ini: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
-msgstr "Snapshot ini tidak memiliki modul kernel mana pun di /boot, sehingga sistem tidak akan dimulai dengan benar."
+msgstr "Rekam jepret ini tidak memiliki modul kernel mana pun di /boot, sehingga sistem tidak akan dimulai dengan benar."
 
 msgid "Entire subvolume"
 msgstr "Seluruh subvolume"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
-msgstr "Salinan snapshot menggantikannya, dan isi saat ini disimpan dalam snapshot baru. Jika sedang dipakai, perubahan terlihat setelah memulai ulang."
+msgstr "Salinan rekam jepret menggantikannya, dan isi saat ini disimpan dalam rekam jepret baru. Jika sedang dipakai, perubahan terlihat setelah memulai ulang."
 
 msgid "File by file"
 msgstr "Berkas demi berkas"

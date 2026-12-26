@@ -1516,46 +1516,46 @@ msgid "{size} used"
 msgstr "Занято: {size}"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Выровнять папки"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Добавить снимок"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Убрать обозреватель"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Выберите до четырёх снимков"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Ни один из выбранных снимков недоступен"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Показываемый снимок"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Дополнительные параметры"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Родительская папка"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Поиск"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Обновить"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Пустая папка"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Этой папки нет в этом снимке"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Не удалось открыть папку: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Не удалось прочитать снимок"
 
 msgid "Could not match folders"
 msgstr "Не удалось сопоставить папки"
@@ -1762,7 +1762,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "При перезагрузке выберите в меню загрузки ядро {version}: в этом снимке нет модулей самого нового ядра."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Система подключает его не по имени подтома (subvol=…), поэтому после перезагрузки снова использовалась бы текущая версия. Checkpoints не изменяет настройки системы."
+msgstr "Система подключает его не по имени подтома (subvol=…), поэтому после перезагрузки снова использовалась бы текущая версия. Приложение «Контрольные точки» не изменяет настройки системы."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Предыдущий откат ожидает перезагрузки. Сначала перезагрузитесь."

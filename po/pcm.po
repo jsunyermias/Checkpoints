@@ -1501,25 +1501,25 @@ msgid "{size} used"
 msgstr "{size} don use"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Make folders match"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Add snapshot join"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Comot explorer"
 
 msgid "Choose up to four snapshots"
 msgstr "Choose up to four snapshots"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "None of di snapshots wey you select dey available"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Snapshot to show"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "More options"
 
 msgid "Parent folder"
 msgstr "Parent folder"
@@ -1528,19 +1528,19 @@ msgid "Search"
 msgstr "Search"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Load am again"
 
 msgid "Empty folder"
 msgstr "Empty folder"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Dis folder no dey inside dis snapshot"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "E no fit open folder: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "E no fit read di snapshot"
 
 msgid "Could not match folders"
 msgstr "No fit match di folders"

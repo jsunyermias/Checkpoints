@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "Đã dùng {size}"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Khớp thư mục"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Thêm bản chụp nhanh"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Gỡ trình duyệt tệp"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Chọn tối đa bốn bản chụp nhanh"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Không có bản chụp nhanh nào đã chọn khả dụng"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Bản chụp nhanh cần hiển thị"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Tùy chọn khác"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Thư mục cha"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Tìm kiếm"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Làm mới"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Thư mục trống"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Thư mục này không tồn tại trong bản chụp nhanh này"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Không thể mở thư mục: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Không thể đọc bản chụp nhanh"
 
 msgid "Could not match folders"
 msgstr "Không thể khớp các thư mục"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Khi khởi động lại, hãy chọn nhân {version} trong trình đơn khởi động: bản chụp nhanh này không có mô-đun của nhân mới nhất."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Hệ thống không gắn kết nó theo tên ổ đĩa con (subvol=…), nên sau khi khởi động lại sẽ lại dùng phiên bản hiện tại. Checkpoints không thay đổi thiết lập hệ thống."
+msgstr "Hệ thống không gắn kết nó theo tên ổ đĩa con (subvol=…), nên sau khi khởi động lại sẽ lại dùng phiên bản hiện tại. Điểm kiểm tra không thay đổi thiết lập hệ thống."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Một lần khôi phục trước đang chờ khởi động lại. Hãy khởi động lại trước."

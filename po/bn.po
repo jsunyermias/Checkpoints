@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} ব্যবহৃত"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "ফোল্ডার মেলান"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "স্ন্যাপশট যোগ করুন"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "এক্সপ্লোরার সরান"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "সর্বোচ্চ চারটি স্ন্যাপশট বেছে নিন"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "নির্বাচিত কোনো স্ন্যাপশট পাওয়া যাচ্ছে না"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "যে স্ন্যাপশট দেখানো হবে"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "আরও বিকল্প"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "মূল ফোল্ডার"
 
 msgid "Search"
-msgstr "Search"
+msgstr "অনুসন্ধান"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "রিফ্রেশ করুন"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "খালি ফোল্ডার"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "এই স্ন্যাপশটে এই ফোল্ডারটি নেই"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "ফোল্ডার খোলা যায়নি: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "স্ন্যাপশটটি পড়া যায়নি"
 
 msgid "Could not match folders"
 msgstr "ফোল্ডারগুলো মেলানো যায়নি"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "রিস্টার্টের সময় বুট মেনুতে কার্নেল {version} বেছে নিন: এই স্ন্যাপশটে সবচেয়ে নতুন কার্নেলের মডিউল নেই।"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "সিস্টেম এটিকে সাবভলিউমের নামে (subvol=…) মাউন্ট করে না, তাই রিস্টার্টের পরে আবার বর্তমান সংস্করণটিই ব্যবহার করবে। Checkpoints সিস্টেমের সেটিংস বদলায় না।"
+msgstr "সিস্টেম এটিকে সাবভলিউমের নামে (subvol=…) মাউন্ট করে না, তাই রিস্টার্টের পরে আবার বর্তমান সংস্করণটিই ব্যবহার করবে। চেকপয়েন্ট সিস্টেমের সেটিংস বদলায় না।"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "আগের একটি প্রত্যাবর্তন রিস্টার্টের অপেক্ষায় আছে। আগে রিস্টার্ট করুন।"

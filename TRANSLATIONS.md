@@ -12,7 +12,6 @@ The GTK application continues to run unprivileged.
 catalogs under `$LOCALEDIR` (normally `/usr/local/share/locale` or
 `/usr/share/locale`). A user can override a catalog in this location:
 
-
 ```text
 ${XDG_CONFIG_HOME:-$HOME/.config}/snapper-gtk/
 ├── language
@@ -48,7 +47,7 @@ msgfmt --check -o "$CONFIG/locales/fr/LC_MESSAGES/snapper-gtk.mo" po/fr.po
 ```
 
 Installing a user override requires no administrator permissions.
-Restart the application to make it available in the Language menu.
+Restart the application to see it in the Language menu.
 
 ## Add or update a translation
 
@@ -70,10 +69,32 @@ Use UTF-8. Preserve all named placeholders, including their spelling and
 braces. They may be reordered. Never translate command flags, protocol
 tokens, paths, raw subprocess output or configuration keys. Use tr for
 literal UI messages, mark for static UI tables, trc for context, trf! for
-named formatting, and trn / trnf! for plural forms. Translate shortcut labels with tr and leave the accelerator strings unchanged.
+named formatting, and trn / trnf! for plural forms. Translate shortcut labels with
+tr and leave the accelerator strings unchanged.
 
-The extractor handles the project's current Rust localization calls; use
-literal English source strings. Ship compiled .mo catalogs alongside the application. Keep .po files in the source tree.
+The extractor reads those calls in `src/` and `tr("…")` / `trn("…", "…", n)` in
+`extension/`; use literal English source strings, with double quotes in JavaScript.
+Ship compiled .mo catalogs alongside the application. Keep .po files in the source tree.
+
+## Consistency
+
+- Use one word for each concept in the whole catalog and in the Polkit policy: snapshot,
+  configuration, subvolume, folder, restore, roll back. Look for the existing one before
+  translating a new message.
+- In a new message, never copy the English text into msgstr to complete the catalog: that hides that
+  it is missing. `tools/build-languages.py` fails if a text is the same as in English
+  in more than half of the languages. For words that really are the same everywhere, add
+  them to its `SHARED` list.
+- Messages about deleting, restoring and rolling back have to say exactly what is lost and what
+  is kept. If in doubt, prefer a longer and clear text.
+- AI agents wrote most of the catalogs. Corrections by people who speak the language are
+  very welcome, also of a single text.
+
+## Checkpoints Extension
+
+The extension has no catalogs of its own: it uses those of the application, copied when it is
+packaged or installed from About. It follows the language of the session, not the one chosen in
+Checkpoints. The description in `extension/metadata.json` is only in English.
 
 ## Acceptance checks
 

@@ -1561,46 +1561,46 @@ msgid "{size} used"
 msgstr "{size} مستخدمة"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "مطابقة المجلدات"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "إضافة لقطة"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "إزالة المستكشف"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "اختر ما يصل إلى أربع لقطات"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "لا تتوفر أي من اللقطات المحددة"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "اللقطة المراد عرضها"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "خيارات إضافية"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "المجلد الأصل"
 
 msgid "Search"
-msgstr "Search"
+msgstr "بحث"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "تحديث"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "مجلد فارغ"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "هذا المجلد غير موجود في هذه اللقطة"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "تعذّر فتح المجلد: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "تعذّرت قراءة اللقطة"
 
 msgid "Could not match folders"
 msgstr "تعذّرت مطابقة المجلدات"
@@ -1816,7 +1816,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "عند إعادة التشغيل، اختر النواة {version} من قائمة الإقلاع: لا تحتوي هذه اللقطة على وحدات أحدث نواة."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "لا يضمّه النظام باسم الوحدة الفرعية (subvol=…)، لذلك سيستخدم النسخة الحالية مجددًا بعد إعادة التشغيل. لا يغيّر Checkpoints إعدادات النظام."
+msgstr "لا يضمّه النظام باسم وحدة التخزين الفرعية (subvol=…)، لذلك سيستخدم النسخة الحالية مجددًا بعد إعادة التشغيل. لا يغيّر تطبيق نقاط التحقق إعدادات النظام."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "هناك رجوع سابق ينتظر إعادة التشغيل. أعد التشغيل أولًا."

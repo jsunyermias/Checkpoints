@@ -1489,7 +1489,7 @@ msgid "Btrfs quotas"
 msgstr "Btrfs ક્વોટા"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "સેટ કરેલ નથી: જગ્યાની મર્યાદાઓ લાગુ થતી નથી અને દરેક સ્નેપશોટ કેટલી જગ્યા વાપરે છે તે ખબર નથી"
+msgstr "સેટ કરેલ નથી: જગ્યાની મર્યાદાઓ લાગુ થતી નથી અને દરેક સ્નૅપશૉટ કેટલી જગ્યા વાપરે છે તે ખબર નથી"
 
 msgid "Set up"
 msgstr "સેટ કરો"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} વપરાયેલ"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "ફોલ્ડર મેળવો"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "સ્નૅપશૉટ ઉમેરો"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "એક્સપ્લોરર દૂર કરો"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "ચાર સુધી સ્નૅપશૉટ પસંદ કરો"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "પસંદ કરેલ કોઈ સ્નૅપશૉટ ઉપલબ્ધ નથી"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "દર્શાવવાનો સ્નૅપશૉટ"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "વધુ વિકલ્પો"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "મૂળ ફોલ્ડર"
 
 msgid "Search"
-msgstr "Search"
+msgstr "શોધો"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "તાજું કરો"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "ખાલી ફોલ્ડર"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "આ ફોલ્ડર આ સ્નૅપશૉટમાં નથી"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "ફોલ્ડર ખોલી શકાયું નહીં: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "સ્નૅપશૉટ વાંચી શકાયો નહીં"
 
 msgid "Could not match folders"
 msgstr "ફોલ્ડરો મેળ ખાતાં કરી શકાયાં નથી"
@@ -1654,7 +1654,7 @@ msgid "Free up space"
 msgstr "જગ્યા ખાલી કરો"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "આ ફાઇલ સિસ્ટમ પરનાં અન્ય કન્ફિગરેશન સામેલ કરો"
+msgstr "આ ફાઇલ સિસ્ટમ પરનાં અન્ય રૂપરેખાંકન સામેલ કરો"
 
 msgid "It runs as your user and without a terminal"
 msgstr "તે તમારા વપરાશકર્તા તરીકે અને ટર્મિનલ વગર ચાલે છે"
@@ -1708,13 +1708,13 @@ msgid "Next match"
 msgstr "આગલો મેળ"
 
 msgid "Subvolumes without configuration"
-msgstr "કન્ફિગરેશન વગરનાં ઉપવોલ્યુમ"
+msgstr "રૂપરેખાંકન વગરનાં ઉપવોલ્યુમ"
 
 msgid "Use the existing subvolume?"
 msgstr "હાલનું ઉપવોલ્યુમ વાપરવું?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "“{path}” ખાલી ઉપવોલ્યુમ છે જે પહેલેથી માઉન્ટ થયેલું છે. Snapper કન્ફિગરેશન બનાવી શકે તે માટે તેને થોડી ક્ષણ અનમાઉન્ટ કરી ફરી માઉન્ટ કરાશે. સ્નૅપશૉટ તેમાં સચવાશે."
+msgstr "“{path}” ખાલી ઉપવોલ્યુમ છે જે પહેલેથી માઉન્ટ થયેલું છે. Snapper રૂપરેખાંકન બનાવી શકે તે માટે તેને થોડી ક્ષણ અનમાઉન્ટ કરી ફરી માઉન્ટ કરાશે. સ્નૅપશૉટ તેમાં સચવાશે."
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” પહેલેથી છે, અને Snapper એ તેને જાતે બનાવવું પડે છે. તેમાંની સામગ્રીની જરૂર ન હોય તો નામ બદલો અથવા કાઢી નાખો અને ફરી પ્રયાસ કરો."
@@ -1723,28 +1723,28 @@ msgid "{path} cannot be rolled back"
 msgstr "{path} ને પાછલી સ્થિતિમાં લઈ જઈ શકાતું નથી"
 
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
-msgstr "{path} ની વર્તમાન સામગ્રી નવા સ્નેપશોટમાં સચવાશે, અને #{n} ની લખી શકાય તેવી નકલ તેની જગ્યા લેશે. સ્ટાર્ટઅપ સેટિંગ્સ અને fstab બદલાતાં નથી."
+msgstr "{path} ની વર્તમાન સામગ્રી નવા સ્નૅપશૉટમાં સચવાશે, અને #{n} ની લખી શકાય તેવી નકલ તેની જગ્યા લેશે. સ્ટાર્ટઅપ સેટિંગ્સ અને fstab બદલાતાં નથી."
 
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
-msgstr "જો {path} ઉપયોગમાં હોય, તો ફેરફાર પુનઃશરૂ કર્યા પછી લાગુ થશે. જલદી પુનઃશરૂ કરો: ત્યાં સુધી જે લખાશે તે નવા સ્નેપશોટમાં રહેશે."
+msgstr "જો {path} ઉપયોગમાં હોય, તો ફેરફાર પુનઃશરૂ કર્યા પછી લાગુ થશે. જલદી પુનઃશરૂ કરો: ત્યાં સુધી જે લખાશે તે નવા સ્નૅપશૉટમાં રહેશે."
 
 msgid "Before rolling back to #{n}"
 msgstr "#{n} પર પાછા જતાં પહેલાં"
 
 msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
-msgstr "{path} હવે #{n} માં હતું તેવું છે. પહેલાંની સામગ્રી સ્નેપશોટ #{m} માં છે."
+msgstr "{path} હવે #{n} માં હતું તેવું છે. પહેલાંની સામગ્રી સ્નૅપશૉટ #{m} માં છે."
 
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
-msgstr "પુનઃશરૂ કર્યા પછી {path} #{n} માં હતું તેવું થશે. ત્યાં સુધી જે લખાશે તે સ્નેપશોટ #{m} માં રહેશે."
+msgstr "પુનઃશરૂ કર્યા પછી {path} #{n} માં હતું તેવું થશે. ત્યાં સુધી જે લખાશે તે સ્નૅપશૉટ #{m} માં રહેશે."
 
 msgid "/boot is not part of this snapshot and will not be rolled back."
-msgstr "/boot આ સ્નેપશોટનો ભાગ નથી અને પાછું લઈ જવાશે નહીં."
+msgstr "/boot આ સ્નૅપશૉટનો ભાગ નથી અને પાછું લઈ જવાશે નહીં."
 
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
-msgstr "પુનઃશરૂ કરતી વખતે બૂટ મેનૂમાં કર્નલ {version} પસંદ કરો: આ સ્નેપશોટમાં સૌથી નવા કર્નલના મોડ્યુલ નથી."
+msgstr "પુનઃશરૂ કરતી વખતે બૂટ મેનૂમાં કર્નલ {version} પસંદ કરો: આ સ્નૅપશૉટમાં સૌથી નવા કર્નલના મોડ્યુલ નથી."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "સિસ્ટમ તેને સબવોલ્યુમના નામથી (subvol=…) માઉન્ટ કરતી નથી, તેથી પુનઃશરૂ કર્યા પછી ફરી વર્તમાન આવૃત્તિ વાપરશે. Checkpoints સિસ્ટમની સેટિંગ્સ બદલતું નથી."
+msgstr "સિસ્ટમ તેને ઉપવોલ્યુમના નામથી (subvol=…) માઉન્ટ કરતી નથી, તેથી પુનઃશરૂ કર્યા પછી ફરી વર્તમાન આવૃત્તિ વાપરશે. ચકાસણી બિંદુઓ સિસ્ટમની સેટિંગ્સ બદલતું નથી."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "પહેલાંનું રોલબેક પુનઃશરૂ થવાની રાહ જુએ છે. પહેલાં પુનઃશરૂ કરો."
@@ -1753,16 +1753,16 @@ msgid "Something is mounted inside it: {list}"
 msgstr "તેની અંદર કંઈક માઉન્ટ થયેલું છે: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "તેની અંદરના આ સબવોલ્યુમ માટે આ સ્નેપશોટમાં જગ્યા નથી: {list}"
+msgstr "તેની અંદરના આ ઉપવોલ્યુમ માટે આ સ્નૅપશૉટમાં જગ્યા નથી: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
-msgstr "આ સ્નેપશોટમાં /boot ના કોઈ કર્નલના મોડ્યુલ નથી, તેથી સિસ્ટમ બરાબર શરૂ નહીં થાય."
+msgstr "આ સ્નૅપશૉટમાં /boot ના કોઈ કર્નલના મોડ્યુલ નથી, તેથી સિસ્ટમ બરાબર શરૂ નહીં થાય."
 
 msgid "Entire subvolume"
-msgstr "આખું સબવોલ્યુમ"
+msgstr "આખું ઉપવોલ્યુમ"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
-msgstr "સ્નેપશોટની નકલ તેની જગ્યા લે છે, અને અત્યારે જે છે તે નવા સ્નેપશોટમાં રહે છે. ઉપયોગમાં હોય તો ફેરફાર પુનઃશરૂ કર્યા પછી દેખાશે."
+msgstr "સ્નૅપશૉટની નકલ તેની જગ્યા લે છે, અને અત્યારે જે છે તે નવા સ્નૅપશૉટમાં રહે છે. ઉપયોગમાં હોય તો ફેરફાર પુનઃશરૂ કર્યા પછી દેખાશે."
 
 msgid "File by file"
 msgstr "ફાઇલ પ્રમાણે ફાઇલ"

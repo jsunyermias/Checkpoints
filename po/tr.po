@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} kullanılıyor"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Klasörleri eşitle"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Anlık görüntü ekle"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Gezgini kaldır"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "En fazla dört anlık görüntü seçin"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Seçili anlık görüntülerin hiçbiri kullanılamıyor"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Gösterilecek anlık görüntü"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Diğer seçenekler"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Üst klasör"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Ara"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Yenile"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Boş klasör"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Bu klasör bu anlık görüntüde yok"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Klasör açılamadı: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Anlık görüntü okunamadı"
 
 msgid "Could not match folders"
 msgstr "Klasörler eşleştirilemedi"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Yeniden başlatırken önyükleme menüsünden {version} çekirdeğini seçin: bu anlık görüntüde en yeni çekirdeğin modülleri yok."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Sistem onu alt biriminin adıyla (subvol=…) bağlamıyor; bu yüzden yeniden başlattıktan sonra yine geçerli sürümü kullanır. Checkpoints sistem ayarlarını değiştirmez."
+msgstr "Sistem onu alt biriminin adıyla (subvol=…) bağlamıyor; bu yüzden yeniden başlattıktan sonra yine geçerli sürümü kullanır. Denetim Noktaları sistem ayarlarını değiştirmez."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Önceki bir geri dönüş yeniden başlatmayı bekliyor. Önce yeniden başlatın."

@@ -39,7 +39,14 @@
   <name xml:lang="es">Puntos de control</name>
   <summary>Manage Snapper snapshots</summary>
   <description>
-    <p>A graphical interface for Snapper built with GTK4 and libadwaita. It exposes Snapper snapshots, configurations, comparisons, restorations and Snapper’s systemd timers.</p>
+    <p>Take, browse, compare and restore the snapshots that Snapper keeps of your Btrfs subvolumes and thin-provisioned LVM volumes.</p>
+    <ul>
+      <li>See what changed between a snapshot and the current system, or between two snapshots</li>
+      <li>Restore single files, copy them to another folder or roll back an entire Btrfs subvolume</li>
+      <li>Search, clean up and edit snapshots, one by one or several at once</li>
+      <li>Set how many snapshots are kept, who can use them and when they are taken</li>
+    </ul>
+    <p>It runs as your user and asks for the administrator password only when it is needed.</p>
   </description>
   <developer id="io.github.jsunyermias">
     <name>jsunyermias</name>
@@ -59,7 +66,23 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="0.2.1" date="2026-12-26"/>
+    <release version="0.2.2" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Complete and more consistent translations, also in the password request</li>
+          <li>New user guide, and instructions to install the packages</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.2.1" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Search the snapshots by their description</li>
+          <li>Restore to another folder, without changing the current system</li>
+          <li>Install Checkpoints Extension from About</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-26"/>
     <release version="0.1.0" date="2026-12-19"/>
   </releases>

@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} उपयोग में"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "फ़ोल्डर मिलाएँ"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "स्नैपशॉट जोड़ें"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "एक्सप्लोरर हटाएँ"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "अधिकतम चार स्नैपशॉट चुनें"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "चुना गया कोई भी स्नैपशॉट उपलब्ध नहीं है"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "दिखाया जाने वाला स्नैपशॉट"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "और विकल्प"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "मूल फ़ोल्डर"
 
 msgid "Search"
-msgstr "Search"
+msgstr "खोजें"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "ताज़ा करें"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "खाली फ़ोल्डर"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "यह फ़ोल्डर इस स्नैपशॉट में मौजूद नहीं है"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "फ़ोल्डर नहीं खोला जा सका: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "स्नैपशॉट पढ़ा नहीं जा सका"
 
 msgid "Could not match folders"
 msgstr "फ़ोल्डरों का मिलान नहीं हो सका"
@@ -1654,7 +1654,7 @@ msgid "Free up space"
 msgstr "जगह खाली करें"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "इस फ़ाइल सिस्टम के अन्य कॉन्फ़िगरेशन शामिल करें"
+msgstr "इस फ़ाइल सिस्टम के अन्य विन्यास शामिल करें"
 
 msgid "It runs as your user and without a terminal"
 msgstr "यह आपके उपयोगकर्ता के रूप में और बिना टर्मिनल के चलता है"
@@ -1708,13 +1708,13 @@ msgid "Next match"
 msgstr "अगला मिलान"
 
 msgid "Subvolumes without configuration"
-msgstr "बिना कॉन्फ़िगरेशन वाले सबवॉल्यूम"
+msgstr "बिना विन्यास वाले सबवॉल्यूम"
 
 msgid "Use the existing subvolume?"
 msgstr "मौजूदा सबवॉल्यूम का उपयोग करें?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "“{path}” एक खाली सबवॉल्यूम है जो पहले से माउंट है। Snapper कॉन्फ़िगरेशन बना सके, इसके लिए इसे थोड़ी देर अनमाउंट करके फिर माउंट किया जाएगा। स्नैपशॉट इसी में सहेजे जाएँगे।"
+msgstr "“{path}” एक खाली सबवॉल्यूम है जो पहले से माउंट है। Snapper विन्यास बना सके, इसके लिए इसे थोड़ी देर अनमाउंट करके फिर माउंट किया जाएगा। स्नैपशॉट इसी में सहेजे जाएँगे।"
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” पहले से मौजूद है, और Snapper को इसे स्वयं बनाना होता है। यदि आपको इसकी सामग्री नहीं चाहिए, तो इसका नाम बदलें या हटाएँ और फिर कोशिश करें।"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "पुनः आरंभ करते समय बूट मेनू में कर्नेल {version} चुनें: इस स्नैपशॉट में सबसे नए कर्नेल के मॉड्यूल नहीं हैं।"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "सिस्टम इसे इसके सबवॉल्यूम के नाम (subvol=…) से माउंट नहीं करता, इसलिए पुनः आरंभ करने के बाद फिर मौजूदा संस्करण ही इस्तेमाल होगा। Checkpoints सिस्टम की सेटिंग नहीं बदलता।"
+msgstr "सिस्टम इसे इसके सबवॉल्यूम के नाम (subvol=…) से माउंट नहीं करता, इसलिए पुनः आरंभ करने के बाद फिर मौजूदा संस्करण ही इस्तेमाल होगा। जाँच बिंदु सिस्टम की सेटिंग नहीं बदलता।"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "पिछला रोलबैक पुनः आरंभ की प्रतीक्षा में है। पहले पुनः आरंभ करें।"

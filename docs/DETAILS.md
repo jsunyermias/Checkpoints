@@ -1,257 +1,302 @@
 # Checkpoints: detailed documentation
 
-Principle: the app only shows and handles what snapper already does (its D-Bus API,
-its commands and its systemd timers). It adds no features of its own and stores no
-data of its own in snapper.
+[Back to the README](../README.md) · To learn to use it, start with the [user guide](GUIDE.md).
 
-Graphical interface for [Snapper](http://snapper.io) written in Rust with GTK4 and
-libadwaita. It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system
-bus), like the `snapper` command, so it does not need to run as root.
+This is the reference of what each part does, its limits and its safeguards.
+
+- [Features](#features)
+- [Rollback](#rollback)
+- [Thin-provisioned LVM](#thin-provisioned-lvm)
+- [Checkpoints Extension](#checkpoints-extension)
+- [Permissions and preferences](#permissions-and-preferences)
+- [Operation safety](#operation-safety)
+- [Structure](#structure)
+- [Ideas](#ideas)
+
+Principle: the app shows and handles what [Snapper](http://snapper.io) already does, through its
+D-Bus API, its commands and its systemd timers. It stores no data of its own in Snapper and does not
+change how the system starts. It only goes further to get things back: copying items to another
+folder, and rolling back Btrfs subvolumes that `snapper rollback` does not handle.
+
+It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus), like the
+`snapper` command, so it does not need to run as root.
 
 ## Features
 
 **Snapshots**
-- Sidebar with the configurations: subvolume and number of snapshots, and three
-  indicators (operation running, timeline snapshots enabled, and a padlock if your user
-  has no permission).
+- Sidebar with the configurations: subvolume and number of snapshots, and three indicators
+  (operation running, timeline snapshots enabled, and a padlock if your user has no permission).
 - Pre/post pairs are grouped, as in `snapper list`.
-- **Create** single, *pre* or *post* snapshots (closing an open *pre*), with any
-  cleanup algorithm, the “important” mark, user data (`key=value, …`, like
-  `--userdata`) and, for single ones, writable if wanted. On Btrfs, a single snapshot can
-  be a copy of another one (`--from`), also from the context menu of that one. With
-  “Command”, snapper takes one snapshot before a command and another after it
-  (`--command`). The command runs as your user, without a terminal; snapper does not say
-  whether it failed.
-- On “/” with Btrfs, the list marks the **active** snapshot (the one the system runs from)
-  and the **default** one (the one it will start from). “Set as default” in the context menu
-  changes it (`snapper modify --default`). Neither appears if the system does not start from
-  a subvolume that snapper knows. If the kernel is given a fixed one
-  (`rootflags=subvol=…`), the app warns that the default may be ignored.
-- **Properties**: a single dialog shows what cannot be changed (number, dates, user,
-  type) and edits description, cleanup, “important”, user data and read-only
-  (`snapper modify`). It opens from the snapshot page header and from the list's
-  context menu. Snapshots can also be deleted.
-- **Clean up now** by number, timeline or unchanged pre/post pairs (`snapper cleanup`),
-  from the trash button beside the “Snapshots” heading. “Free up space” deletes only until
-  there is enough free space (`--free-space`), always within the limits of the settings, and
-  can include the other configurations on the same filesystem (`--path`).
+- **Create** single, *pre* or *post* snapshots (closing an open *pre*), with any cleanup
+  algorithm, the “important” mark, user data (`key=value, …`, like `--userdata`) and, for single
+  ones, writable if wanted. On Btrfs, a single snapshot can be a copy of another one (`--from`),
+  also from the context menu of that one. With “Command”, snapper takes one snapshot before a
+  command and another after it (`--command`). The command runs as your user, without a terminal;
+  snapper does not say whether it failed.
+- On “/” with Btrfs, the list marks the **active** snapshot (the one the system runs from) and the
+  **default** one (the one it will start from). “Set as default” in the context menu changes it
+  (`snapper modify --default`). Neither appears if the system does not start from a subvolume that
+  snapper knows. If the kernel is given a fixed one (`rootflags=subvol=…`), the app warns that the
+  default may be ignored.
+- **Properties**: a single dialog shows what cannot be changed (number, dates, user, type) and
+  edits description, cleanup, “important”, user data and read-only (`snapper modify`). It opens
+  from the snapshot page header and from the list's context menu. Snapshots can also be deleted.
+- **Clean up now** by number, timeline or unchanged pre/post pairs (`snapper cleanup`), from the
+  trash button beside the “Snapshots” heading. “Free up space” deletes only until there is enough
+  free space (`--free-space`), always within the limits of the settings, and can include the other
+  configurations on the same filesystem (`--path`).
+- **Thin-provisioned LVM** volumes work as well as Btrfs subvolumes, with [some
+  differences](#thin-provisioned-lvm).
 - When deleting on Btrfs, the app can say when the space is really free (`delete --sync`).
-- **Unmount** snapshots mounted separately (LVM): an eject button appears on the row of
-  each mounted snapshot.
-- **Thin-provisioned LVM** volumes (ext4 or xfs) work as well as Btrfs subvolumes.
-  New Configuration accepts the volume's mount point. Snapper's own detection reports
-  such a volume as plain ext4 or xfs and refuses it, so the application passes
-  `--fstype lvm(ext4)` or `lvm(xfs)` when the path is on one of those filesystems. Like
-  snapper's own commands, the browser only has the snapshots mounted while it reads
-  them: when comparing it reads type and size of every changed item at once and keeps
-  them, and the properties page or a folder with unchanged files mounts them just for
-  that read (snapperd unmounts them shortly after). Opening in Files uses snapper's
-  “mount”, which stays until “Unmount”. Rollback and the Space settings (Btrfs quotas) are only offered on Btrfs.
-  On Fedora, SELinux only labels `.snapshots` for `/`, `/home` and `/var/home`; for a
-  configuration elsewhere, label it first or snapperd cannot create snapshots there:
-  `semanage fcontext -a -t snapperd_data_t '/srv/data/\.snapshots(/.*)?'` and
-  `restorecon -R /srv/data`. `tools/test-vm.sh` builds a small VM with LVM thin volumes
-  for testing.
+- **Unmount** snapshots mounted separately (LVM): an eject button appears on the row of each
+  mounted snapshot.
 - **Search the snapshots** (the magnifier of the header, or Ctrl+F) by their description. The list
   changes while typing. Selecting everything then selects only what is found.
-- **Multiple selection** with a circle on the left of each snapshot, file or folder.
-  How many are selected shows in the bottom-left corner. In the browser, the circle beside
-  the parent folder button selects or deselects everything shown. The selection
-  is kept when changing folders or searching.
-- **Context menu** (right click, long press, or the Menu key): on a snapshot, compare,
-  properties, delete, cleanup and explore in Files; on a file or folder, properties, restore,
-  explore in Files and copy the path. On one of several selected items, or in the empty space
-  of the list, it acts on all of them: compare, delete (a single snapper call) and cleanup for
-  snapshots, and with exactly two, the changelog between them; restore (a folder contributes everything that changed inside it) and copy for files.
-- **Compare** opens up to four snapshots side by side. One refresh button updates them all.
-  Each explorer shows the whole snapshot. From its menu it can show only what changed since then
-  up to the current system (hiding unchanged files, or with the filter), without leaving the window.
-- Each row shows its **cleanup algorithm** and a menu to change it: keep
-  (no automatic cleanup), by number, timeline or unchanged pre/post pair.
-- **Changes browser** in the style of Back In Time: folder tree with breadcrumbs,
-  each entry marked as new, modified or deleted, and folders with the
-  count of what changed inside. Alt+↑ goes up one folder.
+- **Multiple selection** with a circle on the left of each snapshot, file or folder. How many are
+  selected shows in the bottom-left corner. In the browser, the circle beside the parent folder
+  button selects or deselects everything shown. The selection is kept when changing folders or
+  searching.
+- **Context menu** (right click, long press, or the Menu key): on a snapshot, compare, properties,
+  delete, cleanup and explore in Files; on a file or folder, properties, restore, explore in Files
+  and copy the path. On one of several selected items, or in the empty space of the list, it acts
+  on all of them: compare, delete (a single snapper call) and cleanup for snapshots, and with
+  exactly two, the changelog between them; restore (a folder contributes everything that changed
+  inside it) and copy for files.
+- **Compare** opens up to four snapshots side by side. One refresh button updates them all. Each
+  explorer shows the whole snapshot. From its menu it can show only what changed since then up to
+  the current system (hiding unchanged files, or with the filter), without leaving the window.
+- Each row shows its **cleanup algorithm** and a menu to change it: keep (no automatic cleanup),
+  by number, timeline or unchanged pre/post pair.
+- **Changes browser** in the style of Back In Time: folder tree with breadcrumbs, each entry
+  marked as new, modified or deleted, and folders with the count of what changed inside. Alt+↑
+  goes up one folder.
 - Compare the snapshot with the current system or with any other snapshot. The button in the
   header says which two versions are shown and opens their selectors.
 - Unchanged files are shown by default. They can be hidden from the snapshot's menu.
 - **Filter** (new / modified / deleted).
 - **Search** the changes (Ctrl+F) by path.
-- **Changelog** groups the paths into added, modified and deleted, or shows them in
-  chronological order. Its search (Ctrl+F) hides nothing: it highlights the matching rows, also
-  those not loaded yet, and goes through them with the arrows, Enter and Shift+Enter.
-  It belongs to the order shown: changing the order closes it and clears the text.
-  **Save changelog** exports all pages of the active filter as text, in the
-  order shown. The groups use the already loaded comparison and do not include file contents.
-  The dates are read from the new version when that order is chosen: the last change of the
-  contents or attributes of each item (`ctime`). Nothing records when something was deleted, so
-  the date of the closest folder that still exists is given as the latest possible one.
+- **Changelog** groups the paths into added, modified and deleted, or shows them in chronological
+  order. Its search (Ctrl+F) hides nothing: it highlights the matching rows, also those not loaded
+  yet, and goes through them with the arrows, Enter and Shift+Enter. It belongs to the order
+  shown: changing the order closes it and clears the text. **Save changelog** exports all pages of
+  the active filter as text, in the order shown. The groups use the already loaded comparison and
+  do not include file contents. The dates are read from the new version when that order is chosen:
+  the last change of the contents or attributes of each item (`ctime`). Nothing records when
+  something was deleted, so the date of the closest folder that still exists is given as the
+  latest possible one.
 - **Properties** of each file or folder in both versions: type, size, permissions, owner, group,
-  date, link target and extended attributes (`snapper xadiff`), with the changes highlighted.
-  For files with other contents, of any type, a bar shows how much changed and where, byte by
-  byte in small files and up to blocks of 4 KiB in large ones, with a ruler of positions in the
-  file. An indicator follows the pointer, the finger or the arrow keys, and stays where it is
-  left. It tells the exact position and sticks to the edges of the changes when it is close to
-  them. Files over 64 MiB are only compared on request, and it can be stopped. On Btrfs, what
-  both versions share on disk is not read.
-- **Restore** an item, the current folder or the search results (`snapper undochange`),
-  with progress taken from snapper's verbose output (`-v`) and any warnings it gives.
-  The confirmation lists every path it will change, grouped as in the changelog.
+  date, link target and extended attributes (`snapper xadiff`), with the changes highlighted. For
+  files with other contents, of any type, a bar shows how much changed and where, byte by byte in
+  small files and up to blocks of 4 KiB in large ones, with a ruler of positions in the file. An
+  indicator follows the pointer, the finger or the arrow keys, and stays where it is left. It
+  tells the exact position and sticks to the edges of the changes when it is close to them. Files
+  over 64 MiB are only compared on request, and it can be stopped. On Btrfs, what both versions
+  share on disk is not read.
+- **Restore** an item, the current folder or the search results (`snapper undochange`), with
+  progress taken from snapper's verbose output (`-v`) and any warnings it gives. The confirmation
+  lists every path it will change, grouped as in the changelog.
 - **Restore to another folder**, from the same confirmation: copies the items as they were in the
-  snapshot and leaves the current system as it is. They go inside a new folder with the name of the
-  one that contained them (a single file or folder goes on its own), and nothing is overwritten:
-  if the name is taken, “(2)” is added. Items that did not exist in the snapshot are left out.
-  Permissions and dates are kept, but not owners, extended attributes or special permissions, as
-  it is the user who writes. The helper is only asked for what the user cannot read.
+  snapshot and leaves the current system as it is. They go inside a new folder with the name of
+  the one that contained them (a single file or folder goes on its own), and nothing is
+  overwritten: if the name is taken, “(2)” is added. Items that did not exist in the snapshot are
+  left out. Permissions and dates are kept, but not owners, extended attributes or special
+  permissions, as it is the user who writes. The helper is only asked for what the user cannot
+  read.
 - **Roll back to a snapshot**, from its menu, that of its page or Compare. On Btrfs a small window
   asks how: file by file or the entire subvolume. On LVM it is always file by file. Between two
-  snapshots the entry is “Undo all changes” instead, as only what changed from one to the other
-  is undone.
+  snapshots the entry is “Undo all changes” instead, as only what changed from one to the other is
+  undone.
 - **File by file** undoes all changes at once (`undochange` without paths), after listing them.
-- **The entire subvolume** can go back wherever it is on Btrfs, with an optional
-  description, cleanup and user data for the snapshot that keeps the previous contents. The app
-  reads how the system mounts the subvolume and adapts to it; it never changes the boot loader or
-  fstab. If “/” starts from Btrfs's default subvolume, it uses `snapper rollback` (snapper refuses if
-  the system is not set up for it). If the subvolume is found by its name (`rootflags=subvol=…`,
-  `subvol=…` in fstab, or a folder of another subvolume), which that command ignores, a writable copy
-  of the snapshot takes its name, and what was there becomes the contents of a new snapshot. The
-  subvolumes inside it, such as `.snapshots`, go along. If it is in use, as “/” always is, the change
-  is seen after restarting, and until then everything written there stays in the new snapshot.
-  It is refused, saying why, if it is mounted by `subvolid=` or is not in fstab, if another rollback
-  waits for a restart, if something mounted inside would be lost of sight, if a subvolume inside it
-  has no place in the snapshot, or if no kernel in a separate `/boot` has its modules in the
-  snapshot. If only the newest one is missing, the dialog tells which one to choose at boot.
-- When undoing the changes between two snapshots, each file that changed between them
-  returns to its version in the first one even if it changed again afterwards: those later
-  changes are lost. Other files are not touched. The dialog says so.
-- Restores only use what is shown: if the comparison changes (or the list has not been
-  updated yet), properties, changelog or selection opened with the previous one can no longer
-  be used to restore, and the app says so.
-- **Operations indicator** at the foot of the sidebar (without overflowing it; with the
-  window collapsed, at the foot of the window): progress ring and title; clicking it expands
-  the details and warnings of each operation.
+  For the entire subvolume, see [Rollback](#rollback).
+- When undoing the changes between two snapshots, each file that changed between them returns to
+  its version in the first one even if it changed again afterwards: those later changes are lost.
+  Other files are not touched. The dialog says so.
+- Restores only use what is shown: if the comparison changes (or the list has not been updated
+  yet), properties, changelog or selection opened with the previous one can no longer be used to
+  restore, and the app says so.
+- **Operations indicator** at the foot of the sidebar (without overflowing it; with the window
+  collapsed, at the foot of the window): progress ring and title; clicking it expands the details
+  and warnings of each operation.
 - Explore the snapshot in Files, from its root folder.
 
 **Configuration** (the settings button at the left of the header bar, or Ctrl+,)
 - Timeline snapshots: enable, clean up and limits per hour/day/week/month/quarter/year.
 - Cleanup by number (accepts `2-10` ranges), empty pre/post pairs, space limits.
-- On Btrfs without quotas, “Set up” in the Space group does what `snapper setup-quota`
-  does (snapperd's `SetupQuota`, allowed to the configuration's users). With quotas, each
-  snapshot row shows the space only it uses (both, for a pre/post pair), like the
-  “Used Space” column of `snapper list`.
-- Access (`ALLOW_USERS`, `ALLOW_GROUPS`, `SYNC_ACL`) and advanced options.
-  If the user may not read the configuration, its settings are read as administrator.
-- Create configurations (main menu), choosing the template if there are several and the users
-  and groups with access. The
-  button beside the path lists the mounted Btrfs subvolumes that have no configuration, except
-  those with swap in use and the `.snapshots` ones. Snapper insists on creating `.snapshots`
-  itself; if an empty subvolume is already mounted there from fstab (a common layout for “/”),
-  the app offers to keep it: it unmounts it for a moment, lets snapper create the configuration,
-  removes the new empty subvolume and mounts the original again, also if something fails. Edit, hide or delete them from their context menu in the
-  sidebar. “Show hidden subvolumes” in the main menu shows the hidden ones, dimmed, and then reads “Hide subvolumes again”. Hiding only
-  affects this list (`~/.config/snapper-gtk/sidebar.ini`): their snapshots and routines go on.
+- On Btrfs without quotas, “Set up” in the Space group does what `snapper setup-quota` does
+  (snapperd's `SetupQuota`, allowed to the configuration's users). With quotas, each snapshot row
+  shows the space only it uses (both, for a pre/post pair), like the “Used Space” column of
+  `snapper list`.
+- Access (`ALLOW_USERS`, `ALLOW_GROUPS`, `SYNC_ACL`) and advanced options. If the user may not
+  read the configuration, its settings are read as administrator.
+- Create configurations (main menu), choosing the template if there are several and the users and
+  groups with access. The button beside the path lists the mounted Btrfs subvolumes that have no
+  configuration, except those with swap in use and the `.snapshots` ones. Snapper insists on
+  creating `.snapshots` itself; if an empty subvolume is already mounted there from fstab (a
+  common layout for “/”), the app offers to keep it: it unmounts it for a moment, lets snapper
+  create the configuration, removes the new empty subvolume and mounts the original again, also if
+  something fails. Edit, hide or delete them from their context menu in the sidebar. “Show hidden
+  subvolumes” in the main menu shows the hidden ones, dimmed, and then reads “Hide subvolumes
+  again”. Hiding only affects this list (`~/.config/snapper-gtk/sidebar.ini`): their snapshots and
+  routines go on.
 - All changes are applied together when the dialog closes.
 
 **Automatic routines** (main menu)
-- Enable/disable `snapper-timeline.timer`, `snapper-cleanup.timer` and `snapper-boot.timer`,
-  with next and last run, and a button to run them now.
+- Enable/disable `snapper-timeline.timer`, `snapper-cleanup.timer` and `snapper-boot.timer`, with
+  next and last run, and a button to run them now.
 - Which configurations get timeline snapshots.
 
 **General**
-- Adaptive layout and remembered window size: the sidebar collapses below 600 sp and, from
-  1300 sp, subvolumes, snapshots and the changes browser are shown side by side.
+- Adaptive layout and remembered window size: the sidebar collapses below 600 sp and, from 1300
+  sp, subvolumes, snapshots and the changes browser are shown side by side.
 - Updates itself from snapperd signals.
 - Shortcuts: Ctrl+N new, F5/Ctrl+R refresh (the list already updates itself from snapper
-  notifications), Ctrl+, settings, Ctrl+? shortcuts, Ctrl+W/Ctrl+Q close, Ctrl+A and
-  Ctrl+Shift+A select and deselect all, Alt+Enter properties, Delete, Ctrl+C copy path,
-  Alt+M more options, F10 main menu and Menu/Shift+F10 context menu.
+  notifications), Ctrl+, settings, Ctrl+? shortcuts, Ctrl+W/Ctrl+Q close, Ctrl+A and Ctrl+Shift+A
+  select and deselect all, Alt+Enter properties, Delete, Ctrl+C copy path, Alt+M more options, F10
+  main menu and Menu/Shift+F10 context menu.
 - F5 reads the configurations again: if they are the same, it updates the panel (snapshots,
-  permissions, timeline) and the list of the open one without losing the selection; if they
-  were created or deleted elsewhere, it rebuilds the panel.
+  permissions, timeline) and the list of the open one without losing the selection; if they were
+  created or deleted elsewhere, it rebuilds the panel.
 - When saving a snapshot's properties, or changing its cleanup (one or several), only what was
   changed is saved; the rest is read again right before, in case it changed elsewhere. There is
   only one modification at a time per configuration, so that two never read the same data and
   overwrite each other.
 - When enabling or disabling a routine, the app waits for systemd to finish (it queues the
-  command) and checks the result (enabled and running, or disabled and stopped); the switch
-  and the text always show the real state. If its state cannot be read, the app says so, and
-  it is not confused with “not installed” or “stopped”. While systemd is starting or
-  stopping it, or a command for that routine is running, the switch and “Run now” are
-  locked.
+  command) and checks the result (enabled and running, or disabled and stopped); the switch and
+  the text always show the real state. If its state cannot be read, the app says so, and it is not
+  confused with “not installed” or “stopped”. While systemd is starting or stopping it, or a
+  command for that routine is running, the switch and “Run now” are locked.
 
-## Preferences
+## Rollback
 
-Hidden subvolumes, language, appearance and window size belong to each user: they are in
-`~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`), and nothing of them is shared or needs an
-administrator. The extension reads the hidden subvolumes of the user of the session. The
-previews (`make preview`) have their own, in `.preview`. What does apply to everyone are the
-settings of each Snapper configuration and the routines.
+**The entire subvolume** can go back wherever it is on Btrfs, with an optional description,
+cleanup and user data for the snapshot that keeps the previous contents. The app reads how the
+system mounts the subvolume and adapts to it; it never changes the boot loader or fstab.
 
-## Privileges
+- If “/” starts from Btrfs's default subvolume, it uses `snapper rollback` (snapper refuses if the
+  system is not set up for it).
+- If the subvolume is found by its name (`rootflags=subvol=…`, `subvol=…` in fstab, or a folder of
+  another subvolume), which that command ignores, a writable copy of the snapshot takes its name,
+  and what was there becomes the contents of a new snapshot. The subvolumes inside it, such as
+  `.snapshots`, go along.
 
-The interface runs as the current user. When opening Settings, Routines, New Configuration
-or a file's Properties, or when performing an operation that requires administrator permissions, Polkit
-authorizes a private session. Checkpoints reuses that session until the application closes.
-If the helper process ends earlier, authorization is requested again on the next access.
-The app does not store the password or change Polkit rules. Restore and delete
-confirmations are still required.
+If it is in use, as “/” always is, the change is seen after restarting, and until then everything
+written there stays in the new snapshot.
 
-Operations allowed by snapperd still use D-Bus. The helper process accepts
-metadata queries, reading items of a snapshot to copy them, and specific Snapper and Snapper timer operations.
-It does not share permissions with other applications.
+It is refused, saying why, if:
 
-## Dependencies
+- it is mounted by `subvolid=` or is not in fstab;
+- another rollback waits for a restart;
+- something mounted inside would be lost of sight;
+- a subvolume inside it has no place in the snapshot;
+- no kernel in a separate `/boot` has its modules in the snapshot. If only those of the newest
+  kernel are missing, the dialog tells which one to choose at boot.
 
-- Rust ≥ 1.92 (required by gtk4-rs 0.11 and glib 0.22)
-- GTK ≥ 4.14 and libadwaita ≥ 1.5 (with their headers)
-- Python 3, Polkit and systemd
-- snapper with `snapperd` (package `snapper`)
+## Thin-provisioned LVM
+
+Thin-provisioned LVM volumes (ext4 or xfs) work as well as Btrfs subvolumes. New Configuration
+accepts the volume's mount point. Snapper's own detection reports such a volume as plain ext4 or
+xfs and refuses it, so the application passes `--fstype lvm(ext4)` or `lvm(xfs)` when the path is
+on one of those filesystems.
+
+Like snapper's own commands, the browser only has the snapshots mounted while it reads them: when
+comparing it reads type and size of every changed item at once and keeps them, and the properties
+page or a folder with unchanged files mounts them just for that read (snapperd unmounts them
+shortly after). Opening in Files uses snapper's “mount”, which stays until “Unmount”. Rollback and
+the Space settings (Btrfs quotas) are only offered on Btrfs.
+
+On Fedora, SELinux only labels `.snapshots` for `/`, `/home` and `/var/home`. For a configuration
+elsewhere, on LVM or Btrfs, label it first or snapperd cannot create snapshots there:
 
 ```sh
-# Fedora
-sudo dnf install gtk4-devel libadwaita-devel snapper
-# Debian/Ubuntu
-sudo apt install libgtk-4-dev libadwaita-1-dev snapper
-# Arch
-sudo pacman -S gtk4 libadwaita snapper
+sudo semanage fcontext -a -t snapperd_data_t '/srv/data/\.snapshots(/.*)?'
+sudo restorecon -R /srv/data
 ```
 
-## Build and run
+`tools/test-vm.sh` builds a small [virtual machine with LVM thin volumes](ARCHITECTURE.md#lvm-thin-test-environment)
+for testing.
 
-```sh
-cargo run --release
-```
+## Checkpoints Extension
 
-See [installation instructions](../README.md#build-test-and-install) for a complete installation including the helper.
+An optional extension for GNOME Shell 48, [installed separately](../README.md#checkpoints-extension).
 
-## Permissions
+- The menu lists the configurations that are not hidden in Checkpoints and their latest snapshots,
+  with pre/post pairs in one row, and can show more. It takes up to half the height of the screen,
+  and then scrolls.
+- It opens a snapshot in Checkpoints or in Files, and deletes it.
+- **New snapshot** has the same options as in Checkpoints: type, description, cleanup, important,
+  user data, read-only, copy of another one and command.
+- **Clean up now** runs the algorithms that are turned on in the settings of the configuration.
+  The button is dimmed if there are none.
+- Creating, deleting and cleaning up ask first, and a notice says how it went.
+- It reads the snapshots when the menu opens, and again if something changes while it is open or
+  with the refresh button. With the menu closed it asks nothing, so snapperd can stop when idle.
+- It only has the permissions that Snapper gives to the user (`ALLOW_USERS`, `ALLOW_GROUPS`). It
+  never uses the administrator helper: without permission, the row says so and opens Checkpoints.
+- It is in the language of the session, with the catalogs of Checkpoints.
 
-Snapper's `ALLOW_USERS` and `SYNC_ACL` settings control ordinary access
-to the configuration and the snapshots. Showing unchanged files requires read
-permission on the corresponding folders.
+The button in **About Checkpoints** installs the one of the same version in
+`~/.local/share/gnome-shell/extensions`, without downloads, and turns it on for the next session. It
+does nothing if a package already installed it for the whole system.
+
+## Permissions and preferences
+
+**Snapper permissions.** `ALLOW_USERS` and `ALLOW_GROUPS` decide who can use a configuration without
+being root, and `SYNC_ACL` gives them access to the `.snapshots` folder. Showing unchanged files
+also requires read permission on the corresponding folders.
+
+**Administrator session.** The interface runs as the current user, and what snapperd allows goes over
+D-Bus. When opening Settings, Routines, New Configuration or a file's Properties, or for an operation
+that needs administrator permissions, Polkit authorizes a private helper. Checkpoints reuses that
+session until it closes. If the helper ends earlier, authorization is requested again on the next
+access. The app does not store the password or change Polkit rules, and restoring and deleting
+still ask for confirmation. The helper only accepts metadata queries, reading items of a snapshot to
+copy them, and specific operations of Snapper and its timers. It does not share permissions with other
+applications.
+
+**Preferences.** Hidden subvolumes, language, appearance and window size belong to each user. They are
+in `~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`) and nothing of them needs an administrator. The
+extension reads the hidden subvolumes of the user of the session. The previews (`make preview`)
+have their own, in `.preview`. What applies to everyone are the settings of each Snapper
+configuration and the routines.
+
+## Operation safety
+
+- A single destructive operation (restore, rollback, delete) at a time per configuration.
+- A rollback checks everything again in the helper before changing anything, exchanges the names
+  at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
+  steps if one fails.
+- The snapshot selection is tied to its configuration; when switching configurations the list is
+  cleared immediately.
+- Every restore is revalidated against the comparison shown when confirming, and the confirmation
+  says which volume is modified and which interval is undone.
+- After deleting, the app checks what snapper really deleted.
+- Restores with a very large number of paths are passed to snapper with `undochange -i` (a private
+  temporary file) so as not to exceed the argument limit.
 
 ## Structure
 
-- `src/snapper.rs`: snapperd D-Bus proxy (zbus), types and operations with the shared
-  session as a fallback. The list of changes is read with `GetFilesByPipe` (with `GetFiles`
-  as a fallback on old snapper versions) and names are decoded losslessly (`\x??`, `\\`),
-  including those that are not UTF-8.
+- `src/snapper.rs`: snapperd D-Bus proxy (zbus), types and operations with the shared session as a
+  fallback. The list of changes is read with `GetFilesByPipe` (with `GetFiles` as a fallback on
+  old snapper versions) and names are decoded losslessly (`\x??`, `\\`), including those that are
+  not UTF-8.
 - `src/systemd.rs`: snapper timers (those shipped with the package) through systemd's D-Bus.
 - `src/privileged.rs`: running commands and reading progress.
 - `src/admin.rs` and `src/admin_helper.py`: shared administrator session.
 - `src/companion.rs`: the extension in About. The binary has its files, so that it can install the
-  one of its version in `~/.local/share/gnome-shell/extensions`, only when asked, and turn it on in
-  the settings of the user. It leaves alone the one that a package installed.
-- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of the
-  application depends on it, and without the application it only says so. `snapper.js` talks to snapperd, `extension.js`
-  is the menu, `dialogs.js` asks before changing anything and `create.js` is the form of a
-  new snapshot, which has to offer the same as `src/dialogs.rs`. It uses the permissions of
-  the user (`ALLOW_USERS`), never the administrator helper, and the texts of the application.
+  one of its version in `~/.local/share/gnome-shell/extensions`, only when asked, and turn it on
+  in the settings of the user. It leaves alone the one that a package installed.
+- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of
+  the application depends on it, and without the application it only says so. `snapper.js` talks
+  to snapperd, `extension.js` is the menu, `dialogs.js` asks before changing anything and
+  `create.js` is the form of a new snapshot, which has to offer the same as `src/dialogs.rs`. It
+  uses the permissions of the user (`ALLOW_USERS`), never the administrator helper, and the texts
+  of the application.
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
 - `src/changes.rs`: changes tree, folder listing and search (with tests).
-- `src/window.rs`: main window, configuration loading, D-Bus signals and actions. Its
-  submodules hold the rest: `src/sidebar.rs` (configuration sidebar and saved window
-  size), `src/snapshots.rs` (snapshot list, selection and menus) and `src/dialogs.rs`
-  (create, delete, shortcuts and About).
+- `src/window.rs`: main window, configuration loading, D-Bus signals and actions. Its submodules
+  hold the rest: `src/sidebar.rs` (configuration sidebar and saved window size),
+  `src/snapshots.rs` (snapshot list, selection and menus) and `src/dialogs.rs` (create, delete,
+  shortcuts and About).
 - `src/browser.rs`: comparison state and folder operations.
 - `src/elsewhere.rs`: restore to another folder (with tests).
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
@@ -260,27 +305,16 @@ permission on the corresponding folders.
 - `src/filemap.rs`: the bar that shows it, with its ruler and indicator.
 - `src/selection.rs`: selection circles and counter shared by the lists.
 - `src/multicompare.rs`: the Compare window.
+- `src/breadcrumbs.rs`: path bar of the changes browser.
+- `src/menu.rs`: icons and custom rows of the menus.
+- `src/appearance.rs`: light, dark or system appearance.
+- `src/related.rs`: opens the other applications of the project from the main menu, if installed.
 - `src/ops.rs`: indicator of operations in progress.
 - `src/history.rs`: changelog and path export.
 - `src/i18n.rs`: external gettext catalogs and the language menu.
 - `src/main.rs`: AdwApplication and shortcuts.
 
-## Operation safety
-
-- A single destructive operation (restore, rollback, delete) at a time per configuration.
-- A rollback checks everything again in the helper before changing anything, exchanges the names
-  at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
-  steps if one fails.
-- The snapshot selection is tied to its configuration; when switching configurations
-  the list is cleared immediately.
-- Every restore is revalidated against the comparison shown when confirming, and the
-  confirmation says which volume is modified and which interval is undone.
-- After deleting, the app checks what snapper really deleted.
-- Restores with a very large number of paths are passed to snapper with `undochange -i`
-  (a private temporary file) so as not to exceed the argument limit.
-
 ## Ideas
 
-- GSettings and Flatpak packaging
-  (needs `--system-talk-name=org.opensuse.Snapper` and
+- GSettings and Flatpak packaging (needs `--system-talk-name=org.opensuse.Snapper` and
   `--system-talk-name=org.freedesktop.systemd1`; `pkexec` does not work inside Flatpak).
