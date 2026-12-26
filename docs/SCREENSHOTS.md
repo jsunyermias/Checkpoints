@@ -18,6 +18,10 @@ These screenshots show the application in English with sample data, alternating 
 
 [![Snapshot list and cleanup policies](overview.png)](overview.png)
 
+### Search snapshots
+
+[![Search snapshots](screenshots/snapshot-search.png)](screenshots/snapshot-search.png)
+
 ### Snapshot actions
 
 [![Snapshot actions](screenshots/context.png)](screenshots/context.png)
@@ -159,6 +163,10 @@ These screenshots show the application in English with sample data, alternating 
 ### Review all displayed changes
 
 [![Review all displayed changes](screenshots/restore-shown.png)](screenshots/restore-shown.png)
+
+### Restore to another folder
+
+[![Restore to another folder](screenshots/restore-elsewhere.png)](screenshots/restore-elsewhere.png)
 
 ### Choose how to roll back
 
