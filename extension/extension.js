@@ -71,12 +71,16 @@ function iconButton(icon, name, action, style = "") {
     return button;
 }
 
+/** Of the menu, from border to border. The descriptions take what the rest leaves. */
+const WIDTH = 400;
+
 /** The name of a subvolume, with its buttons at the end of the line. */
 const Header = GObject.registerClass(
 class CheckpointsHeader extends PopupMenu.PopupSeparatorMenuItem {
     _init(name, buttons) {
         super._init(name);
         this.add_style_class_name("checkpoints-header");
+        this.label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         for (const button of buttons)
             this.add_child(button);
     }
@@ -94,7 +98,7 @@ class CheckpointsSnapshotItem extends PopupMenu.PopupBaseMenuItem {
         };
         // Dimmed with the opacity: it goes with the light and the dark style
         label(entry.label, "checkpoints-number", {opacity: 150});
-        const description = label(entry.description || tr("No description"), "checkpoints-description", {x_expand: true});
+        const description = label(entry.description || tr("No description"), "", {x_expand: true});
         description.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         label(formatTimeSpan(GLib.DateTime.new_from_unix_local(entry.date)), "checkpoints-age", {opacity: 150});
         this._buttons = [
@@ -178,9 +182,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
         // The section is the scrolled view for the menu that contains it
         this._list.actor = this._scroll;
         this._scroll._delegate = this._list;
-        this._draw(); // the menu hides a separator that has nothing before it
-        this.menu.addMenuItem(this._list);
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._draw();
 
         const row = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false, style_class: "checkpoints-open-row"});
         const icon = new St.Icon({icon_name: "view-refresh-symbolic"});
@@ -205,6 +207,8 @@ class CheckpointsIndicator extends PanelMenu.Button {
         });
         row.add_child(open);
         this.menu.addMenuItem(row);
+        // Without a separator: the name of each subvolume already has its line
+        this.menu.addMenuItem(this._list);
 
         // Nothing is asked to snapperd, which stops when idle, until the menu opens
         this.menu.connect("open-state-changed", (_, isOpen) => {
@@ -214,6 +218,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
             const {height} = Main.layoutManager.findMonitorForActor(this) ?? Main.layoutManager.primaryMonitor;
             const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
             this.menu.actor.style = `max-height: ${Math.floor(height / 2 / scaleFactor)}px;`;
+            this.menu.box.width = WIDTH * scaleFactor;
             this._shown.clear();
             this._draw(); // what it had, until the answer arrives
             this._load();
@@ -294,7 +299,10 @@ class CheckpointsIndicator extends PanelMenu.Button {
     }
 
     _note(text) {
-        this._list.addMenuItem(new PopupMenu.PopupMenuItem(text, {reactive: false, can_focus: false}));
+        const item = new PopupMenu.PopupMenuItem(text, {reactive: false, can_focus: false});
+        item.label.x_expand = true;
+        item.label.clutter_text.set({line_wrap: true, ellipsize: Pango.EllipsizeMode.NONE});
+        this._list.addMenuItem(item);
     }
 
     _drawConfig(config) {
