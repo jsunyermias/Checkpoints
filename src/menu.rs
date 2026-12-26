@@ -139,7 +139,7 @@ fn add_icons(menu: &gtk::PopoverMenu, model: &gio::MenuModel) {
         if action.ends_with(".delete") {
             image.add_css_class("error");
         }
-        if action.ends_with(".restore-all") {
+        if action.ends_with(".restore-all") || action.ends_with(".rollback") {
             image.add_css_class("warning");
         }
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);

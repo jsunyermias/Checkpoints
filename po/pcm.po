@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} snapshots dey marked to keep."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… and {arg0} more"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} no change: dem no be pre/post pairs)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper advise make you use “Go back to dis snapshot” and restart."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "File"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Files for di current system for di {arg0} go change. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files for di current system for di {arg0} go change. Items {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Restart to finish"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Restore no complete: {arg0}. Some files fit don restore already ({done} items processed); check di changes before you try again."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Make we restore everything for #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Restore am as e be for {old_label}"
@@ -861,10 +841,6 @@ msgstr "Restore everything wey dey inside…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Restore items wey dey show…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Restore di whole snapshot…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” na empty subvolume wey don already mount. We go unmount am 
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” don already dey, and na Snapper suppose create am. If you no need wetin dey inside, change di name or delete am, den try again."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} no fit go back"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Wetin dey {path} now go save inside new snapshot, and copy of #{n} wey person fit write go take im place. Startup settings and fstab no go change."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "If {path} dey in use, the change go work after restart. Restart quick: wetin dem write there before then go remain for the new snapshot."
+
+msgid "Before rolling back to #{n}"
+msgstr "Before e go back to #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} don dey as e be for #{n}. Wetin dey there before dey snapshot #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} go dey as e be for #{n} after restart. Wetin dem write there before then go remain for snapshot #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot no dey inside this snapshot and e no go go back."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "When you dey restart, choose kernel {version} for boot menu: this snapshot no get the modules of the newest one."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "The system no dey mount am with the name of im subvolume (subvol=…), so after restart e go use the current version again. Checkpoints no dey change system settings."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Another rollback dey wait for restart. Restart first."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Something dey mounted inside am: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "These subvolumes wey dey inside am no get place for this snapshot: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "This snapshot no get modules of any kernel wey dey /boot, so the system no go start well."
+
+msgid "Entire subvolume"
+msgstr "The whole subvolume"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Copy of the snapshot go take im place, and wetin dey there now go remain inside new snapshot. If e dey in use, you go see the change after restart."
+
+msgid "File by file"
+msgstr "File by file"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "E go undo each change sharp sharp, without restart. Wetin dey there now no go remain."
+
+msgid "btrfs settings"
+msgstr "btrfs settings dem"
+
+msgid "Cloning settings"
+msgstr "Cloning settings dem"

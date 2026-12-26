@@ -160,6 +160,63 @@ class Operations(unittest.TestCase):
             with self.assertRaises(ValueError):
                 helper["adopt"](*bad)
 
+    def test_rollback_only_where_it_lasts(self):
+        """What is mounted after restarting has to be what takes the name of the subvolume."""
+        check, scope = helper["starts_from_default"], helper["starts_from_default"].__globals__
+        Mount = helper["Mount"]
+
+        def run(path, name, cmdline="", fstab=""):
+            files = {"/proc/cmdline": cmdline.encode(), "/etc/fstab": fstab.encode()}
+            with patch.dict(scope, open=lambda p, mode: io.BytesIO(files[p])):
+                try:
+                    return check(path, Mount(b"0:1", name, path, b"btrfs", b"/dev/x"), name)
+                except helper["Refused"] as reason:
+                    return reason.args[0]
+        self.assertIs(run(b"/", b"@", "root=UUID=1 rootflags=subvol=@ quiet"), False)
+        self.assertIs(run(b"/", b"@", "rootflags=compress=zstd,subvol=/@"), False)
+        self.assertIs(run(b"/", b"x", "root=UUID=1 ro quiet"), True)
+        self.assertEqual(run(b"/", b"@", "rootflags=subvolid=256"), "fixed")
+        self.assertEqual(run(b"/", b"@.snapshots/2/snapshot", "rootflags=subvol=@"), "pending")
+        line = "UUID=1 /srv\\040a btrfs noatime,{} 0 0\n"
+        self.assertIs(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv")), False)
+        self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv,subvolid=9")), "fixed")
+        self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("compress=zstd")), "fixed")
+        self.assertEqual(run(b"/srv a", b"@srv", fstab="#" + line.format("subvol=@srv")), "fixed")
+
+    def test_kernels_of_the_snapshot(self):
+        Mount, scope = helper["Mount"], helper["kernels"].__globals__
+        root = Mount(b"0:1", b"@", b"/", b"btrfs", b"/dev/x")
+        boot = Mount(b"8:2", b"", b"/boot", b"ext4", b"/dev/y")
+        import types
+        for present, expected in (({"6.9", "6.10"}, [(b"boot",)]), ({"6.9"}, [(b"boot",), (b"kernel", b"6.9")]), (set(), None)):
+            def isdir(path):
+                base, _, version = path.rpartition(b"/")
+                return base == b"/usr/lib/modules" or version.decode() in present
+            fake = types.SimpleNamespace(listdir=lambda p: ["vmlinuz-6.10", "vmlinuz-6.9", "initrd.img-6.9"],
+                                         fsencode=os.fsencode, path=types.SimpleNamespace(isdir=isdir))
+            with patch.dict(scope, os=fake):
+                self.assertEqual(helper["kernels"](root, [root], b"/s"), [])
+                if expected is None:
+                    with self.assertRaises(helper["Refused"]):
+                        helper["kernels"](root, [root, boot], b"/s")
+                else:
+                    self.assertEqual(helper["kernels"](root, [root, boot], b"/s"), expected)
+
+    def test_place_for_a_subvolume(self):
+        with tempfile.TemporaryDirectory() as top:
+            os.makedirs(top + "/empty")
+            os.makedirs(top + "/full/x")
+            os.symlink("/", top + "/link")
+            for path, expected in ((b"empty", True), (b"new", True), (b"empty/new", True), (b"full", False),
+                                   (b"missing/new", False), (b"link", False), (b"link/tmp", False)):
+                self.assertEqual(helper["has_place"](os.fsencode(top), path), expected, path)
+
+    def test_rollback_rejects_other_requests(self):
+        for args in ((b"-x", b"1"), (b"root", b"0"), (b"root", b"1", b"--root", b"/"),
+                     (b"root", b"1", b"--description"), (b"root", b"1", b"extra"), (b"root", b"1", b"--cleanup-algorithm", b"all")):
+            with patch.dict(helper["swap"].__globals__, command=None), self.assertRaises(ValueError):
+                list(helper["swap"](*args))
+
     def test_settings(self):
         import json
         settings = helper["settings"]

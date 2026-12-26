@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "已將 {n} 個快照標記為保留。"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"…另有 {arg0} 項"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} 項未變更：並非 pre/post 快照對)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper 建議選擇「回復至此快照」並重新啟動。"
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "檔案"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"目前系統 ({arg0}) 中的檔案將會修改。{scope}項目{to}。\n"
-"\n"
-"{arg1}{more}{arg2}"
+"目前系統 ({arg0}) 中的檔案將會修改。{scope}項目{to}。{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "重新啟動以完成"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "還原未完成：{arg0}。部分檔案可能已還原 (已處理 {done} 個項目)；請先檢查變更再重試。"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "要還原 #{a} 的全部內容嗎？"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "還原成 {old_label} 中的狀態"
@@ -855,10 +835,6 @@ msgstr "還原當中所有內容…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "還原顯示的項目…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "還原整個快照…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "「{path}」係一個已經掛載嘅空子儲存卷。會暫時卸載佢
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "「{path}」已經存在，但係要由 Snapper 自己建立。如果唔需要入面嘅內容，請改名或者刪除，然後再試。"
+
+msgid "{path} cannot be rolled back"
+msgstr "冇辦法還原 {path}"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} 而家嘅內容會儲存喺新快照，再由 #{n} 嘅可寫副本代替。啟動設定同 fstab 唔會改。"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "如果 {path} 正在使用，變更會喺重新開機之後生效。請盡快重新開機：喺嗰之前寫入嘅內容會留喺新快照。"
+
+msgid "Before rolling back to #{n}"
+msgstr "返去 #{n} 之前"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} 而家同 #{n} 嗰陣一樣。之前嘅內容喺快照 #{m}。"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "重新開機之後，{path} 會同 #{n} 嗰陣一樣。喺嗰之前寫入嘅內容會留喺快照 #{m}。"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot 唔屬於呢個快照，唔會還原。"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "重新開機嗰陣，請喺開機選單揀核心 {version}：呢個快照冇最新核心嘅模組。"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "系統唔係用子儲存卷嘅名（subvol=…）掛載佢，所以重新開機之後會再用返而家嘅版本。Checkpoints 唔會改系統設定。"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "之前嘅還原仲等緊重新開機。請先重新開機。"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "入面掛載咗嘢：{list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "入面呢啲子儲存卷喺呢個快照冇位置擺：{list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "呢個快照冇 /boot 入面任何核心嘅模組，所以系統唔會正常啟動。"
+
+msgid "Entire subvolume"
+msgstr "成個子儲存卷"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "由快照嘅副本代替佢，而家嘅內容會留喺新快照。如果正在使用，重新開機之後先會見到變更。"
+
+msgid "File by file"
+msgstr "逐個檔案"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "即刻復原每個變更，唔使重新開機。而家嘅內容唔會保留。"
+
+msgid "btrfs settings"
+msgstr "btrfs 設定"
+
+msgid "Cloning settings"
+msgstr "複製設定"

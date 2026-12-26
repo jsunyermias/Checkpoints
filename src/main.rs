@@ -34,11 +34,11 @@ const LOCALEDIR: &str = match option_env!("LOCALEDIR") { Some(d) => d, None => "
 
 /// The administrator helper, run through pkexec.
 fn helper_path() -> String {
-    format!("{LIBEXECDIR}/checkpoints-admin")
+    // The preview has its own, so as not to touch that of the installed application
+    format!("{LIBEXECDIR}/checkpoints-admin{}", if preview() { "-devel" } else { "" })
 }
 
-/// `make preview`: it does not mix with the installed application, nor use its helper,
-/// which may be from another version.
+/// `make preview`: it does not mix with the installed application, nor use its helper.
 fn preview() -> bool {
     cfg!(debug_assertions) && std::env::var_os("CHECKPOINTS_PREVIEW").is_some()
 }

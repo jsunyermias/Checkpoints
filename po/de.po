@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} Schnappschüsse sind zum Behalten markiert."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… und {arg0} weitere"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} unverändert: keine Pre/Post-Paare)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper empfiehlt „Zu diesem Schnappschuss zurückkehren“ und einen Neustart."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "Datei"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Dateien des aktuellen Systems in der {arg0} werden geändert. Elemente {scope}: {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Dateien des aktuellen Systems in der {arg0} werden geändert. Elemente {scope}: {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Zum Abschließen neu starten"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Wiederherstellung unvollständig: {arg0}. Einige Dateien wurden möglicherweise bereits wiederhergestellt ({done} Elemente verarbeitet); prüfen Sie die Änderungen, bevor Sie es erneut versuchen."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Alles aus #{a} wiederherstellen?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Wiederherstellen wie in {old_label}"
@@ -861,10 +841,6 @@ msgstr "Gesamten Inhalt wiederherstellen…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Angezeigte Elemente wiederherstellen…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Gesamten Schnappschuss wiederherstellen…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "„{path}“ ist ein leeres, bereits eingehängtes Subvolume. Es wird ku
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "„{path}“ ist bereits vorhanden, Snapper muss es aber selbst erstellen. Wenn Sie den Inhalt nicht benötigen, benennen Sie es um oder löschen Sie es und versuchen Sie es erneut."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} kann nicht zurückgesetzt werden"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Der aktuelle Inhalt von {path} wird in einem neuen Schnappschuss gesichert, und eine beschreibbare Kopie von #{n} tritt an seine Stelle. Die Starteinstellungen und fstab werden nicht geändert."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Wenn {path} in Benutzung ist, wird die Änderung nach einem Neustart wirksam. Starten Sie bald neu: Was bis dahin dort geschrieben wird, bleibt im neuen Schnappschuss."
+
+msgid "Before rolling back to #{n}"
+msgstr "Vor dem Zurücksetzen auf #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} ist jetzt wieder so wie in #{n}. Der vorherige Inhalt befindet sich in Schnappschuss #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} wird nach dem Neustart wieder so sein wie in #{n}. Was bis dahin dort geschrieben wird, bleibt in Schnappschuss #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot ist nicht Teil dieses Schnappschusses und wird nicht zurückgesetzt."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Wählen Sie beim Neustart im Startmenü den Kernel {version}: Diesem Schnappschuss fehlen die Module des neuesten."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Das System bindet es nicht über den Namen seines Subvolumes ein (subvol=…), daher würde es nach einem Neustart wieder die aktuelle Version verwenden. Checkpoints ändert die Systemeinstellungen nicht."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Ein vorheriges Zurücksetzen wartet auf einen Neustart. Starten Sie zuerst neu."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Darin ist etwas eingehängt: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Diese enthaltenen Subvolumes haben in diesem Schnappschuss keinen Platz: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Dieser Schnappschuss enthält die Module keines Kernels in /boot, daher würde das System nicht richtig starten."
+
+msgid "Entire subvolume"
+msgstr "Gesamtes Subvolume"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Eine Kopie des Schnappschusses tritt an seine Stelle, und der jetzige Inhalt bleibt in einem neuen Schnappschuss erhalten. Ist es in Benutzung, wird die Änderung nach einem Neustart sichtbar."
+
+msgid "File by file"
+msgstr "Datei für Datei"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Macht jede Änderung sofort und ohne Neustart rückgängig. Der jetzige Inhalt bleibt nicht erhalten."
+
+msgid "btrfs settings"
+msgstr "btrfs-Einstellungen"
+
+msgid "Cloning settings"
+msgstr "Kloneinstellungen"

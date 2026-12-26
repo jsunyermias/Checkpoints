@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "มีสแนปช็อต {n} รายการที่ทำเครื่องหมายให้เก็บไว้"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… และอีก {arg0} รายการ"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " (ไม่เปลี่ยนแปลง {skipped} รายการ: ไม่ใช่คู่ pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper แนะนำให้ใช้ “ย้อนกลับไปยังสแนปช็อตนี้” แล้วเริ่มระบบใหม่"
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "ไฟล์"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"ไฟล์ของระบบปัจจุบันใน{arg0}จะถูกแก้ไข รายการ{scope}{to}\n"
-"\n"
-"{arg1}{more}{arg2}"
+"ไฟล์ของระบบปัจจุบันใน{arg0}จะถูกแก้ไข รายการ{scope}{to}{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "เริ่มระบบใหม่เพื่อให้เสร
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "กู้คืนไม่ครบ: {arg0} บางไฟล์อาจกู้คืนไปแล้ว (ประมวลผล {done} รายการ) โปรดตรวจดูการเปลี่ยนแปลงก่อนลองใหม่"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "กู้คืนทั้งหมดของ #{a} หรือไม่?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "กู้คืนให้เหมือนใน {old_label}"
@@ -855,10 +835,6 @@ msgstr "กู้คืนทุกอย่างที่อยู่ภาย
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "กู้คืนรายการที่แสดง…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "กู้คืนทั้งสแนปช็อต…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "“{path}” เป็นโวลุมย่อยว่างที�
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” มีอยู่แล้ว แต่ Snapper ต้องเป็นผู้สร้างเอง หากไม่ต้องการสิ่งที่อยู่ข้างใน ให้เปลี่ยนชื่อหรือลบแล้วลองอีกครั้ง"
+
+msgid "{path} cannot be rolled back"
+msgstr "ย้อน {path} กลับไม่ได้"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "เนื้อหาปัจจุบันของ {path} จะถูกบันทึกในสแนปช็อตใหม่ และสำเนาที่เขียนได้ของ #{n} จะเข้ามาแทนที่ การตั้งค่าการเริ่มระบบและ fstab จะไม่เปลี่ยน"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "หาก {path} กำลังถูกใช้งาน การเปลี่ยนแปลงจะมีผลหลังเริ่มระบบใหม่ โปรดเริ่มระบบใหม่โดยเร็ว: สิ่งที่เขียนที่นั่นจนถึงตอนนั้นจะอยู่ในสแนปช็อตใหม่"
+
+msgid "Before rolling back to #{n}"
+msgstr "ก่อนย้อนกลับไปยัง #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} กลับเป็นเหมือนใน #{n} แล้ว เนื้อหาก่อนหน้าอยู่ในสแนปช็อต #{m}"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} จะเป็นเหมือนใน #{n} หลังเริ่มระบบใหม่ สิ่งที่เขียนที่นั่นจนถึงตอนนั้นจะอยู่ในสแนปช็อต #{m}"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot ไม่ได้เป็นส่วนหนึ่งของสแนปช็อตนี้และจะไม่ถูกย้อนกลับ"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "เมื่อเริ่มระบบใหม่ ให้เลือกเคอร์เนล {version} ในเมนูบูต: สแนปช็อตนี้ไม่มีโมดูลของเคอร์เนลใหม่ที่สุด"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "ระบบไม่ได้เมานต์ด้วยชื่อโวลุมย่อย (subvol=…) ดังนั้นหลังเริ่มระบบใหม่จะใช้รุ่นปัจจุบันอีกครั้ง Checkpoints ไม่เปลี่ยนการตั้งค่าของระบบ"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "การย้อนกลับครั้งก่อนกำลังรอการเริ่มระบบใหม่ โปรดเริ่มระบบใหม่ก่อน"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "มีบางอย่างเมานต์อยู่ภายใน: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "โวลุมย่อยภายในเหล่านี้ไม่มีที่อยู่ในสแนปช็อตนี้: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "สแนปช็อตนี้ไม่มีโมดูลของเคอร์เนลใดใน /boot ระบบจึงจะเริ่มทำงานไม่ถูกต้อง"
+
+msgid "Entire subvolume"
+msgstr "โวลุมย่อยทั้งหมด"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "สำเนาของสแนปช็อตจะเข้ามาแทนที่ และสิ่งที่มีอยู่ตอนนี้จะถูกเก็บในสแนปช็อตใหม่ หากกำลังใช้งาน จะเห็นการเปลี่ยนแปลงหลังเริ่มระบบใหม่"
+
+msgid "File by file"
+msgstr "ทีละไฟล์"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "เลิกทำการเปลี่ยนแปลงแต่ละรายการทันทีโดยไม่ต้องเริ่มระบบใหม่ สิ่งที่มีอยู่ตอนนี้จะไม่ถูกเก็บไว้"
+
+msgid "btrfs settings"
+msgstr "การตั้งค่า btrfs"
+
+msgid "Cloning settings"
+msgstr "การตั้งค่าการโคลน"

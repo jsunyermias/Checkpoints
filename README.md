@@ -16,8 +16,8 @@ introduce a separate snapshot engine or store additional Snapper data.
   data and read-only options.
 - Compare snapshots, browse and search changes, inspect file properties and
   export a grouped changelog of paths without file contents.
-- Restore selected changes, undo all changes or use Snapper rollback where
-  available. Restores are revalidated against the displayed comparison.
+- Restore selected changes, undo all changes or roll back any Btrfs subvolume,
+  in the way the system mounts it. Restores are revalidated against the displayed comparison.
 - Manage configuration settings, permissions and existing Snapper timers.
 - Adaptive window layout, keyboard shortcuts, and operation progress.
 
@@ -49,9 +49,11 @@ snapper-gtk
 This installs the app, translations, desktop files, helper and Polkit policy.
 For removal use `sudo make uninstall` from the same build tree. If you change
 the prefix, use the same path settings for build, installation and removal.
-For a debug build use `make preview`. To update only its helper and policy,
-run `sudo make PROFILE=debug install-permissions` after building the preview.
-Restart the application after updating the helper.
+For a debug build use `make preview`. It carries its own helper, so Polkit asks for
+the password showing the command. To see the message of the application instead, run
+`sudo make preview-permissions` after building the preview, and again when the helper
+changes. It adds a separate helper and policy, without touching the installed application;
+`sudo make remove-preview-permissions` deletes them.
 
 See [the LVM thin test environment](docs/ARCHITECTURE.md#lvm-thin-test-environment) for guest testing.
 

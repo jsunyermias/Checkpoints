@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} நிலைநகல்கள் வைத்திருக்கக் குறிக்கப்பட்டுள்ளன."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… மேலும் {arg0}"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} மாறாதவை: pre/post இணைகள் அல்ல)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " “இந்த நிலைநகலுக்குத் திரும்பு” என்பதைப் பயன்படுத்தி மறுதொடக்கம் செய்ய Snapper பரிந்துரைக்கிறது."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "கோப்பு"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"{arg0} இல் தற்போதைய கணினியின் கோப்புகள் மாற்றப்படும். {scope} உருப்படிகள் {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"{arg0} இல் தற்போதைய கணினியின் கோப்புகள் மாற்றப்படும். {scope} உருப்படிகள் {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "முடிக்க மறுதொடக்கம் செய்ய�
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "மீட்டமைப்பு முழுமையடையவில்லை: {arg0}. சில கோப்புகள் ஏற்கனவே மீட்டமைக்கப்பட்டிருக்கலாம் ({done} உருப்படிகள் செயலாக்கப்பட்டன); மீண்டும் முயல்வதற்கு முன் மாற்றங்களைச் சரிபார்க்கவும்."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} இன் அனைத்தையும் மீட்டமைக்கவா?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} இல் உள்ளபடி மீட்டமை"
@@ -861,10 +841,6 @@ msgstr "உள்ளே உள்ள அனைத்தையும் மீட
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "காட்டப்படும் உருப்படிகளை மீட்டமை…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "முழு நிலைநகலையும் மீட்டமை…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” ஏற்கனவே ஏற்றப்பட்ட கா
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” ஏற்கனவே உள்ளது; Snapper அதைத் தானே உருவாக்க வேண்டும். அதில் உள்ளவை தேவையில்லை எனில், பெயரை மாற்றி அல்லது நீக்கி மீண்டும் முயலவும்."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} ஐ முந்தைய நிலைக்குக் கொண்டுசெல்ல முடியாது"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} இன் தற்போதைய உள்ளடக்கம் புதிய நிலைநகலில் சேமிக்கப்படும்; #{n} இன் எழுதக்கூடிய நகல் அதன் இடத்தைப் பெறும். தொடக்க அமைப்புகளும் fstab உம் மாற்றப்படாது."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "{path} பயன்பாட்டில் இருந்தால், மறுதொடக்கத்திற்குப் பிறகே மாற்றம் நடைமுறைக்கு வரும். விரைவில் மறுதொடக்கம் செய்யவும்: அதுவரை அங்கே எழுதப்படுவது புதிய நிலைநகலில் இருக்கும்."
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n} க்குத் திரும்பும் முன்"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} இப்போது #{n} இல் இருந்தது போல உள்ளது. முந்தைய உள்ளடக்கம் நிலைநகல் #{m} இல் உள்ளது."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "மறுதொடக்கத்திற்குப் பிறகு {path} #{n} இல் இருந்தது போல இருக்கும். அதுவரை அங்கே எழுதப்படுவது நிலைநகல் #{m} இல் இருக்கும்."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot இந்த நிலைநகலின் பகுதி அல்ல; அது முந்தைய நிலைக்குச் செல்லாது."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "மறுதொடக்கத்தின்போது துவக்கப் பட்டியலில் கெர்னல் {version} ஐத் தேர்ந்தெடுக்கவும்: இந்த நிலைநகலில் மிகப் புதிய கெர்னலின் தொகுதிகள் இல்லை."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "கணினி இதைத் துணைத்தொகுதியின் பெயரால் (subvol=…) ஏற்றுவதில்லை; எனவே மறுதொடக்கத்திற்குப் பிறகு மீண்டும் தற்போதைய பதிப்பையே பயன்படுத்தும். Checkpoints கணினி அமைப்புகளை மாற்றாது."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "முந்தைய மீட்டெடுப்பு மறுதொடக்கத்திற்காகக் காத்திருக்கிறது. முதலில் மறுதொடக்கம் செய்யவும்."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "இதனுள் ஏதோ ஏற்றப்பட்டுள்ளது: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "இதனுள் உள்ள இந்தத் துணைத்தொகுதிகளுக்கு இந்த நிலைநகலில் இடமில்லை: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "இந்த நிலைநகலில் /boot இல் உள்ள எந்தக் கெர்னலின் தொகுதிகளும் இல்லை; எனவே கணினி சரியாகத் தொடங்காது."
+
+msgid "Entire subvolume"
+msgstr "முழுத் துணைத்தொகுதி"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "நிலைநகலின் நகல் அதன் இடத்தைப் பெறும்; இப்போது உள்ளது புதிய நிலைநகலில் வைக்கப்படும். பயன்பாட்டில் இருந்தால், மாற்றம் மறுதொடக்கத்திற்குப் பிறகு தெரியும்."
+
+msgid "File by file"
+msgstr "கோப்பு கோப்பாக"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "ஒவ்வொரு மாற்றத்தையும் மறுதொடக்கம் இன்றி உடனே செயல்தவிர்க்கும். இப்போது உள்ளது வைக்கப்படாது."
+
+msgid "btrfs settings"
+msgstr "btrfs அமைப்புகள்"
+
+msgid "Cloning settings"
+msgstr "நகலாக்க அமைப்புகள்"

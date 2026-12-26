@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} istantanee sono contrassegnate da conservare."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… e altri {arg0}"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} invariate: non sono coppie pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper consiglia “Torna a questa istantanea” e di riavviare."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "File"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Verranno modificati file del sistema attuale nella {arg0}. Gli elementi {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Verranno modificati file del sistema attuale nella {arg0}. Gli elementi {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Riavvia per terminare"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Ripristino incompleto: {arg0}. Alcuni file potrebbero essere già stati ripristinati ({done} elementi elaborati); controlla le modifiche prima di riprovare."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Ripristinare tutta la #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Ripristina com’era in {old_label}"
@@ -861,10 +841,6 @@ msgstr "Ripristina tutto il contenuto…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Ripristina gli elementi mostrati…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Ripristina l’intera istantanea…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” è un sottovolume vuoto già montato. Verrà smontato per u
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” esiste già e Snapper deve crearlo. Se non ti serve ciò che contiene, rinominalo o eliminalo e riprova."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} non può essere riportato indietro"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Il contenuto attuale di {path} sarà salvato in una nuova istantanea e una copia scrivibile di #{n} ne prenderà il posto. Le impostazioni di avvio e fstab non vengono modificate."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Se {path} è in uso, la modifica ha effetto dopo il riavvio. Riavvia presto: ciò che vi viene scritto fino ad allora resta nella nuova istantanea."
+
+msgid "Before rolling back to #{n}"
+msgstr "Prima di tornare a #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} è di nuovo com’era in #{n}. Il contenuto precedente è nell’istantanea #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} sarà com’era in #{n} dopo il riavvio. Ciò che vi viene scritto fino ad allora resta nell’istantanea #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot non fa parte di questa istantanea e non sarà riportato indietro."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Al riavvio, scegli il kernel {version} nel menu di avvio: questa istantanea non ha i moduli del più recente."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Il sistema non lo monta con il nome del suo sottovolume (subvol=…), quindi dopo il riavvio userebbe di nuovo la versione attuale. Checkpoints non modifica le impostazioni del sistema."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Un ripristino precedente attende il riavvio. Riavvia prima."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "C’è qualcosa montato al suo interno: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Questi sottovolumi al suo interno non hanno posto in questa istantanea: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Questa istantanea non ha i moduli di nessun kernel in /boot, quindi il sistema non si avvierebbe correttamente."
+
+msgid "Entire subvolume"
+msgstr "Intero sottovolume"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Una copia dell’istantanea ne prende il posto e il contenuto attuale viene conservato in una nuova istantanea. Se è in uso, la modifica si vede dopo il riavvio."
+
+msgid "File by file"
+msgstr "File per file"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Annulla subito ogni modifica, senza riavviare. Il contenuto attuale non viene conservato."
+
+msgid "btrfs settings"
+msgstr "Impostazioni btrfs"
+
+msgid "Cloning settings"
+msgstr "Impostazioni di clonazione"

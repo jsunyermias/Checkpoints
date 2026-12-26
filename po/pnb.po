@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} سنیپ شاٹاں نوں رکھن لئی نشان لایا گیا اے۔"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… تے {arg0} ہور"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} بغیر تبدیلی: pre/post جوڑے نہیں)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " ‏Snapper «ایس سنیپ شاٹ تے واپس جاؤ» تے فیر ری اسٹارٹ دا مشورہ دیندا اے۔"
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "فائل"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"{arg0} وچ ہُݨ والے سسٹم دیاں فائلاں بدلیاں جان گیاں۔ {scope} چیزاں {to}۔\n"
-"\n"
-"{arg1}{more}{arg2}"
+"{arg0} وچ ہُݨ والے سسٹم دیاں فائلاں بدلیاں جان گیاں۔ {scope} چیزاں {to}۔{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "مکمل کرن لئی ری اسٹارٹ کرو"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "بحالی ادھوری: {arg0}۔ ہو سکدا اے کجھ فائلاں بحال ہو چکیاں ہون ({done} چیزاں تے کارروائی ہوئی)؛ دوبارہ کوشش توں پہلاں تبدیلیاں ویکھو۔"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} دا سب کجھ بحال کرنا اے؟"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} ورگا بحال کرو"
@@ -861,10 +841,6 @@ msgstr "اندر دا سب کجھ بحال کرو…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "وکھائیاں چیزاں بحال کرو…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "پورا سنیپ شاٹ بحال کرو…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "«{path}» اک خالی سب والیوم اے جیہڑا پہلاں ا
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "«{path}» پہلاں ای موجود اے، تے Snapper نوں ایہ آپ بنانا پیندا اے۔ جے ایہدے وچلی شے نہیں چاہیدی تے ناں بدلو یا مٹا دیو تے فیر کوشش کرو۔"
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} نوں پچھلی حالت وچ نہیں لیایا جا سکدا"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} دا موجودہ مواد نویں سنیپ شاٹ وچ محفوظ ہووے گا، تے #{n} دی لکھن جوگ نقل اوہدی تھاں لوے گی۔ سٹارٹ اپ سیٹنگاں تے fstab نہیں بدلدے۔"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "جے {path} ورتوں وچ اے تاں تبدیلی مڑ چالو کرن توں بعد لاگو ہووے گی۔ چھیتی مڑ چالو کرو: اودوں تک جو اوتھے لکھیا جاوے گا اوہ نویں سنیپ شاٹ وچ رہوے گا۔"
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n} ول مڑن توں پہلاں"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} ہن اوہو جیہا اے جیہا #{n} وچ سی۔ پچھلا مواد سنیپ شاٹ #{m} وچ اے۔"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "مڑ چالو کرن توں بعد {path} اوہو جیہا ہووے گا جیہا #{n} وچ سی۔ اودوں تک جو اوتھے لکھیا جاوے گا اوہ سنیپ شاٹ #{m} وچ رہوے گا۔"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot ایس سنیپ شاٹ دا حصہ نہیں تے پچھے نہیں جاوے گا۔"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "مڑ چالو کردیاں بوٹ مینو وچ کرنل {version} چنو: ایس سنیپ شاٹ وچ سبھ توں نویں کرنل دے ماڈیول نہیں۔"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "سسٹم ایہنوں سب والیوم دے ناں (subvol=…) نال ماؤنٹ نہیں کردا، ایس لئی مڑ چالو کرن توں بعد فیر موجودہ ورژن ای ورتے گا۔ Checkpoints سسٹم دیاں سیٹنگاں نہیں بدلدا۔"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "پچھلا رول بیک مڑ چالو ہون دی اڈیک وچ اے۔ پہلاں مڑ چالو کرو۔"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "ایہدے اندر کجھ ماؤنٹ اے: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "ایہدے اندر دے ایہناں سب والیوماں لئی ایس سنیپ شاٹ وچ تھاں نہیں: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "ایس سنیپ شاٹ وچ /boot دے کسے کرنل دے ماڈیول نہیں، ایس لئی سسٹم ٹھیک چالو نہیں ہووے گا۔"
+
+msgid "Entire subvolume"
+msgstr "پورا سب والیوم"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "سنیپ شاٹ دی نقل اوہدی تھاں لیندی اے، تے ہن جو اے اوہ نویں سنیپ شاٹ وچ رکھیا جاندا اے۔ جے ورتوں وچ ہووے تاں تبدیلی مڑ چالو کرن توں بعد دسے گی۔"
+
+msgid "File by file"
+msgstr "اک اک فائل"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "ہر تبدیلی نوں مڑ چالو کیتے بغیر فوراً واپس کردا اے۔ ہن جو اے اوہ نہیں رکھیا جاندا۔"
+
+msgid "btrfs settings"
+msgstr "btrfs سیٹنگاں"
+
+msgid "Cloning settings"
+msgstr "کلوننگ سیٹنگاں"

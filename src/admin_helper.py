@@ -1,9 +1,12 @@
 """Checkpoints session. Only explicit operations are accepted. Invoked with isolated Python and private pipes."""
+import collections
 import contextlib
+import ctypes
 import fcntl
 import json
 import os
 import re
+import secrets
 import stat
 import struct
 import subprocess
@@ -289,9 +292,9 @@ def mounted_subvolume(target):
             and os.lstat(target).st_ino == 256)
 
 
-def command(*args, output=subprocess.DEVNULL):
+def command(*args, output=subprocess.DEVNULL, cwd="/"):
     done = subprocess.run(args, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.PIPE,
-                          cwd="/", env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C"})
+                          cwd=cwd, env={"PATH": "/usr/sbin:/usr/bin", "LC_ALL": "C"})
     if done.returncode:
         raise OSError(os.fsdecode(done.stderr.strip()) or f"{os.fsdecode(args[0])}: {done.returncode}")
     return done.stdout
@@ -345,6 +348,371 @@ def adopt(name, template, path):
     return result, detail
 
 
+# ── Rollback of any subvolume ──
+#
+# `snapper rollback` only changes the default subvolume, which counts only for "/" and only if the
+# system starts from it. Where a subvolume is found by its name, a writable copy of the snapshot
+# takes that name instead. The system settings (boot loader, fstab) are read, never changed: if
+# they do not lead to the new one after restarting, the rollback is refused.
+
+Mount = collections.namedtuple("Mount", "device root target kind source")
+Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes")
+
+
+class Refused(ValueError):
+    """The rollback is not possible here: a reason the application knows, and what it is about."""
+
+
+def mounts():
+    with open("/proc/self/mountinfo", "rb") as f:
+        for m in map(bytes.split, f):
+            kind, source = m[m.index(b"-") + 1:][:2]
+            yield Mount(m[2], unescape(m[3]).strip(b"/"), unescape(m[4]), kind, unescape(source))
+
+
+def below(path, parent):
+    return not parent.strip(b"/") or (path.strip(b"/") + b"/").startswith(parent.strip(b"/") + b"/")
+
+
+def mount_of(path, table):
+    over = [m for m in table if below(path, m.target)]
+    longest = max(len(m.target) for m in over)
+    return [m for m in over if len(m.target) == longest][-1]
+
+
+def inside(path, mount):
+    """The path from the top of the filesystem."""
+    return b"/".join(filter(None, (mount.root, path[len(mount.target):].strip(b"/"))))
+
+
+def starts_from_default(path, mount, name):
+    """Whether what is mounted after restarting is Btrfs's default. Refused if it is not `name` either."""
+    if path != mount.target:
+        return False  # a folder of another subvolume: only its name counts
+    if path == b"/":
+        with open("/proc/cmdline", "rb") as f:
+            given = b",".join(w.partition(b"=")[2] for w in f.read().split() if w.startswith(b"rootflags="))
+    else:
+        with open("/etc/fstab", "rb") as f:
+            entries = [e for e in map(bytes.split, f) if len(e) > 3 and not e[0].startswith(b"#")
+                       and (unescape(e[1]).rstrip(b"/") or b"/") == path]
+        if len(entries) != 1:
+            raise Refused("fixed")
+        given = unescape(entries[0][3])
+    given = dict(o.partition(b"=")[::2] for o in given.split(b","))
+    if path == b"/" and b"subvol" not in given and b"subvolid" not in given:
+        return True
+    if b"subvolid" in given or not given.get(b"subvol", b"").strip(b"/"):
+        raise Refused("fixed")
+    if given[b"subvol"].strip(b"/") != name:
+        raise Refused("pending")
+    return False
+
+
+@contextlib.contextmanager
+def whole(mount):
+    """The filesystem from its top, mounted only meanwhile."""
+    top = os.fsencode(tempfile.mkdtemp(prefix="checkpoints-", dir="/run"))
+    try:
+        command(b"/usr/bin/mount", b"-t", b"btrfs", b"-o", b"subvolid=5", mount.source, top)
+        try:
+            yield top
+        finally:
+            # What has been done stands: at worst it is unmounted when nothing uses it
+            with contextlib.suppress(OSError):
+                command(b"/usr/bin/umount", b"-l", top)
+    finally:
+        with contextlib.suppress(OSError):
+            os.rmdir(top)
+
+
+@contextlib.contextmanager
+def parent(base, path):
+    """The folder of `path` within `base`, without following links, and the name in it."""
+    *folders, name = path.split(b"/")
+    fd = os.open(base, flags)
+    try:
+        for folder in folders:
+            child = os.open(folder, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        yield fd, name
+    finally:
+        os.close(fd)
+
+
+def has_place(base, path):
+    """Whether a subvolume can go there: nothing, or an empty folder, in a folder that exists."""
+    try:
+        with parent(base, path) as (fd, name):
+            try:
+                folder = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except FileNotFoundError:
+                return True
+            try:
+                return not os.listdir(folder)
+            finally:
+                os.close(folder)
+    except OSError:
+        return False
+
+
+def natural(version):
+    return [(int(n), t) for n, t in re.findall(rb"([0-9]+)([^0-9]*)", version)]
+
+
+def kernels(root, table, snapshot):
+    """What to know about /boot if it is not part of the snapshot."""
+    if mount_of(b"/boot", table) == root or mount_of(b"/usr/lib/modules", table) != root:
+        return []
+    current = []
+    for name in map(os.fsencode, os.listdir("/boot")):
+        version = name.removeprefix(b"vmlinuz-")
+        if version != name and os.path.isdir(b"/usr/lib/modules/" + version):
+            current.append(version)
+    current.sort(key=natural)
+    usable = [v for v in current if os.path.isdir(snapshot + b"/usr/lib/modules/" + v)]
+    if current and not usable:
+        raise Refused("kernel", current[-1])
+    return [(b"boot",)] + ([(b"kernel", usable[-1])] if current and usable[-1] != current[-1] else [])
+
+
+def prepare(name, number, top, path, table):
+    mount = mount_of(path, table)
+    here = inside(path, mount)
+    snapshots = mount_of(path.rstrip(b"/") + b"/.snapshots", table)
+    if snapshots.device != mount.device:
+        raise Refused("unsupported")
+    snapshots = inside(path.rstrip(b"/") + b"/.snapshots", snapshots)
+    source = top + b"/" + snapshots + b"/" + number + b"/snapshot"
+    if os.lstat(source).st_ino != 256 or os.lstat(top + b"/" + here).st_ino != 256:
+        raise Refused("unsupported")
+    listed = command(b"/usr/bin/btrfs", b"subvolume", b"list", b"-o", top + b"/" + here, output=subprocess.PIPE)
+    nested = [line.partition(b" path ")[2] for line in listed.splitlines()]
+    if not all(below(n, here) and os.lstat(top + b"/" + n).st_ino == 256 for n in nested):
+        raise Refused("unsupported")
+    nested = [n[len(here) + 1:] for n in nested]
+    base = path.rstrip(b"/") + b"/"
+    under = [m for m in table if m.target != path and below(m.target, path)]
+    # Mounted over themselves, as the kernel does not let them be renamed (see `apart`)
+    held = [n for n in nested if any(m.target == base + n for m in under)]
+    above = mount_of(os.path.dirname(path), table)
+    own = path == mount.target != b"/" and above.device == mount.device and inside(path, above) == here
+    # What is mounted on something that moves would be lost of sight, except if it can be shown again
+    shown = {base + n: here + b"/" + n for n in held} if path == mount.target else {}
+    busy = [m.target for m in under
+            if (path != mount.target or own or any(below(m.target, base + n) for n in nested))
+            and not (m.target in shown and m.device == mount.device and m.root == shown[m.target])]
+    if busy:
+        raise Refused("mounted", *busy)
+    lost = [n for n in nested if b"," in n or not has_place(source, n)
+            or command(b"/usr/bin/btrfs", b"property", b"get", b"-ts", top + b"/" + here + b"/" + n, b"ro",
+                       output=subprocess.PIPE).strip() != b"ro=false"]
+    if lost:
+        raise Refused("nested", *(path.rstrip(b"/") + b"/" + n for n in lost))
+    restart = path == b"/" or path == mount.target and any(
+        m is not mount and m.device == mount.device and below(m.root, here)
+        and not any(below(m.root, here + b"/" + n) for n in nested) for m in table)
+    notes = kernels(mount, table, source) if path == b"/" else []
+    return Plan(path, mount, here, nested, own, held, snapshots, restart, notes)
+
+
+@contextlib.contextmanager
+def rollback_plan(name, number):
+    """What a rollback would do, with the filesystem mounted meanwhile. None: `snapper rollback`."""
+    if not re.fullmatch(NAME, name) or not re.fullmatch(rb"[1-9][0-9]*", number):
+        raise ValueError("Invalid request")
+    path = next((v for k, _, v in (e.partition(b"\0") for e in settings(name)) if k == b"SUBVOLUME"), b"")
+    if not absolute(path) or os.path.realpath(path) != path:
+        raise Refused("unsupported")
+    table = list(mounts())
+    mount = mount_of(path, table)
+    if mount.kind != b"btrfs":
+        raise Refused("unsupported")
+    # What contains it may be waiting for a restart: this one would be changed in the wrong place
+    above = path
+    while above != b"/":
+        above = os.path.dirname(above)
+        outer = mount_of(above, table)
+        if outer.device == mount.device:
+            try:
+                starts_from_default(outer.target, outer, outer.root)
+            except Refused as reason:
+                if reason.args == ("pending",):
+                    raise
+    if starts_from_default(path, mount, inside(path, mount)):
+        yield None, None
+        return
+    if not inside(path, mount):
+        raise Refused("fixed")
+    with whole(mount) as top:
+        yield top, prepare(name, number, top, path, table)
+
+
+def plan(name, number):
+    """`snapper` or `swap`, and what to warn of; or why it is not possible."""
+    try:
+        with rollback_plan(name, number) as (_, found):
+            yield b"snapper" if found is None else b"swap\0" + found.path
+            for note in found.notes if found else ():
+                yield b"\0".join(note)
+    except Refused as reason:
+        yield b"\0".join(a if isinstance(a, bytes) else a.encode() for a in ("refused", *reason.args))
+
+
+def call(name, *args):
+    if getattr(ctypes.CDLL(None, use_errno=True), name)(*args):
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code), name)
+
+
+def exchange(a, b):
+    """Each one takes the name of the other, at once."""
+    call("renameat2", -100, a, -100, b, 2)  # AT_FDCWD, RENAME_EXCHANGE
+
+
+class Apart:
+    """`with` it, this process sees nothing mounted on `targets`. The rest of the system does.
+
+    A folder with something mounted on it can only be renamed from where it is not mounted. It is
+    made once, before any of them is renamed: afterwards those mounts have no path.
+    """
+
+    def __init__(self, targets):
+        self.spaces = [] if not targets else [os.open("/proc/self/ns/mnt", os.O_RDONLY)]
+        if targets:
+            call("unshare", 0x20000)  # CLONE_NEWNS
+            try:
+                command(b"/usr/bin/mount", b"--make-rprivate", b"/")
+                for target in targets:
+                    command(b"/usr/bin/umount", b"-l", target)
+                self.spaces.append(os.open("/proc/self/ns/mnt", os.O_RDONLY))
+            finally:
+                self.__exit__()
+
+    def __enter__(self):
+        if self.spaces:
+            call("setns", self.spaces[1], 0x20000)
+
+    def __exit__(self, *_):
+        if self.spaces:
+            call("setns", self.spaces[0], 0x20000)
+
+    def __del__(self):
+        for space in self.spaces:
+            os.close(space)
+
+
+def move(old, new, path):
+    """Takes the subvolume `path` from one to the other, where at most an empty folder is in its place."""
+    with parent(old, path) as (a, name), parent(new, path) as (b, _):
+        with contextlib.suppress(FileNotFoundError):
+            os.rmdir(name, dir_fd=b)
+        os.rename(name, name, src_dir_fd=a, dst_dir_fd=b)
+
+
+def show(base, path, source, where, create=True):
+    """Until the restart, what has moved stays reachable from the version still in use."""
+    with parent(base, path) as (fd, name):
+        if create:
+            os.mkdir(name, 0o700, dir_fd=fd)
+        folder = os.open(name, flags, dir_fd=fd)
+        try:
+            # From the folder itself: nobody can put something else in its path
+            command(b"/usr/bin/mount", b"-c", b"-t", b"btrfs", b"-o", b"subvol=/" + where, source, b".",
+                    cwd=f"/proc/self/fd/{folder}")
+        except OSError:
+            if create:
+                os.rmdir(name, dir_fd=fd)
+            raise
+        finally:
+            os.close(folder)
+
+
+def hide(target, create=True):
+    command(b"/usr/bin/umount", b"-l", target)
+    if create:
+        os.rmdir(target)
+
+
+def swap(name, number, *given):
+    """Puts a writable copy of a snapshot in the place of the subvolume.
+
+    What was there becomes the contents of a new snapshot of snapper, so nothing is left outside its
+    lists. Subvolumes inside it go along to the copy. Any failure undoes the previous steps.
+    """
+    given = list(given)
+    if options(given, {b"--description": text, b"--userdata": text,
+                       b"--cleanup-algorithm": lambda v: v == b"" or v in CLEANUPS}) != []:
+        raise ValueError("Invalid request")
+    btrfs, snapper = b"/usr/bin/btrfs", (b"/usr/bin/snapper", b"-c", name)
+    with rollback_plan(name, number) as (top, found):
+        if found is None:
+            raise ValueError("Invalid request")
+        path, current = found.path, top + b"/" + found.inside
+        done = []  # how to undo each step
+        try:
+            kept = command(*snapper, b"create", b"--print-number", *given, output=subprocess.PIPE).strip()
+            if not re.fullmatch(rb"[1-9][0-9]*", kept):
+                raise OSError("Snapper did not give the number of the new snapshot")
+            done.append(lambda: command(*snapper, b"delete", kept))
+            snapshots = top + b"/" + found.snapshots + b"/"
+            new = current + b".checkpoints-" + secrets.token_hex(4).encode()
+            command(btrfs, b"subvolume", b"snapshot", snapshots + number + b"/snapshot", new)
+            done.append(lambda: command(btrfs, b"subvolume", b"delete", new))
+            unmounted, live = False, path != found.mount.target
+            base = path.rstrip(b"/") + b"/"
+            if not live and not found.restart:
+                # If something is using it, the change waits for the restart
+                with contextlib.suppress(OSError):
+                    command(b"/usr/bin/umount", path)
+                    unmounted = live = True
+                    done.append(lambda: command(b"/usr/bin/mount", path))
+            over = [] if live else [path] * found.own + [base + n for n in found.held]
+
+            space = Apart(over)
+
+            def rename(change, *args):
+                with space:
+                    change(*args)
+
+            for each in found.nested:
+                rename(move, current, new, each)
+                done.append(lambda each=each: rename(move, new, current, each))
+            rename(exchange, current, new)
+            done.append(lambda: rename(exchange, current, new))
+            # The previous one, now under the provisional name, takes the place of its own snapshot
+            kept_name = found.snapshots + b"/" + kept + b"/snapshot"
+            kept_path = top + b"/" + kept_name
+            command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false")
+            rename(exchange, new, kept_path)
+            done.append(lambda: rename(exchange, new, kept_path))
+            if unmounted:
+                command(b"/usr/bin/mount", path)
+                done.append(lambda: command(b"/usr/bin/umount", path))
+                command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"true")
+                done.append(lambda: command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false"))
+            elif not live:
+                if found.own:
+                    show(b"/", path.strip(b"/"), found.mount.source, kept_name, create=False)
+                    done.append(lambda: hide(path, create=False))
+                for each in found.nested:
+                    show(path, each, found.mount.source, found.inside + b"/" + each)
+                    done.append(lambda each=each: hide(base + each))
+            command(btrfs, b"filesystem", b"sync", top)
+        except BaseException as exc:
+            failed = [exc]
+            for undo in reversed(done):
+                try:
+                    undo()
+                except OSError as other:
+                    failed.append(other)
+            raise OSError("\n".join(map(str, failed))) from exc
+        with contextlib.suppress(OSError):
+            command(btrfs, b"subvolume", b"delete", new)
+    yield kept + (b"\0now" if live else b"\0restart")
+
+
 def serve():
     global roots
     print("READY", flush=True)
@@ -375,6 +743,10 @@ def serve():
                 result, detail = 0, b""
             elif op == b"settings" and len(args) == 1:
                 for entry in settings(args[0]):
+                    print("OUT " + entry.hex())
+                result, detail = 0, b""
+            elif op == b"plan" and len(args) == 2 or op == b"swap" and len(args) >= 2:
+                for entry in (plan if op == b"plan" else swap)(*args):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
             elif op == b"adopt" and len(args) == 3:

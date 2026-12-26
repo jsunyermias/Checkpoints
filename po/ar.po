@@ -71,21 +71,9 @@ msgstr[5] ""
 "\n"
 "{n} لقطة محددة للاحتفاظ بها."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… و{arg0} أخرى"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} دون تغيير: ليست أزواج pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " يوصي Snapper باختيار «الرجوع إلى هذه اللقطة» ثم إعادة التشغيل."
 
 #: src/browser.rs:185
 msgid " and "
@@ -510,13 +498,9 @@ msgstr "ملف"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"ستُعدَّل ملفات النظام الحالي في {arg0}. العناصر {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"ستُعدَّل ملفات النظام الحالي في {arg0}. العناصر {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -870,10 +854,6 @@ msgstr "أعد التشغيل للإنهاء"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "لم تكتمل الاستعادة: {arg0}. ربما استُعيدت بعض الملفات بالفعل (عولج {done} من العناصر)؛ راجع التغييرات قبل إعادة المحاولة."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "هل تريد استعادة كل ما في #{a}؟"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "الاستعادة كما كان في {old_label}"
@@ -885,10 +865,6 @@ msgstr "استعادة كل ما بداخله…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "استعادة العناصر المعروضة…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "استعادة اللقطة كاملة…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1811,3 +1787,60 @@ msgstr "«{path}» وحدة تخزين فرعية فارغة وموصولة با
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "«{path}» موجود بالفعل، ويحتاج Snapper إلى إنشائه بنفسه. إذا لم تكن بحاجة إلى محتواه، فأعد تسميته أو احذفه ثم حاول مجددًا."
+
+msgid "{path} cannot be rolled back"
+msgstr "لا يمكن إرجاع {path}"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "سيُحفظ المحتوى الحالي لـ {path} في لقطة جديدة، وستحل محله نسخة قابلة للكتابة من #{n}. لا تتغير إعدادات الإقلاع ولا fstab."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "إذا كان {path} قيد الاستخدام، يسري التغيير بعد إعادة التشغيل. أعد التشغيل قريبًا: ما يُكتب فيه حتى ذلك الحين يبقى في اللقطة الجديدة."
+
+msgid "Before rolling back to #{n}"
+msgstr "قبل الرجوع إلى #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "أصبح {path} الآن كما كان في #{n}. المحتوى السابق في اللقطة #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "سيصبح {path} كما كان في #{n} بعد إعادة التشغيل. ما يُكتب فيه حتى ذلك الحين يبقى في اللقطة #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot ليس جزءًا من هذه اللقطة ولن يُرجَع."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "عند إعادة التشغيل، اختر النواة {version} من قائمة الإقلاع: لا تحتوي هذه اللقطة على وحدات أحدث نواة."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "لا يضمّه النظام باسم الوحدة الفرعية (subvol=…)، لذلك سيستخدم النسخة الحالية مجددًا بعد إعادة التشغيل. لا يغيّر Checkpoints إعدادات النظام."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "هناك رجوع سابق ينتظر إعادة التشغيل. أعد التشغيل أولًا."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "هناك ما هو مضموم داخله: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "هذه الوحدات الفرعية داخله ليس لها مكان في هذه اللقطة: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "لا تحتوي هذه اللقطة على وحدات أي نواة في /boot، لذلك لن يبدأ النظام بشكل صحيح."
+
+msgid "Entire subvolume"
+msgstr "الوحدة الفرعية كاملة"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "تحل نسخة من اللقطة محلها، ويُحفظ المحتوى الحالي في لقطة جديدة. إذا كانت قيد الاستخدام، يظهر التغيير بعد إعادة التشغيل."
+
+msgid "File by file"
+msgstr "ملفًا ملفًا"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "يتراجع عن كل تغيير فورًا دون إعادة تشغيل. لا يُحفظ المحتوى الحالي."
+
+msgid "btrfs settings"
+msgstr "إعدادات btrfs"
+
+msgid "Cloning settings"
+msgstr "إعدادات الاستنساخ"

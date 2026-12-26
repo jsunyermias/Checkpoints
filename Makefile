@@ -86,3 +86,21 @@ preview:
 	XDG_CONFIG_HOME="$(CURDIR)/.preview" CHECKPOINTS_PREVIEW=1 target/debug/$(APP) $(ARGS)
 
 .PHONY: preview
+
+# Optional, once and as root after `make preview`: with these two files Polkit asks for the password
+# with the message of the application in the preview too. Again if the helper changes. They do not
+# touch the installed application. Nothing is built here.
+DEVEL_HELPER = $(DESTDIR)$(LIBEXECDIR)/$(HELPER)-devel
+DEVEL_POLICY = $(DESTDIR)$(POLKITDIR)/$(ID).Devel.admin.policy
+
+preview-permissions:
+	@test -f build/$(HELPER) && test -f build/$(ID).admin.policy || { echo 'Run make preview first' >&2; exit 1; }
+	install -Dm755 build/$(HELPER) $(DEVEL_HELPER)
+	install -dm755 $(DESTDIR)$(POLKITDIR)
+	sed 's|"$(ID)\.admin"|"$(ID).Devel.admin"|; s|/$(HELPER)<|/$(HELPER)-devel<|' build/$(ID).admin.policy > $(DEVEL_POLICY)
+	chmod 644 $(DEVEL_POLICY)
+
+remove-preview-permissions:
+	rm -f $(DEVEL_HELPER) $(DEVEL_POLICY)
+
+.PHONY: preview-permissions remove-preview-permissions

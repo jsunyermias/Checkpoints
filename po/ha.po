@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "An yi wa hotunan lokaci {n} alamar a ajiye su."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… da ƙarin {arg0}"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} ba su canza ba: ba nau’i-nau’i na pre/post ba ne)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper yana ba da shawarar “Koma zuwa wannan hoton lokaci” sannan a sake kunnawa."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "Fayil"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Za a canza fayilolin tsarin na yanzu a {arg0}. Abubuwa {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Za a canza fayilolin tsarin na yanzu a {arg0}. Abubuwa {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Sake kunnawa don kammalawa"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Maidowa bai cika ba: {arg0}. Wataƙila an riga an maido da wasu fayiloli (an sarrafa abubuwa {done}); duba canje-canje kafin a sake gwadawa."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "A maido da komai na #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Maido kamar yadda yake a {old_label}"
@@ -861,10 +841,6 @@ msgstr "Maido da duk abin da ke ciki…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Maido da abubuwan da ake nunawa…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Maido da hoton lokaci gaba ɗaya…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” ƙaramin ɓangare ne mara komai wanda aka riga aka hawa. Za
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” yana nan tuni, kuma Snapper ne ke buƙatar ƙirƙirarsa. Idan ba ka buƙatar abin da ke ciki, sake masa suna ko share shi sannan ka sake gwadawa."
+
+msgid "{path} cannot be rolled back"
+msgstr "Ba za a iya mayar da {path} baya ba"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Za a adana abin da ke cikin {path} yanzu a sabon hoto, kuma kwafin #{n} da ake iya rubutawa zai maye gurbinsa. Ba a canja saitunan farawa ko fstab ba."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Idan ana amfani da {path}, canjin zai fara aiki bayan sake kunnawa. Sake kunnawa da wuri: abin da aka rubuta a ciki kafin nan zai kasance a sabon hoton."
+
+msgid "Before rolling back to #{n}"
+msgstr "Kafin komawa #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} yanzu yana kamar yadda yake a #{n}. Abin da ke ciki a da yana cikin hoto #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} zai kasance kamar yadda yake a #{n} bayan sake kunnawa. Abin da aka rubuta a ciki kafin nan zai kasance a hoto #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot ba ya cikin wannan hoton kuma ba za a mayar da shi baya ba."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Lokacin sake kunnawa, zaɓi kernel {version} a menu na farawa: wannan hoton ba shi da modules na sabon kernel."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Tsarin ba ya ɗora shi da sunan ƙaramin juzu'insa (subvol=…), don haka bayan sake kunnawa zai sake amfani da sigar yanzu. Checkpoints ba ya canja saitunan tsarin."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Komawa ta baya tana jiran sake kunnawa. Sake kunnawa tukuna."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "An ɗora wani abu a cikinsa: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Waɗannan ƙananan juzu'in da ke cikinsa ba su da wuri a wannan hoton: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Wannan hoton ba shi da modules na kowane kernel da ke /boot, don haka tsarin ba zai fara da kyau ba."
+
+msgid "Entire subvolume"
+msgstr "Dukan ƙaramin juzu'i"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Kwafin hoton zai maye gurbinsa, kuma abin da ke ciki yanzu za a adana shi a sabon hoto. Idan ana amfani da shi, za a ga canjin bayan sake kunnawa."
+
+msgid "File by file"
+msgstr "Fayil bayan fayil"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Yana soke kowane canji nan take, ba tare da sake kunnawa ba. Ba a adana abin da ke ciki yanzu ba."
+
+msgid "btrfs settings"
+msgstr "Saitunan btrfs"
+
+msgid "Cloning settings"
+msgstr "Saitunan kwafi"

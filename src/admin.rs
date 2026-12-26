@@ -112,10 +112,17 @@ pub fn unhex(s: &str) -> Option<Vec<u8>> {
         .collect()
 }
 
+/// Whether the installed helper is the one this program was built with: another version may not
+/// know the same operations. The first line, how to run it, is added when building.
+fn same_helper(installed: &[u8]) -> bool {
+    installed.starts_with(b"#!") && installed.splitn(2, |b| *b == b'\n').nth(1) == Some(HELPER.as_bytes())
+}
+
 async fn start() -> Result<Session, String> {
     let roots = ROOTS.with(|r| r.borrow().clone());
     let program = crate::helper_path();
-    let command: &[&str] = if !crate::preview() && std::path::Path::new(&program).is_file() {
+    // Polkit only has a proper message for the installed one; otherwise it shows the command
+    let command: &[&str] = if std::fs::read(&program).is_ok_and(|installed| same_helper(&installed)) {
         &["/usr/bin/pkexec", &program]
     } else {
         &["/usr/bin/pkexec", "/usr/bin/python3", "-IS", "-c", HELPER]
@@ -170,6 +177,14 @@ mod tests {
                 assert_eq!(Session::open(&cmd).await.err().as_deref(), Some(expected));
             }
         });
+    }
+
+    #[test]
+    fn only_the_helper_of_this_version() {
+        assert!(same_helper(format!("#!/usr/bin/python3 -IS\n{HELPER}").as_bytes()));
+        for other in [String::new(), HELPER.to_string(), format!("#!/usr/bin/python3 -IS\n{HELPER}#")] {
+            assert!(!same_helper(other.as_bytes()));
+        }
     }
 
     #[test]

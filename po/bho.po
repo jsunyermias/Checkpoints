@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} स्नैपशॉट रखे खातिर चिन्हित बाड़ें।"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… आ {arg0} अउरी"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} बिना बदलाव: pre/post जोड़ा ना हवें)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper “एह स्नैपशॉट पर लवटीं” आ फेर रीस्टार्ट करे के सलाह देला।"
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "फाइल"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"{arg0} में अबके सिस्टम के फाइल बदलल जाई। {scope} चीज {to}।\n"
-"\n"
-"{arg1}{more}{arg2}"
+"{arg0} में अबके सिस्टम के फाइल बदलल जाई। {scope} चीज {to}।{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "पूरा करे खातिर रीस्टार्ट क�
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "बहाली अधूरा: {arg0}। हो सकेला कुछ फाइल पहिलहीं बहाल हो गइल होखे ({done} चीज पर काम भइल); फेर कोसिस करे से पहिले बदलाव देख लीं।"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} के सब कुछ बहाल करे के बा?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} जइसन बहाल करीं"
@@ -861,10 +841,6 @@ msgstr "भीतर के सब कुछ बहाल करीं…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "देखावल चीज बहाल करीं…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "पूरा स्नैपशॉट बहाल करीं…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” एगो खाली सबवॉल्यूम ह ज�
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” पहिले से मौजूद बा, आ Snapper के एकरा के खुद बनावे के बा। अगर एकरा में के चीज के जरूरत नइखे, त नाँव बदलीं भा हटाईं आ फेर कोशिश करीं।"
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} के पहिले वाला हाल में ना ले जाइल जा सके"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} के अभी के सामग्री नया स्नैपशॉट में सहेजल जाई, आ ओकरा जगह #{n} के लिखे लायक कॉपी आई। स्टार्टअप सेटिंग आ fstab ना बदली।"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "अगर {path} इस्तेमाल में बा, त बदलाव रीस्टार्ट के बाद लागू होई। जल्दी रीस्टार्ट करीं: तब तक जे लिखल जाई ऊ नया स्नैपशॉट में रही।"
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n} पर लौटे से पहिले"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} अब ओइसने बा जइसन #{n} में रहे। पहिले के सामग्री स्नैपशॉट #{m} में बा।"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "रीस्टार्ट के बाद {path} ओइसने होई जइसन #{n} में रहे। तब तक जे लिखल जाई ऊ स्नैपशॉट #{m} में रही।"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot एह स्नैपशॉट के हिस्सा नइखे आ पाछे ना ले जाइल जाई।"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "रीस्टार्ट करत घरी बूट मेनू में कर्नेल {version} चुनीं: एह स्नैपशॉट में सबसे नया कर्नेल के मॉड्यूल नइखे।"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "सिस्टम एकरा सबवॉल्यूम के नाम (subvol=…) से माउंट ना करे, एहसे रीस्टार्ट के बाद फेर अभी वाला संस्करण इस्तेमाल होई। Checkpoints सिस्टम के सेटिंग ना बदले।"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "पहिले के वापसी रीस्टार्ट के इंतजार में बा। पहिले रीस्टार्ट करीं।"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "एकरा भीतर कुछ माउंट बा: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "एकरा भीतर के ई सबवॉल्यूम सभ खातिर एह स्नैपशॉट में जगह नइखे: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "एह स्नैपशॉट में /boot के कवनो कर्नेल के मॉड्यूल नइखे, एहसे सिस्टम ठीक से चालू ना होई।"
+
+msgid "Entire subvolume"
+msgstr "पूरा सबवॉल्यूम"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "स्नैपशॉट के कॉपी ओकर जगह ले ली, आ अभी के सामग्री नया स्नैपशॉट में रखल जाई। इस्तेमाल में होखे त बदलाव रीस्टार्ट के बाद लउकी।"
+
+msgid "File by file"
+msgstr "एक-एक फाइल"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "हर बदलाव के बिना रीस्टार्ट के तुरते पलट देला। अभी के सामग्री ना रखल जाई।"
+
+msgid "btrfs settings"
+msgstr "btrfs के सेटिंग"
+
+msgid "Cloning settings"
+msgstr "क्लोनिंग के सेटिंग"

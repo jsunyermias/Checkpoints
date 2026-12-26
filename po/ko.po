@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "스냅샷 {n}개가 보존하도록 표시되어 있습니다."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… 외 {arg0}개"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped}개 변경 없음: pre/post 쌍이 아님)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper는 “이 스냅샷으로 되돌리기”를 실행한 뒤 다시 시작할 것을 권장합니다."
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "파일"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"현재 시스템({arg0})의 파일이 수정됩니다. {scope} 항목이 {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"현재 시스템({arg0})의 파일이 수정됩니다. {scope} 항목이 {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "완료하려면 다시 시작하십시오"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "복원이 완료되지 않았습니다: {arg0}. 일부 파일은 이미 복원되었을 수 있습니다(항목 {done}개 처리됨). 다시 시도하기 전에 변경 사항을 확인하십시오."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} 전체를 복원할까요?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} 상태로 복원"
@@ -855,10 +835,6 @@ msgstr "안의 모든 항목 복원…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "표시된 항목 복원…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "스냅샷 전체 복원…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "“{path}”은(는) 이미 마운트된 빈 하위 볼륨입니다. Sna
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}”이(가) 이미 있지만 Snapper가 직접 만들어야 합니다. 안에 있는 내용이 필요 없으면 이름을 바꾸거나 삭제한 뒤 다시 시도하세요."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path}을(를) 되돌릴 수 없습니다"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path}의 현재 내용은 새 스냅샷에 저장되고, #{n}의 쓰기 가능한 사본이 그 자리를 대신합니다. 시작 설정과 fstab은 변경하지 않습니다."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "{path}이(가) 사용 중이면 변경 사항은 다시 시작한 뒤에 적용됩니다. 곧 다시 시작하세요. 그때까지 기록된 내용은 새 스냅샷에 남습니다."
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n}(으)로 되돌리기 전"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path}이(가) 이제 #{n} 때와 같습니다. 이전 내용은 스냅샷 #{m}에 있습니다."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path}은(는) 다시 시작한 뒤 #{n} 때와 같아집니다. 그때까지 기록된 내용은 스냅샷 #{m}에 남습니다."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot는 이 스냅샷에 포함되지 않아 되돌려지지 않습니다."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "다시 시작할 때 부팅 메뉴에서 커널 {version}을(를) 선택하세요. 이 스냅샷에는 최신 커널의 모듈이 없습니다."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "시스템이 하위 볼륨 이름(subvol=…)으로 마운트하지 않으므로 다시 시작하면 현재 버전을 다시 사용하게 됩니다. Checkpoints는 시스템 설정을 변경하지 않습니다."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "이전 되돌리기가 다시 시작을 기다리고 있습니다. 먼저 다시 시작하세요."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "안에 마운트된 항목이 있습니다: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "안에 있는 다음 하위 볼륨은 이 스냅샷에 둘 자리가 없습니다: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "이 스냅샷에는 /boot에 있는 어떤 커널의 모듈도 없어 시스템이 제대로 시작되지 않습니다."
+
+msgid "Entire subvolume"
+msgstr "하위 볼륨 전체"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "스냅샷의 사본이 그 자리를 대신하고, 현재 내용은 새 스냅샷에 보관됩니다. 사용 중이면 변경 사항은 다시 시작한 뒤에 보입니다."
+
+msgid "File by file"
+msgstr "파일별로"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "다시 시작하지 않고 각 변경 사항을 바로 되돌립니다. 현재 내용은 보관되지 않습니다."
+
+msgid "btrfs settings"
+msgstr "btrfs 설정"
+
+msgid "Cloning settings"
+msgstr "복제 설정"

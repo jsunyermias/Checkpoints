@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} anlık görüntü saklanmak üzere işaretli."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… ve {arg0} tane daha"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} değişmedi: pre/post çifti değil)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper, “Bu anlık görüntüye dön” işlemini ve ardından yeniden başlatmayı önerir."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "Dosya"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Geçerli sistemdeki dosyalar değiştirilecek ({arg0}). {scope} ögeler {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Geçerli sistemdeki dosyalar değiştirilecek ({arg0}). {scope} ögeler {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Bitirmek için yeniden başlatın"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Geri yükleme tamamlanmadı: {arg0}. Bazı dosyalar geri yüklenmiş olabilir ({done} öge işlendi); yeniden denemeden önce değişiklikleri gözden geçirin."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} tümüyle geri yüklensin mi?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} içindeki haline geri yükle"
@@ -861,10 +841,6 @@ msgstr "İçindeki her şeyi geri yükle…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Gösterilen ögeleri geri yükle…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Anlık görüntünün tamamını geri yükle…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” zaten bağlı olan boş bir alt birimdir. Snapper yapıland
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” zaten var ve onu Snapper’ın oluşturması gerekiyor. İçindekilere ihtiyacınız yoksa adını değiştirin veya silin ve yeniden deneyin."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} geri alınamıyor"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} konumunun geçerli içeriği yeni bir anlık görüntüye kaydedilecek ve yerini #{n} görüntüsünün yazılabilir bir kopyası alacak. Başlangıç ayarları ve fstab değiştirilmez."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "{path} kullanımdaysa değişiklik yeniden başlattıktan sonra geçerli olur. Kısa sürede yeniden başlatın: o zamana kadar oraya yazılanlar yeni anlık görüntüde kalır."
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n} görüntüsüne dönmeden önce"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} artık #{n} görüntüsündeki gibi. Önceki içerik #{m} numaralı anlık görüntüde."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} yeniden başlattıktan sonra #{n} görüntüsündeki gibi olacak. O zamana kadar oraya yazılanlar #{m} numaralı anlık görüntüde kalır."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot bu anlık görüntünün parçası değildir ve geri alınmaz."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Yeniden başlatırken önyükleme menüsünden {version} çekirdeğini seçin: bu anlık görüntüde en yeni çekirdeğin modülleri yok."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Sistem onu alt biriminin adıyla (subvol=…) bağlamıyor; bu yüzden yeniden başlattıktan sonra yine geçerli sürümü kullanır. Checkpoints sistem ayarlarını değiştirmez."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Önceki bir geri dönüş yeniden başlatmayı bekliyor. Önce yeniden başlatın."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "İçinde bağlı bir şey var: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "İçindeki şu alt birimlerin bu anlık görüntüde yeri yok: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Bu anlık görüntüde /boot içindeki hiçbir çekirdeğin modülleri yok; sistem düzgün başlamaz."
+
+msgid "Entire subvolume"
+msgstr "Alt birimin tamamı"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Yerini anlık görüntünün bir kopyası alır ve şu anki içerik yeni bir anlık görüntüde saklanır. Kullanımdaysa değişiklik yeniden başlattıktan sonra görülür."
+
+msgid "File by file"
+msgstr "Dosya dosya"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Her değişikliği yeniden başlatmadan hemen geri alır. Şu anki içerik saklanmaz."
+
+msgid "btrfs settings"
+msgstr "btrfs ayarları"
+
+msgid "Cloning settings"
+msgstr "Klonlama ayarları"

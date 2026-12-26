@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "{n} snapshot ditandhani supaya disimpen."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… lan {arg0} liyane"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} ora owah: dudu pasangan pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper nyaranake “Bali menyang snapshot iki” banjur miwiti ulang."
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "Berkas"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Berkas sistem saiki ing {arg0} bakal diowahi. Item {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Berkas sistem saiki ing {arg0} bakal diowahi. Item {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "Miwiti ulang kanggo ngrampungake"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Pambalèn ora lengkap: {arg0}. Sawetara berkas bisa uga wis dibalekake ({done} item wis diolah); priksa owah-owahan sadurunge nyoba maneh."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Balekake kabeh saka #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Balekake kaya ing {old_label}"
@@ -855,10 +835,6 @@ msgstr "Balekake kabeh sing ana ing njero…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Balekake item sing ditampilake…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Balekake snapshot sakabehe…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "“{path}” iku subvolume kosong sing wis dipasang. Bakal dicopot sedhe
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” wis ana, lan Snapper kudu nggawe dhewe. Yen ora butuh isine, ganti jenenge utawa busak, banjur coba maneh."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} ora bisa dibalekaké"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Isi {path} saiki bakal disimpen ing snapshot anyar, lan salinan #{n} sing bisa ditulisi bakal ngganti panggonané. Setelan wiwitan lan fstab ora diowahi."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Yèn {path} lagi dienggo, owahan lumaku sawisé diwiwiti manèh. Énggal wiwiti manèh: sing ditulis ing kono nganti wektu iku tetep ing snapshot anyar."
+
+msgid "Before rolling back to #{n}"
+msgstr "Sadurungé bali menyang #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} saiki kaya ing #{n}. Isi sadurungé ana ing snapshot #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} bakal kaya ing #{n} sawisé diwiwiti manèh. Sing ditulis ing kono nganti wektu iku tetep ing snapshot #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot dudu bagéan snapshot iki lan ora bakal dibalekaké."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Nalika miwiti manèh, pilih kernel {version} ing menu boot: snapshot iki ora nduwé modul kernel sing paling anyar."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Sistem ora masang nganggo jeneng subvolumé (subvol=…), mula sawisé diwiwiti manèh bakal nganggo vèrsi saiki manèh. Checkpoints ora ngowahi setelan sistem."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Pambalikan sadurungé ngentèni diwiwiti manèh. Wiwiti manèh dhisik."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Ana sing dipasang ing njeroné: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Subvolume ing njeroné iki ora nduwé panggonan ing snapshot iki: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Snapshot iki ora nduwé modul kernel apa waé ing /boot, mula sistem ora bakal wiwit kanthi bener."
+
+msgid "Entire subvolume"
+msgstr "Kabèh subvolume"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Salinan snapshot ngganti panggonané, lan isi saiki disimpen ing snapshot anyar. Yèn lagi dienggo, owahan katon sawisé diwiwiti manèh."
+
+msgid "File by file"
+msgstr "Berkas siji-siji"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Mbatalaké saben owahan sanalika, tanpa miwiti manèh. Isi saiki ora disimpen."
+
+msgid "btrfs settings"
+msgstr "Setelan btrfs"
+
+msgid "Cloning settings"
+msgstr "Setelan kloning"

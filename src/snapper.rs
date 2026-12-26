@@ -869,6 +869,69 @@ pub async fn rollback(config: &str, number: u32, options: &[String], mut on_line
     Ok(out)
 }
 
+/// How a subvolume can go back to a snapshot as a whole.
+#[derive(Debug, PartialEq)]
+pub enum RollbackPlan {
+    /// The system starts from Btrfs's default subvolume: `snapper rollback`.
+    Snapper,
+    /// It is found by its name: a copy of the snapshot takes its place. With what to warn of.
+    Swap { path: String, notes: Vec<String> },
+    /// Not without changing the system settings, and why.
+    Refused(String),
+}
+
+/// Looks at how the system mounts the subvolume, without changing anything.
+pub async fn rollback_plan(config: &str, number: u32) -> Result<RollbackPlan, String> {
+    let mut lines = Vec::new();
+    crate::admin::request("plan", &[config, &number.to_string()], |line| {
+        lines.push(line.split(|b| *b == 0).map(|f| String::from_utf8_lossy(f).into_owned()).collect::<Vec<_>>());
+    })
+    .await?;
+    Ok(parse_plan(&lines))
+}
+
+fn parse_plan(lines: &[Vec<String>]) -> RollbackPlan {
+    use crate::i18n::tr;
+    let fields: Vec<Vec<&str>> = lines.iter().map(|l| l.iter().map(String::as_str).collect()).collect();
+    match fields.first().map(Vec::as_slice) {
+        Some(["snapper"]) => RollbackPlan::Snapper,
+        Some(["swap", path]) => RollbackPlan::Swap {
+            path: path.to_string(),
+            notes: fields[1..].iter().filter_map(|note| match note.as_slice() {
+                ["boot"] => Some(tr("/boot is not part of this snapshot and will not be rolled back.").to_string()),
+                ["kernel", version] => Some(crate::trf!("When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one.", version = version)),
+                _ => None,
+            }).collect(),
+        },
+        Some(["refused", why, about @ ..]) => {
+            let list = about.join(", ");
+            RollbackPlan::Refused(match *why {
+                "fixed" => tr("The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings.").into(),
+                "pending" => tr("A previous rollback is waiting for a restart. Restart first.").into(),
+                "mounted" => crate::trf!("Something is mounted inside it: {list}", list = list),
+                "nested" => crate::trf!("These subvolumes inside it have no place in this snapshot: {list}", list = list),
+                "kernel" => tr("This snapshot does not have the modules of any kernel in /boot, so the system would not start properly.").into(),
+                _ => tr("This system is not set up to roll back to a snapshot.").into(),
+            })
+        }
+        _ => RollbackPlan::Refused(tr("This system is not set up to roll back to a snapshot.").into()),
+    }
+}
+
+/// Puts a writable copy of the snapshot in the place of the subvolume. Returns the number of the
+/// snapshot with what was there, and whether the change can already be seen (or after restarting).
+pub async fn swap(config: &str, number: u32, options: &[String]) -> Result<(u32, bool), String> {
+    let mut args = vec![config.to_owned(), number.to_string()];
+    args.extend_from_slice(options);
+    let mut out = None;
+    crate::admin::request("swap", &args, |line| {
+        let line = String::from_utf8_lossy(line);
+        out = line.split_once('\0').and_then(|(n, when)| Some((n.parse().ok()?, when == "now")));
+    })
+    .await?;
+    out.ok_or_else(|| crate::i18n::tr("no output").into())
+}
+
 pub fn describe_error(e: &zbus::Error) -> String {
     match e {
         zbus::Error::MethodError(name, msg, _) => {
@@ -917,6 +980,18 @@ mod tests {
             args(Cleanup { algorithm: "all".into(), free_space: Some(20), path: Some("/home".into()) }),
             "snapper -c home cleanup --path /home --free-space 20GiB all"
         );
+    }
+
+    #[test]
+    fn plans_say_what_to_warn_of() {
+        let plan = |lines: &[&[&str]]| parse_plan(&lines.iter().map(|l| l.iter().map(|f| f.to_string()).collect()).collect::<Vec<_>>());
+        assert_eq!(plan(&[&["snapper"]]), RollbackPlan::Snapper);
+        let RollbackPlan::Swap { path, notes } = plan(&[&["swap", "/"], &["boot"], &["kernel", "6.1"], &["other"]]) else { panic!() };
+        assert_eq!((path.as_str(), notes.len(), notes[1].contains("6.1")), ("/", 2, true));
+        assert!(matches!(plan(&[&["refused", "mounted", "/a", "/b"]]), RollbackPlan::Refused(why) if why.contains("/a, /b")));
+        for unknown in [&[][..], &[&["refused", "new reason"][..]], &[&["swap"][..]]] {
+            assert!(matches!(plan(unknown), RollbackPlan::Refused(_)));
+        }
     }
 
     #[test]
