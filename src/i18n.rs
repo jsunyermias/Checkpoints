@@ -188,8 +188,18 @@ pub fn apply_direction() {
 pub fn init(app_name: &str) {
     let config = gtk::glib::user_config_dir().join(app_name);
     let _ = fs::create_dir_all(config.join("locales"));
-    let dirs = vec![config.join("locales"), PathBuf::from(crate::LOCALEDIR)];
+    let dirs = catalog_dirs(&config);
     let _ = I18N.set(load(config, dirs, app_name, &system_languages()));
+}
+
+fn catalog_dirs(config: &Path) -> Vec<PathBuf> {
+    vec![config.join("locales"), PathBuf::from(crate::LOCALEDIR)]
+}
+
+/// The file of each available language, as <locale>/LC_MESSAGES/<domain>.mo.
+pub fn catalogs() -> Vec<PathBuf> {
+    let domain = env!("CARGO_PKG_NAME");
+    catalog_paths(&catalog_dirs(&gtk::glib::user_config_dir().join(domain)), domain).into_values().collect()
 }
 
 fn translation<'a>(catalogs: &'a [gettext::Catalog], english: &'a str) -> &'a str {

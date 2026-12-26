@@ -1763,3 +1763,18 @@ msgstr "Balekake menyang folder liya…"
 
 msgid "Search snapshots"
 msgstr "Golèki snapshot"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Jupuk, jlajahi, bukak lan busak snapshot saka bilah ndhuwur GNOME."
+
+msgid "Install"
+msgstr "Pasang"
+
+msgid "Installed"
+msgstr "Wis dipasang"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Wis dipasang. Metu banjur mlebu maneh kanggo miwiti nggunakake."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Mbutuhake GNOME Shell {version}"

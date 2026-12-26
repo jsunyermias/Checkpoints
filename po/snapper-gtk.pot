@@ -188,7 +188,7 @@ msgstr ""
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:166 extension/extension.js:294 extension/extension.js:37 extension/extension.js:49 src/main.rs:27
+#: extension/extension.js:166 extension/extension.js:294 extension/extension.js:37 extension/extension.js:49 src/main.rs:28
 msgid "Checkpoints"
 msgstr ""
 
@@ -380,7 +380,7 @@ msgstr ""
 msgid "Could not save appearance"
 msgstr ""
 
-#: src/i18n.rs:320
+#: src/i18n.rs:330
 msgid "Could not save language: {error}"
 msgstr ""
 
@@ -688,12 +688,28 @@ msgstr ""
 msgid "Information"
 msgstr ""
 
+#: src/companion.rs:161
+msgid "Install"
+msgstr ""
+
+#: src/companion.rs:143
+msgid "Installed"
+msgstr ""
+
+#: src/companion.rs:141
+msgid "Installed. Log out and back in to start using it."
+msgstr ""
+
 #: src/snapper.rs:471
 msgid "Invalid line in the change list: {line}"
 msgstr ""
 
 #: src/dialogs.rs:424
 msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr ""
+
+#: src/companion.rs:137
+msgid "It needs GNOME Shell {version}"
 msgstr ""
 
 #: src/dialogs.rs:68
@@ -716,7 +732,7 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: src/i18n.rs:317
+#: src/i18n.rs:327
 msgid "Language saved. Restart the application to apply it."
 msgstr ""
 
@@ -1264,8 +1280,12 @@ msgstr ""
 msgid "Symbolic link"
 msgstr ""
 
-#: src/i18n.rs:330
+#: src/i18n.rs:340
 msgid "System language"
+msgstr ""
+
+#: src/companion.rs:145 src/companion.rs:158
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
 msgstr ""
 
 #: src/dialogs.rs:227
@@ -1816,7 +1836,7 @@ msgstr ""
 msgid "… and {arg0} more"
 msgstr ""
 
-#: src/i18n.rs:337
+#: src/i18n.rs:347
 msgctxt "language autonym"
 msgid "English"
 msgstr ""

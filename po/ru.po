@@ -1799,3 +1799,18 @@ msgstr "Восстановить в другую папку…"
 
 msgid "Search snapshots"
 msgstr "Поиск снимков"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Создавайте, просматривайте, открывайте и удаляйте снимки с верхней панели GNOME."
+
+msgid "Install"
+msgstr "Установить"
+
+msgid "Installed"
+msgstr "Установлено"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Установлено. Чтобы начать пользоваться, выйдите из сеанса и войдите снова."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Требуется GNOME Shell {version}"

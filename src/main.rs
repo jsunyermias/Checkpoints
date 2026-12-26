@@ -3,6 +3,7 @@ mod appearance;
 mod browser;
 mod breadcrumbs;
 mod changes;
+mod companion;
 mod content;
 mod elsewhere;
 mod filemap;

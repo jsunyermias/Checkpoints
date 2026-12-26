@@ -1781,3 +1781,18 @@ msgstr "ಬೇರೆ ಫೋಲ್ಡರ್‌ಗೆ ಮರುಸ್ಥಾಪಿ�
 
 msgid "Search snapshots"
 msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಹುಡುಕು"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME ನ ಮೇಲಿನ ಪಟ್ಟಿಯಿಂದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ತೆಗೆದುಕೊಳ್ಳಿ, ವೀಕ್ಷಿಸಿ, ತೆರೆಯಿರಿ ಮತ್ತು ಅಳಿಸಿ."
+
+msgid "Install"
+msgstr "ಸ್ಥಾಪಿಸು"
+
+msgid "Installed"
+msgstr "ಸ್ಥಾಪಿಸಲಾಗಿದೆ"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "ಸ್ಥಾಪಿಸಲಾಗಿದೆ. ಬಳಸಲು ಪ್ರಾರಂಭಿಸಲು ಲಾಗ್ ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} ಅಗತ್ಯವಿದೆ"

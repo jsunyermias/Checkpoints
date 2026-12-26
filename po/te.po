@@ -1781,3 +1781,18 @@ msgstr "మరో ఫోల్డర్‌కు పునరుద్ధరి�
 
 msgid "Search snapshots"
 msgstr "స్నాప్‌షాట్‌లను వెతుకు"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME పై పట్టీ నుండి స్నాప్‌షాట్‌లను తీయండి, అన్వేషించండి, తెరవండి మరియు తొలగించండి."
+
+msgid "Install"
+msgstr "స్థాపించు"
+
+msgid "Installed"
+msgstr "స్థాపించబడింది"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "స్థాపించబడింది. ఉపయోగించడం ప్రారంభించడానికి లాగ్ అవుట్ చేసి మళ్లీ లాగిన్ అవ్వండి."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} అవసరం"

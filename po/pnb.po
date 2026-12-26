@@ -1781,3 +1781,18 @@ msgstr "دوجے فولڈر وچ بحال کرو…"
 
 msgid "Search snapshots"
 msgstr "سنیپ شاٹ لبھو"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME دی اُتلی پٹی توں سنیپ شاٹ لوو، ویکھو، کھولو تے مٹاؤ۔"
+
+msgid "Install"
+msgstr "انسٹال کرو"
+
+msgid "Installed"
+msgstr "انسٹال اے"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "انسٹال ہو گیا۔ ورتن لئی لاگ آؤٹ کر کے فیر لاگ اِن کرو۔"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} چاہیدا اے"

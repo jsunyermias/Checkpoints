@@ -1781,3 +1781,18 @@ msgstr "दुसऱ्या फोल्डरमध्ये पुनर्�
 
 msgid "Search snapshots"
 msgstr "स्नॅपशॉट शोधा"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME च्या वरच्या पट्टीतून स्नॅपशॉट घ्या, पहा, उघडा आणि हटवा."
+
+msgid "Install"
+msgstr "स्थापित करा"
+
+msgid "Installed"
+msgstr "स्थापित"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "स्थापित झाले. वापरण्यास सुरुवात करण्यासाठी लॉग आउट करून पुन्हा लॉग इन करा."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} आवश्यक आहे"

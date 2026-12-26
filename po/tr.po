@@ -1781,3 +1781,18 @@ msgstr "Başka bir klasöre geri yükle…"
 
 msgid "Search snapshots"
 msgstr "Anlık görüntülerde ara"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME’un üst çubuğundan anlık görüntü alın, inceleyin, açın ve silin."
+
+msgid "Install"
+msgstr "Kur"
+
+msgid "Installed"
+msgstr "Kurulu"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Kuruldu. Kullanmaya başlamak için oturumu kapatıp yeniden açın."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} gerektirir"

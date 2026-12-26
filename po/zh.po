@@ -1763,3 +1763,18 @@ msgstr "恢复到其他文件夹…"
 
 msgid "Search snapshots"
 msgstr "搜索快照"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "在 GNOME 顶栏中创建、浏览、打开和删除快照。"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Installed"
+msgstr "已安装"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "已安装。注销并重新登录后即可开始使用。"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "需要 GNOME Shell {version}"

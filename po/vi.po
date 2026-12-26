@@ -1763,3 +1763,18 @@ msgstr "Khôi phục vào thư mục khác…"
 
 msgid "Search snapshots"
 msgstr "Tìm bản chụp nhanh"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Tạo, khám phá, mở và xóa bản chụp nhanh từ thanh trên cùng của GNOME."
+
+msgid "Install"
+msgstr "Cài đặt"
+
+msgid "Installed"
+msgstr "Đã cài đặt"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Đã cài đặt. Hãy đăng xuất rồi đăng nhập lại để bắt đầu sử dụng."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Cần GNOME Shell {version}"

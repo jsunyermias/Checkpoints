@@ -1781,3 +1781,18 @@ msgstr "In einem anderen Ordner wiederherstellen…"
 
 msgid "Search snapshots"
 msgstr "Schnappschüsse durchsuchen"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Schnappschüsse in der oberen Leiste von GNOME erstellen, erkunden, öffnen und löschen."
+
+msgid "Install"
+msgstr "Installieren"
+
+msgid "Installed"
+msgstr "Installiert"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Installiert. Zum Verwenden ab- und wieder anmelden."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Benötigt GNOME Shell {version}"

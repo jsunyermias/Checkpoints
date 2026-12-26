@@ -1781,3 +1781,18 @@ msgstr "I-restore sa ibang folder…"
 
 msgid "Search snapshots"
 msgstr "Maghanap ng mga snapshot"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Kumuha, tumingin, magbukas at magbura ng mga snapshot mula sa itaas na bar ng GNOME."
+
+msgid "Install"
+msgstr "I-install"
+
+msgid "Installed"
+msgstr "Naka-install"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Naka-install na. Mag-log out at mag-log in muli para masimulang gamitin."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Kailangan ang GNOME Shell {version}"

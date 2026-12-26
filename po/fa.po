@@ -1781,3 +1781,18 @@ msgstr "بازگردانی در پوشه‌ای دیگر…"
 
 msgid "Search snapshots"
 msgstr "جست‌وجوی تصاویر لحظه‌ای"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "از نوار بالای GNOME تصویر لحظه‌ای بگیرید، کاوش کنید، باز کنید و حذف کنید."
+
+msgid "Install"
+msgstr "نصب"
+
+msgid "Installed"
+msgstr "نصب شده"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "نصب شد. برای شروع استفاده، از نشست خارج و دوباره وارد شوید."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "به GNOME Shell {version} نیاز دارد"

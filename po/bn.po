@@ -1781,3 +1781,18 @@ msgstr "অন্য ফোল্ডারে পুনরুদ্ধার ক
 
 msgid "Search snapshots"
 msgstr "স্ন্যাপশট খুঁজুন"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME-এর উপরের বার থেকে স্ন্যাপশট নিন, দেখুন, খুলুন এবং মুছুন।"
+
+msgid "Install"
+msgstr "ইনস্টল করুন"
+
+msgid "Installed"
+msgstr "ইনস্টল করা আছে"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "ইনস্টল হয়েছে। ব্যবহার শুরু করতে লগ আউট করে আবার লগ ইন করুন।"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} প্রয়োজন"

@@ -1781,3 +1781,18 @@ msgstr "ወደ ሌላ አቃፊ መልስ…"
 
 msgid "Search snapshots"
 msgstr "ቅጽበታዊ ቅጂዎችን ፈልግ"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "ከGNOME የላይኛው አሞሌ ቅጽበታዊ ቅጂዎችን ይውሰዱ፣ ያስሱ፣ ይክፈቱ እና ይሰርዙ።"
+
+msgid "Install"
+msgstr "ጫን"
+
+msgid "Installed"
+msgstr "ተጭኗል"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "ተጭኗል። መጠቀም ለመጀመር ይውጡና እንደገና ይግቡ።"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} ያስፈልገዋል"

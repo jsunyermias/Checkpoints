@@ -1763,3 +1763,18 @@ msgstr "別のフォルダーに復元…"
 
 msgid "Search snapshots"
 msgstr "スナップショットを検索"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME のトップバーからスナップショットの作成、閲覧、表示、削除ができます。"
+
+msgid "Install"
+msgstr "インストール"
+
+msgid "Installed"
+msgstr "インストール済み"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "インストールしました。使い始めるには、ログアウトしてから再びログインしてください。"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} が必要です"
