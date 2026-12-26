@@ -1,5 +1,5 @@
-//! The bar that shows where a file changed, with a ruler of positions below it and a magnifier
-//! that follows the pointer.
+//! The bar that shows where a file changed, with a ruler of positions below it and an indicator
+//! that slides along it, tells the position and sticks to the edges of the changes.
 use std::cell::{Cell, OnceCell, RefCell};
 use std::rc::Rc;
 
@@ -7,20 +7,17 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::content::{Tally, BLOCK};
+use crate::content::Tally;
 
-/// Pieces of the bar.
-const PARTS: usize = 160;
+/// Columns of the bar.
+const COLUMNS: usize = 160;
 const BAR: f32 = 14.0;
-/// Room above the bar for the magnifier, and between the bar and the ruler
-const ABOVE: f32 = 6.0;
 const TICK: f32 = 4.0;
-const LENS_WIDTH: f32 = 180.0;
-const LENS_BAR: f32 = 20.0;
-/// Magnification to start with
-const ZOOM: f64 = 8.0;
-/// Width of a block at the highest magnification
-const BLOCK_WIDTH: f64 = 24.0;
+/// Between the text of the indicator and the bar, and how much the indicator exceeds the bar
+const GAP: f32 = 6.0;
+const EXCESS: f32 = 3.0;
+/// Pixels from which the edge of a change attracts the indicator
+const REACH: f64 = 7.0;
 
 mod imp {
     use super::*;
@@ -28,9 +25,10 @@ mod imp {
     #[derive(Default)]
     pub struct FileMap {
         pub(super) tally: OnceCell<Rc<RefCell<Tally>>>,
-        /// Where the magnifier is, if it is shown
-        pub(super) pointer: Cell<Option<f64>>,
-        pub(super) zoom: Cell<f64>,
+        /// Byte where the indicator is. It stays there when the pointer leaves.
+        pub(super) place: Cell<Option<u64>>,
+        /// Where each change that is seen in the bar starts and ends
+        pub(super) changes: RefCell<Vec<(u64, u64)>>,
     }
 
     #[glib::object_subclass]
@@ -40,7 +38,7 @@ mod imp {
         type ParentType = gtk::Widget;
 
         fn class_init(class: &mut Self::Class) {
-            class.set_accessible_role(gtk::AccessibleRole::Img);
+            class.set_accessible_role(gtk::AccessibleRole::Slider);
         }
     }
 
@@ -49,7 +47,7 @@ mod imp {
     impl WidgetImpl for FileMap {
         fn measure(&self, orientation: gtk::Orientation, _: i32) -> (i32, i32, i32, i32) {
             let size = match orientation {
-                gtk::Orientation::Vertical => (ABOVE + BAR + TICK) as i32 + self.obj().text("0").pixel_size().1 + 4,
+                gtk::Orientation::Vertical => (self.obj().bar_top() + BAR + TICK) as i32 + self.obj().line() + 4,
                 _ => 0,
             };
             (size, size, -1, -1)
@@ -63,8 +61,8 @@ mod imp {
             }
             map.draw_bar(snapshot, &tally);
             map.draw_ruler(snapshot, &tally);
-            if let Some(x) = self.pointer.get() {
-                map.draw_lens(snapshot, &tally, x);
+            if let Some(place) = self.place.get() {
+                map.draw_indicator(snapshot, &tally, place);
             }
         }
     }
@@ -78,69 +76,99 @@ glib::wrapper! {
 
 impl FileMap {
     pub(crate) fn new(tally: Rc<RefCell<Tally>>) -> Self {
-        let map: Self = glib::Object::builder().property("css-classes", ["warning", "caption", "numeric"].map(String::from).to_vec()).build();
+        let map: Self = glib::Object::builder()
+            .property("css-classes", ["warning", "caption", "numeric"].map(String::from).to_vec())
+            .build();
         let _ = map.imp().tally.set(tally);
-        map.imp().zoom.set(ZOOM);
-        map.update_property(&[gtk::accessible::Property::Label(crate::i18n::tr("Changed"))]);
+        map.update_property(&[
+            gtk::accessible::Property::Label(crate::i18n::tr("Changed")),
+            gtk::accessible::Property::ValueMin(0.0),
+            gtk::accessible::Property::ValueMax(100.0),
+        ]);
 
         let motion = gtk::EventControllerMotion::new();
-        motion.connect_enter(glib::clone!(#[weak] map, move |_, x, _| map.point(Some(x))));
-        motion.connect_motion(glib::clone!(#[weak] map, move |_, x, _| map.point(Some(x))));
-        motion.connect_leave(glib::clone!(#[weak] map, move |_| map.point(None)));
+        motion.connect_enter(glib::clone!(#[weak] map, move |_, x, _| map.point(x)));
+        motion.connect_motion(glib::clone!(#[weak] map, move |_, x, _| map.point(x)));
         map.add_controller(motion);
 
-        // On a touch screen there is no pointer: the finger moves the magnifier
-        let drag = gtk::GestureDrag::builder().touch_only(true).build();
-        drag.connect_drag_begin(glib::clone!(#[weak] map, move |_, x, _| map.point(Some(x))));
-        drag.connect_drag_update(glib::clone!(#[weak] map, move |drag, dx, _| {
+        // On a touch screen, a tap or sliding the finger
+        let drag = gtk::GestureDrag::new();
+        drag.connect_drag_begin(glib::clone!(#[weak] map, move |_, x, _| map.point(x)));
+        drag.connect_drag_update(glib::clone!(#[weak] map, move |drag, dx, dy| {
+            // Along the bar it is for the indicator; across it, to scroll the page
+            if dx.abs() > 8.0 && dx.abs() > dy.abs() {
+                drag.set_state(gtk::EventSequenceState::Claimed);
+            }
             if let Some((x, _)) = drag.start_point() {
-                map.point(Some(x + dx));
+                map.point(x + dx);
             }
         }));
-        drag.connect_end(glib::clone!(#[weak] map, move |_, _| map.point(None)));
         map.add_controller(drag);
-
-        let pinch = gtk::GestureZoom::new();
-        let before = Rc::new(Cell::new(ZOOM));
-        pinch.connect_begin(glib::clone!(#[weak] map, #[strong] before, move |_, _| before.set(map.zoom())));
-        pinch.connect_scale_changed(glib::clone!(#[weak] map, move |pinch, scale| {
-            map.set_zoom(before.get() * scale);
-            if let Some((x, _)) = pinch.bounding_box_center() {
-                map.point(Some(x));
-            }
-        }));
-        map.add_controller(pinch);
-
-        // Without Ctrl the wheel goes on scrolling the page
-        let wheel = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-        wheel.connect_scroll(glib::clone!(#[weak] map, #[upgrade_or] glib::Propagation::Proceed, move |wheel, _, dy| {
-            if !wheel.current_event_state().contains(gdk::ModifierType::CONTROL_MASK) {
-                return glib::Propagation::Proceed;
-            }
-            map.set_zoom(map.zoom() * 1.25f64.powf(-dy));
-            glib::Propagation::Stop
-        }));
-        map.add_controller(wheel);
         map
     }
 
-    fn point(&self, x: Option<f64>) {
-        self.imp().pointer.set(x.map(|x| x.clamp(0.0, f64::from(self.width()))));
+    /// The arrow keys move the indicator. They are for the row of the bar, which has the focus.
+    pub(crate) fn keys(&self) -> gtk::EventControllerKey {
+        let map = self;
+        let keys = gtk::EventControllerKey::new();
+        keys.connect_key_pressed(glib::clone!(#[weak] map, #[upgrade_or] glib::Propagation::Proceed, move |_, key, _, _| {
+            let (Some(place), Some(tally)) = (map.imp().place.get(), map.imp().tally.get()) else { return glib::Propagation::Proceed };
+            let (total, piece) = (tally.borrow().total, tally.borrow().piece);
+            let step = (total / COLUMNS as u64).max(piece);
+            // It stops at the edges it goes through
+            let edges = || map.imp().changes.borrow().iter().flat_map(|(from, to)| [*from, *to]).collect::<Vec<_>>();
+            map.set_place(match key {
+                gdk::Key::Left | gdk::Key::KP_Left => {
+                    let next = place.saturating_sub(step);
+                    edges().into_iter().filter(|edge| (next..place).contains(edge)).max().unwrap_or(next)
+                }
+                gdk::Key::Right | gdk::Key::KP_Right => {
+                    let next = place + step;
+                    edges().into_iter().filter(|edge| (place + 1..=next).contains(edge)).min().unwrap_or(next)
+                }
+                gdk::Key::Home | gdk::Key::KP_Home => 0,
+                gdk::Key::End | gdk::Key::KP_End => total,
+                _ => return glib::Propagation::Proceed,
+            });
+            glib::Propagation::Stop
+        }));
+        keys
+    }
+
+    /// Shows the indicator, on the first change. The comparison has finished.
+    pub(crate) fn show_indicator(&self) {
+        let Some(tally) = self.imp().tally.get() else { return };
+        let changes = changes(&tally.borrow());
+        let first = changes.first().map(|(from, _)| *from);
+        self.imp().changes.replace(changes);
+        if let Some(first) = first {
+            self.set_place(first);
+        }
+    }
+
+    pub(crate) fn hide_indicator(&self) {
+        self.imp().place.set(None);
         self.queue_draw();
     }
 
-    /// The highest magnification: beyond it there is nothing more to see.
-    fn highest(&self) -> f64 {
-        let total = self.imp().tally.get().map_or(0, |t| t.borrow().total);
-        total as f64 / BLOCK as f64 * BLOCK_WIDTH / f64::from(self.width().max(1))
+    fn point(&self, x: f64) {
+        // Until it has finished, there is no indicator to move
+        let (Some(_), Some(tally)) = (self.imp().place.get(), self.imp().tally.get()) else { return };
+        let scale = tally.borrow().total as f64 / f64::from(self.width().max(1));
+        let place = stick(&self.imp().changes.borrow(), (x * scale).max(0.0) as u64, (REACH * scale) as u64);
+        self.set_place(place);
     }
 
-    fn zoom(&self) -> f64 {
-        self.imp().zoom.get().min(self.highest())
-    }
-
-    fn set_zoom(&self, zoom: f64) {
-        self.imp().zoom.set(zoom.clamp(2.0, self.highest().max(2.0)));
+    fn set_place(&self, place: u64) {
+        let Some(tally) = self.imp().tally.get() else { return };
+        let tally = tally.borrow();
+        // Where the piece starts, or the end of the file
+        let place = if place >= tally.total { tally.total } else { place / tally.piece * tally.piece };
+        self.imp().place.set(Some(place));
+        self.update_property(&[
+            gtk::accessible::Property::ValueNow(place as f64 * 100.0 / tally.total.max(1) as f64),
+            gtk::accessible::Property::ValueText(&exact(place, tally.piece as f64, tally.total)),
+        ]);
         self.queue_draw();
     }
 
@@ -148,7 +176,16 @@ impl FileMap {
         self.create_pango_layout(Some(text))
     }
 
-    /// Text color, and background of the magnifier.
+    /// Height of a line of text.
+    fn line(&self) -> i32 {
+        self.text("0").pixel_size().1
+    }
+
+    fn bar_top(&self) -> f32 {
+        self.line() as f32 + GAP
+    }
+
+    /// Color of the text, and that of the background.
     fn colors(&self) -> (gdk::RGBA, gdk::RGBA) {
         if adw::StyleManager::for_display(&self.display()).is_dark() {
             (gdk::RGBA::new(1.0, 1.0, 1.0, 0.7), gdk::RGBA::new(0.21, 0.21, 0.23, 1.0))
@@ -157,37 +194,32 @@ impl FileMap {
         }
     }
 
-    /// The changes from byte `from` on, `scale` bytes per pixel, in columns of width `step`.
-    fn draw_changes(&self, snapshot: &gtk::Snapshot, tally: &Tally, area: &graphene::Rect, from: f64, scale: f64, step: f32) {
+    fn draw_bar(&self, snapshot: &gtk::Snapshot, tally: &Tally) {
         let color = self.color();
         let tint = |alpha: f32| gdk::RGBA::new(color.red(), color.green(), color.blue(), alpha);
+        let (width, top) = (self.width() as f32, self.bar_top());
+        let area = graphene::Rect::new(0.0, top, width, BAR);
         // Half circles at both ends; the changes stay inside too
-        snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(*area, area.height() / 2.0));
-        snapshot.append_color(&tint(0.15), area);
-        let mut x = 0.0f32;
-        while x < area.width() {
-            let place = |x: f32| (from + f64::from(x) * scale) as u64;
-            let share = tally.share(place(x), place(x + step));
+        snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, BAR / 2.0));
+        snapshot.append_color(&tint(0.15), &area);
+        let step = width / COLUMNS as f32;
+        for i in 0..COLUMNS {
+            let (from, to) = column(tally, i);
+            let share = tally.share(from, to);
             if share > 0.0 {
-                // Even a single block has to be seen
-                let left = x.floor();
-                snapshot.append_color(&tint(0.4 + 0.6 * share as f32), &graphene::Rect::new(area.x() + left, area.y(), (x + step).ceil() - left, area.height()));
+                // Even a single piece has to be seen
+                let left = (i as f32 * step).floor();
+                let right = ((i + 1) as f32 * step).ceil();
+                snapshot.append_color(&tint(0.4 + 0.6 * share as f32), &graphene::Rect::new(left, top, right - left, BAR));
             }
-            x += step;
         }
         snapshot.pop();
-    }
-
-    fn draw_bar(&self, snapshot: &gtk::Snapshot, tally: &Tally) {
-        let width = self.width() as f32;
-        let area = graphene::Rect::new(0.0, ABOVE, width, BAR);
-        self.draw_changes(snapshot, tally, &area, 0.0, tally.total as f64 / f64::from(width), width / PARTS as f32);
     }
 
     fn draw_ruler(&self, snapshot: &gtk::Snapshot, tally: &Tally) {
         let (width, total, (color, _)) = (self.width() as f32, tally.total as f64, self.colors());
         let faint = color.with_alpha(0.35);
-        let top = ABOVE + BAR + 2.0;
+        let top = self.bar_top() + BAR + EXCESS;
         let label = |text: &str, x: f32| {
             let layout = self.text(text);
             let w = layout.pixel_size().0 as f32;
@@ -204,11 +236,13 @@ impl FileMap {
             snapshot.append_color(&faint, &graphene::Rect::new(x.round().min(width - 1.0), top, 1.0, height));
         };
         // The end of the file always has its label; the others, if they fit
-        let (end, end_left, _) = label(&position(tally.total, total / 100.0, tally.total), width);
+        let (end, end_left, _) = label(&rounded(tally.total, total / 100.0, tally.total), width);
         draw(&end, end_left);
         mark(width, TICK);
         let room = (width - end_left) * 1.6;
         let (step, divisions) = nice_step(total * f64::from(room / width));
+        // Nothing between two bytes
+        let divisions = if step < f64::from(divisions) { 1 } else { divisions };
         let small = step / f64::from(divisions);
         let mut free = 0.0;
         for i in 0..=(total / small) as u32 {
@@ -217,7 +251,7 @@ impl FileMap {
             let labelled = i % divisions == 0;
             mark(x, if labelled { TICK } else { TICK / 2.0 });
             if labelled {
-                let (layout, left, right) = label(&position(place as u64, step, tally.total), x);
+                let (layout, left, right) = label(&rounded(place as u64, step, tally.total), x);
                 if left >= free && right + 8.0 <= end_left {
                     draw(&layout, left);
                     free = right + 8.0;
@@ -226,40 +260,55 @@ impl FileMap {
         }
     }
 
-    fn draw_lens(&self, snapshot: &gtk::Snapshot, tally: &Tally, x: f64) {
-        let (width, height, zoom) = (self.width() as f32, self.height() as f32, self.zoom());
-        // Everything can already be seen in the bar
-        if zoom < 1.5 {
-            return;
+    fn draw_indicator(&self, snapshot: &gtk::Snapshot, tally: &Tally, place: u64) {
+        let (width, top, (color, background)) = (self.width() as f32, self.bar_top(), self.colors());
+        let x = ((place as f64 / tally.total as f64) as f32 * width).clamp(2.0, (width - 2.0).max(2.0));
+        // With an edge of the color of the background, to be seen on the changes too
+        for (half, color) in [(3.0, background), (1.5, color.with_alpha(1.0))] {
+            let excess = EXCESS + half - 1.5;
+            let area = graphene::Rect::new(x - half, top - excess, 2.0 * half, BAR + 2.0 * excess);
+            snapshot.push_rounded_clip(&gsk::RoundedRect::from_rect(area, half));
+            snapshot.append_color(&color, &area);
+            snapshot.pop();
         }
-        let lens = LENS_WIDTH.min(width);
-        let left = (x as f32 - lens / 2.0).clamp(0.0, width - lens);
-        // What is under the pointer stays under it
-        let scale = tally.total as f64 / f64::from(width) / zoom;
-        let inner = lens - 12.0;
-        // Some pixels before the ends, so as to reach them easily
-        let place = ((x - 4.0) / f64::from(width - 8.0).max(1.0)).clamp(0.0, 1.0) * tally.total as f64;
-        let inside = (x - f64::from(left + 6.0)).clamp(0.0, f64::from(inner));
-        let span = f64::from(inner) * scale;
-        let from = (place - inside * scale).clamp(0.0, (tally.total as f64 - span).max(0.0));
-        let (color, background) = self.colors();
-        let frame = gsk::RoundedRect::from_rect(graphene::Rect::new(left, 0.0, lens, height), 9.0);
-        snapshot.append_outset_shadow(&frame, &gdk::RGBA::new(0.0, 0.0, 0.0, 0.35), 0.0, 1.0, 0.0, 4.0);
-        snapshot.push_rounded_clip(&frame);
-        snapshot.append_color(&background, frame.bounds());
-        snapshot.pop();
-        snapshot.append_border(&frame, &[1.0; 4], &[color.with_alpha(0.2); 4]);
-        let area = graphene::Rect::new(left + 6.0, 4.0, inner, LENS_BAR);
-        self.draw_changes(snapshot, tally, &area, from, scale, 1.0);
-
-        let to = ((from + span) as u64).min(tally.total);
-        let text = self.text(&format!("{} – {}", exact(from as u64, span / 10.0, tally.total), exact(to, span / 10.0, tally.total)));
-        let (w, h) = text.pixel_size();
+        let changed = self.imp().changes.borrow().iter().any(|(from, to)| (*from..=*to).contains(&place));
+        let layout = self.text(&exact(place, tally.piece as f64, tally.total));
+        let w = layout.pixel_size().0 as f32;
         snapshot.save();
-        snapshot.translate(&graphene::Point::new(left + (lens - w as f32) / 2.0, (height + 4.0 + LENS_BAR - h as f32) / 2.0));
-        snapshot.append_layout(&text, &color.with_alpha(0.9));
+        snapshot.translate(&graphene::Point::new((x - w / 2.0).clamp(0.0, (width - w).max(0.0)), 0.0));
+        snapshot.append_layout(&layout, &if changed { self.color() } else { color });
         snapshot.restore();
     }
+}
+
+/// The part of the file in a column of the bar.
+fn column(tally: &Tally, i: usize) -> (u64, u64) {
+    let place = |i: usize| (tally.total as f64 / COLUMNS as f64 * i as f64) as u64;
+    (place(i), place(i + 1))
+}
+
+/// Where each change starts and ends, exactly. Those that touch each other in the bar are one.
+fn changes(tally: &Tally) -> Vec<(u64, u64)> {
+    let mut found: Vec<(u64, u64)> = Vec::new();
+    let mut before = false;
+    for (from, to) in (0..COLUMNS).map(|i| column(tally, i)) {
+        let here = if tally.share(from, to) > 0.0 { tally.changed_within(from, to) } else { None };
+        match (here, found.last_mut()) {
+            (Some((_, end)), Some(last)) if before => last.1 = end,
+            (Some(change), _) => found.push(change),
+            _ => {}
+        }
+        before = here.is_some();
+    }
+    found
+}
+
+/// The nearest edge of a change, if it is at `reach` bytes at most; if not, the same place.
+fn stick(changes: &[(u64, u64)], place: u64, reach: u64) -> u64 {
+    changes.iter().flat_map(|(from, to)| [*from, *to])
+        .min_by_key(|edge| edge.abs_diff(place))
+        .filter(|edge| edge.abs_diff(place) <= reach)
+        .unwrap_or(place)
 }
 
 /// Smallest step of 1, 2 or 5 followed by zeros that reaches `least`, and in how many it is divided.
@@ -271,7 +320,7 @@ fn nice_step(least: f64) -> (f64, u32) {
 }
 
 /// Like `exact`, without the zeros at the end.
-fn position(place: u64, detail: f64, total: u64) -> String {
+fn rounded(place: u64, detail: f64, total: u64) -> String {
     let text = exact(place, detail, total);
     let Some(separator) = text.find(['.', ',', '٫']) else { return text };
     let end = text[separator..].char_indices().skip(1).find(|(_, c)| !c.is_numeric()).map_or(text.len(), |(i, _)| separator + i);
@@ -301,6 +350,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn sticks_to_the_edges_of_the_changes() {
+        // 1600 bytes, 10 per column: changes in 100..=129 and 805
+        let mut bits = [0u8; 200];
+        for byte in (100..130).chain([805]) {
+            bits[byte / 8] |= 1 << (byte % 8);
+        }
+        let mut tally = Tally::new();
+        tally.add(&[&1600u64.to_le_bytes()[..], &1u64.to_le_bytes(), &bits].concat()).unwrap();
+        assert_eq!(tally.changed_within(0, 1600), Some((100, 806)));
+        assert_eq!(tally.changed_within(130, 800), None);
+        let changes = changes(&tally);
+        assert_eq!(changes, [(100, 130), (805, 806)]);
+        let at = |place| stick(&changes, place, 10);
+        assert_eq!([95, 104, 126, 139, 800, 812].map(at), [100, 100, 130, 130, 805, 806]);
+        assert_eq!([0, 89, 115, 141, 1600].map(at), [0, 89, 115, 141, 1600]);
+        // Columns of less than a byte: from the 34th on, it is a single change
+        let mut tally = Tally::new();
+        tally.add(&[&72u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0, 0, 0, 0, 0xfc, 0xff, 0xff, 0xff, 0xff]].concat()).unwrap();
+        assert_eq!(super::changes(&tally), [(34, 72)]);
+    }
+
+    #[test]
     fn steps_are_round() {
         assert_eq!(nice_step(1.0), (1.0, 5));
         assert_eq!(nice_step(130_000.0), (200_000.0, 4));
@@ -312,12 +383,12 @@ mod tests {
     fn positions_share_the_unit_of_the_file() {
         // Spaces and separator depend on the system
         let plain = |s: String| s.replace('\u{a0}', " ").replace(',', ".");
-        assert_eq!(plain(position(0, 1.0, 5_000_000)), "0");
-        assert_eq!(plain(position(500_000, 500_000.0, 2_097_152)), "0.5 MB");
-        assert_eq!(plain(position(2_000_000, 500_000.0, 2_097_152)), "2 MB");
-        assert_eq!(plain(position(200_000_004_096, 4096.0, 300_000_000_000)), "200.000004 GB");
+        assert_eq!(plain(rounded(0, 1.0, 5_000_000)), "0");
+        assert_eq!(plain(rounded(500_000, 500_000.0, 2_097_152)), "0.5 MB");
+        assert_eq!(plain(rounded(2_000_000, 500_000.0, 2_097_152)), "2 MB");
+        assert_eq!(plain(rounded(200_000_004_096, 4096.0, 300_000_000_000)), "200.000004 GB");
         assert_eq!(plain(exact(600_000, 10_000.0, 2_097_152)), "0.60 MB");
-        assert_eq!(plain(position(20_000_000, 1_000_000.0, 52_000_000)), "20 MB");
-        assert!(position(83, 1.0, 83).starts_with("83"));
+        assert_eq!(plain(rounded(20_000_000, 1_000_000.0, 52_000_000)), "20 MB");
+        assert!(rounded(83, 1.0, 83).starts_with("83"));
     }
 }

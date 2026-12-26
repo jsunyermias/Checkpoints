@@ -14,7 +14,8 @@ pub(crate) const CSS: &str = "
 row.with-bar { border-bottom: none; }
 ";
 
-pub(crate) const BLOCK: u64 = 4096;
+/// Largest piece that is compared.
+const BLOCK: u64 = 4096;
 /// Up to this size it is compared without asking.
 const SMALL: u64 = 64 << 20;
 
@@ -22,36 +23,42 @@ const SMALL: u64 = 64 << 20;
 #[derive(Debug, PartialEq)]
 pub(crate) struct Tally {
     pub total: u64,
-    /// Next block to compare
+    /// Bytes of each piece compared: the smaller the file, the smaller they are
+    pub piece: u64,
+    /// Next piece to compare
     next: u64,
-    /// Bytes in the blocks that differ
+    /// Bytes in the pieces that differ
     changed: u64,
-    /// One bit per block, from the lowest: whether it differs
+    /// One bit per piece, from the lowest: whether it differs
     bits: Vec<u8>,
 }
 
 impl Tally {
-    fn new() -> Self {
-        Self { total: 0, next: 0, changed: 0, bits: Vec::new() }
+    pub fn new() -> Self {
+        Self { total: 0, piece: 1, next: 0, changed: 0, bits: Vec::new() }
     }
 
     fn blocks(&self) -> u64 {
-        self.total.div_ceil(BLOCK)
+        self.total.div_ceil(self.piece)
     }
 
     fn finished(&self) -> bool {
         self.next >= self.blocks()
     }
 
-    /// Adds a response of the helper: the size and one bit per block from `next`.
-    fn add(&mut self, response: &[u8]) -> Option<()> {
+    /// Adds a response of the helper: the size, that of each piece and one bit per piece from `next`.
+    pub fn add(&mut self, response: &[u8]) -> Option<()> {
         let (size, bits) = response.split_first_chunk::<8>()?;
-        let total = u64::from_le_bytes(*size);
-        // Another size: the file is being written, and the pieces no longer match
-        if self.next > 0 && total != self.total {
+        let (piece, bits) = bits.split_first_chunk::<8>()?;
+        let (total, piece) = (u64::from_le_bytes(*size), u64::from_le_bytes(*piece));
+        if !(1..=BLOCK).contains(&piece) {
             return None;
         }
-        self.total = total;
+        // Another size: the file is being written, and the pieces no longer match
+        if self.next > 0 && (total, piece) != (self.total, self.piece) {
+            return None;
+        }
+        (self.total, self.piece) = (total, piece);
         let blocks = self.blocks();
         let count = (bits.len() as u64 * 8).min(blocks - self.next.min(blocks));
         if count == 0 && !self.finished() {
@@ -60,7 +67,7 @@ impl Tally {
         for i in 0..count {
             if bits[(i / 8) as usize] >> (i % 8) & 1 == 1 {
                 let block = self.next + i;
-                self.changed += BLOCK.min(total - block * BLOCK);
+                self.changed += self.piece.min(total - block * self.piece);
             }
         }
         // Every answer but the last one has whole bytes
@@ -71,8 +78,9 @@ impl Tally {
 
     /// How much changed between two places of the file, from 0 to 1.
     pub fn share(&self, from: u64, to: u64) -> f64 {
-        // Each block belongs to only one of several consecutive ranges, unless they are smaller
-        let (first, last) = if to.saturating_sub(from) >= BLOCK { (from.div_ceil(BLOCK), to.div_ceil(BLOCK)) } else { (from / BLOCK, from / BLOCK + 1) };
+        let piece = self.piece;
+        // Each piece belongs to only one of several consecutive ranges, unless they are smaller
+        let (first, last) = if to.saturating_sub(from) >= piece { (from.div_ceil(piece), to.div_ceil(piece)) } else { (from / piece, from / piece + 1) };
         let last = last.min(self.blocks());
         if first >= last {
             return 0.0;
@@ -87,6 +95,17 @@ impl Tally {
             (first..last).map(bit).sum()
         };
         changed as f64 / (last - first) as f64
+    }
+
+    /// Where the changes between two places of the file start and end.
+    pub fn changed_within(&self, from: u64, to: u64) -> Option<(u64, u64)> {
+        let first = from / self.piece;
+        // A range within a piece is that piece
+        let last = to.div_ceil(self.piece).max(first + 1).min(self.blocks());
+        let differs = |piece: &u64| self.bits.get((piece / 8) as usize).is_some_and(|byte| byte >> (piece % 8) & 1 == 1);
+        let start = (first..last).find(differs)?;
+        let end = (start..last).rev().find(differs)? + 1;
+        Some((start * self.piece, (end * self.piece).min(self.total)))
     }
 
     fn summary(&self) -> String {
@@ -123,7 +142,8 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
     bar.set_margin_bottom(8);
     bar.set_margin_start(12);
     bar.set_margin_end(12);
-    let bar_row = adw::PreferencesRow::builder().activatable(false).focusable(false).child(&bar).visible(false).build();
+    let bar_row = adw::PreferencesRow::builder().activatable(false).child(&bar).visible(false).build();
+    bar_row.add_controller(bar.keys());
     group.add(&bar_row);
 
     // A click while it compares stops it; closing the panel does too
@@ -142,6 +162,9 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                 return;
             }
             tally.replace(Tally::new());
+            if let Some(bar) = bar.upgrade() {
+                bar.hide_indicator();
+            }
             if let Some(button) = button.upgrade() {
                 button.set_label(tr("Stop"));
             }
@@ -189,6 +212,8 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                         }
                         bar_row.set_visible(t.changed > 0);
                         bar.queue_draw();
+                        drop(t);
+                        bar.show_indicator();
                     }
                     Err(e) => {
                         row.set_subtitle(crate::privileged::display_error(&e));
@@ -226,7 +251,7 @@ mod tests {
     use super::*;
 
     fn response(total: u64, bits: &[u8]) -> Vec<u8> {
-        [&total.to_le_bytes()[..], bits].concat()
+        [&total.to_le_bytes()[..], &BLOCK.to_le_bytes(), bits].concat()
     }
 
     #[test]
@@ -237,6 +262,10 @@ mod tests {
         assert!(t.finished());
         assert_eq!(t.changed, BLOCK + 10);
         assert_eq!([0, BLOCK, 2 * BLOCK].map(|at| t.share(at, at + 5)), [1.0, 0.0, 1.0]);
+        // A small one, byte by byte
+        let mut t = Tally::new();
+        t.add(&[&9u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0b1000_0100, 1]].concat()).unwrap();
+        assert_eq!((t.finished(), t.changed, t.share(2, 3), t.share(3, 4), t.share(7, 9)), (true, 3, 1.0, 0.0, 1.0));
         // Empty or identical files
         let mut t = Tally::new();
         t.add(&response(0, &[])).unwrap();
@@ -276,6 +305,7 @@ mod tests {
     fn bad_or_changing_answers_are_errors() {
         let mut t = Tally::new();
         assert_eq!(t.add(&[1, 2]), None);
+        assert_eq!(t.add(&[[1; 8], [0; 8]].concat()), None);
         // Says there is something and brings nothing: it would never end
         assert_eq!(t.add(&response(BLOCK, &[])), None);
         let mut t = Tally::new();

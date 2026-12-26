@@ -10,6 +10,10 @@ use crate::browser::push_detail;
 use crate::settings;
 use crate::snapper::{self, Config, Snapshot, SnapperProxy};
 
+/// Minimum width of the window: that of the page of a snapshot, whose header has more buttons
+/// than any other.
+const MIN_WIDTH: i32 = 480;
+
 #[path = "sidebar.rs"]
 mod sidebar;
 #[allow(unused_imports)]
@@ -86,6 +90,8 @@ pub struct Ui {
     config: RefCell<Option<String>>,
     /// Discards responses from old loads.
     generation: Cell<u64>,
+    /// Configuration and snapshot (0: only the list) asked for from outside, until they are read
+    wanted: RefCell<Option<(String, u32)>>,
     /// Configuration read in progress (at startup, F5, notifications): only the
     /// latest one is applied; an earlier response that arrives late is discarded.
     configs_generation: Cell<u64>,
@@ -333,7 +339,8 @@ pub fn build(app: &adw::Application) {
         .child(&clamp(snap_list.upcast_ref(), 0, 18))
         .build();
     let list_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    list_page.append(&clamp(heading_row.upcast_ref(), 12, 6));
+    // The same height as the path bar of the explorer, which may be beside it
+    list_page.append(&clamp(heading_row.upcast_ref(), 6, 6));
     list_page.append(&list_scroller);
 
     let spinner = gtk::Spinner::builder()
@@ -431,7 +438,7 @@ pub fn build(app: &adw::Application) {
         .title(crate::app_name())
         .default_width(960)
         .default_height(640)
-        .width_request(360)
+        .width_request(MIN_WIDTH)
         .height_request(294)
         .content(&toasts)
         .build();
@@ -440,9 +447,10 @@ pub fn build(app: &adw::Application) {
         menu.insert_section(2, None, &related);
     }
 
+    // Beside the sidebar, the content also has its minimum width
     let bp = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
         adw::BreakpointConditionLengthType::MaxWidth,
-        600.0,
+        660.0,
         adw::LengthUnit::Sp,
     ));
     bp.add_setter(&split, "collapsed", Some(&true.to_value()));
@@ -497,6 +505,7 @@ pub fn build(app: &adw::Application) {
         config: RefCell::new(None),
         generation: Cell::new(0),
         configs_generation: Cell::new(0),
+        wanted: RefCell::new(None),
     });
 
     // ── Widget signals ──────────────────────────────────────────────
@@ -627,7 +636,8 @@ fn connect(ui: &Rc<Ui>) {
         ui.proxy.replace(Some(proxy.clone()));
         watch_signals(&ui, &proxy);
 
-        load_configs(&ui, None);
+        let wanted = ui.wanted.borrow().as_ref().map(|(config, _)| config.clone());
+        load_configs(&ui, wanted);
     });
 }
 
@@ -790,14 +800,51 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
         let timeline = ui.configs.borrow().iter().find(|c| c.name == cfg)
             .and_then(|c| c.attrs.get("TIMELINE_CREATE")).map(|v| v == "yes");
         update_sidebar(&ui, &cfg, &res, timeline);
+        let wanted = ui.wanted.take().filter(|(config, number)| *config == cfg && *number != 0);
         match res {
-            Ok(snaps) => fill_snapshots(&ui, &cfg, snaps, generation).await,
+            Ok(snaps) => {
+                let wanted = wanted.map(|(_, number)| with_its_pair(&snaps, number));
+                fill_snapshots(&ui, &cfg, snaps, generation).await;
+                match wanted {
+                    Some(Some((pre, post))) => push_detail(&ui, &cfg, &pre, &post),
+                    Some(None) => ui.toast(crate::i18n::tr("Could not read the snapshot")),
+                    None => {}
+                }
+            }
             Err(e) => {
                 ui.snap_list.remove_all();
                 ui.show_error(crate::i18n::tr("Could not read snapshots"), &e);
             }
         }
     });
+}
+
+/// The snapshot `number` as the list shows it: a pre and its post together.
+fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot, Option<Snapshot>)> {
+    let find = |number: u32| snaps.iter().find(|s| s.number == number);
+    let asked = find(number)?;
+    let pre = if asked.kind == 2 { find(asked.pre_number).unwrap_or(asked) } else { asked };
+    let post = snaps.iter().find(|s| pre.kind == 1 && s.kind == 2 && s.pre_number == pre.number);
+    Some((pre.clone(), post.cloned()))
+}
+
+/// Shows a configuration and, if `number` is not 0, one of its snapshots.
+fn open_from_outside(ui: &Rc<Ui>, config: String, number: u32) {
+    ui.wanted.replace(Some((config.clone(), number)));
+    ui.split.set_show_content(true);
+    if ui.configs.borrow().is_empty() {
+        return; // still being read: see `connect`
+    }
+    if ui.current_config().as_ref() == Some(&config) {
+        if number == 0 {
+            ui.close_detail();
+        }
+        reload(ui);
+    } else if ui.configs.borrow().iter().any(|c| c.name == config) {
+        apply_hidden(ui, Some(config));
+    } else {
+        load_configs(ui, Some(config)); // perhaps it is new
+    }
 }
 
 /// Are they the same configurations (name and subvolume, in the same order)?
@@ -997,6 +1044,17 @@ fn add_actions(ui: &Rc<Ui>) {
         ui.window.add_action(&a);
     }
 
+    {
+        let a = gio::SimpleAction::new("open-snapshot", Some(&<(String, u32)>::static_variant_type()));
+        let ui2 = ui.clone();
+        a.connect_activate(move |_, v| {
+            if let Some((config, number)) = v.and_then(|v| v.get::<(String, u32)>()) {
+                open_from_outside(&ui2, config, number);
+            }
+        });
+        ui.window.add_action(&a);
+    }
+
     action("free-space", free_space_dialog);
     action("shortcuts", shortcuts_dialog);
     {
@@ -1017,6 +1075,16 @@ fn add_actions(ui: &Rc<Ui>) {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_snapshot_asked_for_brings_its_pair() {
+        let snap = |number, kind, pre_number| Snapshot {
+            number, kind, pre_number, date: 0, user: 0, description: String::new(), cleanup: String::new(), userdata: Default::default(),
+        };
+        let snaps = [snap(1, 0, 0), snap(2, 1, 0), snap(3, 2, 2), snap(4, 2, 9)];
+        let numbers = |n| with_its_pair(&snaps, n).map(|(pre, post)| (pre.number, post.map(|p| p.number)));
+        assert_eq!([1, 2, 3, 4, 5].map(numbers), [Some((1, None)), Some((2, Some(3))), Some((2, Some(3))), Some((4, None)), None]);
+    }
 
     #[test]
     fn sidebar_shows_the_configured_filesystem_without_guessing() {

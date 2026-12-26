@@ -14,7 +14,7 @@ pub(super) fn restore_window_state(window: &adw::ApplicationWindow) {
     }
     let width = kf.integer("window", "width").unwrap_or(960);
     let height = kf.integer("window", "height").unwrap_or(640);
-    window.set_default_size(width.max(360), height.max(294));
+    window.set_default_size(width.max(MIN_WIDTH), height.max(294));
     if kf.boolean("window", "maximized").unwrap_or(false) {
         window.maximize();
     }

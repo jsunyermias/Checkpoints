@@ -37,22 +37,27 @@ class Operations(unittest.TestCase):
                 old.write_bytes(a)
                 new.write_bytes(b)
                 out = compare(os.fsencode(old), os.fsencode(new), first)
-                bits = "".join(f"{byte:08b}"[::-1] for byte in out[8:])
-                return struct.unpack("<Q", out[:8])[0], [i for i, bit in enumerate(bits) if bit == "1"]
+                bits = "".join(f"{byte:08b}"[::-1] for byte in out[16:])
+                size, unit = struct.unpack("<QQ", out[:16])
+                return size, unit, [i for i, bit in enumerate(bits) if bit == "1"]
 
             with patch.dict(compare.__globals__, roots=(os.fsencode(root) + b"/",)):
                 data = os.urandom(4096 * 600)
-                self.assertEqual(run(data, data), (len(data), []))
-                self.assertEqual(run(b"", b""), (0, []))
+                self.assertEqual(run(data, data), (len(data), 256, []))
+                self.assertEqual(run(b"", b""), (0, 1, []))
                 other = bytearray(data)
                 other[0] ^= 1
                 other[4096 * 300 + 4095] ^= 1
-                self.assertEqual(run(data, bytes(other)), (len(data), [0, 300]))
-                self.assertEqual(run(data, bytes(other), 300), (len(data), [0]))
+                self.assertEqual(run(data, bytes(other)), (len(data), 256, [0, 300 * 16 + 15]))
+                self.assertEqual(run(data, bytes(other), 300 * 16 + 8), (len(data), 256, [7]))
                 # One is longer: what it adds has changed, also within a block
-                self.assertEqual(run(data, data + b"x"), (len(data) + 1, [600]))
-                self.assertEqual(run(data[:4097], data[:4096 * 3]), (4096 * 3, [1, 2]))
-                self.assertEqual(run(data, data, 5000), (len(data), []))
+                self.assertEqual(run(data, data + b"x", 9592), (len(data) + 1, 256, [8]))
+                self.assertEqual(run(data[:5000], data[:6000]), (6000, 1, list(range(5000, 6000))))
+                self.assertEqual(run(data, data, 50000), (len(data), 256, []))
+                # Small ones, byte by byte; from 32 MiB on, by blocks
+                self.assertEqual(run(b"one two", b"one Two!"), (8, 1, [4, 7]))
+                sizes = {0: 1, 16384: 1, 16385: 2, 1 << 20: 64, 32 << 20: 2048, (32 << 20) + 1: 4096, 1 << 40: 4096}
+                self.assertEqual({size: helper["piece"](size) for size in sizes}, sizes)
                 # A copy that shares its blocks (where the filesystem can) and one change in it
                 import subprocess
                 old.write_bytes(data)
@@ -61,7 +66,7 @@ class Operations(unittest.TestCase):
                     f.seek(4096 * 40)
                     f.write(b"changed")
                 out = compare(os.fsencode(old), os.fsencode(new), 0)
-                self.assertEqual([i for i in range(600) if out[8 + i // 8] >> i % 8 & 1], [40])
+                self.assertEqual([i for i in range(8192) if out[16 + i // 8] >> i % 8 & 1], [40 * 16])
                 new.unlink()
                 new.symlink_to(old)
                 for bad in (new, Path(root), Path("/etc/passwd")):

@@ -52,7 +52,15 @@ fn main() -> glib::ExitCode {
     } else {
         APP_ID
     };
-    let app = adw::Application::builder().application_id(id).build();
+    let app = adw::Application::builder()
+        .application_id(id)
+        .flags(gtk::gio::ApplicationFlags::HANDLES_COMMAND_LINE)
+        .build();
+    // For the GNOME Shell extension (extension/), or for scripts
+    app.add_main_option("config", b'c'.into(), glib::OptionFlags::NONE, glib::OptionArg::String,
+        "Open this Snapper configuration", Some("NAME"));
+    app.add_main_option("snapshot", b's'.into(), glib::OptionFlags::NONE, glib::OptionArg::Int,
+        "Open this snapshot of the configuration given with --config", Some("NUMBER"));
 
     // Built-in GtkWindow action; it emits close-request (and saves the size)
     app.set_accels_for_action("window.close", &["<Control>w", "<Control>q"]);
@@ -72,6 +80,18 @@ fn main() -> glib::ExitCode {
                 .add_search_path(concat!(env!("CARGO_MANIFEST_DIR"), "/data/icons"));
         }
         gtk::Window::set_default_icon_name(APP_ID);
+    });
+
+    // It arrives here also when the application was already open
+    app.connect_command_line(|app, line| {
+        app.activate();
+        let options = line.options_dict();
+        if let (Some(config), Some(window)) = (options.lookup::<String>("config").ok().flatten(), app.active_window()) {
+            let number = options.lookup::<i32>("snapshot").ok().flatten().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
+            gtk::prelude::WidgetExt::activate_action(&window, "win.open-snapshot", Some(&(config, number).to_variant()))
+                .expect("the window has this action");
+        }
+        glib::ExitCode::SUCCESS
     });
 
     app.connect_activate(|app| {
