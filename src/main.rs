@@ -63,6 +63,9 @@ fn main() -> glib::ExitCode {
         "Open this Snapper configuration", Some("NAME"));
     app.add_main_option("snapshot", b's'.into(), glib::OptionFlags::NONE, glib::OptionArg::Int,
         "Open this snapshot of the configuration given with --config", Some("NUMBER"));
+    // For the actions of the launcher (data/*.desktop)
+    app.add_main_option("action", b'a'.into(), glib::OptionFlags::NONE, glib::OptionArg::String,
+        "Open a dialog: new-snapshot, new-config or routines", Some("NAME"));
 
     // Built-in GtkWindow action; it emits close-request (and saves the size)
     app.set_accels_for_action("window.close", &["<Control>w", "<Control>q"]);
@@ -91,6 +94,10 @@ fn main() -> glib::ExitCode {
         if let (Some(config), Some(window)) = (options.lookup::<String>("config").ok().flatten(), app.active_window()) {
             let number = options.lookup::<i32>("snapshot").ok().flatten().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
             gtk::prelude::WidgetExt::activate_action(&window, "win.open-snapshot", Some(&(config, number).to_variant()))
+                .expect("the window has this action");
+        }
+        if let (Some(name), Some(window)) = (options.lookup::<String>("action").ok().flatten(), app.active_window()) {
+            gtk::prelude::WidgetExt::activate_action(&window, "win.from-launcher", Some(&name.to_variant()))
                 .expect("the window has this action");
         }
         glib::ExitCode::SUCCESS

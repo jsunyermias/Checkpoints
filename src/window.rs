@@ -882,6 +882,37 @@ fn open_from_outside(ui: &Rc<Ui>, config: String, number: u32) {
     }
 }
 
+/// Opens the dialog of an action of the launcher, once it is known which configuration is open.
+fn when_loaded(ui: &Rc<Ui>, name: String) {
+    if !LAUNCHER_ACTIONS.contains(&name.as_str()) {
+        glib::g_warning!("snapper-gtk", "Unknown action: {name}");
+        return;
+    }
+    let loading = |ui: &Ui| ui.stack.visible_child_name().is_none_or(|child| child == "loading");
+    let open = move |ui: &Ui| {
+        // Not over another dialog, which could have something unsaved
+        if ui.window.visible_dialog().is_none() {
+            let _ = gtk::prelude::WidgetExt::activate_action(&ui.window, &format!("win.{name}"), None);
+        }
+    };
+    if !loading(ui) {
+        return open(ui);
+    }
+    let handler: Rc<RefCell<Option<glib::SignalHandlerId>>> = Rc::default();
+    let (weak, own) = (Rc::downgrade(ui), handler.clone());
+    let id = ui.stack.connect_visible_child_name_notify(move |stack| {
+        let Some(ui) = weak.upgrade().filter(|ui| !loading(ui)) else { return };
+        if let Some(id) = own.take() {
+            stack.disconnect(id);
+            open(&ui);
+        }
+    });
+    handler.replace(Some(id));
+}
+
+/// Those of data/*.desktop: actions of the window that open a dialog.
+const LAUNCHER_ACTIONS: [&str; 3] = ["new-snapshot", "routines", "new-config"];
+
 /// Are they the same configurations (name and subvolume, in the same order)?
 fn same_configs(old: &[snapper::Config], new: &[snapper::Config]) -> bool {
     old.len() == new.len() && old.iter().zip(new).all(|(a, b)| a.name == b.name && a.subvolume == b.subvolume)
@@ -1090,6 +1121,17 @@ fn add_actions(ui: &Rc<Ui>) {
         ui.window.add_action(&a);
     }
 
+    {
+        let a = gio::SimpleAction::new("from-launcher", Some(glib::VariantTy::STRING));
+        let ui2 = ui.clone();
+        a.connect_activate(move |_, v| {
+            if let Some(name) = v.and_then(|v| v.get::<String>()) {
+                when_loaded(&ui2, name);
+            }
+        });
+        ui.window.add_action(&a);
+    }
+
     action("free-space", free_space_dialog);
     action("shortcuts", shortcuts_dialog);
     {
@@ -1110,6 +1152,14 @@ fn add_actions(ui: &Rc<Ui>) {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_launcher_only_has_known_actions() {
+        let launcher = include_str!("../data/io.github.jsunyermias.Checkpoints.desktop");
+        let asked: Vec<_> = launcher.lines().filter_map(|l| l.strip_prefix("Exec=snapper-gtk --action=")).collect();
+        assert_eq!(asked, super::LAUNCHER_ACTIONS);
+        assert!(launcher.contains(&format!("\nActions={};\n", asked.join(";"))));
+    }
 
     #[test]
     fn a_snapshot_asked_for_brings_its_pair() {

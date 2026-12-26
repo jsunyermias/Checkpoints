@@ -1448,7 +1448,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: extension/create.js:164 src/window.rs:1032
+#: extension/create.js:164 src/window.rs:1063
 msgid "User data (key=value, …)"
 msgstr ""
 
