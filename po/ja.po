@@ -1795,3 +1795,6 @@ msgstr "復元できなかった項目: {done} 件中 {failed} 件"
 
 msgid "“{arg0}” ended with errors"
 msgstr "「{arg0}」はエラーで終了しました"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "これにはパッケージ「{package}」が必要ですが、インストールされていません。"

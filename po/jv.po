@@ -1795,3 +1795,6 @@ msgstr "Ora dibalèkaké: {failed} saka {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” rampung kanthi kasalahan"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Iki mbutuhake paket “{package}”, sing durung dipasang."

@@ -197,15 +197,22 @@ It is refused, saying why, if:
   could not check them. It never proves that the system will boot.
 
 What the dialog shows is what is done: if anything of it changes before confirming, it is refused and nothing
-is touched. If a step fails, the previous ones are undone. If one of them cannot be undone either, it stops
-without deleting anything and says where the previous contents are.
+is touched. If a step fails, the previous ones are undone. If one of them cannot be undone either, or other programs
+could already see the copy in its place and write to it, it stops without deleting anything and says where the
+previous contents are. That plan is about which subvolumes are used, not what they contain: a snapshot that is not
+read-only is restored as it is at that moment.
+
+The description, cleanup and user data are for the new snapshot that keeps the previous contents. Without a cleanup
+it stays until you delete it, except with `snapper rollback`. There, Snapper gives the cleanup by number to
+that snapshot if no other is chosen, and to the one the system started from if it had none, so both will be deleted some
+day like the others. It also puts the description and the user data on the copy that starts the system.
 
 ### After a power cut
 
-A power cut in the middle of the rollback of an entire subvolume leaves it either as it was or rolled back, never
-half done, and the previous contents are always somewhere. In the worst moment, a fraction of a second,
-`.snapshots` and the other subvolumes inside it may be left in a provisional one, called like the
-subvolume with `.checkpoints-` and eight characters added.
+A power cut in the middle of the rollback of an entire subvolume leaves it either as it was or rolled back, and
+the previous contents are always somewhere. But `.snapshots` and the other subvolumes inside it may be left in
+a provisional one, called like the subvolume with `.checkpoints-` and eight characters added, and have to be put
+back by hand.
 
 **1. Put the subvolumes back.** Open the top of the filesystem and look for the provisional one (here the
 subvolume is `root`, in `/dev/sda3`):
@@ -226,26 +233,21 @@ sudo mv -T /mnt/root.checkpoints-1a2b3c4d/.snapshots /mnt/root/.snapshots
 If the list is empty, there is nothing to do. Otherwise, restart now: Snapper has its snapshots again.
 
 **2. Do not delete the provisional one yet.** Depending on the moment of the cut, it may be **what you had
-before the rollback**. To know it, open the top of the filesystem again and compare it with the snapshot that
-the rollback created, which is the newest one before the cut (here, 57):
+before the rollback**. The rollback always takes a snapshot of that first, so ask which snapshots were taken of
+the provisional one. Open the top of the filesystem again, and:
 
 ```sh
-cd /mnt
-for each in root root.checkpoints-1a2b3c4d root/.snapshots/57/snapshot; do
-    sudo btrfs subvolume show $each | head -n 4
-done
+sudo btrfs subvolume show /mnt/root.checkpoints-1a2b3c4d
 ```
 
-| What matches | The provisional one is |
-| --- | --- |
-| The *Parent UUID* of snapshot 57 is the *UUID* of the provisional one | **What you had.** The rollback is done. Keep it: the snapshot has the same except what was written in the last moment |
-| The *Parent UUID* of the provisional one is the *UUID* of snapshot 57 | A second copy of what snapshot 57 already keeps. The rollback is done |
-| The *Parent UUID* of snapshot 57 is the *UUID* of `root` | A copy that was not used. The rollback is not done and `root` is what you had |
-| Something else, or snapshot 57 is not there | Unknown. Keep it |
+- **There is something under `Snapshot(s):`**, before the line `Quota group:` if there is one. It is **what you had**, and the rollback is done.
+  Keep it. The newest snapshot of that list has the same, except what was written in the last moment.
+- **There is nothing under it.** It is a copy that nothing uses, whether the rollback was done or not.
+  `sudo btrfs subvolume delete` with its path removes it.
+- **You have deleted snapshots since the cut, or have any doubt.** Keep it: the list may lack the one that told
+  it. Look inside, and copy what you need before deciding.
 
-It does no harm there: it only takes the space of what is different. In the second and third cases it is not
-needed, and `sudo btrfs subvolume delete` with its path removes it. In the others, look
-inside and copy what you need before deciding.
+It does no harm there: it only takes the space of what is different.
 
 ## Thin-provisioned LVM
 

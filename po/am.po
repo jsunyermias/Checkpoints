@@ -1813,3 +1813,6 @@ msgstr "ያልተመለሱ፦ {failed} ከ{done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” ከስህተቶች ጋር አብቅቷል"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "ይህ “{package}” የተባለውን ጥቅል ይፈልጋል፣ እሱም አልተጫነም።"

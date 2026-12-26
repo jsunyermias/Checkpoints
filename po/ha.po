@@ -1813,3 +1813,6 @@ msgstr "Ba a maido ba: {failed} cikin {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” ya ƙare da kurakurai"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Wannan yana buƙatar kunshin “{package}”, wanda ba a shigar da shi ba."

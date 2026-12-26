@@ -1002,7 +1002,9 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                 read = Some(tree.clone());
                 // It may have been created later. Not if it could not be read for another reason:
                 // everything would look new
-                match entries.or_else(|| tree.find(&canonical(&path)).map(|_| Vec::new())) {
+                let created = || tree.find(&canonical(&path)).and_then(|i| tree.node(i).status)
+                    .is_some_and(|s| s & snapper::CREATED != 0);
+                match entries.or_else(|| created().then(Vec::new)) {
                     Some(entries) => {
                         let (subvolume, path) = (subvolume.clone(), path.clone());
                         gio::spawn_blocking(move || only_changes(entries, &tree, &subvolume, &path, filter)).await

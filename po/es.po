@@ -1814,3 +1814,6 @@ msgstr "Sin restaurar: {failed} de {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "«{arg0}» ha terminado con errores"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Esto necesita el paquete «{package}», que no está instalado."

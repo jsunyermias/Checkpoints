@@ -1795,3 +1795,6 @@ msgstr "未恢复：{failed}/{done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}”结束时出现错误"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "此操作需要软件包“{package}”，但尚未安装。"

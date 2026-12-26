@@ -1813,3 +1813,6 @@ msgstr "Hindi naibalik: {failed} sa {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "Natapos nang may mga error ang “{arg0}”"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Kailangan nito ang package na “{package}”, na hindi naka-install."

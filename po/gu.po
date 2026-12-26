@@ -1813,3 +1813,6 @@ msgstr "પુનઃસ્થાપિત ન થયેલાં: {done} મા�
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” ભૂલો સાથે પૂરું થયું"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "આ માટે “{package}” પેકેજ જરૂરી છે, જે સ્થાપિત નથી."

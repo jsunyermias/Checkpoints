@@ -50,7 +50,8 @@ To run it:
 
 - GTK 4.14 or newer and libadwaita 1.5 or newer.
 - Snapper with snapperd, systemd, and Polkit for administrator operations.
-- `btrfs-progs` for Btrfs, or `lvm2` for thin-provisioned LVM. The packages recommend them.
+- `btrfs-progs` for Btrfs, or `lvm2` for thin-provisioned LVM, from the package with that name in
+  the three distributions. The packages recommend them, but a minimal system may lack them.
 - Python 3 at `/usr/bin/python3` for the shared administrator session. Polkit authorizes a
   private helper on the first protected action. It exits with the application.
 

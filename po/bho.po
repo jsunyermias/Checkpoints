@@ -1813,3 +1813,6 @@ msgstr "बहाल ना भइल: {done} में से {failed}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” गड़बड़ी के साथ खतम भइल"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "एकरा खातिर पैकेज “{package}” चाहीं, जे इंस्टॉल नइखे।"

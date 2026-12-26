@@ -47,8 +47,13 @@ fn from_wire(text: String) -> String {
     String::from_utf8(crate::changes::unescape(&text)).unwrap_or(text)
 }
 
+/// A folder that is not UTF-8 gets a “�”: it is not found, instead of being taken for another one.
+fn path_from_wire(text: &str) -> String {
+    String::from_utf8_lossy(&crate::changes::unescape(text)).into_owned()
+}
+
 fn text_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
-    String::deserialize(d).map(from_wire)
+    String::deserialize(d).map(|t| path_from_wire(&t))
 }
 
 fn map_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<HashMap<String, String>, D::Error> {
@@ -436,6 +441,25 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
     SnapperProxy::new(&conn).await
 }
 
+type Turn = std::rc::Rc<futures_util::lock::Mutex<()>>;
+
+/// Taken by each comparison while it exists in snapperd.
+fn turn(config: &str, n1: u32, n2: u32) -> Turn {
+    thread_local! {
+        static TURNS: std::cell::RefCell<HashMap<(String, u32, u32), std::rc::Weak<futures_util::lock::Mutex<()>>>> = Default::default();
+    }
+    TURNS.with_borrow_mut(|turns| {
+        turns.retain(|_, turn| turn.strong_count() > 0);
+        let key = (config.to_owned(), n1, n2);
+        if let Some(turn) = turns.get(&key).and_then(std::rc::Weak::upgrade) {
+            return turn;
+        }
+        let turn = Turn::default();
+        turns.insert(key, std::rc::Rc::downgrade(&turn));
+        turn
+    })
+}
+
 /// Compares two snapshots (0 = current system) and frees the comparison in snapperd.
 /// Names are returned in canonical form (see `changes::canonical`).
 pub async fn compare(
@@ -445,6 +469,9 @@ pub async fn compare(
     n2: u32,
     on_count: impl FnOnce(u32),
 ) -> zbus::Result<crate::changes::Tree> {
+    // snapperd finds a comparison by these three: with two at once, the second would read the first
+    let turn = turn(config, n1, n2);
+    let _turn = turn.lock().await;
     let start = std::time::Instant::now();
     let expected = proxy.create_comparison(config, n1, n2).await?;
     on_count(expected);
@@ -636,15 +663,22 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
 pub async fn mount(
     proxy: &SnapperProxy<'static>, config: &str, number: u32, by_user: bool, lvm: bool,
 ) -> zbus::Result<String> {
-    let folder = from_wire(proxy.mount_snapshot(config, number, by_user).await?);
+    // On LVM only for a moment until it is checked: a request of the user is only one for everyone,
+    // so undoing it could take away that of someone else
+    let folder = path_from_wire(&proxy.mount_snapshot(config, number, by_user && !lvm).await?);
     if lvm {
         let mounts = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
         if let Err(wrong) = check_mounted(&mounts, folder.as_ref(), number, logical_volume) {
-            let _ = proxy.umount_snapshot(config, number, by_user).await;
+            let _ = proxy.umount_snapshot(config, number, false).await;
             return Err(zbus::Error::Failure(match wrong {
                 Wrong::Unseen => explain("refused\0unseen"),
                 Wrong::Unknown => explain(&format!("refused\0unmounted\0{number}")),
             }));
+        }
+        if by_user {
+            let asked = proxy.mount_snapshot(config, number, true).await;
+            let _ = proxy.umount_snapshot(config, number, false).await;
+            asked?;
         }
     }
     Ok(folder)
@@ -652,7 +686,7 @@ pub async fn mount(
 
 /// Where snapperd has (or would have) a snapshot.
 pub async fn mount_point(proxy: &SnapperProxy<'_>, config: &str, number: u32) -> zbus::Result<String> {
-    proxy.get_mount_point(config, number).await.map(from_wire)
+    proxy.get_mount_point(config, number).await.map(|p| path_from_wire(&p))
 }
 
 /// The name of a logical volume, from the major:minor of what is mounted.
@@ -673,18 +707,37 @@ enum Wrong {
 fn check_mounted(
     mountinfo: &[u8], folder: &std::path::Path, number: u32, volume: impl Fn(&str) -> Option<String>,
 ) -> Result<(), Wrong> {
-    let mounts: Vec<(&str, std::path::PathBuf)> = mountinfo.split(|b| *b == b'\n').filter_map(|line| {
+    let mounts: Vec<(&str, &[u8], std::path::PathBuf)> = mountinfo.split(|b| *b == b'\n').filter_map(|line| {
         let mut fields = line.split(|b| *b == b' ').skip(2);
-        Some((std::str::from_utf8(fields.next()?).ok()?, mount_field(fields.nth(1)?)))
+        Some((std::str::from_utf8(fields.next()?).ok()?, fields.next()?, mount_field(fields.next()?)))
     }).collect();
     let top = folder.ancestors().nth(3).ok_or(Wrong::Unknown)?;
     let real = top.canonicalize().unwrap_or_else(|_| top.to_owned());
     let folder = real.join(folder.strip_prefix(top).map_err(|_| Wrong::Unknown)?);
-    let (device, _) = mounts.iter().rev().find(|(_, target)| *target == folder).ok_or(Wrong::Unseen)?;
-    let (origin, _) = mounts.iter().filter(|(_, target)| real.starts_with(target))
-        .max_by_key(|(_, target)| target.as_os_str().len()).ok_or(Wrong::Unknown)?;
+    let (device, root, _) = mounts.iter().rev().find(|(_, _, target)| *target == folder).ok_or(Wrong::Unseen)?;
+    // All of it, not one of its folders
+    if *root != b"/" {
+        return Err(Wrong::Unknown);
+    }
+    let (origin, ..) = mounts.iter().filter(|(_, _, target)| real.starts_with(target))
+        .max_by_key(|(_, _, target)| target.as_os_str().len()).ok_or(Wrong::Unknown)?;
     let name = volume(origin).map(|origin| format!("{origin}--snapshot{number}"));
     if name.is_some() && name == volume(device) { Ok(()) } else { Err(Wrong::Unknown) }
+}
+
+/// Whether two folders are on the same disk, or it is not known.
+pub fn may_share_disk(mountinfo: &[u8], a: &std::path::Path, b: &std::path::Path) -> bool {
+    let source = |path: &std::path::Path| {
+        mountinfo.split(|b| *b == b'\n').filter_map(|line| {
+            let fields: Vec<&[u8]> = line.split(|b| *b == b' ').collect();
+            let dash = fields.iter().position(|f| *f == b"-")?;
+            Some((mount_field(fields.get(4)?), *fields.get(dash + 2)?))
+        }).filter(|(target, _)| path.starts_with(target)).max_by_key(|(target, _)| target.as_os_str().len())
+    };
+    match (source(a), source(b)) {
+        (Some((_, a)), Some((_, b))) => a == b,
+        _ => true,
+    }
 }
 
 fn btrfs_mounts(mountinfo: &[u8]) -> Vec<std::path::PathBuf> {
@@ -1057,6 +1110,7 @@ fn reason(why: &str, about: &[&str]) -> String {
         ("unseen", _) => tr("This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it.").into(),
         ("unmounted", [n, ..]) => crate::trf!("Could not check that what is mounted is snapshot #{n}, so it is not used.", n = n),
         ("fixed", _) => tr("The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings.").into(),
+        ("missing", [package, ..]) => crate::trf!("This needs the package “{package}”, which is not installed.", package = package),
         ("pending", _) => tr("A previous rollback is waiting for a restart. Restart first.").into(),
         ("mounted", _) => crate::trf!("Something is mounted inside it: {list}", list = list),
         ("nested", _) => crate::trf!("These subvolumes inside it have no place in this snapshot: {list}", list = list),
@@ -1067,13 +1121,15 @@ fn reason(why: &str, about: &[&str]) -> String {
 
 /// Puts a writable copy of the snapshot in the place of the subvolume. Returns the number of the
 /// snapshot with what was there, and whether the change can already be seen (or after restarting).
-pub async fn swap(config: &str, number: u32, token: &str, options: &[String]) -> Result<(u32, bool), String> {
+pub async fn swap(config: &str, number: u32, token: &str, options: &[String]) -> Result<(u32, bool, String), String> {
     let mut args = vec![config.to_owned(), number.to_string(), token.to_owned()];
     args.extend_from_slice(options);
     let mut out = None;
     crate::admin::request("swap", &args, |line| {
         let line = String::from_utf8_lossy(line);
-        out = line.split_once('\0').and_then(|(n, when)| Some((n.parse().ok()?, when == "now")));
+        let mut fields = line.splitn(3, '\0');
+        out = fields.next().and_then(|n| n.parse().ok()).zip(fields.next())
+            .map(|(n, when)| (n, when == "now", fields.next().unwrap_or_default().to_owned()));
     })
     .await
     .map_err(|e| explain(&e))?;
@@ -1119,7 +1175,8 @@ mod tests {
         std::fs::create_dir_all(top.join("my data")).unwrap();
         let top = top.canonicalize().unwrap();
         std::os::unix::fs::symlink("my data", top.join("link")).unwrap();
-        let line = |device: &str, dir: &str| format!("31 1 {device} / {}/{dir} ro - ext4 /dev/x ro\n", top.display());
+        let root = std::cell::Cell::new("/");
+        let line = |device: &str, dir: &str| format!("31 1 {device} {} {}/{dir} ro - ext4 /dev/x ro\n", root.get(), top.display());
         let volume = |device: &str| Some(match device {
             "253:4" => "vg-lv", "253:5" => "vg-lv--snapshot1", "253:6" => "vg-lv--snapshot12", _ => return None,
         }.to_owned());
@@ -1132,10 +1189,32 @@ mod tests {
         let unseen = ["my data/.snapshots/2/snapshot", "link/.snapshots/12/snapshot"].map(|dir| seen("253:5", dir, 2));
         // Another volume, that of another snapshot, or no volume at all (a tmpfs)
         let wrong = ["253:4", "253:6", "0:30"].map(|device| seen(device, "my data/.snapshots/1/snapshot", 1));
+        // Only one of its folders
+        root.set("/docs");
+        let part = seen("253:5", "my data/.snapshots/1/snapshot", 1);
         std::fs::remove_dir_all(&top).unwrap();
+        assert_eq!(part, Err(Wrong::Unknown));
         assert_eq!(ok, [Ok(()), Ok(())]);
         assert_eq!(unseen, [Err(Wrong::Unseen), Err(Wrong::Unseen)]);
         assert_eq!(wrong, [Err(Wrong::Unknown), Err(Wrong::Unknown), Err(Wrong::Unknown)]);
+    }
+
+    #[test]
+    fn disks_of_the_configurations() {
+        let mounts = b"1 0 0:20 /@ / rw - btrfs /dev/a rw\n2 1 0:21 /@home /home rw - btrfs /dev/a rw\n3 1 0:22 / /srv\\040x rw - btrfs /dev/b rw\n";
+        let same = |a: &str, b: &str| may_share_disk(mounts, a.as_ref(), b.as_ref());
+        assert!(same("/", "/home") && same("/srv x/y", "/srv x") && !same("/home", "/srv x"));
+        assert!(may_share_disk(b"", "/".as_ref(), "/home".as_ref()));
+    }
+
+    /// Two at once of the same snapshots wait for each other; others do not.
+    #[test]
+    fn a_comparison_at_a_time() {
+        let (first, second, other) = (turn("data", 1, 0), turn("data", 1, 0), turn("data", 2, 0));
+        let held = first.try_lock().unwrap();
+        assert!(second.try_lock().is_none() && other.try_lock().is_some());
+        drop(held);
+        assert!(second.try_lock().is_some());
     }
 
     /// As snapperd sends them: a mount point with accents and user data with a backslash.
@@ -1150,6 +1229,7 @@ mod tests {
         assert_eq!(config.attrs, map("a", r"C:\x"));
         assert_eq!(to_wire(&config.attrs), map("a", r"C:\\x"));
         assert_eq!(from_wire(r"/vol/\xff".into()), r"/vol/\xff");
+        assert_ne!(path_from_wire(r"/vol/\xff"), path_from_wire(r"/vol/\\xff"));
         assert!(config.is_btrfs() && !config.is_lvm());
         assert_eq!(crate::changes::join(&config.subvolume, r"/a\\b"), std::path::Path::new(r"/vol/café/a\b"));
     }

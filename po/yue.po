@@ -1795,3 +1795,6 @@ msgstr "未還原：{failed}/{done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "「{arg0}」完成嗰陣有錯誤"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "呢個操作需要套件「{package}」，但未安裝。"

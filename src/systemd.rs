@@ -25,6 +25,9 @@ pub trait Manager {
 pub trait Unit {
     #[zbus(property)]
     fn active_state(&self) -> zbus::Result<String>;
+    /// 0 if nothing is queued for it.
+    #[zbus(property)]
+    fn job(&self) -> zbus::Result<(u32, zbus::zvariant::OwnedObjectPath)>;
 }
 
 #[proxy(
@@ -93,6 +96,17 @@ pub struct TimerStatus {
     /// systemd is still starting or stopping it (“activating”,
     /// “deactivating”…): neither running nor stopped yet.
     pub transient: Option<String>,
+}
+
+/// How a service that was started ended, or `None` if it has not. Until its job is done it has not
+/// even started; then it is “active” while its program runs.
+fn outcome(job: u32, state: &str) -> Option<bool> {
+    match state {
+        _ if job != 0 => None,
+        "inactive" => Some(true),
+        "failed" => Some(false),
+        _ => None,
+    }
 }
 
 /// systemd states that are an intermediate step, not a result.
@@ -234,11 +248,12 @@ impl Systemd {
         let unit = UnitProxy::builder(&self.conn).path(path)?
             .cache_properties(zbus::proxy::CacheProperties::No).build().await?;
         loop {
-            gtk::glib::timeout_future(std::time::Duration::from_millis(500)).await;
-            let state = unit.active_state().await?;
-            if !is_transient(&state) {
-                return Ok(state != "failed");
+            // In this order: a job that ends in between has already changed the state
+            let (job, _) = unit.job().await?;
+            if let Some(well) = outcome(job, &unit.active_state().await?) {
+                return Ok(well);
             }
+            gtk::glib::timeout_future(std::time::Duration::from_millis(500)).await;
         }
     }
 }
@@ -247,6 +262,15 @@ impl Systemd {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_service_ends_when_its_program_does() {
+        // Queued, starting, running and stopping
+        for (job, state) in [(7, "inactive"), (7, "failed"), (7, "activating"), (0, "activating"), (0, "active"), (0, "deactivating")] {
+            assert_eq!(outcome(job, state), None, "{job} {state}");
+        }
+        assert_eq!([outcome(0, "inactive"), outcome(0, "failed")], [Some(true), Some(false)]);
+    }
 
     #[test]
     fn toggle_is_verified() {

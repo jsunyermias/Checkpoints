@@ -1831,3 +1831,6 @@ msgstr "Не восстановлено: {failed} из {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "«{arg0}»: завершено с ошибками"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Для этого нужен пакет «{package}», который не установлен."

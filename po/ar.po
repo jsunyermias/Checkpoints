@@ -1885,3 +1885,6 @@ msgstr "لم تتم استعادتها: {failed} من {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "انتهى «{arg0}» مع أخطاء"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "يتطلب هذا الحزمة “{package}”، وهي غير مثبّتة."

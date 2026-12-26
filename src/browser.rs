@@ -575,16 +575,18 @@ async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<
         options.extend(["--description".to_owned(), crate::trf!("Before rolling back to #{n}", n = n)]);
     }
     let res = snapper::swap(cfg, n, &token, &options).await;
+    // The provisional subvolume may still be there
+    let finished = |op: &crate::ops::Handle, left: &str, text: &str| if left.is_empty() { op.done(text) } else { op.warning(text, left) };
     drop(lock);
     match res {
-        Ok((kept, true)) => {
-            op.done(&crate::trf!("{path} is now as it was in #{n}. The previous contents are in snapshot #{m}.", path = path, n = n, m = kept));
+        Ok((kept, true, left)) => {
+            finished(&op, &left, &crate::trf!("{path} is now as it was in #{n}. The previous contents are in snapshot #{m}.", path = path, n = n, m = kept));
             if let Some(f) = on_done {
                 f();
             }
         }
-        Ok((kept, false)) => {
-            op.done(tr("Restart to finish"));
+        Ok((kept, false, left)) => {
+            finished(&op, &left, tr("Restart to finish"));
             inform(tr("Restart to finish"), &crate::trf!("{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}.", path = path, n = n, m = kept));
         }
         Err(e) => op.failed(&e),

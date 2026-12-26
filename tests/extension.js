@@ -29,8 +29,11 @@ same("cleanups", cleanups({NUMBER_CLEANUP: "yes", TIMELINE_CLEANUP: "no", EMPTY_
 same("denied", [denied(new Error("GDBus.Error:error.no_permissions: x")), denied(new Error("error.unknown"))], [true, false]);
 
 same("LVM", [{FSTYPE: "lvm(ext4)"}, {FSTYPE: "btrfs"}, {}].map(isLvm), [true, false, false]);
-const mounted = (device, number) => isMounted(device, number, d => ({"253:5": "vg-lv--snapshot1", "253:300": "vg-lv--snapshot2"})[d]);
-same("mounted", [mounted(0xfd05, 1), mounted(0x10fd2c, 2), mounted(0xfd05, 2), mounted(0x1e, 1)], [true, true, false, false]);
+const volumes = {"253:4": "vg-lv", "253:5": "vg-lv--snapshot1", "253:300": "vg-lv--snapshot2", "253:7": "vg-other--snapshot1"};
+const mounted = (device, number, root = "/") => isMounted([["253:5", 1], ["253:300", 2], ["253:7", 1]].map(([id, n]) =>
+    `31 1 ${id} ${root} /srv/.snapshots/${n}/snapshot ro - ext4 /dev/x ro`).join("\n"), device, 0xfd04, number, d => volumes[d]);
+same("mounted", [mounted(0xfd05, 1), mounted(0x10fd2c, 2), mounted(0xfd05, 2), mounted(0x1e, 1), mounted(0xfd07, 1), mounted(0xfd05, 1, "/docs")],
+    [true, true, false, false, false, false]);
 
 // As Checkpoints writes it
 const [file, stream] = Gio.File.new_tmp(null);

@@ -89,13 +89,22 @@ export function isLvm(attrs) {
     return (attrs.FSTYPE ?? "").startsWith("lvm(");
 }
 
+function majorMinor(device) {
+    return `${(device >>> 8) & 0xfff}:${(device & 0xff) | ((device >>> 12) & 0xfff00)}`;
+}
+
 /**
- * Whether a folder is in the volume of the snapshot. Some versions of snapperd mount it only for
- * themselves, and then it looks empty. `volume`: the name of a device, from its major:minor.
+ * Whether the folder of a snapshot, in `device`, has all of the snapshot of what is in `origin`. Some
+ * versions of snapperd mount it only for themselves, and then it looks empty. `mounts`: as in
+ * /proc/self/mountinfo. `volume`: the name of a device, from its major:minor.
  */
-export function isMounted(device, number, volume) {
-    const major = (device >>> 8) & 0xfff, minor = (device & 0xff) | ((device >>> 12) & 0xfff00);
-    return volume(`${major}:${minor}`)?.endsWith(`--snapshot${number}`) === true;
+export function isMounted(mounts, device, origin, number, volume) {
+    const from = volume(majorMinor(origin));
+    if (!from || volume(majorMinor(device)) !== `${from}--snapshot${number}`)
+        return false;
+    const there = mounts.split("\n").map(line => line.split(" ")).filter(([, , id, , target]) =>
+        id === majorMinor(device) && target?.endsWith(`/.snapshots/${number}/snapshot`));
+    return there.at(-1)?.[3] === "/";
 }
 
 function read(path) {
@@ -210,22 +219,30 @@ export class Snapper {
     /** The folder of a snapshot. It is mounted if it was not (LVM), as `snapper mount` does.
      *  Null if it cannot be seen from here. */
     async folder(config, number) {
-        const [[, , attrs]] = await this._call("GetConfig", "(s)", [config]);
-        const [path] = await this._call("MountSnapshot", "(sub)", [config, number, true]);
+        const [[, subvolume, attrs]] = await this._call("GetConfig", "(s)", [config]);
+        // On LVM only for a moment until it is checked: a request of the user is only one for
+        // everyone, so undoing it could take away that of someone else
+        const [path] = await this._call("MountSnapshot", "(sub)", [config, number, !isLvm(attrs)]);
         const file = Gio.File.new_for_path(unescape(path));
         if (isLvm(attrs)) {
             const volume = device => read(`/sys/dev/block/${device}/dm/name`)?.trim();
             let seen = false;
             try {
-                const info = file.query_info("unix::device", Gio.FileQueryInfoFlags.NONE, null);
-                seen = isMounted(info.get_attribute_uint32("unix::device"), number, volume);
+                const device = f => f.query_info("unix::device", Gio.FileQueryInfoFlags.NONE, null)
+                    .get_attribute_uint32("unix::device");
+                seen = isMounted(read("/proc/self/mountinfo") ?? "", device(file),
+                    device(Gio.File.new_for_path(unescape(subvolume))), number, volume);
             } catch {
                 // Not readable: neither can it be opened
             }
-            if (!seen) {
-                await this._call("UmountSnapshot", "(sub)", [config, number, true], null).catch(() => {});
-                return null;
+            try {
+                if (seen)
+                    await this._call("MountSnapshot", "(sub)", [config, number, true]);
+            } finally {
+                await this._call("UmountSnapshot", "(sub)", [config, number, false], null).catch(() => {});
             }
+            if (!seen)
+                return null;
         }
         return file;
     }

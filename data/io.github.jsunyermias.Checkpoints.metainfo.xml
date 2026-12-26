@@ -66,6 +66,19 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.5" date="2026-12-27">
+      <description>
+        <ul>
+          <li>A rollback that fails when other programs may already be writing to the restored copy keeps both versions</li>
+          <li>No second rollback of the system while another one waits for a restart</li>
+          <li>Running the automatic cleanup waits until it really ends, and says if it failed</li>
+          <li>Two comparisons of the same snapshots at once no longer mix their results</li>
+          <li>On LVM, the whole snapshot of the right volume has to be mounted, also for Checkpoints Extension</li>
+          <li>Names that look alike are told apart before restoring</li>
+          <li>A command with a very long output is no longer interrupted between its two snapshots</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.4" date="2026-12-26">
       <description>
         <ul>

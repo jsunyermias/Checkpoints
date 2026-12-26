@@ -93,10 +93,9 @@ fn install(data: &Path, catalogs: &[PathBuf]) -> io::Result<()> {
             Err(e) if e.kind() == io::ErrorKind::NotFound => false,
             Err(e) => return Err(e),
         };
-        fs::rename(&new, &target).inspect_err(|_| {
-            if replaced {
-                let _ = fs::rename(&old, &target);
-            }
+        fs::rename(&new, &target).map_err(|e| match replaced.then(|| fs::rename(&old, &target)) {
+            Some(Err(back)) => io::Error::other(format!("{e}\n{}: {back}", old.display())),
+            _ => e,
         })
     };
     let result = write();

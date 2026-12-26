@@ -1813,3 +1813,6 @@ msgstr "Geri yüklenemeyen: {failed}/{done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” hatalarla sona erdi"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Bunun için “{package}” paketi gerekiyor, ancak kurulu değil."

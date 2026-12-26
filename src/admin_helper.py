@@ -315,6 +315,8 @@ def stream(args, use_list=False):
             result = proc.wait()
         errors.seek(0)
         detail = errors.read(1 << 22).strip()
+        if errors.read(1):
+            detail += b"\n[...]"
         if result and not detail:
             detail = f"{os.fsdecode(args[0])}: {result}".encode()
         return result, detail
@@ -380,7 +382,9 @@ def readable(name, *numbers):
         if not there:
             raise Refused("unseen")
         try:
-            right = volume(there[-1].device) == volume(mount_of(path, table).device) + b"--snapshot" + number
+            # All of it, not one of its folders
+            right = not there[-1].root and (
+                volume(there[-1].device) == volume(mount_of(path, table).device) + b"--snapshot" + number)
         except OSError:
             right = False
         if not right:
@@ -656,6 +660,8 @@ def prepare_native(number, path, mount, table):
     if (identity(current) != started
             or command(btrfs, b"property", b"get", b"-ts", current, b"ro", output=subprocess.PIPE).strip() != b"ro=false"):
         raise Refused("unsupported")
+    if identity(path) != started:  # it was changed since the system started
+        raise Refused("pending")
     notes = kernels(mount, table, source)
     token = fingerprint("snapper", disk_of(mount.source), started, notes, identity(source))
     return Plan(path, mount, None, [], False, [], None, True, notes, token)
@@ -673,6 +679,8 @@ def rollback_plan(name, number):
     mount = mount_of(path, table)
     if mount.kind != b"btrfs":
         raise Refused("unsupported")
+    if not os.path.exists("/usr/bin/btrfs"):
+        raise Refused("missing", "btrfs-progs")
     # What contains it may be waiting for a restart: this one would be changed in the wrong place
     above = path
     while above != b"/":
@@ -807,6 +815,7 @@ def swap(name, number, token, *given):
     What was there becomes the contents of a new snapshot of snapper, so nothing is left outside its
     lists. Subvolumes inside it go along to the copy. Any failure undoes the previous steps. If one
     of them cannot be undone it stops there, and nothing is deleted: names may not be what they were.
+    It also stops there once the copy can be seen in its place, as others may have written to it.
     """
     given = given_options(given)
     btrfs, snapper = b"/usr/bin/btrfs", (b"/usr/bin/snapper", b"-c", name)
@@ -814,6 +823,7 @@ def swap(name, number, token, *given):
         path, current = found.path, top + b"/" + found.inside
         done = []  # how to undo each step
         kept = new = b""
+        exposed = False
 
         def delete(what, was, *how):
             """Only what this created, whatever its name is now."""
@@ -854,23 +864,25 @@ def swap(name, number, token, *given):
                 with space:
                     change(*args)
 
+            # It will be the previous one, which is not read-only
+            command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false")
             for each in found.nested:
                 rename(move, current, new, each)
                 done.append(lambda each=each: rename(move, new, current, each))
             rename(exchange, current, new)
             done.append(lambda: rename(exchange, current, new))
+            exposed = live and not unmounted  # a folder of what is mounted
             # The previous one, now under the provisional name, takes the place of its own snapshot
-            command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false")
             rename(exchange, new, kept_path)
             done.append(lambda: rename(exchange, new, kept_path))
+            command(btrfs, b"filesystem", b"sync", top)
             if unmounted:
                 command(b"/usr/bin/mount", path)
-                done.append(lambda: command(b"/usr/bin/umount", path))
+                exposed = True
                 back = mount_of(path, list(mounts()))
                 if (back.device, back.root) != (found.mount.device, found.inside):
                     raise OSError(os.fsdecode(path) + ": another subvolume was mounted")
                 command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"true")
-                done.append(lambda: command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false"))
             elif not live:
                 if found.own:
                     show(b"/", path.strip(b"/"), found.mount.source, kept_name, create=False)
@@ -878,17 +890,21 @@ def swap(name, number, token, *given):
                 for each in found.nested:
                     show(path, each, found.mount.source, found.inside + b"/" + each)
                     done.append(lambda each=each: hide(base + each))
-            command(btrfs, b"filesystem", b"sync", top)
         except BaseException as exc:
+            if exposed:
+                raise Refused("halfway", kept, new[len(top) + 1:], exc) from exc
             for undo in reversed(done):
                 try:
                     undo()
                 except OSError as other:
                     raise Refused("halfway", kept, new[len(top) + 1:], f"{exc}\n{other}") from exc
             raise OSError(str(exc)) from exc
-        with contextlib.suppress(OSError):
+        left = b""
+        try:
             delete(new, saved, btrfs, b"subvolume", b"delete", new)
-    yield kept + (b"\0now" if live else b"\0restart")
+        except OSError as exc:
+            left = new[len(top) + 1:] + b": " + str(exc).encode(errors="replace")
+    yield b"\0".join((kept, b"now" if live else b"restart", left))
 
 
 def serve():
