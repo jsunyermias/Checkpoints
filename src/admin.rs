@@ -115,7 +115,7 @@ pub fn unhex(s: &str) -> Option<Vec<u8>> {
 async fn start() -> Result<Session, String> {
     let roots = ROOTS.with(|r| r.borrow().clone());
     let program = crate::helper_path();
-    let command: &[&str] = if std::path::Path::new(&program).is_file() {
+    let command: &[&str] = if !crate::preview() && std::path::Path::new(&program).is_file() {
         &["/usr/bin/pkexec", &program]
     } else {
         &["/usr/bin/pkexec", "/usr/bin/python3", "-IS", "-c", HELPER]

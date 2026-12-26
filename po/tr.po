@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "Ayrıca her alt birimin ayarlarını ve anlık görüntüleri otomatik o
 
 msgid "{name} documentation"
 msgstr "{name} belgeleri"
+
+msgid "Active"
+msgstr "Etkin"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Yeniden başlattıktan sonra sistem #{n} anlık görüntüsünden başlayacak ve yaptığınız değişiklikler ona kaydedilecek."
+
+msgid "All"
+msgstr "Tümü"
+
+msgid "Before and after a command"
+msgstr "Bir komuttan önce ve sonra"
+
+msgid "Command"
+msgstr "Komut"
+
+msgid "Comparing…"
+msgstr "Karşılaştırılıyor…"
+
+msgid "Compress the change lists"
+msgstr "Değişiklik listelerini sıkıştır"
+
+msgid "Contents"
+msgstr "İçerik"
+
+msgid "Copy of"
+msgstr "Kopyası alınacak"
+
+msgid "Default"
+msgstr "Varsayılan"
+
+msgid "Extended attributes"
+msgstr "Genişletilmiş öznitelikler"
+
+msgid "Free space to reach (GiB)"
+msgstr "Ulaşılacak boş alan (GiB)"
+
+msgid "Free up space"
+msgstr "Yer aç"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Bu dosya sistemindeki diğer yapılandırmaları da kapsa"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Kendi kullanıcınızla ve terminal olmadan çalışır"
+
+msgid "New snapshot from this one…"
+msgstr "Bundan yeni anlık görüntü…"
+
+msgid "Set as default"
+msgstr "Varsayılan yap"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Yeterli boş alan oluşana kadar ayarlardaki sınırları aşan anlık görüntüler silinecek. Bu işlem geri alınamaz."
+
+msgid "Stop"
+msgstr "Durdur"
+
+msgid "Tell me when the space is free"
+msgstr "Alan boşaldığında bana haber ver"
+
+msgid "Template"
+msgstr "Şablon"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Geçerli sistem yeni bir anlık görüntüye kaydedilecek. Yeniden başlattıktan sonra sistem #{n} için oluşturulan yazılabilir bir kopyadan başlayacak."
+
+msgid "The system is running from this snapshot"
+msgstr "Sistem bu anlık görüntüden çalışıyor"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Sistem yeniden başlatıldıktan sonra bu anlık görüntüden başlayacak"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Bu bilgisayar her zaman aynı alt birimden başlar (rootflags=subvol=…), bu yüzden bunun etkisi olmayabilir."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Bu anlık görüntü salt okunur: sistem ondan düzgün başlamayabilir."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Bu sistem bir anlık görüntüye dönmek için ayarlanmamış."
+
+msgid "{free} free of {size}"
+msgstr "{size} alanın {free} kadarı boş"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Yol bir Btrfs alt birimi ya da ince ayrılmış (thin) bir LVM biriminin bağlama noktası olmalıdır."
+
+msgid "Previous match"
+msgstr "Önceki eşleşme"
+
+msgid "Next match"
+msgstr "Sonraki eşleşme"
+
+msgid "Subvolumes without configuration"
+msgstr "Yapılandırması olmayan alt birimler"
+
+msgid "Use the existing subvolume?"
+msgstr "Var olan alt birim kullanılsın mı?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” zaten bağlı olan boş bir alt birimdir. Snapper yapılandırmayı oluşturabilsin diye kısa süreliğine ayrılacak ve yeniden bağlanacak. Anlık görüntüler onun içine kaydedilecek."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” zaten var ve onu Snapper’ın oluşturması gerekiyor. İçindekilere ihtiyacınız yoksa adını değiştirin veya silin ve yeniden deneyin."

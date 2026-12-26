@@ -1611,9 +1611,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1709,3 +1706,108 @@ msgstr "يدير أيضًا إعدادات كل وحدة تخزين فرعية �
 
 msgid "{name} documentation"
 msgstr "وثائق {name}"
+
+msgid "Active"
+msgstr "نشطة"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "بعد إعادة التشغيل، سيبدأ النظام من اللقطة #{n} وستُحفظ تغييراتك فيها."
+
+msgid "All"
+msgstr "الكل"
+
+msgid "Before and after a command"
+msgstr "قبل أمر وبعده"
+
+msgid "Command"
+msgstr "الأمر"
+
+msgid "Comparing…"
+msgstr "جارٍ المقارنة…"
+
+msgid "Compress the change lists"
+msgstr "ضغط قوائم التغييرات"
+
+msgid "Contents"
+msgstr "المحتوى"
+
+msgid "Copy of"
+msgstr "نسخة من"
+
+msgid "Default"
+msgstr "الافتراضية"
+
+msgid "Extended attributes"
+msgstr "السمات الموسّعة"
+
+msgid "Free space to reach (GiB)"
+msgstr "المساحة الحرة المطلوبة (GiB)"
+
+msgid "Free up space"
+msgstr "تحرير مساحة"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "تضمين الإعدادات الأخرى على نظام الملفات هذا"
+
+msgid "It runs as your user and without a terminal"
+msgstr "يعمل بحساب المستخدم لديك ودون طرفية"
+
+msgid "New snapshot from this one…"
+msgstr "لقطة جديدة من هذه…"
+
+msgid "Set as default"
+msgstr "تعيين كافتراضية"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "ستُحذف اللقطات التي تتجاوز حدود الإعدادات حتى تتوفر مساحة حرة كافية. لا يمكن التراجع عن هذا."
+
+msgid "Stop"
+msgstr "إيقاف"
+
+msgid "Tell me when the space is free"
+msgstr "أخبرني عند تحرير المساحة"
+
+msgid "Template"
+msgstr "القالب"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "سيُحفظ النظام الحالي في لقطة جديدة. بعد إعادة التشغيل، سيبدأ النظام من نسخة قابلة للكتابة من #{n}."
+
+msgid "The system is running from this snapshot"
+msgstr "يعمل النظام من هذه اللقطة"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "سيبدأ النظام من هذه اللقطة بعد إعادة التشغيل"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "يبدأ هذا الحاسوب دائمًا من وحدة التخزين الفرعية نفسها (rootflags=subvol=…)، لذا قد لا يكون لهذا تأثير."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "هذه اللقطة للقراءة فقط: قد لا يبدأ النظام منها بشكل صحيح."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "هذا النظام غير مهيأ للرجوع إلى لقطة."
+
+msgid "{free} free of {size}"
+msgstr "{free} حرة من {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "يجب أن يكون المسار وحدة تخزين فرعية من Btrfs أو نقطة تركيب وحدة تخزين LVM رقيقة التوفير."
+
+msgid "Previous match"
+msgstr "المطابقة السابقة"
+
+msgid "Next match"
+msgstr "المطابقة التالية"
+
+msgid "Subvolumes without configuration"
+msgstr "وحدات تخزين فرعية بلا إعداد"
+
+msgid "Use the existing subvolume?"
+msgstr "هل تريد استخدام وحدة التخزين الفرعية الموجودة؟"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» وحدة تخزين فرعية فارغة وموصولة بالفعل. سيُلغى وصلها للحظة كي يتمكن Snapper من إنشاء الإعداد، ثم يُعاد وصلها. ستُحفظ اللقطات فيها."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» موجود بالفعل، ويحتاج Snapper إلى إنشائه بنفسه. إذا لم تكن بحاجة إلى محتواه، فأعد تسميته أو احذفه ثم حاول مجددًا."

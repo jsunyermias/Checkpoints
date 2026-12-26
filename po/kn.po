@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "ಇದು ಪ್ರತಿ ಉಪವಾಲ್ಯೂಮ್‌ನ ಸೆಟ
 
 msgid "{name} documentation"
 msgstr "{name} ದಸ್ತಾವೇಜು"
+
+msgid "Active"
+msgstr "ಸಕ್ರಿಯ"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "ಮರುಪ್ರಾರಂಭದ ನಂತರ ಸಿಸ್ಟಂ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ #{n} ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ, ಮತ್ತು ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ಅದರಲ್ಲೇ ಉಳಿಯುತ್ತವೆ."
+
+msgid "All"
+msgstr "ಎಲ್ಲಾ"
+
+msgid "Before and after a command"
+msgstr "ಆದೇಶದ ಮೊದಲು ಮತ್ತು ನಂತರ"
+
+msgid "Command"
+msgstr "ಆದೇಶ"
+
+msgid "Comparing…"
+msgstr "ಹೋಲಿಸಲಾಗುತ್ತಿದೆ…"
+
+msgid "Compress the change lists"
+msgstr "ಬದಲಾವಣೆ ಪಟ್ಟಿಗಳನ್ನು ಸಂಕುಚಿಸಿ"
+
+msgid "Contents"
+msgstr "ವಿಷಯ"
+
+msgid "Copy of"
+msgstr "ಯಾವುದರ ನಕಲು"
+
+msgid "Default"
+msgstr "ಡೀಫಾಲ್ಟ್"
+
+msgid "Extended attributes"
+msgstr "ವಿಸ್ತೃತ ಗುಣಲಕ್ಷಣಗಳು"
+
+msgid "Free space to reach (GiB)"
+msgstr "ಬೇಕಾದ ಖಾಲಿ ಸ್ಥಳ (GiB)"
+
+msgid "Free up space"
+msgstr "ಸ್ಥಳ ತೆರವುಗೊಳಿಸಿ"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "ಈ ಫೈಲ್ ಸಿಸ್ಟಂನ ಇತರ ಸಂರಚನೆಗಳನ್ನು ಸೇರಿಸಿ"
+
+msgid "It runs as your user and without a terminal"
+msgstr "ಇದು ನಿಮ್ಮ ಬಳಕೆದಾರರಾಗಿ ಮತ್ತು ಟರ್ಮಿನಲ್ ಇಲ್ಲದೆ ಚಲಿಸುತ್ತದೆ"
+
+msgid "New snapshot from this one…"
+msgstr "ಇದರಿಂದ ಹೊಸ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್…"
+
+msgid "Set as default"
+msgstr "ಡೀಫಾಲ್ಟ್ ಆಗಿ ಹೊಂದಿಸಿ"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "ಸಾಕಷ್ಟು ಖಾಲಿ ಸ್ಥಳ ಸಿಗುವವರೆಗೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳ ಮಿತಿ ಮೀರಿದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗದು."
+
+msgid "Stop"
+msgstr "ನಿಲ್ಲಿಸಿ"
+
+msgid "Tell me when the space is free"
+msgstr "ಸ್ಥಳ ಖಾಲಿಯಾದಾಗ ನನಗೆ ತಿಳಿಸಿ"
+
+msgid "Template"
+msgstr "ಟೆಂಪ್ಲೇಟ್"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "ಪ್ರಸ್ತುತ ಸಿಸ್ಟಂ ಅನ್ನು ಹೊಸ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ. ಮರುಪ್ರಾರಂಭದ ನಂತರ ಸಿಸ್ಟಂ #{n} ನ ಬರೆಯಬಹುದಾದ ನಕಲಿನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ."
+
+msgid "The system is running from this snapshot"
+msgstr "ಸಿಸ್ಟಂ ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಿಂದ ಚಲಿಸುತ್ತಿದೆ"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "ಮರುಪ್ರಾರಂಭದ ನಂತರ ಸಿಸ್ಟಂ ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "ಈ ಕಂಪ್ಯೂಟರ್ ಯಾವಾಗಲೂ ಅದೇ ಉಪವಾಲ್ಯೂಮ್‌ನಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ (rootflags=subvol=…), ಆದ್ದರಿಂದ ಇದರ ಪರಿಣಾಮ ಇಲ್ಲದಿರಬಹುದು."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಓದಲು ಮಾತ್ರ: ಸಿಸ್ಟಂ ಇದರಿಂದ ಸರಿಯಾಗಿ ಪ್ರಾರಂಭವಾಗದಿರಬಹುದು."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "ಈ ಸಿಸ್ಟಂ ಅನ್ನು ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗೆ ಹಿಂತಿರುಗಲು ಹೊಂದಿಸಲಾಗಿಲ್ಲ."
+
+msgid "{free} free of {size}"
+msgstr "{size} ನಲ್ಲಿ {free} ಖಾಲಿ"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "ಪಥವು Btrfs ಉಪವಾಲ್ಯೂಮ್ ಅಥವಾ thin-provisioned LVM ವಾಲ್ಯೂಮ್‌ನ ಮೌಂಟ್ ಪಾಯಿಂಟ್ ಆಗಿರಬೇಕು."
+
+msgid "Previous match"
+msgstr "ಹಿಂದಿನ ಹೊಂದಾಣಿಕೆ"
+
+msgid "Next match"
+msgstr "ಮುಂದಿನ ಹೊಂದಾಣಿಕೆ"
+
+msgid "Subvolumes without configuration"
+msgstr "ಸಂರಚನೆ ಇಲ್ಲದ ಉಪವಾಲ್ಯೂಮ್‌ಗಳು"
+
+msgid "Use the existing subvolume?"
+msgstr "ಈಗಿರುವ ಉಪವಾಲ್ಯೂಮ್ ಬಳಸಬೇಕೆ?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” ಈಗಾಗಲೇ ಮೌಂಟ್ ಆಗಿರುವ ಖಾಲಿ ಉಪವಾಲ್ಯೂಮ್. Snapper ಸಂರಚನೆ ರಚಿಸಲು ಅದನ್ನು ಸ್ವಲ್ಪ ಹೊತ್ತು ಅನ್‌ಮೌಂಟ್ ಮಾಡಿ ಮತ್ತೆ ಮೌಂಟ್ ಮಾಡಲಾಗುತ್ತದೆ. ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳು ಅದರಲ್ಲಿ ಉಳಿಯುತ್ತವೆ."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” ಈಗಾಗಲೇ ಇದೆ, ಮತ್ತು Snapper ಅದನ್ನು ತಾನೇ ರಚಿಸಬೇಕು. ಅದರಲ್ಲಿರುವುದು ಬೇಡವಾದರೆ ಮರುಹೆಸರಿಸಿ ಅಥವಾ ಅಳಿಸಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."

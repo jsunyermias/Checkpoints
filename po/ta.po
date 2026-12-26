@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "ஒவ்வொரு துணைத்தொகுதியின் �
 
 msgid "{name} documentation"
 msgstr "{name} ஆவணங்கள்"
+
+msgid "Active"
+msgstr "செயலில்"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "மறுதொடக்கத்திற்குப் பின் கணினி #{n} நிலைநகலிலிருந்து தொடங்கும்; நீங்கள் மாற்றுபவை அதிலேயே சேமிக்கப்படும்."
+
+msgid "All"
+msgstr "அனைத்தும்"
+
+msgid "Before and after a command"
+msgstr "ஒரு கட்டளைக்கு முன்னும் பின்னும்"
+
+msgid "Command"
+msgstr "கட்டளை"
+
+msgid "Comparing…"
+msgstr "ஒப்பிடப்படுகிறது…"
+
+msgid "Compress the change lists"
+msgstr "மாற்றப் பட்டியல்களைச் சுருக்கு"
+
+msgid "Contents"
+msgstr "உள்ளடக்கம்"
+
+msgid "Copy of"
+msgstr "எதன் நகல்"
+
+msgid "Default"
+msgstr "இயல்புநிலை"
+
+msgid "Extended attributes"
+msgstr "நீட்டிக்கப்பட்ட பண்புகள்"
+
+msgid "Free space to reach (GiB)"
+msgstr "தேவையான காலியிடம் (GiB)"
+
+msgid "Free up space"
+msgstr "இடத்தைக் காலியாக்கு"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "இந்தக் கோப்பு முறைமையின் பிற உள்ளமைவுகளையும் சேர்"
+
+msgid "It runs as your user and without a terminal"
+msgstr "இது உங்கள் பயனராகவும் முனையமின்றியும் இயங்கும்"
+
+msgid "New snapshot from this one…"
+msgstr "இதிலிருந்து புதிய நிலைநகல்…"
+
+msgid "Set as default"
+msgstr "இயல்புநிலையாக அமை"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "போதுமான காலியிடம் கிடைக்கும் வரை அமைப்புகளின் வரம்புகளை மீறிய நிலைநகல்கள் நீக்கப்படும். இதைச் செயல்தவிர்க்க முடியாது."
+
+msgid "Stop"
+msgstr "நிறுத்து"
+
+msgid "Tell me when the space is free"
+msgstr "இடம் காலியானதும் எனக்குத் தெரிவி"
+
+msgid "Template"
+msgstr "வார்ப்புரு"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "தற்போதைய கணினி புதிய நிலைநகலில் சேமிக்கப்படும். மறுதொடக்கத்திற்குப் பின் கணினி #{n} இன் எழுதக்கூடிய நகலிலிருந்து தொடங்கும்."
+
+msgid "The system is running from this snapshot"
+msgstr "கணினி இந்த நிலைநகலிலிருந்து இயங்குகிறது"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "மறுதொடக்கத்திற்குப் பின் கணினி இந்த நிலைநகலிலிருந்து தொடங்கும்"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "இந்தக் கணினி எப்போதும் அதே துணைத்தொகுதியிலிருந்து தொடங்குகிறது (rootflags=subvol=…), எனவே இதற்கு விளைவு இல்லாமல் போகலாம்."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "இந்த நிலைநகல் படிக்க மட்டும்: கணினி இதிலிருந்து சரியாகத் தொடங்காமல் போகலாம்."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "இந்தக் கணினி நிலைநகலுக்குத் திரும்பும்படி அமைக்கப்படவில்லை."
+
+msgid "{free} free of {size}"
+msgstr "{size} இல் {free} காலி"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "பாதை ஒரு Btrfs துணைத்தொகுதியாகவோ thin-provisioned LVM தொகுதியின் ஏற்றப் புள்ளியாகவோ இருக்க வேண்டும்."
+
+msgid "Previous match"
+msgstr "முந்தைய பொருத்தம்"
+
+msgid "Next match"
+msgstr "அடுத்த பொருத்தம்"
+
+msgid "Subvolumes without configuration"
+msgstr "உள்ளமைவு இல்லாத துணைத்தொகுதிகள்"
+
+msgid "Use the existing subvolume?"
+msgstr "ஏற்கனவே உள்ள துணைத்தொகுதியைப் பயன்படுத்தவா?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” ஏற்கனவே ஏற்றப்பட்ட காலியான துணைத்தொகுதி. Snapper உள்ளமைவை உருவாக்க அது சற்று நேரம் இறக்கப்பட்டு மீண்டும் ஏற்றப்படும். நிலைநகல்கள் அதில் சேமிக்கப்படும்."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” ஏற்கனவே உள்ளது; Snapper அதைத் தானே உருவாக்க வேண்டும். அதில் உள்ளவை தேவையில்லை எனில், பெயரை மாற்றி அல்லது நீக்கி மீண்டும் முயலவும்."

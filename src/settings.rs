@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use gtk::glib;
+use gtk::{gio, glib};
 
 use crate::snapper::{self, Snapshot};
 use crate::systemd::{self, Systemd, TimerStatus};
@@ -26,6 +26,8 @@ enum Kind {
     /// Fraction 0–1, shown as %
     Percent,
     Text,
+    /// One of these values; the first is the one snapper uses if it is not set
+    Choice(&'static [(&'static str, &'static str)]),
 }
 
 struct Field {
@@ -98,6 +100,11 @@ const GROUPS: &[(&str, &str, &[Field])] = &[
             crate::i18n::mark("Compare in the background"),
             crate::i18n::mark("After creating pre/post pairs"),
             Kind::Bool,
+        ), f(
+            "COMPRESSION",
+            crate::i18n::mark("Compress the change lists"),
+            "",
+            Kind::Choice(&[("gzip", "gzip"), ("zstd", "zstd"), ("none", "none")]),
         )],
     ),
 ];
@@ -151,6 +158,26 @@ fn field_row(field: &Field, value: &str, pending: &Pending, invalid: &Invalid) -
                 row.set_subtitle(crate::i18n::tr(field.subtitle));
             }
             row.connect_active_notify(move |r| set(if r.is_active() { "yes" } else { "no" }.into()));
+            row.upcast()
+        }
+        Kind::Choice(options) => {
+            // Another value, set by hand, is kept as one more option
+            let mut values: Vec<String> = options.iter().map(|o| o.0.to_owned()).collect();
+            let mut labels: Vec<String> = options.iter().map(|o| crate::i18n::tr(o.1).to_owned()).collect();
+            if !value.is_empty() && !values.iter().any(|v| v == value) {
+                values.push(value.to_owned());
+                labels.push(value.to_owned());
+            }
+            let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+            let row = adw::ComboRow::builder()
+                .title(crate::i18n::tr(field.title))
+                .subtitle(crate::i18n::tr(field.subtitle))
+                .model(&gtk::StringList::new(&labels))
+                .selected(values.iter().position(|v| v == value).unwrap_or(0) as u32)
+                .build();
+            row.connect_selected_notify(move |r| {
+                if let Some(v) = values.get(r.selected() as usize) { set(v.clone()) }
+            });
             row.upcast()
         }
         Kind::Minutes => {
@@ -272,9 +299,9 @@ pub fn config_dialog(ui: &Rc<Ui>) {
     let ui = ui.clone();
 
     glib::spawn_future_local(async move {
-        let config = match proxy.get_config(&cfg).await {
+        let config = match snapper::get_config(&proxy, &cfg).await {
             Ok(c) => c,
-            Err(e) => return ui.toast(&snapper::describe_error(&e)),
+            Err(e) => return ui.toast(crate::privileged::display_error(&e)),
         };
         let pending: Pending = Rc::default();
         let invalid: Invalid = Rc::default();
@@ -313,7 +340,10 @@ pub fn config_dialog(ui: &Rc<Ui>) {
                 any = true;
             }
             for field in fields.iter() {
-                if let Some(value) = config.attrs.get(field.key) {
+                // The templates do not include those with a choice: snapper uses the first value
+                let unset = String::new();
+                let value = config.attrs.get(field.key).or(matches!(field.kind, Kind::Choice(_)).then_some(&unset));
+                if let Some(value) = value {
                     group.add(&field_row(field, value, &pending, &invalid));
                     any = true;
                 }
@@ -372,7 +402,13 @@ pub fn config_dialog(ui: &Rc<Ui>) {
                 let (ui, proxy, cfg) = (ui.clone(), proxy.clone(), cfg.clone());
                 glib::spawn_future_local(async move {
                     match snapper::set_config(&proxy, &cfg, &changes).await {
-                        Ok(()) => ui.toast(crate::i18n::tr("Settings saved")),
+                        Ok(()) => {
+                            ui.toast(crate::i18n::tr("Settings saved"));
+                            // The user may have gained or lost access to the snapshots
+                            if changes.keys().any(|k| k.starts_with("ALLOW_") || k == "SYNC_ACL") {
+                                window::load_configs(&ui, None);
+                            }
+                        }
                         Err(e) => ui.toast(&crate::trf!("Could not save settings: {e}", e = e)),
                     }
                 });
@@ -641,8 +677,87 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
 
 // ── New configuration ───────────────────────────────────────────────
 
+fn snapshots_path(subvolume: &str) -> String {
+    format!("{}/.snapshots", subvolume.trim_end_matches('/'))
+}
+
+/// Lists the subvolumes; choosing one fills in the path and, if it was not typed, the name.
+fn subvolume_button(subvolumes: &[String], path: &adw::EntryRow, name: &adw::EntryRow) -> gtk::MenuButton {
+    let menu = gio::Menu::new();
+    for subvolume in subvolumes {
+        let item = gio::MenuItem::new(Some(&subvolume.replace('_', "__")), None);
+        item.set_action_and_target_value(Some("subvolume.choose"), Some(&subvolume.to_variant()));
+        menu.append_item(&item);
+    }
+    let label = crate::i18n::tr("Subvolumes without configuration");
+    let button = gtk::MenuButton::builder()
+        .icon_name("pan-down-symbolic")
+        .tooltip_text(label)
+        .menu_model(&menu)
+        .valign(gtk::Align::Center)
+        .css_classes(["flat"])
+        .build();
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
+    let choose = gio::SimpleAction::new("choose", Some(glib::VariantTy::STRING));
+    let (path, name, suggested) = (path.downgrade(), name.downgrade(), RefCell::new(String::new()));
+    choose.connect_activate(move |_, chosen| {
+        let (Some(path), Some(name), Some(chosen)) =
+            (path.upgrade(), name.upgrade(), chosen.and_then(|v| v.get::<String>())) else { return };
+        path.set_text(&chosen);
+        if name.text().is_empty() || name.text() == *suggested.borrow() {
+            suggested.replace(config_name(&chosen));
+            name.set_text(&suggested.borrow());
+        }
+    });
+    let actions = gio::SimpleActionGroup::new();
+    actions.add_action(&choose);
+    button.insert_action_group("subvolume", Some(&actions));
+    button
+}
+
+/// “root” for “/”: Debian's and others' package managers look for that name. Otherwise, the
+/// last folder.
+fn config_name(subvolume: &str) -> String {
+    match subvolume.rsplit('/').next() {
+        None | Some("") => "root".into(),
+        Some("root") => "root-home".into(),
+        Some(last) => last.trim_start_matches('.').chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '-' }).collect(),
+    }
+}
+
+async fn confirm_adopt(ui: &Rc<Ui>, subvolume: &str) -> bool {
+    use crate::i18n::tr;
+    let dialog = adw::AlertDialog::new(
+        Some(tr("Use the existing subvolume?")),
+        Some(&crate::trf!("“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it.", path = snapshots_path(subvolume))),
+    );
+    dialog.add_responses(&[("cancel", tr("_Cancel")), ("create", tr("_Create"))]);
+    dialog.set_response_appearance("create", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("create"));
+    dialog.set_close_response("cancel");
+    dialog.choose_future(Some(&ui.window)).await == "create"
+}
+
+/// Names as snapper takes them: separated by spaces (also accepted: commas).
+fn name_list(text: &str) -> String {
+    text.replace(',', " ").split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Access of a new configuration. Without users or groups, that of the template stays.
+fn access_changes(users: &str, groups: &str, files: bool) -> HashMap<String, String> {
+    let mut changes: HashMap<String, String> = [("ALLOW_USERS", users), ("ALLOW_GROUPS", groups)]
+        .into_iter()
+        .map(|(key, text)| (key.to_owned(), name_list(text)))
+        .filter(|(_, names)| !names.is_empty())
+        .collect();
+    if !changes.is_empty() {
+        changes.insert("SYNC_ACL".into(), if files { "yes" } else { "no" }.into());
+    }
+    changes
+}
+
 pub fn new_config_dialog(ui: &Rc<Ui>) {
-    let name = adw::EntryRow::builder().title(crate::i18n::tr("Name (e.g. home)")).build();
+    let name = adw::EntryRow::builder().title(crate::i18n::tr("Name (e.g. home)")).activates_default(true).build();
     let path = adw::EntryRow::builder()
         .title(crate::i18n::tr("Path (e.g. /home)"))
         .activates_default(true)
@@ -651,19 +766,61 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
-    fields.append(&name);
     fields.append(&path);
+    fields.append(&name);
+    let subvolumes = snapper::unconfigured_subvolumes(&ui.configs.borrow());
+    if !subvolumes.is_empty() {
+        path.add_suffix(&subvolume_button(&subvolumes, &path, &name));
+    }
+    let templates = snapper::templates();
+    let names: Vec<&str> = templates.iter().map(String::as_str).collect();
+    let template = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Template"))
+        .model(&gtk::StringList::new(&names))
+        .build();
+    let choice = templates.len() > 1;
+    if choice {
+        fields.append(&template);
+    }
 
     let dialog = adw::AlertDialog::new(
         Some(crate::i18n::tr("New configuration")),
-        Some(crate::i18n::tr("The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume.")),
+        Some(if choice {
+            crate::i18n::tr("The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume.")
+        } else {
+            crate::i18n::tr("The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume.")
+        }),
     );
     dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("create", crate::i18n::tr("_Create"))]);
     dialog.set_response_appearance("create", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("create"));
     dialog.set_close_response("cancel");
     dialog.set_response_enabled("create", false);
-    dialog.set_extra_child(Some(&fields));
+    let entry = |title| adw::EntryRow::builder().title(title).activates_default(true).build();
+    let (users, groups) = (entry(crate::i18n::tr("Users")), entry(crate::i18n::tr("Groups")));
+    // Only matters with someone to give access to
+    let files = adw::SwitchRow::builder()
+        .title(crate::i18n::tr("Grant access to the .snapshots folder"))
+        .subtitle(crate::i18n::tr("Required to explore and view differences"))
+        .active(true)
+        .sensitive(false)
+        .build();
+    for row in [&users, &groups] {
+        row.connect_changed(glib::clone!(#[weak] users, #[weak] groups, #[weak] files, move |_| {
+            files.set_sensitive(!access_changes(&users.text(), &groups.text(), true).is_empty());
+        }));
+    }
+    let access = adw::PreferencesGroup::builder()
+        .title(crate::i18n::tr("Access"))
+        .description(crate::i18n::tr("Users and groups that can use this configuration without being root"))
+        .build();
+    access.add(&users);
+    access.add(&groups);
+    access.add(&files);
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 18);
+    content.append(&fields);
+    content.append(&access);
+    dialog.set_extra_child(Some(&content));
 
     let validate = {
         let (dialog, name, path) = (dialog.clone(), name.clone(), path.clone());
@@ -688,9 +845,34 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
         }
         let (n, p) = (name.text().to_string(), path.text().to_string());
         let fstype = std::fs::read("/proc/self/mountinfo").ok().and_then(|m| snapper::lvm_fstype(&m, &p));
-        match snapper::create_config(&n, &p, fstype.as_deref()).await {
+        let template = templates.get(template.selected() as usize).map_or("default", String::as_str);
+        let created = match snapper::snapshots_dir(&p) {
+            snapper::SnapshotsDir::Missing => snapper::create_config(&n, &p, template, fstype.as_deref()).await,
+            snapper::SnapshotsDir::Adoptable => {
+                if !confirm_adopt(&ui, &p).await {
+                    return;
+                }
+                snapper::create_config_adopting(&n, &p, template).await
+            }
+            snapper::SnapshotsDir::Occupied => {
+                let dialog = adw::AlertDialog::new(
+                    Some(crate::i18n::tr("New configuration")),
+                    Some(&crate::trf!("“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again.", path = snapshots_path(&p))),
+                );
+                dialog.add_response("close", crate::i18n::tr("_OK"));
+                dialog.present(Some(&ui.window));
+                return;
+            }
+        };
+        match created {
             Ok(()) => {
                 ui.toast(&crate::trf!("Configuration “{n}” created", n = n));
+                let access = access_changes(&users.text(), &groups.text(), files.is_active());
+                if let (false, Some(proxy)) = (access.is_empty(), ui.proxy()) {
+                    if let Err(e) = snapper::set_config(&proxy, &n, &access).await {
+                        ui.toast(&crate::trf!("Could not save settings: {e}", e = e));
+                    }
+                }
                 window::load_configs(&ui, Some(n));
             }
             Err(e) => ui.toast(&e),
@@ -932,6 +1114,24 @@ pub(crate) fn snapshot_properties_dialog_for(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn suggested_names() {
+        assert_eq!(["/", "/root", "/home", "/var/log", "/srv/my data", "/home/me/.cache"].map(config_name),
+            ["root", "root-home", "home", "log", "my-data", "cache"]);
+    }
+
+    #[test]
+    fn access_of_a_new_configuration() {
+        use super::access_changes;
+        assert!(access_changes("", " , ", true).is_empty());
+        let changes = access_changes(" jo,maria  ana ", "", true);
+        assert_eq!(changes.len(), 2);
+        assert_eq!(changes["ALLOW_USERS"], "jo maria ana");
+        assert_eq!(changes["SYNC_ACL"], "yes");
+        let changes = access_changes("", "wheel", false);
+        assert_eq!((changes["ALLOW_GROUPS"].as_str(), changes["SYNC_ACL"].as_str()), ("wheel", "no"));
+    }
 
     #[test]
     fn routine_controls_wait_for_systemd() {

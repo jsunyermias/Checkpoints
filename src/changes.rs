@@ -312,7 +312,7 @@ impl Tree {
         &self.nodes[i]
     }
 
-    fn matches(&self, i: usize, filter: Option<Class>) -> bool {
+    pub fn matches(&self, i: usize, filter: Option<Class>) -> bool {
         let n = &self.nodes[i];
         match filter {
             None => true,

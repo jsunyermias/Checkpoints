@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "Ứng dụng cũng quản lý cài đặt của từng ổ đĩa con và
 
 msgid "{name} documentation"
 msgstr "Tài liệu {name}"
+
+msgid "Active"
+msgstr "Đang dùng"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Sau khi khởi động lại, hệ thống sẽ khởi động từ bản chụp nhanh #{n} và những gì bạn thay đổi sẽ được lưu vào đó."
+
+msgid "All"
+msgstr "Tất cả"
+
+msgid "Before and after a command"
+msgstr "Trước và sau một lệnh"
+
+msgid "Command"
+msgstr "Lệnh"
+
+msgid "Comparing…"
+msgstr "Đang so sánh…"
+
+msgid "Compress the change lists"
+msgstr "Nén danh sách thay đổi"
+
+msgid "Contents"
+msgstr "Nội dung"
+
+msgid "Copy of"
+msgstr "Bản sao của"
+
+msgid "Default"
+msgstr "Mặc định"
+
+msgid "Extended attributes"
+msgstr "Thuộc tính mở rộng"
+
+msgid "Free space to reach (GiB)"
+msgstr "Dung lượng trống cần đạt (GiB)"
+
+msgid "Free up space"
+msgstr "Giải phóng dung lượng"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Bao gồm các cấu hình khác trên hệ thống tập tin này"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Lệnh chạy bằng người dùng của bạn và không có terminal"
+
+msgid "New snapshot from this one…"
+msgstr "Bản chụp nhanh mới từ bản này…"
+
+msgid "Set as default"
+msgstr "Đặt làm mặc định"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Các bản chụp nhanh vượt quá giới hạn trong cài đặt sẽ bị xóa cho đến khi có đủ dung lượng trống. Không thể hoàn tác thao tác này."
+
+msgid "Stop"
+msgstr "Dừng"
+
+msgid "Tell me when the space is free"
+msgstr "Báo cho tôi khi dung lượng đã được giải phóng"
+
+msgid "Template"
+msgstr "Mẫu"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Hệ thống hiện tại sẽ được lưu vào một bản chụp nhanh mới. Sau khi khởi động lại, hệ thống sẽ khởi động từ một bản sao ghi được của #{n}."
+
+msgid "The system is running from this snapshot"
+msgstr "Hệ thống đang chạy từ bản chụp nhanh này"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Hệ thống sẽ khởi động từ bản chụp nhanh này sau khi khởi động lại"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Máy tính này luôn khởi động từ cùng một ổ đĩa con (rootflags=subvol=…), nên thao tác này có thể không có tác dụng."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Bản chụp nhanh này chỉ đọc: hệ thống có thể không khởi động đúng từ nó."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Hệ thống này chưa được thiết lập để quay về một bản chụp nhanh."
+
+msgid "{free} free of {size}"
+msgstr "Trống {free} trên {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Đường dẫn phải là ổ đĩa con Btrfs hoặc điểm gắn kết của một ổ đĩa LVM cấp phát mỏng (thin)."
+
+msgid "Previous match"
+msgstr "Kết quả khớp trước"
+
+msgid "Next match"
+msgstr "Kết quả khớp tiếp theo"
+
+msgid "Subvolumes without configuration"
+msgstr "Ổ đĩa con chưa có cấu hình"
+
+msgid "Use the existing subvolume?"
+msgstr "Dùng ổ đĩa con hiện có?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” là một ổ đĩa con trống đã được gắn kết. Nó sẽ được bỏ gắn kết trong chốc lát để Snapper tạo cấu hình, rồi gắn kết lại. Các bản chụp nhanh sẽ được lưu trong đó."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” đã tồn tại, mà Snapper cần tự tạo nó. Nếu bạn không cần nội dung bên trong, hãy đổi tên hoặc xóa nó rồi thử lại."

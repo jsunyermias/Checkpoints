@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "Aplikasi ini juga mengelola pengaturan setiap subvolume dan rutinitas ya
 
 msgid "{name} documentation"
 msgstr "Dokumentasi {name}"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Setelah dimulai ulang, sistem akan dimulai dari rekam jepret #{n}, dan perubahan Anda akan disimpan di dalamnya."
+
+msgid "All"
+msgstr "Semua"
+
+msgid "Before and after a command"
+msgstr "Sebelum dan sesudah perintah"
+
+msgid "Command"
+msgstr "Perintah"
+
+msgid "Comparing…"
+msgstr "Membandingkan…"
+
+msgid "Compress the change lists"
+msgstr "Kompres daftar perubahan"
+
+msgid "Contents"
+msgstr "Isi"
+
+msgid "Copy of"
+msgstr "Salinan dari"
+
+msgid "Default"
+msgstr "Bawaan"
+
+msgid "Extended attributes"
+msgstr "Atribut tambahan"
+
+msgid "Free space to reach (GiB)"
+msgstr "Ruang kosong yang ingin dicapai (GiB)"
+
+msgid "Free up space"
+msgstr "Kosongkan ruang"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Sertakan konfigurasi lain di sistem berkas ini"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Dijalankan sebagai pengguna Anda dan tanpa terminal"
+
+msgid "New snapshot from this one…"
+msgstr "Rekam jepret baru dari yang ini…"
+
+msgid "Set as default"
+msgstr "Jadikan bawaan"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Rekam jepret yang melampaui batas di pengaturan akan dihapus sampai ruang kosong mencukupi. Tindakan ini tidak dapat dibatalkan."
+
+msgid "Stop"
+msgstr "Hentikan"
+
+msgid "Tell me when the space is free"
+msgstr "Beri tahu saya saat ruang sudah kosong"
+
+msgid "Template"
+msgstr "Templat"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Sistem saat ini akan disimpan dalam rekam jepret baru. Setelah dimulai ulang, sistem akan dimulai dari salinan #{n} yang dapat ditulisi."
+
+msgid "The system is running from this snapshot"
+msgstr "Sistem berjalan dari rekam jepret ini"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Sistem akan dimulai dari rekam jepret ini setelah dimulai ulang"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Komputer ini selalu dimulai dari subvolume yang sama (rootflags=subvol=…), jadi ini mungkin tidak berpengaruh."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Rekam jepret ini hanya-baca: sistem mungkin tidak dapat dimulai dengan benar darinya."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Sistem ini tidak disiapkan untuk kembali ke rekam jepret."
+
+msgid "{free} free of {size}"
+msgstr "{free} kosong dari {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Jalur harus berupa subvolume Btrfs atau titik kait volume LVM thin-provisioned."
+
+msgid "Previous match"
+msgstr "Kecocokan sebelumnya"
+
+msgid "Next match"
+msgstr "Kecocokan berikutnya"
+
+msgid "Subvolumes without configuration"
+msgstr "Subvolume tanpa konfigurasi"
+
+msgid "Use the existing subvolume?"
+msgstr "Gunakan subvolume yang ada?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” adalah subvolume kosong yang sudah dikait. Kaitnya akan dilepas sebentar agar Snapper dapat membuat konfigurasi, lalu dikait kembali. Rekam jepret akan disimpan di dalamnya."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” sudah ada, padahal Snapper perlu membuatnya sendiri. Jika Anda tidak memerlukan isinya, ganti namanya atau hapus, lalu coba lagi."

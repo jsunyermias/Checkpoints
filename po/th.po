@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "ยังจัดการการตั้งค่าของแต
 
 msgid "{name} documentation"
 msgstr "เอกสารประกอบ {name}"
+
+msgid "Active"
+msgstr "ใช้งานอยู่"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "หลังรีสตาร์ต ระบบจะเริ่มจากสแนปช็อต #{n} และสิ่งที่คุณเปลี่ยนจะถูกบันทึกไว้ในนั้น"
+
+msgid "All"
+msgstr "ทั้งหมด"
+
+msgid "Before and after a command"
+msgstr "ก่อนและหลังคำสั่ง"
+
+msgid "Command"
+msgstr "คำสั่ง"
+
+msgid "Comparing…"
+msgstr "กำลังเปรียบเทียบ…"
+
+msgid "Compress the change lists"
+msgstr "บีบอัดรายการการเปลี่ยนแปลง"
+
+msgid "Contents"
+msgstr "เนื้อหา"
+
+msgid "Copy of"
+msgstr "สำเนาของ"
+
+msgid "Default"
+msgstr "ค่าเริ่มต้น"
+
+msgid "Extended attributes"
+msgstr "แอตทริบิวต์เพิ่มเติม"
+
+msgid "Free space to reach (GiB)"
+msgstr "พื้นที่ว่างที่ต้องการ (GiB)"
+
+msgid "Free up space"
+msgstr "เพิ่มพื้นที่ว่าง"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "รวมการกำหนดค่าอื่นในระบบไฟล์นี้"
+
+msgid "It runs as your user and without a terminal"
+msgstr "ทำงานในฐานะผู้ใช้ของคุณและไม่มีเทอร์มินัล"
+
+msgid "New snapshot from this one…"
+msgstr "สแนปช็อตใหม่จากรายการนี้…"
+
+msgid "Set as default"
+msgstr "ตั้งเป็นค่าเริ่มต้น"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "สแนปช็อตที่เกินขีดจำกัดในการตั้งค่าจะถูกลบจนกว่าจะมีพื้นที่ว่างเพียงพอ การดำเนินการนี้ไม่สามารถเลิกทำได้"
+
+msgid "Stop"
+msgstr "หยุด"
+
+msgid "Tell me when the space is free"
+msgstr "แจ้งฉันเมื่อพื้นที่ว่างแล้ว"
+
+msgid "Template"
+msgstr "เทมเพลต"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "ระบบปัจจุบันจะถูกบันทึกในสแนปช็อตใหม่ หลังรีสตาร์ต ระบบจะเริ่มจากสำเนาที่เขียนได้ของ #{n}"
+
+msgid "The system is running from this snapshot"
+msgstr "ระบบกำลังทำงานจากสแนปช็อตนี้"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "ระบบจะเริ่มจากสแนปช็อตนี้หลังรีสตาร์ต"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "คอมพิวเตอร์นี้เริ่มจากโวลุมย่อยเดิมเสมอ (rootflags=subvol=…) การดำเนินการนี้จึงอาจไม่มีผล"
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "สแนปช็อตนี้เป็นแบบอ่านอย่างเดียว ระบบอาจเริ่มจากสแนปช็อตนี้ได้ไม่ถูกต้อง"
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "ระบบนี้ไม่ได้ตั้งค่าให้ย้อนกลับไปยังสแนปช็อต"
+
+msgid "{free} free of {size}"
+msgstr "ว่าง {free} จาก {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "พาธต้องเป็นโวลุมย่อย Btrfs หรือจุดเมานต์ของโวลุม LVM แบบ thin provisioning"
+
+msgid "Previous match"
+msgstr "รายการที่ตรงกันก่อนหน้า"
+
+msgid "Next match"
+msgstr "รายการที่ตรงกันถัดไป"
+
+msgid "Subvolumes without configuration"
+msgstr "โวลุมย่อยที่ไม่มีการกำหนดค่า"
+
+msgid "Use the existing subvolume?"
+msgstr "ใช้โวลุมย่อยที่มีอยู่หรือไม่"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” เป็นโวลุมย่อยว่างที่เมานต์อยู่แล้ว ระบบจะเลิกเมานต์ชั่วครู่เพื่อให้ Snapper สร้างการกำหนดค่าได้ แล้วเมานต์กลับ สแนปช็อตจะถูกบันทึกไว้ในนั้น"
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” มีอยู่แล้ว แต่ Snapper ต้องเป็นผู้สร้างเอง หากไม่ต้องการสิ่งที่อยู่ข้างใน ให้เปลี่ยนชื่อหรือลบแล้วลองอีกครั้ง"

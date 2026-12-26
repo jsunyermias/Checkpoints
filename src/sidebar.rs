@@ -259,7 +259,65 @@ pub(super) fn cleanup_now_items(prefix: &str) -> gio::Menu {
         item.set_action_and_target_value(Some(&format!("{prefix}.cleanup-now")), Some(&algo.to_variant()));
         section.append_item(&item);
     }
-    section
+    let menu = gio::Menu::new();
+    menu.append_section(None, &section);
+    let more = gio::Menu::new();
+    more.append(Some(crate::i18n::tr("Free up space")), Some(&format!("{prefix}.free-space")));
+    menu.append_section(None, &more);
+    menu
+}
+
+/// `snapper cleanup --free-space`: how much, of what and where.
+pub(super) fn free_space_dialog(ui: &Rc<Ui>) {
+    use crate::i18n::tr;
+    let Some(cfg) = ui.current_config() else { return };
+    let Some(subvolume) = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone()) else { return };
+    let ui = ui.clone();
+    glib::spawn_future_local(async move {
+        const GIB: u64 = 1 << 30;
+        // In the same units as what is typed
+        let gib = |bytes| glib::format_size_full(bytes, glib::FormatSizeFlags::IEC_UNITS);
+        let info = gio::File::for_path(&subvolume)
+            .query_filesystem_info_future("filesystem::free,filesystem::size", glib::Priority::DEFAULT).await;
+        let (free, size) = info.map_or((0, 0), |i| (i.attribute_uint64("filesystem::free"), i.attribute_uint64("filesystem::size")));
+        let max = if size == 0 { 1 << 20 } else { (size / GIB).max(1) };
+        let amount = adw::SpinRow::with_range(1.0, max as f64, 1.0);
+        amount.set_title(tr("Free space to reach (GiB)"));
+        if size > 0 {
+            amount.set_subtitle(&crate::trf!("{free} free of {size}", free = gib(free), size = gib(size)));
+        }
+        amount.set_value(((free / GIB) + 10).min(max) as f64);
+        let algorithms = ["all", "number", "timeline", "empty-pre-post"];
+        let what = adw::ComboRow::builder()
+            .title(tr("Cleanup"))
+            .model(&gtk::StringList::new(&[tr("All"), tr("By number"), tr("Timeline"), tr("Unchanged pre/post pairs")]))
+            .build();
+        let everywhere = adw::SwitchRow::builder()
+            .title(tr("Include the other configurations on this filesystem"))
+            .build();
+        let fields = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
+        fields.append(&amount);
+        fields.append(&what);
+        fields.append(&everywhere);
+        let dialog = adw::AlertDialog::new(
+            Some(tr("Free up space")),
+            Some(tr("Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone.")),
+        );
+        dialog.set_extra_child(Some(&fields));
+        dialog.add_responses(&[("cancel", tr("_Cancel")), ("clean", tr("_Clean up"))]);
+        dialog.set_response_appearance("clean", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        if dialog.choose_future(Some(&ui.window)).await != "clean" {
+            return;
+        }
+        let cleanup = snapper::Cleanup {
+            algorithm: algorithms[what.selected() as usize].into(),
+            free_space: Some(amount.value() as u32),
+            path: everywhere.is_active().then_some(subvolume),
+        };
+        run_cleanup(&ui, &cfg, &cleanup).await;
+    });
 }
 
 /// Shows or hides the activity indicator of a configuration.
@@ -348,40 +406,48 @@ pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
         if dialog.choose_future(Some(&ui.window)).await != "clean" {
             return;
         }
-        let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let proxy = ui.proxy();
-        // By numbers, not by count: that way it does not count what is created meanwhile
-        let numbers = |list: zbus::Result<Vec<Snapshot>>| {
-            list.ok().map(|l| l.iter().map(|s| s.number).filter(|n| *n != 0).collect::<std::collections::HashSet<u32>>())
-        };
-        let before = match &proxy {
-            Some(p) => numbers(p.list_snapshots(&cfg).await),
-            None => None,
-        };
-        let op = ui.ops.start(&crate::trf!("Cleaning up “{cfg}”", cfg = cfg));
-        op.progress(0, 0, snapper::cleanup_info(&algo).1);
-        // Without permission in snapperd, use the administrator session
-        let admin = !ui.config_access.borrow().get(&cfg).copied().unwrap_or(true);
-        let res = snapper::cleanup_now(&cfg, &algo, admin).await;
-        let after = match &proxy {
-            Some(p) => numbers(p.list_snapshots(&cfg).await),
-            None => None,
-        };
-        let removed = match (before, after) {
-            (Some(b), Some(a)) => match b.difference(&a).count() {
-                0 => crate::i18n::tr("There was nothing to delete").to_string(),
-                n => crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", n, n = n),
-            },
-            _ => crate::i18n::tr("Cleanup completed").to_string(),
-        };
-        match res {
-            Ok(w) if w.trim().is_empty() => op.done(&removed),
-            Ok(w) => op.warning(&crate::trf!("{removed}, with warnings", removed = removed), &w),
-            Err(e) => op.failed(&e),
-        }
-        if ui.current_config().as_deref() == Some(cfg.as_str()) {
-            reload(&ui);
-        }
-        refresh_sidebar_row(&ui, &cfg);
+        run_cleanup(&ui, &cfg, &snapper::Cleanup { algorithm: algo, ..Default::default() }).await;
     });
+}
+
+async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
+    let Some(_lock) = lock_config(ui, cfg) else { return };
+    let proxy = ui.proxy();
+    // By numbers, not by count: that way it does not count what is created meanwhile
+    let numbers = |list: zbus::Result<Vec<Snapshot>>| {
+        list.ok().map(|l| l.iter().map(|s| s.number).filter(|n| *n != 0).collect::<std::collections::HashSet<u32>>())
+    };
+    let before = match &proxy {
+        Some(p) => numbers(p.list_snapshots(cfg).await),
+        None => None,
+    };
+    let op = ui.ops.start(&crate::trf!("Cleaning up “{cfg}”", cfg = cfg));
+    let label = match cleanup.free_space {
+        Some(gib) => format!("≥ {gib} GiB"),
+        None => snapper::cleanup_info(&cleanup.algorithm).1.to_string(),
+    };
+    op.progress(0, 0, &label);
+    // Without permission in snapperd, use the administrator session
+    let admin = !ui.config_access.borrow().get(cfg).copied().unwrap_or(true);
+    let res = snapper::cleanup_now(cfg, cleanup, admin).await;
+    let after = match &proxy {
+        Some(p) => numbers(p.list_snapshots(cfg).await),
+        None => None,
+    };
+    let removed = match (before, after) {
+        (Some(b), Some(a)) => match b.difference(&a).count() {
+            0 => crate::i18n::tr("There was nothing to delete").to_string(),
+            n => crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", n, n = n),
+        },
+        _ => crate::i18n::tr("Cleanup completed").to_string(),
+    };
+    match res {
+        Ok(w) if w.trim().is_empty() => op.done(&removed),
+        Ok(w) => op.warning(&crate::trf!("{removed}, with warnings", removed = removed), &w),
+        Err(e) => op.failed(&e),
+    }
+    if ui.current_config().as_deref() == Some(cfg) {
+        reload(ui);
+    }
+    refresh_sidebar_row(ui, cfg);
 }

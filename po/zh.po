@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "还可管理每个子卷的设置，以及自动创建和清理快照的
 
 msgid "{name} documentation"
 msgstr "{name} 文档"
+
+msgid "Active"
+msgstr "使用中"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "重启后，系统将从快照 #{n} 启动，您所做的更改将保存在其中。"
+
+msgid "All"
+msgstr "全部"
+
+msgid "Before and after a command"
+msgstr "命令执行前后"
+
+msgid "Command"
+msgstr "命令"
+
+msgid "Comparing…"
+msgstr "正在比较…"
+
+msgid "Compress the change lists"
+msgstr "压缩更改列表"
+
+msgid "Contents"
+msgstr "内容"
+
+msgid "Copy of"
+msgstr "复制自"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Extended attributes"
+msgstr "扩展属性"
+
+msgid "Free space to reach (GiB)"
+msgstr "要达到的可用空间 (GiB)"
+
+msgid "Free up space"
+msgstr "释放空间"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "包括此文件系统上的其他配置"
+
+msgid "It runs as your user and without a terminal"
+msgstr "以您的用户身份运行，不带终端"
+
+msgid "New snapshot from this one…"
+msgstr "基于此快照新建…"
+
+msgid "Set as default"
+msgstr "设为默认"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "将删除超出设置限制的快照，直到有足够的可用空间。此操作无法撤销。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Tell me when the space is free"
+msgstr "空间释放后通知我"
+
+msgid "Template"
+msgstr "模板"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "当前系统将保存到新快照中。重启后，系统将从 #{n} 的可写副本启动。"
+
+msgid "The system is running from this snapshot"
+msgstr "系统正在从此快照运行"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "重启后系统将从此快照启动"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "此计算机始终从同一子卷启动 (rootflags=subvol=…)，因此这可能不起作用。"
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "此快照为只读：系统可能无法从中正常启动。"
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "此系统未设置为可回滚到快照。"
+
+msgid "{free} free of {size}"
+msgstr "可用 {free}，共 {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "路径必须是 Btrfs 子卷或精简配置 LVM 卷的挂载点。"
+
+msgid "Previous match"
+msgstr "上一个匹配项"
+
+msgid "Next match"
+msgstr "下一个匹配项"
+
+msgid "Subvolumes without configuration"
+msgstr "没有配置的子卷"
+
+msgid "Use the existing subvolume?"
+msgstr "使用现有子卷？"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}”是一个已挂载的空子卷。它将被暂时卸载，以便 Snapper 创建配置，然后重新挂载。快照将保存在其中。"
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}”已存在，但需要由 Snapper 自行创建。如果不需要其中的内容，请将其重命名或删除，然后重试。"

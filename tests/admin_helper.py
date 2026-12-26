@@ -4,6 +4,7 @@ import io
 import os
 from pathlib import Path
 import runpy
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -25,11 +26,76 @@ class Operations(unittest.TestCase):
                     with self.assertRaises((ValueError, OSError)):
                         list(directory(os.fsencode(path)))
 
+    def test_changed_blocks(self):
+        import struct
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            compare = helper["changed_blocks"]
+            old, new = Path(root, "old"), Path(root, "new")
+
+            def run(a, b, first=0):
+                old.write_bytes(a)
+                new.write_bytes(b)
+                out = compare(os.fsencode(old), os.fsencode(new), first)
+                bits = "".join(f"{byte:08b}"[::-1] for byte in out[8:])
+                return struct.unpack("<Q", out[:8])[0], [i for i, bit in enumerate(bits) if bit == "1"]
+
+            with patch.dict(compare.__globals__, roots=(os.fsencode(root) + b"/",)):
+                data = os.urandom(4096 * 600)
+                self.assertEqual(run(data, data), (len(data), []))
+                self.assertEqual(run(b"", b""), (0, []))
+                other = bytearray(data)
+                other[0] ^= 1
+                other[4096 * 300 + 4095] ^= 1
+                self.assertEqual(run(data, bytes(other)), (len(data), [0, 300]))
+                self.assertEqual(run(data, bytes(other), 300), (len(data), [0]))
+                # One is longer: what it adds has changed, also within a block
+                self.assertEqual(run(data, data + b"x"), (len(data) + 1, [600]))
+                self.assertEqual(run(data[:4097], data[:4096 * 3]), (4096 * 3, [1, 2]))
+                self.assertEqual(run(data, data, 5000), (len(data), []))
+                # A copy that shares its blocks (where the filesystem can) and one change in it
+                import subprocess
+                old.write_bytes(data)
+                subprocess.run(["cp", "--reflink=auto", old, new], check=True)
+                with open(new, "r+b") as f:
+                    f.seek(4096 * 40)
+                    f.write(b"changed")
+                out = compare(os.fsencode(old), os.fsencode(new), 0)
+                self.assertEqual([i for i in range(600) if out[8 + i // 8] >> i % 8 & 1], [40])
+                new.unlink()
+                new.symlink_to(old)
+                for bad in (new, Path(root), Path("/etc/passwd")):
+                    with self.assertRaises((ValueError, OSError)):
+                        compare(os.fsencode(old), os.fsencode(bad), 0)
+
+    def test_attributes(self):
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as root:
+            attributes = helper["attributes"]
+            item = Path(root, "file")
+            item.touch()
+            try:
+                os.setxattr(item, "user.note", b"a\0b")
+            except OSError:
+                self.skipTest("no extended attributes here")
+            with patch.dict(attributes.__globals__, roots=(os.fsencode(root) + b"/",)):
+                self.assertIn(b"user.note\0a\0b", list(attributes(os.fsencode(item))))
+                Path(root, "link").symlink_to(item)
+                self.assertNotIn(b"user.note\0a\0b", list(attributes(os.fsencode(root) + b"/link")))
+                with self.assertRaises(ValueError):
+                    list(attributes(b"/etc/passwd"))
+
     def test_allowed(self):
         for command in [
             "snapper -c home cleanup timeline", "snapper -c home delete-config",
             "snapper -c home create-config -t default /home", "snapper -c root rollback 12",
             "snapper -c data create-config -t default --fstype lvm(xfs) /srv/data",
+            "snapper -c data create-config -t server /srv/data",
+            "snapper -c root modify --default 7",
+            "snapper -c root rollback --description before --cleanup-algorithm number --userdata a=b 12",
+            "snapper -c home cleanup --free-space 20GiB all",
+            "snapper -c home cleanup --path /home --free-space 20GiB number",
+            "snapper -c home set-config COMPRESSION=gzip BACKGROUND_COMPARISON=no",
             "snapper -c home set-config TIMELINE_CREATE=yes", "snapper -v -c home undochange 4..0",
             "systemctl disable --now snapper-boot.timer",
             "systemctl start --no-block snapper-timeline.service",
@@ -41,6 +107,12 @@ class Operations(unittest.TestCase):
             "snapper -c ../root delete-config", "snapper -c home cleanup --help",
             "snapper -c data create-config -t default --fstype btrfs /srv/data",
             "snapper -c data create-config -t default --fstype lvm(ext4) relative",
+            "snapper -c data create-config -t ../../etc/passwd /srv/data", "snapper -c data create-config /srv/data",
+            "snapper -c root modify --default 0", "snapper -c root modify --read-write 7",
+            "snapper -c root modify --default --default", "snapper -c root rollback --cleanup-algorithm none 12",
+            "snapper -c root rollback --description a --description b 12", "snapper -c root rollback --description 12",
+            "snapper -c home cleanup --free-space all", "snapper -c home cleanup --path relative all",
+            "snapper -c home create --command reboot",
             "snapper -c home set-config SUBVOLUME=/", "snapper -c home rollback 0",
             "snapper -v -c root undochange 2..0 /../bad",
             "snapper -v -c root undochange -i /tmp/list 2..0",
@@ -49,6 +121,60 @@ class Operations(unittest.TestCase):
             "bash -c true",
         ]:
             self.assertFalse(helper["allowed"](command.encode().split()), command)
+
+    def test_adopt(self):
+        """The mounted subvolume is always put back, and nothing with contents is removed."""
+        for result, mounted, leftover in ((0, True, False), (1, True, False), (0, True, True), (0, False, False)):
+            with self.subTest(result=result, mounted=mounted, leftover=leftover), tempfile.TemporaryDirectory() as top:
+                path = os.path.realpath(top).encode()
+                target = path + b"/.snapshots"
+                os.mkdir(target)
+                steps = []
+
+                def execute(args, use_list):
+                    self.assertEqual(args, [b"snapper", b"-c", b"root", b"create-config", b"-t", b"default", path])
+                    self.assertFalse(os.path.exists(target))
+                    steps.append("snapper")
+                    if not result:
+                        os.mkdir(target)
+                        if leftover:
+                            os.mkdir(target + b"/1")
+                    return result, b""
+
+                def command(*args):
+                    steps.append(" ".join("T" if a == target else os.fsdecode(a)
+                                          for a in args if b"checkpoints-" not in a))
+
+                scope = helper["adopt"].__globals__
+                with patch.dict(scope, execute=execute, command=command, mounted_subvolume=lambda t: mounted):
+                    if not mounted:
+                        with self.assertRaises(ValueError):
+                            helper["adopt"](b"root", b"default", path)
+                        self.assertEqual(steps, [])
+                        continue
+                    self.assertEqual(helper["adopt"](b"root", b"default", path)[0], result)
+                self.assertEqual(steps, ["/usr/bin/mount --bind T", "/usr/bin/umount T", "snapper",
+                                         "/usr/bin/mount --bind T", "/usr/bin/umount"])
+                self.assertEqual(os.path.isdir(target + b"/1"), leftover)
+        for bad in ((b"root", b"../x", b"/"), (b"a b", b"default", b"/"), (b"root", b"default", b"/../etc")):
+            with self.assertRaises(ValueError):
+                helper["adopt"](*bad)
+
+    def test_settings(self):
+        import json
+        settings = helper["settings"]
+        seen = []
+
+        def command(*args, **_):
+            seen.append(args)
+            return json.dumps({"ALLOW_USERS": "a b", "QGROUP": "", "SUBVOLUME": "/ñ=1"}).encode()
+        with patch.dict(settings.__globals__, command=command):
+            self.assertEqual(list(settings(b"home")),
+                             [b"ALLOW_USERS\0a b", b"QGROUP\0", "SUBVOLUME\0/ñ=1".encode()])
+            for name in (b"", b"-h", b"../x", b"a b", b"a\n"):
+                with self.assertRaises(ValueError):
+                    list(settings(name))
+        self.assertEqual(seen, [(b"/usr/bin/snapper", b"--jsonout", b"-c", b"home", b"get-config")])
 
     @patch("subprocess.Popen")
     def test_stream_and_private_restore_list(self, popen):

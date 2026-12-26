@@ -3,6 +3,11 @@ use super::*;
 
 
 pub(super) fn create_dialog(ui: &Rc<Ui>) {
+    create_dialog_from(ui, 0);
+}
+
+/// `source`: the snapshot to copy (0 = the current system).
+pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.current_config()) else { return };
     let ui = ui.clone();
     glib::spawn_future_local(async move {
@@ -19,10 +24,20 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
             crate::i18n::trc("snapshot type", "Pre"),
             crate::i18n::trc("snapshot type", "Post"),
         );
-        let kinds: &[&str] = if open_pres.is_empty() { &[single, pre_label] } else { &[single, pre_label, post_label] };
+        const SINGLE: u32 = 0;
+        const PRE: u32 = 1;
+        const POST: u32 = 2;
+        const COMMAND: u32 = 3;
+        let mut kinds = vec![(SINGLE, single), (PRE, pre_label)];
+        if !open_pres.is_empty() {
+            kinds.push((POST, post_label));
+        }
+        kinds.push((COMMAND, crate::i18n::tr("Command")));
+        let kind_labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
+        let kind_of = move |row: &adw::ComboRow| kinds.get(row.selected() as usize).map_or(SINGLE, |k| k.0);
         let kind = adw::ComboRow::builder()
             .title(crate::i18n::tr("Type"))
-            .model(&gtk::StringList::new(kinds))
+            .model(&gtk::StringList::new(&kind_labels))
             .build();
         let pre_labels: Vec<String> =
             open_pres.iter().rev().map(|p| format!("#{} {}", p.number, crate::changes::display(&p.description))).collect();
@@ -35,6 +50,24 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
         let desc = adw::EntryRow::builder()
             .title(crate::i18n::tr("Description"))
             .activates_default(true)
+            .build();
+        // Only Btrfs can copy another snapshot
+        let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+        let mut sources = vec![(0, crate::i18n::tr("Current system").to_owned())];
+        sources.extend(snaps.iter().rev().filter(|s| s.number != 0)
+            .map(|s| (s.number, format!("#{} {}", s.number, crate::changes::display(&s.description)))));
+        let source_labels: Vec<&str> = sources.iter().map(|s| s.1.trim_end()).collect();
+        let source_row = adw::ComboRow::builder()
+            .title(crate::i18n::tr("Copy of"))
+            .model(&gtk::StringList::new(&source_labels))
+            .selected(sources.iter().position(|s| s.0 == source).unwrap_or(0) as u32)
+            .visible(btrfs)
+            .build();
+        let command = adw::EntryRow::builder()
+            .title(crate::i18n::tr("Command"))
+            .tooltip_text(crate::i18n::tr("It runs as your user and without a terminal"))
+            .activates_default(true)
+            .visible(false)
             .build();
         let cleanup_labels: Vec<&str> = snapper::CLEANUP_ALGORITHMS.iter().map(|c| crate::i18n::tr(c.2)).collect();
         let cleanup = adw::ComboRow::builder()
@@ -59,6 +92,8 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
         for w in [
             kind.upcast_ref::<gtk::Widget>(),
             pre_row.upcast_ref(),
+            command.upcast_ref(),
+            source_row.upcast_ref(),
             desc.upcast_ref(),
             cleanup.upcast_ref(),
             important.upcast_ref(),
@@ -69,10 +104,14 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
         }
         {
             // Pre and post are always read-only in snapper
-            let (pre_row, read_only) = (pre_row.clone(), read_only.clone());
+            let (pre_row, read_only, command, source_row) = (pre_row.clone(), read_only.clone(), command.clone(), source_row.clone());
+            let kind_of = kind_of.clone();
             kind.connect_selected_notify(move |k| {
-                pre_row.set_visible(k.selected() == 2);
-                read_only.set_visible(k.selected() == 0);
+                let kind = kind_of(k);
+                pre_row.set_visible(kind == POST);
+                command.set_visible(kind == COMMAND);
+                source_row.set_visible(kind == SINGLE && btrfs);
+                read_only.set_visible(kind == SINGLE);
             });
         }
 
@@ -83,8 +122,20 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
         dialog.set_close_response("cancel");
         dialog.set_extra_child(Some(&fields));
         {
-            let d = dialog.clone();
-            userdata.connect_changed(move |r| d.set_response_enabled("create", snapper::parse_userdata(&r.text()).is_ok()));
+            let check = {
+                let (d, userdata, command, kind) = (dialog.downgrade(), userdata.downgrade(), command.downgrade(), kind.downgrade());
+                let kind_of = kind_of.clone();
+                move || {
+                    let (Some(d), Some(userdata), Some(command), Some(kind)) =
+                        (d.upgrade(), userdata.upgrade(), command.upgrade(), kind.upgrade()) else { return };
+                    let ready = kind_of(&kind) != COMMAND || !command.text().trim().is_empty();
+                    d.set_response_enabled("create", ready && snapper::parse_userdata(&userdata.text()).is_ok());
+                }
+            };
+            let (on_command, on_kind) = (check.clone(), check.clone());
+            userdata.connect_changed(move |_| check());
+            command.connect_changed(move |_| on_command());
+            kind.connect_selected_notify(move |_| on_kind());
         }
 
         if dialog.choose_future(Some(&ui.window)).await != "create" {
@@ -94,24 +145,40 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
         if important.is_active() {
             ud.insert("important".into(), "yes".into());
         }
+        let algo = snapper::CLEANUP_ALGORITHMS[cleanup.selected() as usize].0;
+        let chosen = kind_of(&kind);
+        if chosen == COMMAND {
+            // Without the lock: it may take long, and it only creates snapshots
+            let command = command.text().trim().to_owned();
+            let op = ui.ops.start(crate::i18n::tr("Before and after a command"));
+            let res = snapper::create_around(&cfg, &command, &desc.text(), algo, &ud, |line| op.progress(0, 0, &String::from_utf8_lossy(line))).await;
+            match res {
+                Ok(w) if w.trim().is_empty() => op.done(&command),
+                // What the command wrote as errors: snapper does not say if it failed
+                Ok(w) => op.warning(&command, &w),
+                Err(e) => op.failed(&e),
+            }
+            return reload(&ui);
+        }
         let ud: HashMap<&str, &str> = ud.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
         let text = crate::changes::escape(desc.text().as_bytes());
-        let algo = snapper::CLEANUP_ALGORITHMS[cleanup.selected() as usize].0;
-        let res = match kind.selected() {
-            1 => proxy.create_pre_snapshot(&cfg, &text, algo, ud).await,
-            2 => {
+        let source = if btrfs { sources.get(source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
+        let res = match chosen {
+            PRE => proxy.create_pre_snapshot(&cfg, &text, algo, ud).await,
+            POST => {
                 let pre = &open_pres[open_pres.len() - 1 - pre_row.selected() as usize];
                 proxy.create_post_snapshot(&cfg, pre.number, &text, algo, ud).await
             }
-            _ if read_only.is_active() => proxy.create_single_snapshot(&cfg, &text, algo, ud).await,
-            _ => proxy.create_single_snapshot_v2(&cfg, 0, false, &text, algo, ud).await,
+            // The usual call, which old versions of snapperd also have
+            _ if source == 0 && read_only.is_active() => proxy.create_single_snapshot(&cfg, &text, algo, ud).await,
+            _ => proxy.create_single_snapshot_v2(&cfg, source, read_only.is_active(), &text, algo, ud).await,
         };
         match res {
             Ok(n) => {
                 ui.toast(&crate::trf!("Snapshot #{n} created", n = n));
                 reload(&ui);
             }
-            Err(e) if snapper::is_unknown_method(&e) => {
+            Err(e) if snapper::is_unknown_method(&e) && source == 0 => {
                 ui.toast(crate::i18n::tr("This version of snapper does not support creating writable snapshots"))
             }
             Err(e) => ui.toast(&snapper::describe_error(&e)),
@@ -135,6 +202,7 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
     dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
     dialog.set_default_response(Some("cancel"));
     dialog.set_close_response("cancel");
+    let wait = wait_check(ui, cfg, &dialog);
 
     let (ui, cfg) = (ui.clone(), cfg.to_string());
     glib::spawn_future_local(async move {
@@ -144,12 +212,122 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
             Ok(msg) => {
                 ui.toast(&msg);
+                wait_for_space(&ui, &cfg, &wait);
                 ui.close_detail();
                 reload(&ui);
             }
             Err(e) => ui.toast(&e),
         }
     });
+}
+
+/// Btrfs frees the space some time after deleting: whether to say when it is done.
+pub(super) fn wait_check(ui: &Rc<Ui>, cfg: &str, dialog: &adw::AlertDialog) -> gtk::CheckButton {
+    let check = gtk::CheckButton::builder()
+        .label(crate::i18n::tr("Tell me when the space is free"))
+        .halign(gtk::Align::Center)
+        .build();
+    let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+    if btrfs {
+        dialog.set_extra_child(Some(&check));
+    }
+    check
+}
+
+/// `snapper delete --sync`, without holding up the window.
+pub(super) fn wait_for_space(ui: &Rc<Ui>, cfg: &str, check: &gtk::CheckButton) {
+    let Some(proxy) = ui.proxy().filter(|_| check.is_active()) else { return };
+    let (op, cfg) = (ui.ops.start(crate::i18n::tr("Free up space")), cfg.to_owned());
+    glib::spawn_future_local(async move {
+        op.progress(0, 0, "Btrfs");
+        match proxy.sync(&cfg).await {
+            Ok(()) => op.done(crate::i18n::tr("Cleanup completed")),
+            Err(e) => op.failed(&snapper::describe_error(&e)),
+        }
+    });
+}
+
+/// `snapper modify --default`: the system will start from snapshot `number`.
+pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, number: u32) {
+    use crate::i18n::tr;
+    let Some(proxy) = ui.proxy() else { return };
+    let (ui, cfg) = (ui.clone(), cfg.to_owned());
+    glib::spawn_future_local(async move {
+        let mut body = crate::trf!("After restarting, the system will start from snapshot #{n}, and what you change will be saved in it.", n = number);
+        if proxy.is_snapshot_read_only(&cfg, number).await.unwrap_or(true) {
+            body.push_str("\n\n");
+            body.push_str(tr("This snapshot is read-only: the system may not start properly from it."));
+        }
+        body.push_str(&fixed_subvolume_note());
+        let dialog = adw::AlertDialog::new(Some(tr("Set as default")), Some(&body));
+        dialog.add_responses(&[("cancel", tr("_Cancel")), ("default", tr("Set as default"))]);
+        dialog.set_response_appearance("default", adw::ResponseAppearance::Destructive);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        if dialog.choose_future(Some(&ui.window)).await != "default" {
+            return;
+        }
+        let Some(_lock) = lock_config(&ui, &cfg) else { return };
+        match snapper::set_default(&cfg, number).await {
+            Ok(()) => ui.toast(tr("Restart to finish")),
+            Err(e) => ui.toast(crate::privileged::display_error(&e)),
+        }
+        reload(&ui);
+    });
+}
+
+/// Warns if the startup ignores the default snapshot.
+pub(crate) fn fixed_subvolume_note() -> String {
+    if !snapper::fixed_subvolume() {
+        return String::new();
+    }
+    format!("\n\n{}", crate::i18n::tr("This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."))
+}
+
+/// What `rollback` puts on the snapshots it creates. `None`: cancelled.
+pub(crate) async fn rollback_options(ui: &Rc<Ui>, number: u32) -> Option<Vec<String>> {
+    use crate::i18n::tr;
+    let fields = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let description = adw::EntryRow::builder().title(tr("Description")).activates_default(true).build();
+    let mut labels = vec![tr("Default")];
+    // The pairs do not apply here
+    let algorithms: Vec<_> = snapper::CLEANUP_ALGORITHMS.iter().filter(|c| c.0 != "empty-pre-post").collect();
+    labels.extend(algorithms.iter().map(|c| tr(c.2)));
+    let cleanup = adw::ComboRow::builder().title(tr("Cleanup")).model(&gtk::StringList::new(&labels)).build();
+    let userdata = userdata_row("");
+    fields.append(&description);
+    fields.append(&cleanup);
+    fields.append(&userdata);
+    let body = crate::trf!("The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}.", n = number)
+        + &fixed_subvolume_note();
+    let dialog = adw::AlertDialog::new(Some(&tr("_Roll back to this snapshot").replace('_', "")), Some(&body));
+    dialog.set_extra_child(Some(&fields));
+    dialog.add_responses(&[("cancel", tr("_Cancel")), ("rollback", tr("_Roll back to this snapshot"))]);
+    dialog.set_response_appearance("rollback", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("rollback"));
+    dialog.set_close_response("cancel");
+    {
+        let d = dialog.downgrade();
+        userdata.connect_changed(move |r| {
+            if let Some(d) = d.upgrade() { d.set_response_enabled("rollback", snapper::parse_userdata(&r.text()).is_ok()) }
+        });
+    }
+    if dialog.choose_future(Some(&ui.window)).await != "rollback" {
+        return None;
+    }
+    let mut options = Vec::new();
+    let text = description.text();
+    if !text.trim().is_empty() {
+        options.extend(["--description".to_owned(), text.trim().to_owned()]);
+    }
+    if let Some(algorithm) = (cleanup.selected() as usize).checked_sub(1).and_then(|i| algorithms.get(i)) {
+        options.extend(["--cleanup-algorithm".to_owned(), algorithm.0.to_owned()]);
+    }
+    let pairs = snapper::parse_userdata(&userdata.text()).ok()?;
+    if !pairs.is_empty() {
+        options.extend(["--userdata".to_owned(), snapper::format_userdata(&pairs)?.replace(", ", ",")]);
+    }
+    Some(options)
 }
 
 /// Deletes and checks what was really deleted: snapper may refuse to
@@ -261,5 +439,7 @@ pub(super) fn about(ui: &Rc<Ui>) {
     // snapper.io does not answer over HTTPS
     dialog.add_link(&crate::trf!("{name} documentation", name = "Snapper"), "http://snapper.io/documentation.html");
     dialog.add_link(&crate::trf!("{name} documentation", name = "Btrfs"), "https://btrfs.readthedocs.io/");
+    // The manual page of the project, which leads to those of each command
+    dialog.add_link(&crate::trf!("{name} documentation", name = "LVM"), "https://man7.org/linux/man-pages/man8/lvm.8.html");
     dialog.present(Some(&ui.window));
 }

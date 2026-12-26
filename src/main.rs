@@ -3,6 +3,7 @@ mod appearance;
 mod browser;
 mod breadcrumbs;
 mod changes;
+mod content;
 mod history;
 mod menu;
 mod multicompare;
@@ -36,10 +37,16 @@ fn helper_path() -> String {
     format!("{LIBEXECDIR}/checkpoints-admin")
 }
 
+/// `make preview`: it does not mix with the installed application, nor use its helper,
+/// which may be from another version.
+fn preview() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("CHECKPOINTS_PREVIEW").is_some()
+}
+
 fn main() -> glib::ExitCode {
     i18n::init("snapper-gtk");
     glib::set_application_name(app_name());
-    let id = if cfg!(debug_assertions) && std::env::var_os("CHECKPOINTS_PREVIEW").is_some() {
+    let id = if preview() {
         "io.github.jsunyermias.Checkpoints.Devel"
     } else {
         APP_ID

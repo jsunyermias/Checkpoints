@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "各サブボリュームの設定と、スナップショットを自動
 
 msgid "{name} documentation"
 msgstr "{name} のドキュメント"
+
+msgid "Active"
+msgstr "使用中"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "再起動すると、システムはスナップショット #{n} から起動し、変更内容はそこに保存されます。"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Before and after a command"
+msgstr "コマンドの前後"
+
+msgid "Command"
+msgstr "コマンド"
+
+msgid "Comparing…"
+msgstr "比較中…"
+
+msgid "Compress the change lists"
+msgstr "変更リストを圧縮する"
+
+msgid "Contents"
+msgstr "内容"
+
+msgid "Copy of"
+msgstr "コピー元"
+
+msgid "Default"
+msgstr "既定"
+
+msgid "Extended attributes"
+msgstr "拡張属性"
+
+msgid "Free space to reach (GiB)"
+msgstr "確保する空き容量 (GiB)"
+
+msgid "Free up space"
+msgstr "空き容量を増やす"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "このファイルシステムのほかの構成も含める"
+
+msgid "It runs as your user and without a terminal"
+msgstr "あなたのユーザー権限で、端末なしで実行されます"
+
+msgid "New snapshot from this one…"
+msgstr "このスナップショットから新規作成…"
+
+msgid "Set as default"
+msgstr "既定に設定"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "十分な空き容量ができるまで、設定の上限を超えたスナップショットを削除します。この操作は元に戻せません。"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Tell me when the space is free"
+msgstr "容量が空いたら知らせる"
+
+msgid "Template"
+msgstr "テンプレート"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "現在のシステムは新しいスナップショットに保存されます。再起動すると、システムは #{n} の書き込み可能なコピーから起動します。"
+
+msgid "The system is running from this snapshot"
+msgstr "システムはこのスナップショットから動作しています"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "再起動すると、システムはこのスナップショットから起動します"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "このコンピューターは常に同じサブボリュームから起動するため (rootflags=subvol=…)、効果がない可能性があります。"
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "このスナップショットは読み取り専用です。システムが正しく起動しない可能性があります。"
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "このシステムは、スナップショットに戻せるように設定されていません。"
+
+msgid "{free} free of {size}"
+msgstr "{size} 中 {free} の空き"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "パスは Btrfs サブボリューム、またはシンプロビジョニングされた LVM ボリュームのマウントポイントである必要があります。"
+
+msgid "Previous match"
+msgstr "前の一致"
+
+msgid "Next match"
+msgstr "次の一致"
+
+msgid "Subvolumes without configuration"
+msgstr "構成のないサブボリューム"
+
+msgid "Use the existing subvolume?"
+msgstr "既存のサブボリュームを使用しますか?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "「{path}」はすでにマウントされている空のサブボリュームです。Snapper が構成を作成できるように一時的にアンマウントし、再びマウントします。スナップショットはそこに保存されます。"
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "「{path}」はすでに存在しますが、Snapper 自身が作成する必要があります。中身が不要な場合は、名前を変更するか削除してから、もう一度お試しください。"

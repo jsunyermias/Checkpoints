@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "E still dey manage the settings of each subvolume and the routines wey d
 
 msgid "{name} documentation"
 msgstr "{name} documentation"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "After restart, di system go start from snapshot #{n}, and wetin you change go save inside am."
+
+msgid "All"
+msgstr "All"
+
+msgid "Before and after a command"
+msgstr "Before and after one command"
+
+msgid "Command"
+msgstr "Command"
+
+msgid "Comparing…"
+msgstr "Dey compare…"
+
+msgid "Compress the change lists"
+msgstr "Compress di change lists"
+
+msgid "Contents"
+msgstr "Wetin dey inside"
+
+msgid "Copy of"
+msgstr "Copy of"
+
+msgid "Default"
+msgstr "Default"
+
+msgid "Extended attributes"
+msgstr "Extended attributes"
+
+msgid "Free space to reach (GiB)"
+msgstr "Free space wey you want reach (GiB)"
+
+msgid "Free up space"
+msgstr "Free up space"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Add di oda configurations wey dey dis filesystem"
+
+msgid "It runs as your user and without a terminal"
+msgstr "E dey run as your user and without terminal"
+
+msgid "New snapshot from this one…"
+msgstr "New snapshot from dis one…"
+
+msgid "Set as default"
+msgstr "Set am as default"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Snapshots wey pass di limits for settings go delete until free space don do. You no fit undo am."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "Tell me when the space is free"
+msgstr "Tell me when di space don free"
+
+msgid "Template"
+msgstr "Template"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Di current system go save inside new snapshot. After restart, di system go start from copy of #{n} wey you fit write."
+
+msgid "The system is running from this snapshot"
+msgstr "Di system dey run from dis snapshot"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Di system go start from dis snapshot after restart"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Dis computer dey always start from di same subvolume (rootflags=subvol=…), so dis one fit no get effect."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Dis snapshot na read-only: di system fit no start well from am."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Dem no set up dis system to go back to snapshot."
+
+msgid "{free} free of {size}"
+msgstr "{free} free out of {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Di path must be Btrfs subvolume or di mount point of thin-provisioned LVM volume."
+
+msgid "Previous match"
+msgstr "Di match wey dey before"
+
+msgid "Next match"
+msgstr "Di next match"
+
+msgid "Subvolumes without configuration"
+msgstr "Subvolumes wey no get configuration"
+
+msgid "Use the existing subvolume?"
+msgstr "Make we use di subvolume wey dey?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” na empty subvolume wey don already mount. We go unmount am small so dat Snapper fit create di configuration, den mount am again. Di snapshots go save inside am."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” don already dey, and na Snapper suppose create am. If you no need wetin dey inside, change di name or delete am, den try again."
