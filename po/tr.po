@@ -859,10 +859,6 @@ msgstr "Geri yüklensin mi?"
 msgid "Restore…"
 msgstr "Geri Yükle…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "#{a} tümüyle geri yükleniyor"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "{arg0} geri yükleniyor"
@@ -1799,3 +1795,21 @@ msgstr "GNOME Shell {version} gerektirir"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Snapper’ın bu sürümünde LVM ile ilgili bir hata var: diğer programlar anlık görüntülerini okuyamıyor. Kullanıcı kılavuzu nasıl düzeltileceğini açıklıyor."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Bu anlık görüntüde /boot içindeki çekirdeğin modüllerinin bulunup bulunmadığı denetlenemedi. Onlar olmadan sistem düzgün başlamaz."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Size sorulduğundan beri bir şey değişti, bu yüzden hiçbir şey yapılmadı. Yeniden deneyin."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Geri dönüş başarısız oldu ve tümüyle geri çevrilemedi. Hiçbir şey silinmedi: önceki içerik #{n} anlık görüntüsünde veya “{path}” alt biriminde olabilir. Denetlemeden ikisini de silmeyin."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Bağlı olanın #{n} anlık görüntüsü olduğu denetlenemedi, bu yüzden kullanılmıyor."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Geri yüklenemeyen: {failed}/{done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” hatalarla sona erdi"

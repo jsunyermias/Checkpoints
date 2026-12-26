@@ -44,7 +44,8 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
 - **Clean up now** by number, timeline or unchanged pre/post pairs (`snapper cleanup`), from the
   trash button beside the “Snapshots” heading. “Free up space” deletes only until there is enough
   free space (`--free-space`), always within the limits of the settings, and can include the other
-  configurations on the same filesystem (`--path`).
+  configurations on the same filesystem (`--path`). It is not offered on LVM, where deleting
+  snapshots frees their pool and not the filesystem.
 - **Thin-provisioned LVM** volumes work as well as Btrfs subvolumes, with [some
   differences](#thin-provisioned-lvm).
 - When deleting on Btrfs, the app can say when the space is really free (`delete --sync`).
@@ -106,7 +107,8 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   asks how: file by file or the entire subvolume. On LVM it is always file by file. Between two
   snapshots the entry is “Undo all changes” instead, as only what changed from one to the other is
   undone.
-- **File by file** undoes all changes at once (`undochange` without paths), after listing them.
+- **File by file** undoes all the changes listed, and only those: `undochange` gets their paths. If Snapper
+  could not undo some of them, a notice says how many and which.
   For the entire subvolume, see [Rollback](#rollback).
 - When undoing the changes between two snapshots, each file that changed between them returns to
   its version in the first one even if it changed again afterwards: those later changes are lost.
@@ -172,8 +174,9 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
 cleanup and user data for the snapshot that keeps the previous contents. The app reads how the
 system mounts the subvolume and adapts to it; it never changes the boot loader or fstab.
 
-- If “/” starts from Btrfs's default subvolume, it uses `snapper rollback` (snapper refuses if the
-  system is not set up for it).
+- If “/” starts from Btrfs's default subvolume, it uses `snapper --ambit classic rollback`. That
+  subvolume has to be a writable snapshot of Snapper, as in openSUSE; it is not offered on read-only
+  systems, which roll back in another way.
 - If the subvolume is found by its name (`rootflags=subvol=…`, `subvol=…` in fstab, or a folder of
   another subvolume), which that command ignores, a writable copy of the snapshot takes its name,
   and what was there becomes the contents of a new snapshot. The subvolumes inside it, such as
@@ -184,40 +187,65 @@ written there stays in the new snapshot.
 
 It is refused, saying why, if:
 
-- it is mounted by `subvolid=` or is not in fstab;
+- it is mounted by `subvolid=`, is not in fstab, or fstab names another disk;
 - another rollback waits for a restart;
 - something mounted inside would be lost of sight;
 - a subvolume inside it has no place in the snapshot;
 - no kernel in a separate `/boot` has its modules in the snapshot. If only those of the newest
-  kernel are missing, the dialog tells which one to choose at boot.
+  kernel are missing, the dialog tells which one to choose at boot. The check only knows the usual names of
+  the kernels (`vmlinuz-VERSION`, and those of Arch). With others, such as unified images, the dialog says that it
+  could not check them. It never proves that the system will boot.
+
+What the dialog shows is what is done: if anything of it changes before confirming, it is refused and nothing
+is touched. If a step fails, the previous ones are undone. If one of them cannot be undone either, it stops
+without deleting anything and says where the previous contents are.
 
 ### After a power cut
 
 A power cut in the middle of the rollback of an entire subvolume leaves it either as it was or rolled back, never
-half done. In the worst moment, a fraction of a second, `.snapshots` and the other
-subvolumes inside it may be left in the provisional copy, called like the subvolume with
-`.checkpoints-` and eight characters added. Nothing is lost, but they have to go back by hand. Open the top of
-the filesystem and look for them (here the subvolume is `root`, in `/dev/sda3`):
+half done, and the previous contents are always somewhere. In the worst moment, a fraction of a second,
+`.snapshots` and the other subvolumes inside it may be left in a provisional one, called like the
+subvolume with `.checkpoints-` and eight characters added.
+
+**1. Put the subvolumes back.** Open the top of the filesystem and look for the provisional one (here the
+subvolume is `root`, in `/dev/sda3`):
 
 ```sh
 sudo mount -o subvolid=5 /dev/sda3 /mnt
 sudo btrfs subvolume list /mnt | grep checkpoints-
 ```
 
-For each subvolume listed *inside* the copy, such as `root.checkpoints-1a2b3c4d/.snapshots`,
-move it back:
+For each subvolume listed *inside* it, such as `root.checkpoints-1a2b3c4d/.snapshots`, give it its
+place again. Leave those inside `.snapshots` alone: they move with it. Only do this with
+subvolumes of the list, which just change their name:
 
 ```sh
 sudo mv -T /mnt/root.checkpoints-1a2b3c4d/.snapshots /mnt/root/.snapshots
 ```
 
-Leave those inside `.snapshots` alone: they move with it. Once the list only shows the copy itself, delete it
-and restart:
+If the list is empty, there is nothing to do. Otherwise, restart now: Snapper has its snapshots again.
+
+**2. Do not delete the provisional one yet.** Depending on the moment of the cut, it may be **what you had
+before the rollback**. To know it, open the top of the filesystem again and compare it with the snapshot that
+the rollback created, which is the newest one before the cut (here, 57):
 
 ```sh
-sudo btrfs subvolume delete /mnt/root.checkpoints-1a2b3c4d
-sudo umount /mnt
+cd /mnt
+for each in root root.checkpoints-1a2b3c4d root/.snapshots/57/snapshot; do
+    sudo btrfs subvolume show $each | head -n 4
+done
 ```
+
+| What matches | The provisional one is |
+| --- | --- |
+| The *Parent UUID* of snapshot 57 is the *UUID* of the provisional one | **What you had.** The rollback is done. Keep it: the snapshot has the same except what was written in the last moment |
+| The *Parent UUID* of the provisional one is the *UUID* of snapshot 57 | A second copy of what snapshot 57 already keeps. The rollback is done |
+| The *Parent UUID* of snapshot 57 is the *UUID* of `root` | A copy that was not used. The rollback is not done and `root` is what you had |
+| Something else, or snapshot 57 is not there | Unknown. Keep it |
+
+It does no harm there: it only takes the space of what is different. In the second and third cases it is not
+needed, and `sudo btrfs subvolume delete` with its path removes it. In the others, look
+inside and copy what you need before deciding.
 
 ## Thin-provisioned LVM
 
@@ -242,7 +270,7 @@ sudo restorecon -R /srv/data
 
 Snapper 0.10.6 mounts these snapshots where only snapperd sees them ([bug](https://bugzilla.suse.com/show_bug.cgi?id=1216191)),
 and `snapper undochange` would then delete the new files without restoring the others. The application checks
-that a snapshot is really mounted before reading or restoring, and otherwise refuses without touching anything:
+that what is mounted is really that snapshot before reading or restoring, and otherwise refuses without touching anything:
 see [the solution](GUIDE.md#problems-and-questions).
 
 `tools/test-vm.sh` builds a small [virtual machine with LVM thin volumes](ARCHITECTURE.md#lvm-thin-test-environment)
@@ -300,7 +328,8 @@ configuration and the routines.
   steps if one fails.
 - The snapshot selection is tied to its configuration; when switching configurations the list is
   cleared immediately.
-- Every restore is revalidated against the comparison shown when confirming, and the confirmation
+- Every restore is revalidated against the comparison shown when confirming, only touches the
+  items shown, and the confirmation
   says which volume is modified and which interval is undone.
 - After deleting, the app checks what snapper really deleted.
 - Restores with a very large number of paths are passed to snapper with `undochange -i` (a private

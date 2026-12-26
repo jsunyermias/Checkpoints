@@ -32,12 +32,19 @@ ID := io.github.jsunyermias.Checkpoints
 HELPER := checkpoints-admin
 CARGO_PROFILE := $(if $(filter release,$(PROFILE)),--release,)
 
+# Where cargo leaves the program: $CARGO_TARGET_DIR, or what its configuration says
+TARGET = $(shell $(CARGO) metadata --no-deps --offline --format-version 1 2>/dev/null | \
+	python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])' 2>/dev/null || echo target)
+
+# What says for which paths it was built goes last: it has to be complete to be installed
 all: program build/$(HELPER) build/$(ID).admin.policy translations
+	cp "$(TARGET)/$(PROFILE)/$(APP)" build/$(APP).new
+	mv build/$(APP).new build/$(APP)
+	echo '$(PROFILE) $(LIBEXECDIR) $(LOCALEDIR)' > build/paths
 
 program:
+	rm -f build/paths
 	LIBEXECDIR=$(LIBEXECDIR) LOCALEDIR=$(LOCALEDIR) $(CARGO) build $(CARGO_PROFILE) $(CARGOFLAGS)
-	mkdir -p build
-	echo '$(PROFILE) $(LIBEXECDIR) $(LOCALEDIR)' > build/paths
 
 build/$(HELPER): program
 	mkdir -p build
@@ -63,18 +70,21 @@ install-permissions: verify-build
 	install -Dm755 build/$(HELPER) $(DESTDIR)$(LIBEXECDIR)/$(HELPER)
 	install -Dm644 build/$(ID).admin.policy $(DESTDIR)$(POLKITDIR)/$(ID).admin.policy
 
+# copy FOLDER,FILES,DESTINATION: `find -exec` would end well although some could not be copied
+copy = cd $(1) && find $(2) -type f -print0 | xargs -0 -I '{}' install -Dm644 '{}' '$(3)/{}'
+
 install: install-permissions
-	install -Dm755 target/$(PROFILE)/$(APP) $(DESTDIR)$(BINDIR)/$(APP)
+	install -Dm755 build/$(APP) $(DESTDIR)$(BINDIR)/$(APP)
 	install -Dm644 data/$(ID).desktop $(DESTDIR)$(DATADIR)/applications/$(ID).desktop
 	install -Dm644 data/$(ID).metainfo.xml $(DESTDIR)$(DATADIR)/metainfo/$(ID).metainfo.xml
-	cd data/icons && find hicolor -type f -exec install -Dm644 {} $(DESTDIR)$(DATADIR)/icons/{} \;
-	cd build/locale && find . -name '$(APP).mo' -exec install -Dm644 {} $(DESTDIR)$(LOCALEDIR)/{} \;
+	$(call copy,data/icons,hicolor,$(DESTDIR)$(DATADIR)/icons)
+	$(call copy,build/locale,. -name '$(APP).mo',$(DESTDIR)$(LOCALEDIR))
 
 uninstall: verify-build
 	rm -f $(DESTDIR)$(BINDIR)/$(APP) $(DESTDIR)$(LIBEXECDIR)/$(HELPER)
 	rm -f $(DESTDIR)$(POLKITDIR)/$(ID).admin.policy
 	rm -f $(DESTDIR)$(DATADIR)/applications/$(ID).desktop $(DESTDIR)$(DATADIR)/metainfo/$(ID).metainfo.xml
-	cd data/icons && find hicolor -type f -exec rm -f $(DESTDIR)$(DATADIR)/icons/{} \;
+	cd data/icons && find hicolor -type f -print0 | xargs -0 -I '{}' rm -f '$(DESTDIR)$(DATADIR)/icons/{}'
 	rm -f $(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/$(APP).mo
 
 clean:
@@ -88,7 +98,7 @@ preview:
 	$(MAKE) PROFILE=debug all
 	mkdir -p .preview/$(APP)/locales
 	cp -R build/locale/. .preview/$(APP)/locales/
-	XDG_CONFIG_HOME="$(CURDIR)/.preview" CHECKPOINTS_PREVIEW=1 target/debug/$(APP) $(ARGS)
+	XDG_CONFIG_HOME="$(CURDIR)/.preview" CHECKPOINTS_PREVIEW=1 build/$(APP) $(ARGS)
 
 .PHONY: preview
 
@@ -117,7 +127,7 @@ preview-extension: extension
 	cp -R build/locale/. .preview/$(APP)/locales/
 	cp -R $(EXTENSION) .preview/share/gnome-shell/extensions/
 	cp -R data/icons .preview/share/icons
-	sed '/^TryExec=/d; s|^Exec=$(APP)|Exec=env CHECKPOINTS_PREVIEW=1 "$(CURDIR)/target/debug/$(APP)"|' data/$(ID).desktop \
+	sed '/^TryExec=/d; s|^Exec=$(APP)|Exec=env CHECKPOINTS_PREVIEW=1 "$(CURDIR)/build/$(APP)"|' data/$(ID).desktop \
 		> .preview/share/applications/$(ID).desktop
 	test -f .preview/glib-2.0/settings/keyfile || printf '%s\n' '[org/gnome/shell]' \
 		"enabled-extensions=['$(UUID)']" "welcome-dialog-last-shown-version='99'" > .preview/glib-2.0/settings/keyfile
@@ -130,7 +140,7 @@ SYSTEM_EXTENSION = $(DESTDIR)$(DATADIR)/gnome-shell/extensions/$(UUID)
 
 install-extension:
 	@test -f $(EXTENSION)/metadata.json || { echo 'Run make extension first' >&2; exit 1; }
-	cd $(EXTENSION) && find . -type f -exec install -Dm644 {} $(SYSTEM_EXTENSION)/{} \;
+	$(call copy,$(EXTENSION),.,$(SYSTEM_EXTENSION))
 
 uninstall-extension:
 	rm -rf $(SYSTEM_EXTENSION)

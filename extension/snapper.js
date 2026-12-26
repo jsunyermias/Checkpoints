@@ -76,12 +76,34 @@ export function entries(snapshots) {
                 date: s.date,
             };
         })
-        .sort((a, b) => b.numbers.at(-1) - a.numbers.at(-1));
+        .sort((a, b) => b.number - a.number);
 }
 
 /** The cleanups that the settings of a configuration have turned on. */
 export function cleanups(attrs) {
     return CLEANUPS.filter(([key]) => attrs[key] === "yes").map(([, algorithm]) => algorithm);
+}
+
+/** Whether a configuration is on LVM, where snapshots have to be mounted. */
+export function isLvm(attrs) {
+    return (attrs.FSTYPE ?? "").startsWith("lvm(");
+}
+
+/**
+ * Whether a folder is in the volume of the snapshot. Some versions of snapperd mount it only for
+ * themselves, and then it looks empty. `volume`: the name of a device, from its major:minor.
+ */
+export function isMounted(device, number, volume) {
+    const major = (device >>> 8) & 0xfff, minor = (device & 0xff) | ((device >>> 12) & 0xfff00);
+    return volume(`${major}:${minor}`)?.endsWith(`--snapshot${number}`) === true;
+}
+
+function read(path) {
+    try {
+        return new TextDecoder().decode(GLib.file_get_contents(path)[1]);
+    } catch {
+        return null;
+    }
 }
 
 /** The configurations hidden in the sidebar of Checkpoints. */
@@ -156,7 +178,8 @@ export class Snapper {
     // What changes something goes on although the extension is turned off meanwhile
 
     async create(config, {kind, pre, source, readOnly, description, cleanup, userdata}) {
-        const rest = [escape(description), cleanup, userdata];
+        const pairs = Object.entries(userdata).map(([key, value]) => [escape(key), escape(value)]);
+        const rest = [escape(description), cleanup, Object.fromEntries(pairs)];
         let call;
         if (kind === PRE)
             call = ["CreatePreSnapshot", "(sssa{ss})", [config, ...rest]];
@@ -184,10 +207,27 @@ export class Snapper {
         return numbers.filter(number => left.has(number));
     }
 
-    /** The folder of a snapshot. It is mounted if it was not (LVM), as `snapper mount` does. */
+    /** The folder of a snapshot. It is mounted if it was not (LVM), as `snapper mount` does.
+     *  Null if it cannot be seen from here. */
     async folder(config, number) {
+        const [[, , attrs]] = await this._call("GetConfig", "(s)", [config]);
         const [path] = await this._call("MountSnapshot", "(sub)", [config, number, true]);
-        return Gio.File.new_for_path(unescape(path));
+        const file = Gio.File.new_for_path(unescape(path));
+        if (isLvm(attrs)) {
+            const volume = device => read(`/sys/dev/block/${device}/dm/name`)?.trim();
+            let seen = false;
+            try {
+                const info = file.query_info("unix::device", Gio.FileQueryInfoFlags.NONE, null);
+                seen = isMounted(info.get_attribute_uint32("unix::device"), number, volume);
+            } catch {
+                // Not readable: neither can it be opened
+            }
+            if (!seen) {
+                await this._call("UmountSnapshot", "(sub)", [config, number, true], null).catch(() => {});
+                return null;
+            }
+        }
+        return file;
     }
 
     /** `snapper cleanup`, which snapperd does not offer. Returns how many snapshots it deleted. */

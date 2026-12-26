@@ -1,7 +1,7 @@
 // What the GNOME Shell extension does with the answers of snapperd: gjs -m tests/extension.js
 import Gio from "gi://Gio";
 import System from "system";
-import {cleanups, denied, entries, escape, hiddenNames, openPres, parse, parseUserdata, unescape} from "../extension/snapper.js";
+import {cleanups, denied, entries, escape, hiddenNames, isLvm, isMounted, openPres, parse, parseUserdata, unescape} from "../extension/snapper.js";
 
 let failures = 0;
 function same(name, got, wanted) {
@@ -18,6 +18,8 @@ const row = (number, kind, pre, description) => [number, kind, pre, number * 10,
 const snapshots = parse([row(0, 0, 0, "current"), row(1, 0, 0, "first"), row(2, 1, 0, "before"), row(3, 2, 2, "after"), row(4, 2, 9, "alone"), row(5, 1, 0, "open")]);
 const list = entries(snapshots);
 same("order and pairs", list.map(e => e.label), ["#5", "#4", "#2 → #3", "#1"]);
+const crossed = parse([row(1, 1, 0, ""), row(2, 0, 0, ""), row(3, 2, 1, "")]);
+same("order of a pair around another", entries(crossed).map(e => e.label), ["#2", "#1 → #3"]);
 same("both are deleted", list[2].numbers, [2, 3]);
 same("description of a pair", list[2].description, "before");
 same("pairs to close", openPres(snapshots).map(s => s.number), [5]);
@@ -25,6 +27,10 @@ same("user data", ["", " a = 1, b=x=y,", "a", "=1"].map(parseUserdata), [{}, {a:
 
 same("cleanups", cleanups({NUMBER_CLEANUP: "yes", TIMELINE_CLEANUP: "no", EMPTY_PRE_POST_CLEANUP: "yes"}), ["number", "empty-pre-post"]);
 same("denied", [denied(new Error("GDBus.Error:error.no_permissions: x")), denied(new Error("error.unknown"))], [true, false]);
+
+same("LVM", [{FSTYPE: "lvm(ext4)"}, {FSTYPE: "btrfs"}, {}].map(isLvm), [true, false, false]);
+const mounted = (device, number) => isMounted(device, number, d => ({"253:5": "vg-lv--snapshot1", "253:300": "vg-lv--snapshot2"})[d]);
+same("mounted", [mounted(0xfd05, 1), mounted(0x10fd2c, 2), mounted(0xfd05, 2), mounted(0x1e, 1)], [true, true, false, false]);
 
 // As Checkpoints writes it
 const [file, stream] = Gio.File.new_tmp(null);

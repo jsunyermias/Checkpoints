@@ -661,7 +661,7 @@ fn comparer(
                         bases.push(if n == 0 {
                             Some(subvolume.clone())
                         } else {
-                            proxy.get_mount_point(&cfg, n).await.ok()
+                            snapper::mount_point(&proxy, &cfg, n).await.ok()
                         });
                     }
                     bases

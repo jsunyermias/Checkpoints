@@ -11,9 +11,12 @@ the helper together with the caller and `data/*.admin.policy.in`.
   Rebuild as a regular user. Close old sessions after replacing the helper.
 - Reading for a restore to another folder (`fetch`) is limited to regular files, folders and links
   inside `.snapshots/N/snapshot`. The application writes the copy as the user, without following
-  links or replacing anything, and without owners or special permissions.
-- A rollback of a subvolume is planned again inside the helper right before changing anything. It never
-  edits fstab or the boot loader.
+  links or replacing anything, and without owners or special permissions. The folder it creates is new
+  and private until the copy ends.
+- Every rollback is planned again inside the helper right before changing anything, and refused if it is not
+  the plan the user saw. It never edits fstab or the boot loader, and only deletes what it created, after checking
+  its identity.
+- Restoring needs the exact paths. On LVM, the helper first checks that snapperd and itself see that snapshot mounted.
 - Checkpoints Extension runs in GNOME Shell with the permissions of the user in snapperd. It must
   never use the helper.
 - Exercise denied requests, malformed input, changed targets and cancellation

@@ -859,10 +859,6 @@ msgstr "પુનઃસ્થાપિત કરવું છે?"
 msgid "Restore…"
 msgstr "પુનઃસ્થાપિત કરો…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "#{a} નું બધું પુનઃસ્થાપિત થઈ રહ્યું છે"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "{arg0} પુનઃસ્થાપિત થઈ રહ્યું છે"
@@ -1799,3 +1795,21 @@ msgstr "GNOME Shell {version} જરૂરી છે"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Snapper ની આ આવૃત્તિમાં LVM સાથે ખામી છે: અન્ય પ્રોગ્રામ તેના સ્નૅપશૉટ વાંચી શકતા નથી. તેને કેવી રીતે ઠીક કરવી તે વપરાશકર્તા માર્ગદર્શિકામાં સમજાવ્યું છે."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "આ સ્નૅપશૉટમાં /boot માંના કર્નલનાં મોડ્યુલ છે કે નહીં તે તપાસી શકાયું નથી. તેમના વિના સિસ્ટમ બરાબર શરૂ નહીં થાય."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "તમને પૂછ્યા પછી કંઈક બદલાયું છે, તેથી કંઈ કરવામાં આવ્યું નથી. ફરી પ્રયાસ કરો."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "રોલબેક નિષ્ફળ ગયું અને સંપૂર્ણપણે પાછું ફેરવી શકાયું નથી. કંઈ કાઢી નાખવામાં આવ્યું નથી: અગાઉની સામગ્રી સ્નૅપશૉટ #{n} માં અથવા ઉપવોલ્યુમ “{path}” માં હોઈ શકે છે. તપાસ્યા વિના બેમાંથી કંઈ કાઢી નાખશો નહીં."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "માઉન્ટ થયેલું સ્નૅપશૉટ #{n} છે તેની ખાતરી થઈ શકી નથી, તેથી તે વપરાતું નથી."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "પુનઃસ્થાપિત ન થયેલાં: {done} માંથી {failed}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” ભૂલો સાથે પૂરું થયું"

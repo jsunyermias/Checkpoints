@@ -116,15 +116,14 @@ class Operations(unittest.TestCase):
     def test_allowed(self):
         for command in [
             "snapper -c home cleanup timeline", "snapper -c home delete-config",
-            "snapper -c home create-config -t default /home", "snapper -c root rollback 12",
+            "snapper -c home create-config -t default /home",
             "snapper -c data create-config -t default --fstype lvm(xfs) /srv/data",
             "snapper -c data create-config -t server /srv/data",
             "snapper -c root modify --default 7",
-            "snapper -c root rollback --description before --cleanup-algorithm number --userdata a=b 12",
             "snapper -c home cleanup --free-space 20GiB all",
             "snapper -c home cleanup --path /home --free-space 20GiB number",
             "snapper -c home set-config COMPRESSION=gzip BACKGROUND_COMPARISON=no",
-            "snapper -c home set-config TIMELINE_CREATE=yes", "snapper -v -c home undochange 4..0",
+            "snapper -c home set-config TIMELINE_CREATE=yes", "snapper -v -c home undochange 4..0 /home/a",
             "systemctl disable --now snapper-boot.timer",
             "systemctl start --no-block snapper-timeline.service",
         ]:
@@ -137,11 +136,10 @@ class Operations(unittest.TestCase):
             "snapper -c data create-config -t default --fstype lvm(ext4) relative",
             "snapper -c data create-config -t ../../etc/passwd /srv/data", "snapper -c data create-config /srv/data",
             "snapper -c root modify --default 0", "snapper -c root modify --read-write 7",
-            "snapper -c root modify --default --default", "snapper -c root rollback --cleanup-algorithm none 12",
-            "snapper -c root rollback --description a --description b 12", "snapper -c root rollback --description 12",
+            "snapper -c root modify --default --default", "snapper -c root rollback 12", "snapper -v -c root undochange 2..0",
             "snapper -c home cleanup --free-space all", "snapper -c home cleanup --path relative all",
             "snapper -c home create --command reboot",
-            "snapper -c home set-config SUBVOLUME=/", "snapper -c home rollback 0",
+            "snapper -c home set-config SUBVOLUME=/",
             "snapper -v -c root undochange 2..0 /../bad",
             "snapper -v -c root undochange -i /tmp/list 2..0",
             "snapper -v -c root undochange --recursive 2..0 /etc",
@@ -195,7 +193,8 @@ class Operations(unittest.TestCase):
 
         def run(path, name, cmdline="", fstab=""):
             files = {"/proc/cmdline": cmdline.encode(), "/etc/fstab": fstab.encode()}
-            with patch.dict(scope, open=lambda p, mode: io.BytesIO(files[p])):
+            disks = {b"UUID=1": b"1", b"UUID=2": b"2", b"/dev/x": b"1"}
+            with patch.dict(scope, open=lambda p, mode: io.BytesIO(files[p]), disk_of=disks.get):
                 try:
                     return check(path, Mount(b"0:1", name, path, b"btrfs", b"/dev/x"), name)
                 except helper["Refused"] as reason:
@@ -209,6 +208,8 @@ class Operations(unittest.TestCase):
         self.assertIs(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv")), False)
         self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv,subvolid=9")), "fixed")
         self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("compress=zstd")), "fixed")
+        self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv").replace("=1", "=2", 1)), "fixed")
+        self.assertEqual(run(b"/srv a", b"@srv", fstab=line.format("subvol=@srv").replace("btrfs", "ext4")), "fixed")
         self.assertEqual(run(b"/srv a", b"@srv", fstab="#" + line.format("subvol=@srv")), "fixed")
 
     def test_kernels_of_the_snapshot(self):
@@ -216,19 +217,120 @@ class Operations(unittest.TestCase):
         root = Mount(b"0:1", b"@", b"/", b"btrfs", b"/dev/x")
         boot = Mount(b"8:2", b"", b"/boot", b"ext4", b"/dev/y")
         import types
-        for present, expected in (({"6.9", "6.10"}, [(b"boot",)]), ({"6.9"}, [(b"boot",), (b"kernel", b"6.9")]), (set(), None)):
+        both = ["vmlinuz-6.10", "vmlinuz-6.9", "initrd.img-6.9"]
+        for files, present, expected in (
+                (both, {"6.9", "6.10"}, [(b"boot",)]), (both, {"6.9"}, [(b"boot",), (b"kernel", b"6.9")]), (both, set(), None),
+                # Named after its package, as in Arch
+                (["vmlinuz-linux"], {"6.10"}, [(b"boot",)]), (["vmlinuz-linux"], {"6.9"}, None),
+                (["other.efi"], {"6.10"}, [(b"boot",), (b"unknown",)])):
             def isdir(path):
                 base, _, version = path.rpartition(b"/")
-                return base == b"/usr/lib/modules" or version.decode() in present
-            fake = types.SimpleNamespace(listdir=lambda p: ["vmlinuz-6.10", "vmlinuz-6.9", "initrd.img-6.9"],
+                return not version or version.decode() in present
+            def read(path, mode):
+                if path != b"/usr/lib/modules/6.10/pkgbase":
+                    raise FileNotFoundError
+                return io.BytesIO(b"linux\n")
+            fake = types.SimpleNamespace(listdir=lambda p: files if p == "/boot" else ["6.9", "6.10"],
                                          fsencode=os.fsencode, path=types.SimpleNamespace(isdir=isdir))
-            with patch.dict(scope, os=fake):
+            with patch.dict(scope, os=fake, open=read):
                 self.assertEqual(helper["kernels"](root, [root], b"/s"), [])
                 if expected is None:
                     with self.assertRaises(helper["Refused"]):
                         helper["kernels"](root, [root, boot], b"/s")
                 else:
                     self.assertEqual(helper["kernels"](root, [root, boot], b"/s"), expected)
+
+    def swapped(self, busy, broken):
+        """Swaps names in memory. `broken`: which calls fail. Returns the names, what was deleted and the error."""
+        path, current, kept = b"/srv", b"/top/data", b"/top/snaps/9/snapshot"
+        plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", path, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
+                              False, [], b"snaps", busy, [], b"token")
+        names, deleted, calls = {current: "original"}, [], []
+
+        def step(what):
+            calls.append(what)
+            if len(calls) in broken:
+                raise OSError("broken")
+
+        def command(*args, **_):
+            step(b" ".join(args))
+            if b"create" in args:
+                names[kept] = "saved"
+                return b"9"
+            if b"rootid" in args:
+                return names[args[-1]].encode()
+            if b"snapshot" in args:
+                names[args[-1]] = "copy"
+            if b"delete" in args:
+                deleted.append(names.pop(kept if args[-1] == b"9" else args[-1]))
+
+        def exchange(a, b):
+            step(b"exchange")
+            names[a], names[b] = names[b], names[a]
+
+        scope, error = helper["swap"].__globals__, None
+        with patch.dict(scope, rollback_plan=lambda *a: contextlib.nullcontext((b"/top", plan)), command=command,
+                        exchange=exchange, move=lambda *a: step(b"move"), show=lambda *a, **k: step(b"show"),
+                        hide=lambda *a, **k: step(b"hide"), Apart=lambda *a: contextlib.nullcontext(),
+                        mounts=lambda: [plan.mount]):
+            try:
+                list(helper["swap"](b"data", b"4", b"token"))
+            except (OSError, ValueError) as exc:
+                error = exc
+        return names, deleted, error, len(calls)
+
+    def test_a_failed_swap_never_deletes_the_original(self):
+        """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
+        for busy in (True, False):
+            names, deleted, error, steps = self.swapped(busy, ())
+            self.assertIsNone(error)
+            self.assertEqual((names, deleted), ({b"/top/data": "copy", b"/top/snaps/9/snapshot": "original"}, ["saved"]))
+            for first in range(1, steps + 1):
+                once, _, error, longest = self.swapped(busy, (first,))
+                if error is None:  # in use, or only what was left over is still there
+                    self.assertEqual(once[b"/top/snaps/9/snapshot"], "original", first)
+                else:  # as it was, with nothing left over
+                    self.assertNotIsInstance(error, helper["Refused"])
+                    self.assertEqual(once, {b"/top/data": "original"}, first)
+                for second in range(first + 1, longest + 1):
+                    names, deleted, error, _ = self.swapped(busy, (first, second))
+                    self.assertNotIn("original", deleted, (first, second))
+                    self.assertIn("original", names.values(), (first, second))
+                    if names[b"/top/data"] != "original" and error is not None:
+                        self.assertEqual(error.args[0], "halfway", (first, second))
+
+    def test_only_the_agreed_rollback(self):
+        for native, op in ((True, "rollback"), (False, "swap")):
+            for top, token in ((None if native else b"/top", b"other"), (b"/top" if native else None, b"token")):
+                plan = helper["Plan"](*[None] * 9, b"token")
+                with patch.dict(helper[op].__globals__, rollback_plan=lambda *a: contextlib.nullcontext((top, plan)),
+                                command=None, stream=None), self.assertRaises(helper["Refused"]) as refused:
+                    list(helper[op](b"root", b"1", token))
+                self.assertEqual(bytes(refused.exception), b"refused\0changed")
+
+    def test_lvm_snapshots_have_to_be_the_right_ones(self):
+        Mount, readable = helper["Mount"], helper["readable"]
+        names = {b"253:4": b"vg-lv", b"253:5": b"vg-lv--snapshot1", b"253:6": b"vg-lv--snapshot12"}
+        here = Mount(b"253:4", b"", b"/srv", b"ext4", b"/dev/mapper/vg-lv")
+
+        def volume(device):
+            if device not in names:
+                raise FileNotFoundError
+            return names[device]
+
+        def run(*mounted, kind=b"lvm(ext4)"):
+            table = [here] + [Mount(d, b"", b"/srv/.snapshots/1/snapshot", b"ext4", b"x") for d in mounted]
+            with patch.dict(readable.__globals__, volume=volume, mounts=lambda: table,
+                            settings=lambda name: [b"FSTYPE\0" + kind, b"SUBVOLUME\0/srv"]):
+                try:
+                    return readable(b"x", b"1", b"0")
+                except helper["Refused"] as reason:
+                    return reason.args
+        self.assertIsNone(run(b"253:5"))
+        self.assertIsNone(run(kind=b"btrfs"))
+        self.assertEqual(run(), ("unseen",))
+        for wrong in (b"253:6", b"253:4", b"0:30"):
+            self.assertEqual(run(wrong), ("unmounted", b"1"))
 
     def test_place_for_a_subvolume(self):
         with tempfile.TemporaryDirectory() as top:
@@ -242,8 +344,9 @@ class Operations(unittest.TestCase):
     def test_rollback_rejects_other_requests(self):
         for args in ((b"-x", b"1"), (b"root", b"0"), (b"root", b"1", b"--root", b"/"),
                      (b"root", b"1", b"--description"), (b"root", b"1", b"extra"), (b"root", b"1", b"--cleanup-algorithm", b"all")):
-            with patch.dict(helper["swap"].__globals__, command=None), self.assertRaises(ValueError):
-                list(helper["swap"](*args))
+            for op in ("swap", "rollback"):
+                with patch.dict(helper[op].__globals__, command=None), self.assertRaises(ValueError):
+                    list(helper[op](*args[:2], b"token", *args[2:]))
 
     def test_settings(self):
         import json
@@ -275,7 +378,8 @@ class Operations(unittest.TestCase):
         proc = popen.return_value.__enter__.return_value
         proc.stdout = [b"modify /abc def\n"]
         proc.wait.return_value = 0
-        with contextlib.redirect_stdout(io.StringIO()) as out:
+        with contextlib.redirect_stdout(io.StringIO()) as out, \
+                patch.dict(helper["execute"].__globals__, readable=lambda *a: self.assertEqual(a, (b"home", b"4", b"0"))):
             self.assertEqual(helper["execute"](prefix + paths, True), (0, b"warning"))
         self.assertEqual(out.getvalue(), "OUT " + b"modify /abc def".hex() + "\n")
         self.assertFalse(os.path.exists(popen.call_args.args[0][6]))

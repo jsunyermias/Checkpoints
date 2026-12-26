@@ -38,9 +38,11 @@ it has these operations:
 | `directory` | Lists a folder | no |
 | `settings` | Reads a configuration | no |
 | `fetch` | Reads one item inside `.snapshots/N/snapshot` | no |
-| `plan` | Says if and how a subvolume can be rolled back | no |
+| `roots` | Reads again which folders the configurations have | no |
+| `plan` | Says if and how a subvolume can be rolled back, with a code of that plan | no |
 | `adopt` | Creates a configuration keeping an empty mounted `.snapshots` | yes |
-| `swap` | Rolls back a subvolume by exchanging names | yes |
+| `swap` | Rolls back a subvolume by exchanging names, if the code is still the same | yes |
+| `rollback` | The same with `snapper rollback`, for “/” in the default subvolume | yes |
 
 `src/elsewhere.rs` restores to another folder. The application writes the copy as the
 user; the helper only reads what the user cannot, through `fetch`.

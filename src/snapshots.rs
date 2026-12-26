@@ -173,7 +173,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
         {
             let (weak, number, pair) = (Rc::downgrade(ui), pre.number, post.is_some() || pre.cleanup == "empty-pre-post");
             let single = post.is_none();
-            let btrfs = config.as_ref().is_some_and(|c| c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+            let btrfs = config.as_ref().is_some_and(|c| c.is_btrfs());
             attach_context_menu(&row, move || {
                 let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
                 let selected = ui.selected.borrow();
@@ -259,7 +259,7 @@ fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String, String)> {
 
 /// Only with Btrfs quotas set up (QGROUP), the only case where snapper can tell it.
 pub(super) fn has_quota(config: &snapper::Config) -> bool {
-    config.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs")
+    config.is_btrfs()
         && config.attrs.get("QGROUP").is_some_and(|q| !q.trim().is_empty())
 }
 

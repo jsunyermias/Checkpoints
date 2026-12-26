@@ -859,10 +859,6 @@ msgstr "بحال کریں؟"
 msgid "Restore…"
 msgstr "بحال کریں…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "#{a} کا سب کچھ بحال ہو رہا ہے"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "{arg0} بحال ہو رہا ہے"
@@ -1799,3 +1795,21 @@ msgstr "GNOME Shell {version} درکار ہے"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Snapper کے اس ورژن میں LVM کے ساتھ ایک خرابی ہے: دوسرے پروگرام اس کے اسنیپ شاٹس نہیں پڑھ سکتے۔ اسے ٹھیک کرنے کا طریقہ صارف گائیڈ میں بتایا گیا ہے۔"
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "یہ جانچا نہیں جا سکا کہ اس اسنیپ شاٹ میں ‎/boot کے کرنل کے ماڈیول ہیں یا نہیں۔ ان کے بغیر سسٹم ٹھیک سے شروع نہیں ہوگا۔"
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "آپ سے پوچھے جانے کے بعد کچھ بدل گیا ہے، اس لیے کچھ نہیں کیا گیا۔ دوبارہ کوشش کریں۔"
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "رول بیک ناکام ہوا اور اسے پوری طرح کالعدم نہیں کیا جا سکا۔ کچھ بھی حذف نہیں ہوا: پچھلا مواد اسنیپ شاٹ #{n} یا ذیلی والیوم “{path}” میں ہو سکتا ہے۔ جانچے بغیر ان میں سے کسی کو حذف نہ کریں۔"
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "یہ تصدیق نہیں ہو سکی کہ جو ماؤنٹ ہے وہ اسنیپ شاٹ #{n} ہے، اس لیے اسے استعمال نہیں کیا جاتا۔"
+
+msgid "Not restored: {failed} of {done}"
+msgstr "بحال نہیں ہوئے: {done} میں سے {failed}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” خرابیوں کے ساتھ ختم ہوا"

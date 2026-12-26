@@ -852,10 +852,6 @@ msgstr "Balekake?"
 msgid "Restore…"
 msgstr "Balekake…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Mbalekake kabeh saka #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Mbalekake {arg0}"
@@ -1781,3 +1777,21 @@ msgstr "Mbutuhake GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Versi Snapper iki duwe bug karo LVM: program liya ora bisa maca snapshoté. Pandhuan pangguna nerangaké cara ndandani."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Ora bisa dipriksa apa snapshot iki nduwé modul kernel sing ana ing /boot. Tanpa modul kuwi sistem ora bakal mlaku kanthi bener."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Ana sing owah wiwit sampeyan ditakoni, mula ora ana sing ditindakaké. Coba manèh."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Pambalikan gagal lan ora bisa dibatalaké kabèh. Ora ana sing dibusak: isi sadurungé bisa uga ana ing snapshot #{n} utawa ing subvolume “{path}”. Aja mbusak salah sijiné sadurungé mriksa."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Ora bisa dipesthèkaké yèn sing dipasang iku snapshot #{n}, mula ora digunakaké."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Ora dibalèkaké: {failed} saka {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” rampung kanthi kasalahan"

@@ -262,7 +262,10 @@ pub(super) fn cleanup_now_items(prefix: &str) -> gio::Menu {
     let menu = gio::Menu::new();
     menu.append_section(None, &section);
     let more = gio::Menu::new();
-    more.append(Some(crate::i18n::tr("Free up space")), Some(&format!("{prefix}.free-space")));
+    let item = gio::MenuItem::new(Some(crate::i18n::tr("Free up space")), Some(&format!("{prefix}.free-space")));
+    // On LVM, deleting snapshots frees their pool, not the filesystem
+    item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+    more.append_item(&item);
     menu.append_section(None, &more);
     menu
 }
@@ -271,7 +274,7 @@ pub(super) fn cleanup_now_items(prefix: &str) -> gio::Menu {
 pub(super) fn free_space_dialog(ui: &Rc<Ui>) {
     use crate::i18n::tr;
     let Some(cfg) = ui.current_config() else { return };
-    let Some(subvolume) = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone()) else { return };
+    let Some(subvolume) = ui.configs.borrow().iter().find(|c| c.name == cfg && c.is_btrfs()).map(|c| c.subvolume.clone()) else { return };
     let ui = ui.clone();
     glib::spawn_future_local(async move {
         const GIB: u64 = 1 << 30;
@@ -411,16 +414,23 @@ pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
 }
 
 async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
-    let Some(_lock) = lock_config(ui, cfg) else { return };
-    let proxy = ui.proxy();
+    // With `path`, snapper cleans up every configuration on that filesystem. Which ones it does not
+    // say beforehand, so all those that could be
+    let affected: Vec<String> = match cleanup.path {
+        Some(_) => ui.configs.borrow().iter().filter(|c| c.is_btrfs()).map(|c| c.name.clone()).collect(),
+        None => vec![cfg.to_owned()],
+    };
+    let Some(_locks) = lock_configs(ui, &affected) else { return };
     // By numbers, not by count: that way it does not count what is created meanwhile
-    let numbers = |list: zbus::Result<Vec<Snapshot>>| {
-        list.ok().map(|l| l.iter().map(|s| s.number).filter(|n| *n != 0).collect::<std::collections::HashSet<u32>>())
+    let numbers = || async {
+        let mut all = std::collections::HashSet::new();
+        let proxy = ui.proxy()?;
+        for name in &affected {
+            all.extend(proxy.list_snapshots(name).await.ok()?.iter().filter(|s| s.number != 0).map(|s| (name.clone(), s.number)));
+        }
+        Some(all)
     };
-    let before = match &proxy {
-        Some(p) => numbers(p.list_snapshots(cfg).await),
-        None => None,
-    };
+    let before = numbers().await;
     let op = ui.ops.start(&crate::trf!("Cleaning up “{cfg}”", cfg = cfg));
     let label = match cleanup.free_space {
         Some(gib) => format!("≥ {gib} GiB"),
@@ -430,10 +440,7 @@ async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
     // Without permission in snapperd, use the administrator session
     let admin = !ui.config_access.borrow().get(cfg).copied().unwrap_or(true);
     let res = snapper::cleanup_now(cfg, cleanup, admin).await;
-    let after = match &proxy {
-        Some(p) => numbers(p.list_snapshots(cfg).await),
-        None => None,
-    };
+    let after = numbers().await;
     let removed = match (before, after) {
         (Some(b), Some(a)) => match b.difference(&a).count() {
             0 => crate::i18n::tr("There was nothing to delete").to_string(),
@@ -449,5 +456,7 @@ async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
     if ui.current_config().as_deref() == Some(cfg) {
         reload(ui);
     }
-    refresh_sidebar_row(ui, cfg);
+    for name in &affected {
+        refresh_sidebar_row(ui, name);
+    }
 }

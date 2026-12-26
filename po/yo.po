@@ -859,10 +859,6 @@ msgstr "Dá a padà?"
 msgid "Restore…"
 msgstr "Dá padà…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Ń dá gbogbo nǹkan #{a} padà"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Ń dá {arg0} padà"
@@ -1799,3 +1795,21 @@ msgstr "Ó nílò GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Ẹ̀yà Snapper yìí ní àṣìṣe pẹ̀lú LVM: àwọn ètò mìíràn kò lè ka àwọn ẹ̀dà ìṣẹ́jú kan rẹ̀. Ìtọ́sọ́nà olùmúlò ṣàlàyé bí a ṣe lè ṣàtúnṣe rẹ̀."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "A kò lè ṣàyẹ̀wò bóyá ẹ̀dà yìí ní àwọn module ti kernel tó wà nínú /boot. Láìsí wọn, ètò náà kò ní bẹ̀rẹ̀ dáadáa."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Ohun kan ti yí padà láti ìgbà tí a ti bi ọ́, nítorí náà a kò ṣe ohunkóhun. Tún gbìyànjú."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Ìdápadà náà kùnà, a kò sì lè yí i padà pátápátá. A kò pa ohunkóhun rẹ́: àkóónú ìṣáájú lè wà nínú ẹ̀dà #{n} tàbí nínú ìpín-kékeré “{path}”. Má ṣe pa èyíkéyìí nínú wọn rẹ́ kí o tó ṣàyẹ̀wò."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "A kò lè fìdí rẹ̀ múlẹ̀ pé ẹ̀dà #{n} ni ohun tí a gbé kalẹ̀, nítorí náà a kò lò ó."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "A kò mú padà: {failed} nínú {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” parí pẹ̀lú àṣìṣe"

@@ -33,6 +33,8 @@ jobs:
         run: make check
       - name: Lints
         run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Installed files
+        run: tests/install.sh
       - name: Desktop and AppStream files
         run: |
           desktop-file-validate data/*.desktop
@@ -70,9 +72,13 @@ jobs:
           rpmbuild -bb --define "_topdir $PWD/rpmbuild" packaging/$PKG.spec
           mkdir -p dist && cp rpmbuild/RPMS/*/*.rpm dist/
           rpm -qpl dist/*.rpm > files.txt
-          grep -Fx /usr/bin/snapper-gtk files.txt
-          grep -Fx /usr/libexec/checkpoints-admin files.txt
-          grep -Fx /usr/share/locale/es/LC_MESSAGES/snapper-gtk.mo files.txt
+          packaging/check-files.sh /usr/libexec < files.txt
+      - name: Install and remove
+        run: |
+          dnf install -y dist/*.rpm
+          snapper-gtk --help
+          dnf remove -y --noautoremove $PKG
+          test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
         with:
           name: rpm
@@ -93,7 +99,16 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
       - uses: actions/checkout@v4
       - name: Build
-        run: packaging/build-deb.sh
+        run: |
+          packaging/build-deb.sh
+          dpkg-deb --fsys-tarfile dist/${PKG}_*.deb | tar -t | sed -n 's|^\./|/|p' | packaging/check-files.sh /usr/libexec
+      - name: Install and remove
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/*.deb
+          snapper-gtk --help
+          test -f /usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io/metadata.json
+          apt-get remove -y $PKG
+          test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
         with:
           name: deb
@@ -120,6 +135,13 @@ jobs:
           pacman -S --noconfirm --needed $(bash -c 'source packaging/PKGBUILD; echo "${depends[@]} ${makedepends[@]}"')
           su builder -c 'cd packaging && makepkg --noconfirm'
           mkdir -p dist && cp packaging/*.pkg.tar.zst dist/
+          bsdtar -tf dist/*.pkg.tar.zst | sed 's|^|/|' | packaging/check-files.sh /usr/lib/checkpoints
+      - name: Install and remove
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.zst
+          snapper-gtk --help
+          pacman -R --noconfirm $PKG
+          test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
         with:
           name: arch

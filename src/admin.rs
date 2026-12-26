@@ -12,10 +12,14 @@ const HELPER: &str = include_str!("admin_helper.py");
 thread_local! {
     static SESSION: Rc<Mutex<Option<Session>>> = Rc::new(Mutex::new(None));
     static ROOTS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// Those the session was given: it asks snapper for them again when they are others
+    static KNOWN: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
 pub fn set_roots(configs: &[crate::snapper::Config]) {
-    ROOTS.with(|r| *r.borrow_mut() = configs.iter().map(|c| c.subvolume.clone()).collect());
+    let mut roots: Vec<String> = configs.iter().map(|c| c.subvolume.clone()).collect();
+    roots.sort();
+    ROOTS.with(|r| *r.borrow_mut() = roots);
 }
 
 fn closed() -> String {
@@ -127,6 +131,7 @@ async fn start() -> Result<Session, String> {
     } else {
         &["/usr/bin/pkexec", "/usr/bin/python3", "-IS", "-c", HELPER]
     };
+    KNOWN.with(|k| *k.borrow_mut() = roots.clone());
     let mut args: Vec<&OsStr> = command.iter()
         .map(OsStr::new)
         .collect();
@@ -153,6 +158,15 @@ pub async fn request<S: AsRef<OsStr>>(
     let mut slot = session.lock().await;
     // On cancellation or a broken pipe discard the session. Never replay a mutation.
     let helper = slot.take().ok_or_else(closed)?;
+    let roots = ROOTS.with(|r| r.borrow().clone());
+    if KNOWN.with(|k| *k.borrow() != roots) {
+        let (ok, detail) = helper.request("roots", &[], |_| {}).await?;
+        if !ok {
+            *slot = Some(helper);
+            return Err(detail);
+        }
+        KNOWN.with(|k| *k.borrow_mut() = roots);
+    }
     let args: Vec<_> = argv.iter().map(AsRef::as_ref).collect();
     let (ok, detail) = helper.request(op, &args, line).await?;
     *slot = Some(helper);

@@ -859,10 +859,6 @@ msgstr "بازگردانی شود؟"
 msgid "Restore…"
 msgstr "بازگردانی…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "در حال بازگردانی همهٔ #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "در حال بازگردانی {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "به GNOME Shell {version} نیاز دارد"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "این نسخه از Snapper در کار با LVM اشکال دارد: برنامه‌های دیگر نمی‌توانند تصاویر لحظه‌ای آن را بخوانند. راهنمای کاربر روش رفع آن را توضیح می‌دهد."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "بررسی اینکه این تصویر لحظه‌ای ماژول‌های هستهٔ موجود در ‎/boot را دارد ممکن نشد. بدون آن‌ها سیستم درست راه‌اندازی نمی‌شود."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "از زمانی که از شما پرسیده شد چیزی تغییر کرده است، بنابراین کاری انجام نشد. دوباره تلاش کنید."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "بازگردانی ناموفق بود و به‌طور کامل لغو نشد. چیزی حذف نشده است: محتوای پیشین ممکن است در تصویر لحظه‌ای #{n} یا در زیرجلد «{path}» باشد. پیش از بررسی هیچ‌کدام را حذف نکنید."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "تأیید اینکه آنچه سوار شده تصویر لحظه‌ای #{n} است ممکن نشد، بنابراین استفاده نمی‌شود."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "بازیابی‌نشده: {failed} از {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "«{arg0}» با خطا پایان یافت"

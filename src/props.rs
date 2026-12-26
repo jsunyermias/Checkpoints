@@ -43,19 +43,19 @@ async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Result<[Lookup; 
     Ok(parse_admin(&response))
 }
 
-/// Extended attributes of each version: name and value. Without those that cannot be read
-/// (the filesystem may not have them).
+/// Extended attributes of a version: name and value.
 type Attributes = std::collections::BTreeMap<String, Vec<u8>>;
 
-async fn attributes(path: &Option<std::path::PathBuf>) -> Attributes {
+/// None if that version does not have the item. An error is not the same as not having any.
+async fn attributes(path: &Option<std::path::PathBuf>, item: &Lookup) -> Result<Attributes, String> {
     let mut out = Attributes::new();
-    let Some(path) = path else { return out };
-    let _ = crate::admin::request("xattrs", &[path], |line| {
+    let (Some(path), Lookup::Found(_)) = (path, item) else { return Ok(out) };
+    crate::admin::request("xattrs", &[path], |line| {
         if let Some(end) = line.iter().position(|b| *b == 0) {
             out.insert(String::from_utf8_lossy(&line[..end]).into_owned(), line[end + 1..].to_vec());
         }
-    }).await;
-    out
+    }).await?;
+    Ok(out)
 }
 
 /// Text if it is text (they usually end in NUL); otherwise its bytes.
@@ -70,12 +70,22 @@ fn attribute_value(value: &[u8]) -> String {
     }
 }
 
-/// The attributes of both versions; nothing if there are none.
-fn attributes_group([old, new]: &[Attributes; 2], old_label: &str, new_label: &str) -> Option<adw::PreferencesGroup> {
-    if old.is_empty() && new.is_empty() {
-        return None;
-    }
+/// The attributes of both versions; nothing if there are none. If those of one could not be read,
+/// they are not compared: it is said why.
+fn attributes_group(both: &[Result<Attributes, String>; 2], old_label: &str, new_label: &str) -> Option<adw::PreferencesGroup> {
     let group = adw::PreferencesGroup::builder().title(crate::i18n::tr("Extended attributes")).build();
+    let (old, new) = match both {
+        [Ok(old), Ok(new)] if old.is_empty() && new.is_empty() => return None,
+        [Ok(old), Ok(new)] => (old, new),
+        _ => {
+            for (label, of) in [(old_label, &both[0]), (new_label, &both[1])] {
+                if let Err(e) = of {
+                    add_property(&group, label, crate::privileged::display_error(e), false);
+                }
+            }
+            return Some(group);
+        }
+    };
     let names: std::collections::BTreeSet<&String> = old.keys().chain(new.keys()).collect();
     for name in names {
         let (o, n) = (old.get(name), new.get(name));
@@ -118,7 +128,7 @@ pub(crate) async fn explorer_properties(
     if paths[0] != paths[1] {
         add_contents(&group, &old, &new, &paths, mounts);
     }
-    if let Some(group) = attributes_group(&[attributes(&paths[0]).await, attributes(&paths[1]).await], label, current) {
+    if let Some(group) = attributes_group(&[attributes(&paths[0], &old).await, attributes(&paths[1], &new).await], label, current) {
         page.add(&group);
     }
     Ok(props_dialog(&adw::HeaderBar::new(), &page))
@@ -329,7 +339,10 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
         };
         // The first query requires authorization even for readable files.
         let result = props_admin(paths.clone()).await;
-        let extended = if result.is_ok() { [attributes(&paths[0]).await, attributes(&paths[1]).await] } else { Default::default() };
+        let extended = match &result {
+            Ok([old, new]) => [attributes(&paths[0], old).await, attributes(&paths[1], new).await],
+            Err(_) => [Ok(Attributes::new()), Ok(Attributes::new())],
+        };
         if let (Some((proxy, numbers)), Some((cfg, _))) = (mounted, &mounts) {
             crate::browser::release(&proxy, cfg, numbers).await;
         }
@@ -352,7 +365,7 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
 /// What the properties show besides the usual fields.
 struct Extra {
     paths: [Option<std::path::PathBuf>; 2],
-    extended: [Attributes; 2],
+    extended: [Result<Attributes, String>; 2],
     mounts: Option<crate::content::Mounts>,
 }
 

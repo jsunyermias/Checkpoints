@@ -17,6 +17,7 @@ extension need `gjs`, and are skipped without it.
 python3 -B tools/version.py check
 python3 -B tools/test-release.py
 make check
+bash tests/install.sh
 cargo clippy --locked --all-targets -- -D warnings
 desktop-file-validate data/*.desktop
 appstreamcli validate --no-net data/*.metainfo.xml

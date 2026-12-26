@@ -226,6 +226,21 @@ impl Systemd {
     pub async fn run_now(&self, service: &str) -> Result<(), String> {
         crate::privileged::run_as_admin(&["systemctl", "start", "--no-block", service]).await.map(|_| ())
     }
+
+    /// Waits until a service that was started ends. Returns whether it went well.
+    pub async fn ended(&self, service: &str) -> zbus::Result<bool> {
+        let path = self.manager.load_unit(service).await?;
+        // The state is asked each time: nobody else keeps it up to date
+        let unit = UnitProxy::builder(&self.conn).path(path)?
+            .cache_properties(zbus::proxy::CacheProperties::No).build().await?;
+        loop {
+            gtk::glib::timeout_future(std::time::Duration::from_millis(500)).await;
+            let state = unit.active_state().await?;
+            if !is_transient(&state) {
+                return Ok(state != "failed");
+            }
+        }
+    }
 }
 
 

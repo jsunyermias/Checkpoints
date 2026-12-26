@@ -212,7 +212,7 @@ PrivateMounts=no
 ```
 
 **The power went out during a rollback.** The system starts as it was or already rolled back. If
-Snapper then finds no snapshots, follow [these steps](DETAILS.md#after-a-power-cut).
+Snapper then finds no snapshots, or a folder with `.checkpoints-` in its name is left, do not delete anything: follow [these steps](DETAILS.md#after-a-power-cut).
 
 **It cannot create snapshots on Fedora outside `/` and `/home`.** SELinux needs a label there: see
 [LVM and SELinux](DETAILS.md#thin-provisioned-lvm).

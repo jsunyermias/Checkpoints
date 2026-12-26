@@ -100,21 +100,31 @@ const GROUPS: &[(&str, &str, &[Field])] = &[
             crate::i18n::mark("Compare in the background"),
             crate::i18n::mark("After creating pre/post pairs"),
             Kind::Bool,
-        ), f(
+        ),
+        // Not zstd: no version of snapper supports it yet, and it would leave them uncompressed
+        f(
             "COMPRESSION",
             crate::i18n::mark("Compress the change lists"),
             "",
-            Kind::Choice(&[("gzip", "gzip"), ("zstd", "zstd"), ("none", "none")]),
+            Kind::Choice(&[("gzip", "gzip"), ("none", "none")]),
         )],
     ),
 ];
 
 fn valid_limit(s: &str) -> bool {
-    let num = |p: &str| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit());
+    let num = |p: &str| p.parse::<u64>().ok().filter(|_| p.bytes().all(|c| c.is_ascii_digit()));
     match s.split_once('-') {
-        Some((a, b)) => num(a) && num(b) && a.parse::<u64>().ok() <= b.parse::<u64>().ok(),
-        None => num(s),
+        Some((a, b)) => matches!((num(a), num(b)), (Some(a), Some(b)) if a <= b),
+        None => num(s).is_some(),
     }
+}
+
+/// A fraction of the filesystem, or a size with its unit (`20GiB`, `1.5 T`).
+fn valid_size(s: &str) -> bool {
+    let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
+    let (number, unit) = (s[..end].parse::<f64>(), s[end..].trim().to_ascii_lowercase());
+    let units = ["b", "k", "kb", "kib", "m", "mb", "mib", "g", "gb", "gib", "t", "tb", "tib", "p", "pb", "pib", "e", "eb", "eib"];
+    number.is_ok_and(|n| n.is_finite() && if unit.is_empty() { n <= 1.0 } else { units.contains(&unit.as_str()) })
 }
 
 fn spin_row(field: &Field, min: f64, max: f64, digits: u32, value: f64) -> adw::SpinRow {
@@ -208,7 +218,7 @@ fn field_row(field: &Field, value: &str, pending: &Pending, invalid: &Invalid) -
             let row = adw::EntryRow::builder().title(title).text(value).build();
             row.connect_changed(move |r| {
                 let text = r.text().trim().to_string();
-                let bad = (is_limit && !valid_limit(&text)) || (is_size && text.is_empty());
+                let bad = (is_limit && !valid_limit(&text)) || (is_size && !valid_size(&text));
                 mark_invalid(bad);
                 if bad {
                     r.add_css_class("error");
@@ -371,9 +381,10 @@ pub fn config_dialog(ui: &Rc<Ui>) {
         dialog.add(&page);
 
         {
-            let (ui, dialog2, cfg, pending) = (ui.clone(), dialog.clone(), cfg.clone(), pending.clone());
+            let (ui, weak, cfg, pending) = (ui.clone(), dialog.downgrade(), cfg.clone(), pending.clone());
             delete_btn.connect_clicked(move |_| {
-                let (ui, dialog, cfg, pending) = (ui.clone(), dialog2.clone(), cfg.clone(), pending.clone());
+                let Some(dialog) = weak.upgrade() else { return };
+                let (ui, cfg, pending) = (ui.clone(), cfg.clone(), pending.clone());
                 glib::spawn_future_local(async move {
                     match confirm_delete_config(&ui, &dialog, &cfg).await {
                         Some(Ok(())) => {
@@ -500,10 +511,11 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
     // until it finishes (as long as the row is still shown).
     let refresh: Rc<dyn Fn()> = {
         let (row, sd, sw, run, reverting, busy) =
-            (row.clone(), sd.clone(), sw.clone(), run.clone(), reverting.clone(), busy.clone());
+            (row.downgrade(), sd.clone(), sw.downgrade(), run.as_ref().map(|r| r.downgrade()), reverting.clone(), busy.clone());
         Rc::new(move || {
-            let (row, sd, sw, run, reverting, busy) =
-                (row.clone(), sd.clone(), sw.clone(), run.clone(), reverting.clone(), busy.clone());
+            let (Some(row), Some(sw)) = (row.upgrade(), sw.upgrade()) else { return };
+            let run = run.as_ref().and_then(|r| r.upgrade());
+            let (sd, reverting, busy) = (sd.clone(), reverting.clone(), busy.clone());
             glib::spawn_future_local(async move {
                 let mut st = sd.status(r.timer).await;
                 for _ in 0..120 {
@@ -534,18 +546,35 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
     };
 
     if let Some(run) = &run {
-        let (ui, sd, sw, busy, refresh) = (ui.clone(), sd.clone(), sw.clone(), busy.clone(), refresh.clone());
+        let (ui, sd, sw, busy, refresh) = (ui.clone(), sd.clone(), sw.downgrade(), busy.clone(), refresh.clone());
         run.connect_clicked(move |b| {
-            let (ui, sd, sw, busy, refresh, b) =
-                (ui.clone(), sd.clone(), sw.clone(), busy.clone(), refresh.clone(), b.clone());
+            let Some(sw) = sw.upgrade() else { return };
+            // The cleanup may delete snapshots of any of them: nothing else meanwhile
+            let mut locks = None;
+            if r.service == "snapper-cleanup.service" {
+                let all: Vec<String> = ui.configs.borrow().iter().map(|c| c.name.clone()).collect();
+                locks = window::lock_configs(&ui, &all);
+                if locks.is_none() {
+                    return;
+                }
+            }
+            let (ui, sd, busy, refresh, b) = (ui.clone(), sd.clone(), busy.clone(), refresh.clone(), b.clone());
             busy.set(true);
             b.set_sensitive(false);
             sw.set_sensitive(false);
             glib::spawn_future_local(async move {
                 match sd.run_now(r.service).await {
-                    Ok(()) => ui.toast(&crate::trf!("“{arg0}” running", arg0 = crate::i18n::tr(r.title))),
+                    Ok(()) => {
+                        ui.toast(&crate::trf!("“{arg0}” running", arg0 = crate::i18n::tr(r.title)));
+                        match sd.ended(r.service).await {
+                            Ok(true) => {}
+                            Ok(false) => ui.toast(&crate::trf!("“{arg0}” ended with errors", arg0 = crate::i18n::tr(r.title))),
+                            Err(e) => ui.toast(&crate::trf!("Could not verify the resulting status: {e}", e = e)),
+                        }
+                    }
                     Err(e) => ui.toast(crate::privileged::display_error(&e)),
                 }
+                drop(locks);
                 busy.set(false);
                 refresh();
             });
@@ -556,13 +585,13 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
     row.add_suffix(&sw);
     row.set_activatable_widget(Some(&sw));
 
-    let (ui, sd) = (ui.clone(), sd.clone());
+    let (ui, sd, run) = (ui.clone(), sd.clone(), run.as_ref().map(|r| r.downgrade()));
     sw.connect_state_set(move |sw, want| {
         if reverting.get() {
             return glib::Propagation::Proceed;
         }
         let (ui, sd, sw, run, busy, refresh) =
-            (ui.clone(), sd.clone(), sw.clone(), run.clone(), busy.clone(), refresh.clone());
+            (ui.clone(), sd.clone(), sw.clone(), run.as_ref().and_then(|r| r.upgrade()), busy.clone(), refresh.clone());
         busy.set(true);
         sw.set_sensitive(false);
         if let Some(run) = &run {
@@ -718,11 +747,20 @@ fn subvolume_button(subvolumes: &[String], path: &adw::EntryRow, name: &adw::Ent
 /// “root” for “/”: Debian's and others' package managers look for that name. Otherwise, the
 /// last folder.
 fn config_name(subvolume: &str) -> String {
-    match subvolume.rsplit('/').next() {
-        None | Some("") => "root".into(),
-        Some("root") => "root-home".into(),
-        Some(last) => last.trim_start_matches('.').chars().map(|c| if c.is_ascii_alphanumeric() || c == '_' { c } else { '-' }).collect(),
-    }
+    let name = match subvolume.trim_end_matches('/').rsplit('/').next() {
+        None | Some("") => return "root".into(),
+        Some("root") => return "root-home".into(),
+        Some(last) => last,
+    };
+    let name: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '_' | '.') { c } else { '-' }).collect();
+    // Nothing is left of a name in another alphabet: it is up to the user
+    name.trim_matches(['.', '-']).to_owned()
+}
+
+/// Those the helper accepts (NAME).
+fn valid_name(name: &str) -> bool {
+    name.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
 async fn confirm_adopt(ui: &Rc<Ui>, subvolume: &str) -> bool {
@@ -823,13 +861,10 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
     dialog.set_extra_child(Some(&content));
 
     let validate = {
-        let (dialog, name, path) = (dialog.clone(), name.clone(), path.clone());
+        let (dialog, name, path) = (dialog.downgrade(), name.downgrade(), path.downgrade());
         move || {
-            let n = name.text();
-            let ok = !n.is_empty()
-                && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-                && path.text().starts_with('/');
-            dialog.set_response_enabled("create", ok);
+            let (Some(dialog), Some(name), Some(path)) = (dialog.upgrade(), name.upgrade(), path.upgrade()) else { return };
+            dialog.set_response_enabled("create", valid_name(&name.text()) && path.text().starts_with('/'));
         }
     };
     {
@@ -911,8 +946,8 @@ pub(crate) async fn save_edit(
     for &(number, is_pre) in snaps {
         let fresh = proxy.get_snapshot(cfg, number).await?;
         let (d, c, userdata) = merge_edit(&fresh, edit, is_pre);
-        let ud: HashMap<&str, &str> = userdata.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-        proxy.set_snapshot(cfg, number, &d, &c, ud).await?;
+        let userdata = snapper::to_wire(&userdata);
+        proxy.set_snapshot(cfg, number, &d, &c, snapper::borrowed(&userdata)).await?;
     }
     Ok(())
 }
@@ -928,7 +963,14 @@ pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) ->
     };
     let cleanup = edit.cleanup.clone().unwrap_or_else(|| fresh.cleanup.clone());
     let mut userdata = match (&edit.userdata, is_pre) {
-        (Some(u), true) => u.clone(),
+        (Some(edited), true) => {
+            let mut edited = edited.clone();
+            // It has its own switch, so the text that was edited does not have it
+            if let (false, Some(value)) = (edited.contains_key("important"), fresh.userdata.get("important")) {
+                edited.insert("important".into(), value.clone());
+            }
+            edited
+        }
         _ => fresh.userdata.clone(),
     };
     match edit.important {
@@ -996,7 +1038,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         .active(initial_important)
         .build();
     // User data (that of the “pre” in a pair), as in `snapper modify --userdata`
-    let ud_text = snapper::format_userdata(&pre.userdata);
+    let ud_text = snapper::editable_userdata(&pre.userdata);
     let userdata = window::userdata_row(ud_text.as_deref().unwrap_or(""));
     if ud_text.is_none() {
         // With commas or “=” in the keys they cannot be written on one line without
@@ -1117,8 +1159,18 @@ mod tests {
 
     #[test]
     fn suggested_names() {
-        assert_eq!(["/", "/root", "/home", "/var/log", "/srv/my data", "/home/me/.cache"].map(config_name),
-            ["root", "root-home", "home", "log", "my-data", "cache"]);
+        assert_eq!(["/", "/root", "/home", "/var/log", "/srv/my data", "/home/me/.cache", "/data/", "/srv/ñu.x", "/srv/数据"].map(config_name),
+            ["root", "root-home", "home", "log", "my-data", "cache", "data", "u.x", ""]);
+        assert!(["root", "my-data", "a.b", "_x"].iter().all(|n| valid_name(n)));
+        assert!(["", "-x", ".x", "a b", "a/b", "ñu"].iter().all(|n| !valid_name(n)));
+    }
+
+    #[test]
+    fn limits_that_snapper_understands() {
+        assert!(["0", "10", "2-10", "5-5"].iter().all(|l| valid_limit(l)));
+        assert!(["", "-", "10-2", "a", "+1", "1-", "18446744073709551616", "18446744073709551616-1"].iter().all(|l| !valid_limit(l)));
+        assert!(["0.5", "1", "20GiB", "1.5 TiB", "300 mb"].iter().all(|l| valid_size(l)));
+        assert!(["", "a lot", "GiB", "20 apples", "1000", "-1", "nan"].iter().all(|l| !valid_size(l)));
     }
 
     #[test]
@@ -1158,6 +1210,16 @@ mod tests {
             cleanup: cleanup.into(),
             userdata: ud.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
         }
+    }
+
+    #[test]
+    fn editing_the_data_keeps_important() {
+        let fresh = snap(1, "", "number", &[("important", "yes"), ("tag", "one")]);
+        let edit = |important, text| SnapshotEdit { important, userdata: Some(snapper::parse_userdata(text).unwrap()), ..Default::default() };
+        let after = |edit| merge_edit(&fresh, &edit, true).2;
+        assert_eq!(after(edit(None, "tag=two")), snap(1, "", "", &[("important", "yes"), ("tag", "two")]).userdata);
+        assert!(!after(edit(Some(false), "tag=two")).contains_key("important"));
+        assert_eq!(after(edit(None, "important=no"))["important"], "no");
     }
 
     #[test]
