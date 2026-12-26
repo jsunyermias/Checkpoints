@@ -1607,3 +1607,15 @@ msgstr[0] "스냅샷 {n}개 삭제…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "항목 {n}개 복원…"
+
+msgid "Hide subvolumes again"
+msgstr "하위 볼륨 다시 숨기기"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "스냅샷을 탐색, 생성, 삭제하고 서로 또는 현재 시스템과 비교하며 개별 파일이나 스냅샷 전체를 복원합니다."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "각 하위 볼륨의 설정과 스냅샷을 자동으로 만들고 정리하는 루틴도 관리합니다."
+
+msgid "{name} documentation"
+msgstr "{name} 문서"

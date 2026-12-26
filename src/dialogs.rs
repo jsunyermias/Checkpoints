@@ -239,12 +239,27 @@ pub(super) fn shortcuts_dialog(ui: &Rc<Ui>) {
 }
 
 pub(super) fn about(ui: &Rc<Ui>) {
-    adw::AboutDialog::builder()
+    use crate::i18n::tr;
+    const REPOSITORY: &str = "https://github.com/jsunyermias/Checkpoints";
+    let comments = [
+        tr("Graphical interface for Snapper"),
+        tr("Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."),
+        tr("It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."),
+    ]
+    .map(|text| glib::markup_escape_text(text).to_string())
+    .join("\n\n");
+    let dialog = adw::AboutDialog::builder()
         .application_name(crate::app_name())
         .application_icon(crate::APP_ID)
         .version(env!("CARGO_PKG_VERSION"))
-        .comments(crate::i18n::tr("Graphical interface for Snapper"))
+        .developer_name("jsunyermias")
+        .comments(comments)
+        .issue_url(format!("{REPOSITORY}/issues"))
         .license_type(gtk::License::Gpl30)
-        .build()
-        .present(Some(&ui.window));
+        .build();
+    dialog.add_link("GitHub", REPOSITORY);
+    // snapper.io does not answer over HTTPS
+    dialog.add_link(&crate::trf!("{name} documentation", name = "Snapper"), "http://snapper.io/documentation.html");
+    dialog.add_link(&crate::trf!("{name} documentation", name = "Btrfs"), "https://btrfs.readthedocs.io/");
+    dialog.present(Some(&ui.window));
 }

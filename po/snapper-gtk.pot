@@ -48,7 +48,7 @@ msgstr ""
 msgid "% of the filesystem"
 msgstr ""
 
-#: src/window.rs:234
+#: src/window.rs:241
 msgid "About Checkpoints"
 msgstr ""
 
@@ -76,7 +76,7 @@ msgstr ""
 msgid "After creating pre/post pairs"
 msgstr ""
 
-#: src/menu.rs:62
+#: src/menu.rs:52
 msgid "All changes"
 msgstr ""
 
@@ -92,11 +92,11 @@ msgstr ""
 msgid "An operation failed"
 msgstr ""
 
-#: src/window.rs:200
+#: src/window.rs:202
 msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
 msgstr ""
 
-#: src/window.rs:231
+#: src/window.rs:238
 msgid "Appearance"
 msgstr ""
 
@@ -108,16 +108,20 @@ msgstr ""
 msgid "Automatic cleanup"
 msgstr ""
 
-#: src/settings.rs:561 src/window.rs:226
+#: src/settings.rs:561 src/window.rs:232
 msgid "Automatic routines"
 msgstr ""
 
-#: src/window.rs:211
+#: src/window.rs:213
 msgid "Back"
 msgstr ""
 
 #: src/detail.rs:585
 msgid "Both versions are identical"
+msgstr ""
+
+#: src/dialogs.rs:246
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
 msgstr ""
 
 #: src/settings.rs:210
@@ -172,7 +176,7 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: src/window.rs:296
+#: src/window.rs:303
 msgid "Clean up now"
 msgstr ""
 
@@ -256,7 +260,7 @@ msgstr ""
 msgid "Configuration settings"
 msgstr ""
 
-#: src/window.rs:276
+#: src/window.rs:283
 msgid "Configuration settings…"
 msgstr ""
 
@@ -284,7 +288,7 @@ msgstr ""
 msgid "Could not compare"
 msgstr ""
 
-#: src/window.rs:603
+#: src/window.rs:617
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -300,7 +304,7 @@ msgstr ""
 msgid "Could not open folder: {error}"
 msgstr ""
 
-#: src/window.rs:630
+#: src/window.rs:644
 msgid "Could not read configurations"
 msgstr ""
 
@@ -308,7 +312,7 @@ msgstr ""
 msgid "Could not read its status"
 msgstr ""
 
-#: src/browser.rs:151 src/window.rs:775
+#: src/browser.rs:151 src/window.rs:789
 msgid "Could not read snapshots"
 msgstr ""
 
@@ -348,7 +352,7 @@ msgstr ""
 msgid "Counts towards “Maximum important”"
 msgstr ""
 
-#: src/window.rs:653
+#: src/window.rs:667
 msgid "Create one from the main menu → “New configuration…”"
 msgstr ""
 
@@ -436,7 +440,7 @@ msgstr ""
 msgid "Deleted items"
 msgstr ""
 
-#: src/menu.rs:65
+#: src/menu.rs:55
 msgid "Deleted only"
 msgstr ""
 
@@ -564,7 +568,7 @@ msgstr ""
 msgid "Grant access to the .snapshots folder"
 msgstr ""
 
-#: src/dialogs.rs:246
+#: src/dialogs.rs:245
 msgid "Graphical interface for Snapper"
 msgstr ""
 
@@ -580,6 +584,10 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
+#: src/window.rs:221
+msgid "Hide subvolumes again"
+msgstr ""
+
 #: src/settings.rs:49
 msgid "Hourly"
 msgstr ""
@@ -588,7 +596,7 @@ msgstr ""
 msgid "If unchanged"
 msgstr ""
 
-#: src/window.rs:569
+#: src/window.rs:583
 msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
 msgstr ""
 
@@ -608,6 +616,10 @@ msgstr ""
 msgid "Invalid line in the change list: {line}"
 msgstr ""
 
+#: src/dialogs.rs:247
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr ""
+
 #: src/snapper.rs:216
 msgid "Keep"
 msgstr ""
@@ -616,11 +628,11 @@ msgstr ""
 msgid "Keep (no automatic cleanup)"
 msgstr ""
 
-#: src/dialogs.rs:197 src/dialogs.rs:234 src/window.rs:233
+#: src/dialogs.rs:197 src/dialogs.rs:234 src/window.rs:240
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/window.rs:232 src/window.rs:237
+#: src/window.rs:239 src/window.rs:244
 msgid "Language"
 msgstr ""
 
@@ -648,7 +660,7 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: src/dialogs.rs:232 src/window.rs:240
+#: src/dialogs.rs:232 src/window.rs:247
 msgid "Main menu"
 msgstr ""
 
@@ -688,7 +700,7 @@ msgstr ""
 msgid "Modified items"
 msgstr ""
 
-#: src/menu.rs:64
+#: src/menu.rs:54
 msgid "Modified only"
 msgstr ""
 
@@ -712,15 +724,15 @@ msgstr ""
 msgid "New configuration"
 msgstr ""
 
-#: src/window.rs:225
+#: src/window.rs:231
 msgid "New configuration…"
 msgstr ""
 
-#: src/menu.rs:63
+#: src/menu.rs:53
 msgid "New only"
 msgstr ""
 
-#: src/dialogs.rs:213 src/dialogs.rs:79 src/window.rs:263 src/window.rs:345
+#: src/dialogs.rs:213 src/dialogs.rs:79 src/window.rs:270 src/window.rs:352
 msgid "New snapshot"
 msgstr ""
 
@@ -744,7 +756,7 @@ msgstr ""
 msgid "No changes to undo"
 msgstr ""
 
-#: src/window.rs:652
+#: src/window.rs:666
 msgid "No configurations"
 msgstr ""
 
@@ -816,7 +828,7 @@ msgstr ""
 msgid "Operation in progress"
 msgstr ""
 
-#: src/window.rs:568
+#: src/window.rs:582
 msgid "Operations are in progress"
 msgstr ""
 
@@ -972,7 +984,7 @@ msgstr ""
 msgid "Restoring {arg0} items to #{a}"
 msgstr ""
 
-#: src/window.rs:338
+#: src/window.rs:345
 msgid "Retry"
 msgstr ""
 
@@ -1008,7 +1020,7 @@ msgstr ""
 msgid "Select"
 msgstr ""
 
-#: src/window.rs:379
+#: src/window.rs:386
 msgid "Select a snapshot to explore it"
 msgstr ""
 
@@ -1044,7 +1056,7 @@ msgstr ""
 msgid "Show by operation"
 msgstr ""
 
-#: src/sidebar.rs:105 src/window.rs:230
+#: src/sidebar.rs:105 src/window.rs:221
 msgid "Show hidden subvolumes"
 msgstr ""
 
@@ -1100,7 +1112,7 @@ msgstr ""
 msgid "Snapshot updated"
 msgstr ""
 
-#: src/dialogs.rs:212 src/window.rs:289 src/window.rs:371 src/window.rs:395
+#: src/dialogs.rs:212 src/window.rs:296 src/window.rs:378 src/window.rs:402
 msgid "Snapshots"
 msgstr ""
 
@@ -1240,7 +1252,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: src/window.rs:928
+#: src/window.rs:942
 msgid "User data (key=value, …)"
 msgstr ""
 
@@ -1292,7 +1304,7 @@ msgstr ""
 msgid "_Clean up"
 msgstr ""
 
-#: src/window.rs:571
+#: src/window.rs:585
 msgid "_Close when finished"
 msgstr ""
 
@@ -1320,7 +1332,7 @@ msgstr ""
 msgid "_Save"
 msgstr ""
 
-#: src/window.rs:571
+#: src/window.rs:585
 msgid "_Stay here"
 msgstr ""
 
@@ -1510,6 +1522,10 @@ msgstr ""
 
 #: src/history.rs:160
 msgid "{left} of {arg0} remaining"
+msgstr ""
+
+#: src/dialogs.rs:262 src/dialogs.rs:263
+msgid "{name} documentation"
 msgstr ""
 
 #: src/changes.rs:96

@@ -145,6 +145,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
         // delete stays in the context menu and in the ⋮ menu of the details.
         let mounted_here: Vec<u32> =
             std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).filter(|n| mounted.contains(n)).collect();
+        row.insert_action_group("sel", Some(&ui.selection_group));
         row.insert_action_group("snap", Some(&snapshot_actions(ui, cfg, &pre, &post, &mounted_here)));
         // Cleanup selector, then unmount (if mounted), then the arrow
         row.add_suffix(&cleanup_button(&pre, &post, ui));
@@ -302,7 +303,7 @@ pub(super) fn select_all(ui: &Rc<Ui>) {
 
 /// The `sel` actions, the menu of the empty space of the list and its keys.
 pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk::ScrolledWindow) {
-    let group = gio::SimpleActionGroup::new();
+    let group = &ui.selection_group;
     let add = |name: &str, f: fn(&Rc<Ui>)| {
         let a = gio::SimpleAction::new(name, None);
         let weak = Rc::downgrade(ui);
@@ -323,7 +324,9 @@ pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk
         }
     });
     group.add_action(&cleanup);
-    view.insert_action_group("sel", Some(&group));
+    // On the widgets that open the menus (also each row): GTK does not always find
+    // a group of the page from the rows until the window changes its layout
+    list.insert_action_group("sel", Some(group));
 
     let weak = Rc::downgrade(ui);
     attach_context_menu(list, move || {

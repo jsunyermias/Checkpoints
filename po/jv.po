@@ -1607,3 +1607,15 @@ msgstr[0] "Busak {n} snapshot…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "Balekake {n} item…"
+
+msgid "Hide subvolumes again"
+msgstr "Dhelikake maneh subvolume"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Jlajahi, gawe lan busak snapshot, bandhingake siji lan sijine utawa karo sistem saiki, lan balekake file siji-siji utawa snapshot wutuh."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "Uga ngatur setelan saben subvolume lan rutinitas sing nggawe lan ngresiki snapshot kanthi otomatis."
+
+msgid "{name} documentation"
+msgstr "Dokumentasi {name}"

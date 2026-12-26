@@ -1625,3 +1625,15 @@ msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "بازگردانی {n} مورد…"
 msgstr[1] "بازگردانی {n} مورد…"
+
+msgid "Hide subvolumes again"
+msgstr "نهفتن دوبارهٔ زیرجلدها"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "تصویرهای لحظه‌ای را مرور کنید، بسازید و حذف کنید، آن‌ها را با هم یا با سامانهٔ کنونی مقایسه کنید و پرونده‌های تکی یا یک تصویر لحظه‌ای کامل را بازگردانید."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "همچنین تنظیمات هر زیرجلد و کارهایی را که خودکار تصویر لحظه‌ای می‌سازند و پاک‌سازی می‌کنند مدیریت می‌کند."
+
+msgid "{name} documentation"
+msgstr "مستندات {name}"

@@ -1625,3 +1625,15 @@ msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "{n} વસ્તુ પુનઃસ્થાપિત કરો…"
 msgstr[1] "{n} વસ્તુઓ પુનઃસ્થાપિત કરો…"
+
+msgid "Hide subvolumes again"
+msgstr "ઉપવોલ્યુમ ફરી છુપાવો"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "સ્નૅપશૉટ જુઓ, બનાવો અને કાઢી નાખો, તેમને એકબીજા સાથે અથવા વર્તમાન સિસ્ટમ સાથે સરખાવો અને એકલ ફાઇલો અથવા આખો સ્નૅપશૉટ પુનઃસ્થાપિત કરો."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "તે દરેક ઉપવોલ્યુમની સેટિંગ્સ અને આપમેળે સ્નૅપશૉટ બનાવતાં અને સાફ કરતાં કાર્યોનું પણ સંચાલન કરે છે."
+
+msgid "{name} documentation"
+msgstr "{name} દસ્તાવેજીકરણ"

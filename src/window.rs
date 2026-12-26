@@ -74,6 +74,10 @@ pub struct Ui {
     /// Configurations hidden from the sidebar, and whether they are shown anyway
     hidden_configs: RefCell<std::collections::BTreeSet<String>>,
     show_hidden: Cell<bool>,
+    /// Section of the main menu that starts with the hidden subvolumes.
+    hidden_menu: gio::Menu,
+    /// Actions on the selected snapshots.
+    selection_group: gio::SimpleActionGroup,
 
     proxy: RefCell<Option<SnapperProxy<'static>>>,
     pub(crate) configs: RefCell<Vec<Config>>,
@@ -215,6 +219,10 @@ pub(crate) fn back_button(header: &adw::HeaderBar, back: impl Fn() + 'static) ->
     button
 }
 
+fn hidden_label(shown: bool) -> &'static str {
+    if shown { crate::i18n::tr("Hide subvolumes again") } else { crate::i18n::tr("Show hidden subvolumes") }
+}
+
 pub fn build(app: &adw::Application) {
     // ── Sidebar: configurations ─────────────────────────────────────
     let config_list = gtk::ListBox::new();
@@ -227,7 +235,8 @@ pub fn build(app: &adw::Application) {
     // Only what does not depend on the open configuration: its actions are in
     // the ⋮ menu of the snapshot list, whose header shows its name
     let about_section = gio::Menu::new();
-    crate::menu::append_switch(&about_section, crate::i18n::tr("Show hidden subvolumes"), "win.show-hidden", "view-reveal-symbolic");
+    let (hidden, show_hidden) = load_hidden();
+    about_section.append(Some(hidden_label(show_hidden)), Some("win.show-hidden"));
     about_section.append_submenu(Some(crate::i18n::tr("Appearance")), &crate::appearance::menu());
     about_section.append_submenu(Some(crate::i18n::tr("Language")), &crate::i18n::language_menu());
     about_section.append(Some(crate::i18n::tr("Keyboard shortcuts")), Some("win.shortcuts"));
@@ -443,7 +452,6 @@ pub fn build(app: &adw::Application) {
     wide.add_setter(&columns, "collapsed", Some(&false.to_value()));
     window.add_breakpoint(wide);
 
-    let (hidden, show_hidden) = load_hidden();
     let ui = Rc::new(Ui {
         window,
         ops,
@@ -477,6 +485,8 @@ pub fn build(app: &adw::Application) {
         list_rows: RefCell::default(),
         hidden_configs: RefCell::new(hidden),
         show_hidden: Cell::new(show_hidden),
+        hidden_menu: about_section,
+        selection_group: gio::SimpleActionGroup::new(),
         proxy: RefCell::new(None),
         configs: RefCell::new(Vec::new()),
         config: RefCell::new(None),
@@ -984,12 +994,14 @@ fn add_actions(ui: &Rc<Ui>) {
 
     action("shortcuts", shortcuts_dialog);
     {
-        let a = gio::SimpleAction::new_stateful("show-hidden", None, &ui.show_hidden.get().to_variant());
+        // No state: GTK would add a mark, and this menu has none. The text says it.
+        let a = gio::SimpleAction::new("show-hidden", None);
         let ui2 = ui.clone();
-        a.connect_activate(move |a, _| {
+        a.connect_activate(move |_, _| {
             let on = !ui2.show_hidden.get();
             ui2.show_hidden.set(on);
-            a.set_state(&on.to_variant());
+            ui2.hidden_menu.remove(0);
+            ui2.hidden_menu.insert(0, Some(hidden_label(on)), Some("win.show-hidden"));
             save_hidden(&ui2);
             apply_hidden(&ui2, None);
         });

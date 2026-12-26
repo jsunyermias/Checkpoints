@@ -1607,3 +1607,15 @@ msgstr[0] "{n} 個のスナップショットを削除…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "{n} 個の項目を復元…"
+
+msgid "Hide subvolumes again"
+msgstr "サブボリュームを再び隠す"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "スナップショットの閲覧、作成、削除、スナップショット同士や現在のシステムとの比較、個別のファイルやスナップショット全体の復元ができます。"
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "各サブボリュームの設定と、スナップショットを自動で作成・整理するルーチンも管理します。"
+
+msgid "{name} documentation"
+msgstr "{name} のドキュメント"

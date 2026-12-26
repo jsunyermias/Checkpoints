@@ -1697,3 +1697,15 @@ msgstr[2] "استعادة {n} عنصرين…"
 msgstr[3] "استعادة {n} عناصر…"
 msgstr[4] "استعادة {n} عنصرًا…"
 msgstr[5] "استعادة {n} عنصر…"
+
+msgid "Hide subvolumes again"
+msgstr "إخفاء وحدات التخزين الفرعية مجددًا"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "تصفّح اللقطات وأنشئها واحذفها، وقارنها ببعضها أو بالنظام الحالي، واستعد ملفات مفردة أو لقطة كاملة."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "يدير أيضًا إعدادات كل وحدة تخزين فرعية والمهام التي تنشئ اللقطات وتنظفها تلقائيًا."
+
+msgid "{name} documentation"
+msgstr "وثائق {name}"
