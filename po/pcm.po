@@ -730,6 +730,9 @@ msgstr "Cleanup by number"
 msgid "Open"
 msgstr "Open"
 
+msgid "Open Checkpoints"
+msgstr "Open Checkpoints"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Operation don cancel"

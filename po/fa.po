@@ -730,6 +730,9 @@ msgstr "پاک‌سازی بر اساس تعداد"
 msgid "Open"
 msgstr "گشودن"
 
+msgid "Open Checkpoints"
+msgstr "گشودن نقاط وارسی"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "عملیات لغو شد"

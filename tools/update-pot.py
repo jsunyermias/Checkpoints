@@ -56,7 +56,8 @@ def string_literal(token):
 def extract(root):
     # (context, msgid, plural) -> source references
     messages = defaultdict(set)
-    for path in sorted((root / 'src').rglob('*.rs')):
+    # In the extension, with the same functions and double quotes
+    for path in sorted([*(root / 'src').rglob('*.rs'), *(root / 'extension').glob('*.js')]):
         source = path.read_text()
         ts = list(tokens(source))
         for i, (offset, name) in enumerate(ts):

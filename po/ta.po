@@ -730,6 +730,9 @@ msgstr "எண்ணிக்கையின்படி தூய்மைப�
 msgid "Open"
 msgstr "திற"
 
+msgid "Open Checkpoints"
+msgstr "சோதனைப் புள்ளிகளைத் திற"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "செயல்பாடு ரத்து செய்யப்பட்டது"

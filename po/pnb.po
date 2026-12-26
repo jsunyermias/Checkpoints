@@ -730,6 +730,9 @@ msgstr "گنتی مطابق صفائی"
 msgid "Open"
 msgstr "کھولو"
 
+msgid "Open Checkpoints"
+msgstr "چیک پوائنٹ کھولو"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "عمل منسوخ ہو گیا"

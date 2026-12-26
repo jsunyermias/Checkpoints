@@ -736,6 +736,9 @@ msgstr "Очистка по количеству"
 msgid "Open"
 msgstr "Открыть"
 
+msgid "Open Checkpoints"
+msgstr "Открыть «Контрольные точки»"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Операция отменена"

@@ -754,6 +754,9 @@ msgstr "التنظيف حسب العدد"
 msgid "Open"
 msgstr "افتح"
 
+msgid "Open Checkpoints"
+msgstr "افتح نقاط التحقق"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "أُلغيت العملية"

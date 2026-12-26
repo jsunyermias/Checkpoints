@@ -10,6 +10,7 @@ These screenshots show the application in English with sample data, alternating 
 - [Restore](#restore)
 - [Configurations and scheduling](#configurations-and-scheduling)
 - [Interface](#interface)
+- [GNOME Shell extension](#gnome-shell-extension)
 
 ## Snapshots
 
@@ -226,3 +227,13 @@ These screenshots show the application in English with sample data, alternating 
 ### About Checkpoints
 
 [![About Checkpoints](screenshots/about.png)](screenshots/about.png)
+
+## GNOME Shell extension
+
+### Snapshots from the top bar
+
+[![Snapshots from the top bar](screenshots/extension.png)](screenshots/extension.png)
+
+### Create a snapshot from the top bar
+
+[![Create a snapshot from the top bar](screenshots/extension-create.png)](screenshots/extension-create.png)

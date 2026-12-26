@@ -730,6 +730,9 @@ msgstr "Paglilinis ayon sa bilang"
 msgid "Open"
 msgstr "Buksan"
 
+msgid "Open Checkpoints"
+msgstr "Buksan ang Mga Checkpoint"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Kinansela ang operasyon"

@@ -730,6 +730,9 @@ msgstr "Limpeza por número"
 msgid "Open"
 msgstr "Abrir"
 
+msgid "Open Checkpoints"
+msgstr "Abrir Pontos de controlo"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Operação cancelada"

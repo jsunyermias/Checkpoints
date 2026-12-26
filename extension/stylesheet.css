@@ -1,0 +1,57 @@
+/* The look follows Wisp, tighter. Greys and opacities are used so that there is
+   little to change for the light style (stylesheet-light.css). */
+
+#panel .panel-button.checkpoints-indicator { -natural-hpadding: 0; -minimum-hpadding: 0; }
+#panel .panel-button.checkpoints-indicator .system-status-icon { padding: 0; margin: 0; }
+
+.checkpoints-list StScrollBar { padding: 0 2px; }
+
+.popup-menu-item.checkpoints-header { padding-top: 4px; padding-bottom: 2px; min-height: 22px; }
+
+/* As buttons that are always there: the text of the separator is dimmed */
+.checkpoints-header .checkpoints-button { margin-left: 2px; color: #ffffff; background-color: rgba(128, 128, 128, 0.25); }
+.checkpoints-header .checkpoints-button:hover, .checkpoints-header .checkpoints-button:focus { background-color: rgba(128, 128, 128, 0.45); }
+
+.popup-menu-item.checkpoints-snapshot { padding-top: 0; padding-bottom: 0; min-height: 22px; }
+
+.popup-menu-item.checkpoints-more { padding-top: 2px; padding-bottom: 2px; min-height: 18px; font-size: 0.9em; }
+
+/* The list is a couple of characters inside the name of its subvolume */
+.popup-menu-item.checkpoints-snapshot:ltr, .popup-menu-item.checkpoints-more:ltr { padding-left: 28px; }
+.popup-menu-item.checkpoints-snapshot:rtl, .popup-menu-item.checkpoints-more:rtl { padding-right: 28px; }
+
+.checkpoints-number { font-feature-settings: "tnum"; min-width: 2.4em; }
+
+.checkpoints-description { min-width: 12em; max-width: 18em; }
+
+.checkpoints-age { font-size: 0.9em; padding-left: 6px; }
+
+.checkpoints-button { padding: 4px; border-radius: 99px; }
+.checkpoints-button StIcon { icon-size: 14px; }
+.checkpoints-button:hover, .checkpoints-button:focus { background-color: rgba(128, 128, 128, 0.3); }
+.checkpoints-button:active { background-color: rgba(128, 128, 128, 0.45); }
+
+.checkpoints-delete:hover, .checkpoints-delete:focus { color: #f0453c; background-color: rgba(224, 27, 36, 0.18); }
+.checkpoints-delete:active { color: #ffffff; background-color: #c01c28; }
+
+.popup-menu-item.checkpoints-open-row { padding: 4px 8px 6px 8px; }
+.checkpoints-open { height: 2.6em; padding: 0 16px; border-radius: 99px; font-weight: bold; }
+.checkpoints-refresh { width: 2.6em; height: 2.6em; padding: 0; border-radius: 99px; }
+.checkpoints-refresh StIcon { icon-size: 16px; }
+
+/* The rows of the form, as those of the application */
+.checkpoints-form { max-height: 34em; }
+.checkpoints-card { border-radius: 12px; background-color: rgba(128, 128, 128, 0.15); }
+.checkpoints-row { min-height: 40px; min-width: 24em; padding: 3px 14px; spacing: 10px; border-radius: 12px; }
+.checkpoints-row-button { border-radius: 12px; }
+.checkpoints-row-button:hover { background-color: rgba(128, 128, 128, 0.15); }
+.checkpoints-row-button:focus { background-color: rgba(128, 128, 128, 0.3); }
+.checkpoints-line { height: 1px; background-color: rgba(128, 128, 128, 0.25); }
+.checkpoints-small { font-size: 0.85em; }
+.checkpoints-value { max-width: 15em; }
+.checkpoints-row StIcon { icon-size: 14px; }
+.checkpoints-row StEntry { padding: 4px 0; border: none; box-shadow: none; background-color: transparent; }
+.checkpoints-row-invalid StEntry { color: #f0453c; }
+.checkpoints-choices { max-height: 22em; }
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.checkpoints-suggested { background-color: -st-accent-color; color: -st-accent-fg-color; }
+.checkpoints-destructive { color: #f0453c; }

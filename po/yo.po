@@ -730,6 +730,9 @@ msgstr "Ìmọ́tótó gẹ́gẹ́ bí iye"
 msgid "Open"
 msgstr "Ṣí i"
 
+msgid "Open Checkpoints"
+msgstr "Ṣí Àwọn ibi àyẹ̀wò"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "A fagilé iṣẹ́"

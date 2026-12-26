@@ -730,6 +730,9 @@ msgstr "ಸಂಖ್ಯೆಯ ಪ್ರಕಾರ ಸ್ವಚ್ಛಗೊಳಿ�
 msgid "Open"
 msgstr "ತೆರೆ"
 
+msgid "Open Checkpoints"
+msgstr "ಪರಿಶೀಲನಾ ಬಿಂದುಗಳನ್ನು ತೆರೆ"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "ಕಾರ್ಯಾಚರಣೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ"

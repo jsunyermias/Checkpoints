@@ -730,6 +730,9 @@ msgstr "Sayıya göre temizlik"
 msgid "Open"
 msgstr "Aç"
 
+msgid "Open Checkpoints"
+msgstr "Denetim Noktaları’nı aç"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "İşlem iptal edildi"

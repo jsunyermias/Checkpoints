@@ -724,6 +724,9 @@ msgstr "Reresik miturut cacah"
 msgid "Open"
 msgstr "Bukak"
 
+msgid "Open Checkpoints"
+msgstr "Bukak Titik Pamriksan"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Operasi dibatalake"
