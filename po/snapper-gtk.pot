@@ -1,7 +1,7 @@
 # Generated from English source messages.
 msgid ""
 msgstr ""
-"Project-Id-Version: snapper-gtk 0.1.0\n"
+"Project-Id-Version: snapper-gtk 0.2.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -100,7 +100,7 @@ msgstr ""
 msgid "All its snapshots will also be deleted"
 msgstr ""
 
-#: extension/extension.js:290 src/sidebar.rs:104
+#: extension/extension.js:300 src/sidebar.rs:104
 msgid "All subvolumes are hidden"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:161 extension/extension.js:37 extension/extension.js:44 src/main.rs:26
+#: extension/extension.js:166 extension/extension.js:294 extension/extension.js:37 extension/extension.js:49 src/main.rs:26
 msgid "Checkpoints"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: extension/extension.js:319 src/window.rs:313
+#: extension/extension.js:329 src/window.rs:313
 msgid "Clean up now"
 msgstr ""
 
-#: extension/extension.js:415 src/sidebar.rs:397
+#: extension/extension.js:425 src/sidebar.rs:397
 msgid "Clean up now?"
 msgstr ""
 
@@ -336,7 +336,7 @@ msgstr ""
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:286 src/window.rs:634
+#: extension/extension.js:296 src/window.rs:634
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -456,11 +456,11 @@ msgstr ""
 msgid "Delete configuration"
 msgstr ""
 
-#: extension/extension.js:392 src/dialogs.rs:198
+#: extension/extension.js:402 src/dialogs.rs:198
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:106 src/detail.rs:442 src/multicompare.rs:1373
+#: extension/extension.js:111 src/detail.rs:442 src/multicompare.rs:1373
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -496,7 +496,7 @@ msgstr ""
 msgid "Deleted only"
 msgstr ""
 
-#: extension/extension.js:403 src/dialogs.rs:353
+#: extension/extension.js:413 src/dialogs.rs:353
 msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
 msgstr ""
 
@@ -572,7 +572,7 @@ msgstr ""
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:105 src/browser.rs:381 src/detail.rs:427 src/multicompare.rs:1279 src/multicompare.rs:1363 src/snapshots.rs:568
+#: extension/extension.js:110 src/browser.rs:381 src/detail.rs:427 src/multicompare.rs:1279 src/multicompare.rs:1363 src/snapshots.rs:568
 msgid "Explore in Files"
 msgstr ""
 
@@ -676,7 +676,7 @@ msgstr ""
 msgid "Important"
 msgstr ""
 
-#: extension/extension.js:416 src/sidebar.rs:398
+#: extension/extension.js:426 src/sidebar.rs:398
 msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
 msgstr ""
 
@@ -812,7 +812,7 @@ msgstr ""
 msgid "New only"
 msgstr ""
 
-#: extension/extension.js:325 extension/extension.js:372 src/dialogs.rs:118 src/dialogs.rs:389 src/window.rs:280 src/window.rs:363
+#: extension/extension.js:335 extension/extension.js:382 src/dialogs.rs:118 src/dialogs.rs:389 src/window.rs:280 src/window.rs:363
 msgid "New snapshot"
 msgstr ""
 
@@ -844,11 +844,11 @@ msgstr ""
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:290 src/window.rs:684
+#: extension/extension.js:300 src/window.rs:684
 msgid "No configurations"
 msgstr ""
 
-#: extension/extension.js:101 src/snapshots.rs:51
+#: extension/extension.js:106 src/snapshots.rs:51
 msgid "No description"
 msgstr ""
 
@@ -856,7 +856,7 @@ msgstr ""
 msgid "No later than {date}"
 msgstr ""
 
-#: extension/extension.js:313 extension/extension.js:37 src/sidebar.rs:244 src/sidebar.rs:364
+#: extension/extension.js:323 extension/extension.js:37 src/sidebar.rs:244 src/sidebar.rs:364
 msgid "No permission"
 msgstr ""
 
@@ -872,7 +872,7 @@ msgstr ""
 msgid "No selected snapshots are available"
 msgstr ""
 
-#: extension/extension.js:329 src/snapshots.rs:109
+#: extension/extension.js:339 src/snapshots.rs:109
 msgid "No snapshots"
 msgstr ""
 
@@ -880,7 +880,7 @@ msgstr ""
 msgid "Not authorized"
 msgstr ""
 
-#: src/settings.rs:445
+#: extension/extension.js:294 extension/extension.js:49 src/settings.rs:445
 msgid "Not installed"
 msgstr ""
 
@@ -908,7 +908,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: extension/extension.js:202
+#: extension/extension.js:206
 msgid "Open Checkpoints"
 msgstr ""
 
@@ -1004,7 +1004,7 @@ msgstr ""
 msgid "Read-only"
 msgstr ""
 
-#: extension/extension.js:191 src/dialogs.rs:390 src/multicompare.rs:314
+#: extension/extension.js:195 src/dialogs.rs:390 src/multicompare.rs:314
 msgid "Refresh"
 msgstr ""
 
@@ -1160,7 +1160,7 @@ msgstr ""
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:340 src/history.rs:280
+#: extension/extension.js:350 src/history.rs:280
 msgid "Show {arg0} more"
 msgstr ""
 
@@ -1184,7 +1184,7 @@ msgstr ""
 msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
 msgstr ""
 
-#: extension/extension.js:381 src/dialogs.rs:178
+#: extension/extension.js:391 src/dialogs.rs:178
 msgid "Snapshot #{n} created"
 msgstr ""
 
@@ -1332,7 +1332,7 @@ msgstr ""
 msgid "There are no changes to restore here"
 msgstr ""
 
-#: extension/extension.js:421 src/sidebar.rs:439
+#: extension/extension.js:431 src/sidebar.rs:439
 msgid "There was nothing to delete"
 msgstr ""
 
@@ -1360,7 +1360,7 @@ msgstr ""
 msgid "This system is not set up to roll back to a snapshot."
 msgstr ""
 
-#: extension/extension.js:384 src/dialogs.rs:182
+#: extension/extension.js:394 src/dialogs.rs:182
 msgid "This version of snapper does not support creating writable snapshots"
 msgstr ""
 
@@ -1472,7 +1472,7 @@ msgstr ""
 msgid "_Cancel"
 msgstr ""
 
-#: extension/extension.js:418 src/sidebar.rs:307 src/sidebar.rs:400
+#: extension/extension.js:428 src/sidebar.rs:307 src/sidebar.rs:400
 msgid "_Clean up"
 msgstr ""
 
@@ -1480,11 +1480,11 @@ msgstr ""
 msgid "_Close when finished"
 msgstr ""
 
-#: extension/extension.js:372 src/dialogs.rs:119 src/settings.rs:734 src/settings.rs:794
+#: extension/extension.js:382 src/dialogs.rs:119 src/settings.rs:734 src/settings.rs:794
 msgid "_Create"
 msgstr ""
 
-#: extension/extension.js:397 src/dialogs.rs:201 src/settings.rs:278 src/snapshots.rs:509
+#: extension/extension.js:407 src/dialogs.rs:201 src/settings.rs:278 src/snapshots.rs:509
 msgid "_Delete"
 msgstr ""
 
@@ -1584,7 +1584,7 @@ msgstr ""
 msgid "permissions"
 msgstr ""
 
-#: extension/extension.js:412 src/sidebar.rs:394
+#: extension/extension.js:422 src/sidebar.rs:394
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
@@ -1596,7 +1596,7 @@ msgstr ""
 msgid "snapperd is not available. Is snapper installed?"
 msgstr ""
 
-#: extension/extension.js:410 src/sidebar.rs:392
+#: extension/extension.js:420 src/sidebar.rs:392
 msgid "snapshots with “By number” cleanup that exceed the number limits"
 msgstr ""
 
@@ -1624,7 +1624,7 @@ msgstr ""
 msgid "systemd routines. They apply to all configurations."
 msgstr ""
 
-#: extension/extension.js:411 src/sidebar.rs:393
+#: extension/extension.js:421 src/sidebar.rs:393
 msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
 msgstr ""
 
@@ -1696,7 +1696,7 @@ msgstr ""
 msgid "{label} (pairs only)"
 msgstr ""
 
-#: extension/extension.js:394 src/dialogs.rs:199
+#: extension/extension.js:404 src/dialogs.rs:199
 msgid "{label} will be permanently deleted."
 msgstr ""
 
@@ -1748,7 +1748,7 @@ msgid_plural "{n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:402 extension/extension.js:421 src/dialogs.rs:350 src/sidebar.rs:440
+#: extension/extension.js:412 extension/extension.js:431 src/dialogs.rs:350 src/sidebar.rs:440
 msgid "{n} snapshot deleted"
 msgid_plural "{n} snapshots deleted"
 msgstr[0] ""

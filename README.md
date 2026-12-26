@@ -57,21 +57,29 @@ changes. It adds a separate helper and policy, without touching the installed ap
 
 See [the LVM thin test environment](docs/ARCHITECTURE.md#lvm-thin-test-environment) for guest testing.
 
-## GNOME Shell extension
+## Checkpoints Extension
 
-`extension/` puts the snapshots in the top bar of GNOME 48: for each subvolume that is
-not hidden in Checkpoints it takes, explores and deletes snapshots and runs the cleanups
-that are turned on, and it opens any of them in Checkpoints. Opening a given snapshot
-needs a version of Checkpoints that has `--config` and `--snapshot`; with an older one,
-only the application is opened.
+An optional companion for GNOME Shell 48, in `extension/`. It puts the snapshots in the top
+bar: for each subvolume that is not hidden in Checkpoints it takes, explores and deletes
+snapshots and runs the cleanups that are turned on, and it opens any of them in Checkpoints.
+
+The two are installed separately. Checkpoints does not need the extension; the extension
+needs Checkpoints, of the same version or newer.
+
+- Debian and derivatives with GNOME 48: the `checkpoints-extension` package.
+- Any distribution with GNOME 48, for one user, with the `checkpoints-extension` zip of the
+  release or the one that `make extension` leaves in `build/`:
 
 ```sh
-make preview-extension   # try it in a window, without installing anything
-make extension           # package it in build/
-gnome-extensions install build/checkpoints@jsunyermias.github.io.shell-extension.zip
+gnome-extensions install checkpoints-extension-X.Y.Z.zip
 # log out and in again, and then
 gnome-extensions enable checkpoints@jsunyermias.github.io
 ```
+
+- For every user, from the sources: `make extension && sudo make install-extension`. For
+  removal use `sudo make uninstall-extension`.
+
+`make preview-extension` tries it in a window, without installing anything.
 
 Its look is based on [Wisp](https://github.com/epogonii/wisp).
 
