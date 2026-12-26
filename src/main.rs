@@ -4,6 +4,7 @@ mod browser;
 mod breadcrumbs;
 mod changes;
 mod content;
+mod filemap;
 mod history;
 mod menu;
 mod multicompare;

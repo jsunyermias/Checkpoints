@@ -9,27 +9,30 @@ use gtk::glib;
 
 use crate::i18n::tr;
 
-const BLOCK: u64 = 4096;
-/// Pieces of the bar.
-const PARTS: usize = 160;
+/// The bar is part of the row above it: no line between them.
+pub(crate) const CSS: &str = "
+row.with-bar { border-bottom: none; }
+";
+
+pub(crate) const BLOCK: u64 = 4096;
 /// Up to this size it is compared without asking.
 const SMALL: u64 = 64 << 20;
 
 /// What is known of a comparison in progress.
 #[derive(Debug, PartialEq)]
-struct Tally {
-    total: u64,
+pub(crate) struct Tally {
+    pub total: u64,
     /// Next block to compare
     next: u64,
     /// Bytes in the blocks that differ
     changed: u64,
-    /// Blocks that differ in each piece of the bar
-    parts: Vec<u64>,
+    /// One bit per block, from the lowest: whether it differs
+    bits: Vec<u8>,
 }
 
 impl Tally {
     fn new() -> Self {
-        Self { total: 0, next: 0, changed: 0, parts: vec![0; PARTS] }
+        Self { total: 0, next: 0, changed: 0, bits: Vec::new() }
     }
 
     fn blocks(&self) -> u64 {
@@ -58,26 +61,32 @@ impl Tally {
             if bits[(i / 8) as usize] >> (i % 8) & 1 == 1 {
                 let block = self.next + i;
                 self.changed += BLOCK.min(total - block * BLOCK);
-                self.parts[(block * PARTS as u64 / blocks) as usize] += 1;
             }
         }
+        // Every answer but the last one has whole bytes
+        self.bits.extend_from_slice(&bits[..count.div_ceil(8) as usize]);
         self.next += count;
         Some(())
     }
 
-    /// How much of piece `i` changed, from 0 to 1.
-    fn part(&self, i: usize) -> f64 {
-        let (blocks, i, parts) = (self.blocks(), i as u64, PARTS as u64);
-        if blocks == 0 {
+    /// How much changed between two places of the file, from 0 to 1.
+    pub fn share(&self, from: u64, to: u64) -> f64 {
+        // Each block belongs to only one of several consecutive ranges, unless they are smaller
+        let (first, last) = if to.saturating_sub(from) >= BLOCK { (from.div_ceil(BLOCK), to.div_ceil(BLOCK)) } else { (from / BLOCK, from / BLOCK + 1) };
+        let last = last.min(self.blocks());
+        if first >= last {
             return 0.0;
         }
-        if blocks <= parts {
-            // Fewer blocks than pieces: each block takes several
-            let block = i * blocks / parts;
-            return if self.parts[(block * parts / blocks) as usize] > 0 { 1.0 } else { 0.0 };
-        }
-        let first = |i: u64| (i * blocks).div_ceil(parts);
-        self.parts[i as usize] as f64 / (first(i + 1) - first(i)).max(1) as f64
+        let bit = |block: u64| self.bits.get((block / 8) as usize).map_or(0, |byte| u64::from(byte >> (block % 8) & 1));
+        let (start, end) = (first.next_multiple_of(8).min(last), (last / 8 * 8).max(first));
+        let changed = if start < end {
+            let known = |block: u64| ((block / 8) as usize).min(self.bits.len());
+            let whole: u64 = self.bits[known(start)..known(end)].iter().map(|byte| u64::from(byte.count_ones())).sum();
+            whole + (first..start).chain(end..last).map(bit).sum::<u64>()
+        } else {
+            (first..last).map(bit).sum()
+        };
+        changed as f64 / (last - first) as f64
     }
 
     fn summary(&self) -> String {
@@ -103,41 +112,17 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
     let row = adw::ActionRow::builder()
         .title(tr("Contents"))
         .use_markup(false)
-        .css_classes(["property"])
+        .css_classes(["property", "with-bar"])
         .build();
     let button = gtk::Button::builder().label(tr("Compare")).valign(gtk::Align::Center).build();
     row.add_suffix(&button);
     group.add(&row);
 
     let tally = Rc::new(RefCell::new(Tally::new()));
-    let bar = gtk::DrawingArea::builder()
-        .content_height(14)
-        .margin_top(12)
-        .margin_bottom(12)
-        .margin_start(12)
-        .margin_end(12)
-        .css_classes(["warning"])
-        .tooltip_text(tr("Changed"))
-        .build();
-    {
-        let tally = tally.clone();
-        bar.set_draw_func(move |bar, cr, width, height| {
-            let (tally, color) = (tally.borrow(), bar.color());
-            let (r, g, b) = (f64::from(color.red()), f64::from(color.green()), f64::from(color.blue()));
-            cr.set_source_rgba(r, g, b, 0.15);
-            let _ = cr.paint();
-            let (step, height) = (f64::from(width) / PARTS as f64, f64::from(height));
-            for i in 0..PARTS {
-                let part = tally.part(i);
-                if part > 0.0 {
-                    // Even a single block has to be seen
-                    cr.set_source_rgba(r, g, b, 0.4 + 0.6 * part);
-                    cr.rectangle((i as f64 * step).floor(), 0.0, step.ceil(), height);
-                    let _ = cr.fill();
-                }
-            }
-        });
-    }
+    let bar = crate::filemap::FileMap::new(tally.clone());
+    bar.set_margin_bottom(8);
+    bar.set_margin_start(12);
+    bar.set_margin_end(12);
     let bar_row = adw::PreferencesRow::builder().activatable(false).focusable(false).child(&bar).visible(false).build();
     group.add(&bar_row);
 
@@ -251,7 +236,7 @@ mod tests {
         t.add(&response(2 * BLOCK + 10, &[0b101])).unwrap();
         assert!(t.finished());
         assert_eq!(t.changed, BLOCK + 10);
-        assert_eq!((t.part(0), t.part(PARTS / 2), t.part(PARTS - 1)), (1.0, 0.0, 1.0));
+        assert_eq!([0, BLOCK, 2 * BLOCK].map(|at| t.share(at, at + 5)), [1.0, 0.0, 1.0]);
         // Empty or identical files
         let mut t = Tally::new();
         t.add(&response(0, &[])).unwrap();
@@ -268,13 +253,22 @@ mod tests {
         t.add(&response(blocks * BLOCK, &[0xff])).unwrap();
         assert!(t.finished());
         assert_eq!(t.changed, 8 * BLOCK);
-        assert_eq!(t.part(0), 0.0);
-        assert!(t.part(PARTS - 1) > 0.0 && t.part(PARTS - 1) < 1.0);
+        assert_eq!(t.share(0, 8192 * BLOCK), 0.0);
+        assert_eq!(t.share(8190 * BLOCK, 8194 * BLOCK), 0.5);
+        assert_eq!(t.share(8184 * BLOCK, t.total), 0.5);
+        // Consecutive ranges, of any size, count each block once
+        for size in [BLOCK, 3 * BLOCK + 7, 100 * BLOCK + 1] {
+            let count: f64 = (0..t.total.div_ceil(size)).map(|i| {
+                let (from, to) = (i * size, (i + 1) * size);
+                t.share(from, to) * (to.div_ceil(BLOCK).min(t.blocks()) - from.div_ceil(BLOCK).min(t.blocks())) as f64
+            }).sum();
+            assert_eq!(count.round(), 8.0, "{size}");
+        }
         assert!(t.summary().starts_with("<1%"));
         // All of it: every piece is full
         let mut t = Tally::new();
         t.add(&response(1000 * BLOCK, &[0xff; 125])).unwrap();
-        assert!((0..PARTS).all(|i| t.part(i) == 1.0), "{:?}", (0..PARTS).map(|i| t.part(i)).collect::<Vec<_>>());
+        assert_eq!(t.share(0, t.total), 1.0);
         assert!(t.summary().starts_with("100%"));
     }
 
