@@ -84,7 +84,7 @@ def attributes(path):
 
 
 BLOCK = 4096
-SLICE = 8192  # blocks compared per request (32 MiB), so that the application can stop
+SLICE = 8192  # pieces compared per request (at most 32 MiB), so that the application can stop
 FIEMAP = 0xC020660B
 BTRFS_FS_INFO = 0x8400941F
 # Extents whose address does not identify the data: unknown, not written yet, encoded, inline...
@@ -139,34 +139,48 @@ def read(file, offset, length):
     return data
 
 
+def piece(size):
+    """Bytes of each piece compared in a file of that size: from one to a block, the smallest that
+    makes at most 16384 pieces."""
+    length = 1
+    while length < BLOCK and length * 16384 < size:
+        length *= 2
+    return length
+
+
 def changed_blocks(old, new, first):
-    """Size of the longest file (8 bytes) and a bit per block, from block `first`: whether it differs."""
+    """Size of the longest file, bytes of each piece (8 bytes each) and a bit per piece, from piece
+    `first`: whether it differs."""
     with regular(old) as a, regular(new) as b:
         sizes = os.fstat(a).st_size, os.fstat(b).st_size
-        count = max(0, min(SLICE, (max(sizes) + BLOCK - 1) // BLOCK - first))
+        unit = piece(max(sizes))
+        count = max(0, min(SLICE, (max(sizes) + unit - 1) // unit - first))
         shared = set()
         try:
             # On Btrfs, the blocks that both versions share on the disk need not be read
             if count and filesystem(a) == filesystem(b):
-                x, y = addresses(a, first, count), addresses(b, first, count)
+                start = first * unit // BLOCK
+                blocks = ((first + count) * unit + BLOCK - 1) // BLOCK - start
+                x, y = addresses(a, start, blocks), addresses(b, start, blocks)
                 whole = min(sizes) // BLOCK
                 shared = {block for block, where in x.items() if block < whole and y.get(block) == where}
         except OSError:
             pass
         bits = bytearray((count + 7) // 8)
-        for start in range(first, first + count, 256):
-            blocks = [n for n in range(start, min(start + 256, first + count)) if n not in shared]
-            if not blocks:
+        step = max(256, (1 << 16) // unit)
+        for start in range(first, first + count, step):
+            pieces = [n for n in range(start, min(start + step, first + count)) if n * unit // BLOCK not in shared]
+            if not pieces:
                 continue
-            base, length = blocks[0], (blocks[-1] + 1 - blocks[0]) * BLOCK
-            x, y = read(a, base * BLOCK, length), read(b, base * BLOCK, length)
+            base, length = pieces[0], (pieces[-1] + 1 - pieces[0]) * unit
+            x, y = read(a, base * unit, length), read(b, base * unit, length)
             if x == y:
                 continue
-            for n in blocks:
-                at = (n - base) * BLOCK
-                if x[at:at + BLOCK] != y[at:at + BLOCK]:
+            for n in pieces:
+                at = (n - base) * unit
+                if x[at:at + unit] != y[at:at + unit]:
                     bits[(n - first) // 8] |= 1 << (n - first) % 8
-        return struct.pack("<Q", max(sizes)) + bits
+        return struct.pack("<QQ", max(sizes), unit) + bits
 
 
 KEYS = set(b"""

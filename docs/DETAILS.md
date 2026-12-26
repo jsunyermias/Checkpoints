@@ -83,13 +83,14 @@ bus), like the `snapper` command, so it does not need to run as root.
   The dates are read from the new version when that order is chosen: the last change of the
   contents or attributes of each item (`ctime`). Nothing records when something was deleted, so
   the date of the closest folder that still exists is given as the latest possible one.
-- **Properties** of each file or folder in both versions: type, size, permissions,
-  owner, group, date, link target and extended attributes (`snapper xadiff`), with the
-  changes highlighted. For files with other contents, of any type, a bar shows how much
-  changed and where, in blocks of 4 KiB, with a ruler of positions in the file. Moving the
-  pointer over it (or a finger) magnifies that part and tells which one it is; a pinch or
-  Ctrl+wheel changes the magnification. Files over 64 MiB are only compared on request,
-  and it can be stopped. On Btrfs, what both versions share on disk is not read.
+- **Properties** of each file or folder in both versions: type, size, permissions, owner, group,
+  date, link target and extended attributes (`snapper xadiff`), with the changes highlighted.
+  For files with other contents, of any type, a bar shows how much changed and where, byte by
+  byte in small files and up to blocks of 4 KiB in large ones, with a ruler of positions in the
+  file. An indicator follows the pointer, the finger or the arrow keys, and stays where it is
+  left. It tells the exact position and sticks to the edges of the changes when it is close to
+  them. Files over 64 MiB are only compared on request, and it can be stopped. On Btrfs, what
+  both versions share on disk is not read.
 - **Restore** an item, the current folder or the search results (`snapper undochange`),
   with progress taken from snapper's verbose output (`-v`) and any warnings it gives.
   The confirmation lists every path it will change, grouped as in the changelog.
@@ -169,6 +170,14 @@ bus), like the `snapper` command, so it does not need to run as root.
   stopping it, or a command for that routine is running, the switch and “Run now” are
   locked.
 
+## Preferences
+
+Hidden subvolumes, language, appearance and window size belong to each user: they are in
+`~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`), and nothing of them is shared or needs an
+administrator. The
+previews (`make preview`) have their own, in `.preview`. What does apply to everyone are the
+settings of each Snapper configuration and the routines.
+
 ## Privileges
 
 The interface runs as the current user. When opening Settings, Routines, New Configuration
@@ -231,7 +240,7 @@ permission on the corresponding folders.
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
 - `src/props.rs`: properties of a file in both versions.
 - `src/content.rs`: how much of a file changed, and where.
-- `src/filemap.rs`: the bar that shows it, with its ruler and magnifier.
+- `src/filemap.rs`: the bar that shows it, with its ruler and indicator.
 - `src/selection.rs`: selection circles and counter shared by the lists.
 - `src/multicompare.rs`: the Compare window.
 - `src/ops.rs`: indicator of operations in progress.

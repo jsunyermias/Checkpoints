@@ -50,7 +50,7 @@
   <url type="translate">https://github.com/jsunyermias/Checkpoints/blob/main/TRANSLATIONS.md</url>
   <launchable type="desktop-id">io.github.jsunyermias.Checkpoints.desktop</launchable>
   <requires>
-    <display_length compare="ge">360</display_length>
+    <display_length compare="ge">480</display_length>
   </requires>
   <supports>
     <control>keyboard</control>

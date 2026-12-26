@@ -479,7 +479,7 @@ mod tests {
         let mut response = Vec::new();
         context.block_on(crate::admin::request("blocks", &[dir.join("file").as_os_str(), other.as_os_str(), "0".as_ref()],
             |line| response = line.to_vec())).unwrap();
-        assert_eq!(response, [4, 0, 0, 0, 0, 0, 0, 0, 1]);
+        assert_eq!(response, [&4u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0b1000]].concat());
         let Lookup::Found(l) = l else { panic!("the link could not be read") };
         assert_eq!(l.kind, "Symbolic link");
         assert_eq!(l.target.as_deref(), Some("a\nMISSING\nb\n"));

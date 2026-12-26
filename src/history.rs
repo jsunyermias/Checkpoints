@@ -622,12 +622,11 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
             })
         };
 
-        // ── The two orders, as tabs ──
+        // ── The two orders, as tabs: half of the width each ──
         let by_kind = gtk::ToggleButton::builder().active(true).build();
         let by_time = gtk::ToggleButton::builder().group(&by_kind).build();
         let tabs = gtk::Box::builder()
             .homogeneous(true)
-            .halign(gtk::Align::Center)
             .css_classes(["linked"])
             .build();
         for (tab, label) in [(&by_kind, tr("Show by operation")), (&by_time, tr("Show in chronological order"))] {
