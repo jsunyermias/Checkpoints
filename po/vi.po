@@ -724,6 +724,9 @@ msgstr "Dọn dẹp theo số lượng"
 msgid "Open"
 msgstr "Mở"
 
+msgid "Open Checkpoints"
+msgstr "Mở Điểm kiểm tra"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Đã hủy thao tác"

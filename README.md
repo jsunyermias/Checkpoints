@@ -7,7 +7,7 @@ introduce a separate snapshot engine or store additional Snapper data.
 
 [![Checkpoints — Snapshot list and cleanup policies](docs/overview.png)](docs/SCREENSHOTS.md)
 
-[Browse all 46 screenshots by task](docs/SCREENSHOTS.md)
+[Browse all 53 screenshots by task](docs/SCREENSHOTS.md)
 
 ## Features
 
@@ -56,6 +56,24 @@ changes. It adds a separate helper and policy, without touching the installed ap
 `sudo make remove-preview-permissions` deletes them.
 
 See [the LVM thin test environment](docs/ARCHITECTURE.md#lvm-thin-test-environment) for guest testing.
+
+## GNOME Shell extension
+
+`extension/` puts the snapshots in the top bar of GNOME 48: for each subvolume that is
+not hidden in Checkpoints it takes, explores and deletes snapshots and runs the cleanups
+that are turned on, and it opens any of them in Checkpoints. Opening a given snapshot
+needs a version of Checkpoints that has `--config` and `--snapshot`; with an older one,
+only the application is opened.
+
+```sh
+make preview-extension   # try it in a window, without installing anything
+make extension           # package it in build/
+gnome-extensions install build/checkpoints@jsunyermias.github.io.shell-extension.zip
+# log out and in again, and then
+gnome-extensions enable checkpoints@jsunyermias.github.io
+```
+
+Its look is based on [Wisp](https://github.com/epogonii/wisp).
 
 ## Language support
 

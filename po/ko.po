@@ -724,6 +724,9 @@ msgstr "개수 기준 정리"
 msgid "Open"
 msgstr "열기"
 
+msgid "Open Checkpoints"
+msgstr "체크포인트 열기"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "작업이 취소되었습니다"

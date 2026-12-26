@@ -1,0 +1,4 @@
+@import url("stylesheet.css");
+
+.checkpoints-header .checkpoints-button { color: #222226; }
+.checkpoints-delete:hover, .checkpoints-delete:focus, .checkpoints-destructive { color: #c01c28; }

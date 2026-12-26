@@ -730,6 +730,9 @@ msgstr "Tsaftacewa bisa ga adadi"
 msgid "Open"
 msgstr "Buɗe"
 
+msgid "Open Checkpoints"
+msgstr "Buɗe Wuraren dubawa"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "An soke aiki"

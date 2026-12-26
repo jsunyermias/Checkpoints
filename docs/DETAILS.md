@@ -174,7 +174,7 @@ bus), like the `snapper` command, so it does not need to run as root.
 
 Hidden subvolumes, language, appearance and window size belong to each user: they are in
 `~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`), and nothing of them is shared or needs an
-administrator. The
+administrator. The extension reads the hidden subvolumes of the user of the session. The
 previews (`make preview`) have their own, in `.preview`. What does apply to everyone are the
 settings of each Snapper configuration and the routines.
 
@@ -230,6 +230,10 @@ permission on the corresponding folders.
 - `src/systemd.rs`: snapper timers (those shipped with the package) through systemd's D-Bus.
 - `src/privileged.rs`: running commands and reading progress.
 - `src/admin.rs` and `src/admin_helper.py`: shared administrator session.
+- `extension/`: the GNOME Shell extension. `snapper.js` talks to snapperd, `extension.js`
+  is the menu, `dialogs.js` asks before changing anything and `create.js` is the form of a
+  new snapshot, which has to offer the same as `src/dialogs.rs`. It uses the permissions of
+  the user (`ALLOW_USERS`), never the administrator helper, and the texts of the application.
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
 - `src/changes.rs`: changes tree, folder listing and search (with tests).
 - `src/window.rs`: main window, configuration loading, D-Bus signals and actions. Its

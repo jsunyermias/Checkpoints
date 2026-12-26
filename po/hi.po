@@ -730,6 +730,9 @@ msgstr "संख्या के अनुसार सफ़ाई"
 msgid "Open"
 msgstr "खोलें"
 
+msgid "Open Checkpoints"
+msgstr "जाँच बिंदु खोलें"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "कार्रवाई रद्द की गई"

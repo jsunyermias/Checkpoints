@@ -724,6 +724,9 @@ msgstr "個数による整理"
 msgid "Open"
 msgstr "開く"
 
+msgid "Open Checkpoints"
+msgstr "チェックポイントを開く"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "操作をキャンセルしました"

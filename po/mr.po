@@ -730,6 +730,9 @@ msgstr "संख्येनुसार साफसफाई"
 msgid "Open"
 msgstr "उघडा"
 
+msgid "Open Checkpoints"
+msgstr "तपासणी बिंदू उघडा"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "क्रिया रद्द केली"

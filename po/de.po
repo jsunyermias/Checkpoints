@@ -730,6 +730,9 @@ msgstr "Aufräumen nach Anzahl"
 msgid "Open"
 msgstr "Öffnen"
 
+msgid "Open Checkpoints"
+msgstr "Prüfpunkte öffnen"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Vorgang abgebrochen"

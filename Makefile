@@ -3,6 +3,7 @@
 #   make check               run the tests and check the translations
 #   make install             install under PREFIX (default /usr/local)
 #   make uninstall
+#   make extension           package the GNOME Shell extension
 # Packages: make PREFIX=/usr && make install PREFIX=/usr DESTDIR="$pkgdir"
 # PREFIX, LIBEXECDIR and LOCALEDIR are built into the program: give the same
 # values to make and to make install.
@@ -49,6 +50,7 @@ translations:
 check: translations
 	$(CARGO) test $(CARGOFLAGS)
 	python3 -B tests/admin_helper.py
+	@if command -v gjs >/dev/null; then gjs -m tests/extension.js; else echo "gjs not found: extension tests skipped"; fi
 
 verify-build:
 	@test "$$(cat build/paths 2>/dev/null)" = '$(PROFILE) $(LIBEXECDIR) $(LOCALEDIR)' || \
@@ -86,6 +88,40 @@ preview:
 	XDG_CONFIG_HOME="$(CURDIR)/.preview" CHECKPOINTS_PREVIEW=1 target/debug/$(APP) $(ARGS)
 
 .PHONY: preview
+
+# The GNOME Shell extension, as a package for `gnome-extensions install`
+UUID := checkpoints@jsunyermias.github.io
+EXTENSION := build/extension/$(UUID)
+
+extension: translations
+	rm -rf $(EXTENSION) build/$(UUID).shell-extension.zip
+	mkdir -p $(EXTENSION)
+	cp -R extension/. $(EXTENSION)/
+	cp LICENSE $(EXTENSION)/
+	cp -R build/locale $(EXTENSION)/locale
+	cd $(EXTENSION) && python3 -m zipfile -c ../../$(UUID).shell-extension.zip *
+
+# Tries it, with the development build, in a GNOME Shell inside a window (GNOME 48): neither the
+# extension nor the application is installed, and the settings of the session are not touched.
+SHARE = $(CURDIR)/.preview/share
+
+preview-extension: extension
+	$(MAKE) PROFILE=debug all
+	rm -rf .preview/share
+	mkdir -p .preview/share/gnome-shell/extensions .preview/share/applications .preview/glib-2.0/settings
+	mkdir -p .preview/$(APP)/locales
+	cp -R build/locale/. .preview/$(APP)/locales/
+	cp -R $(EXTENSION) .preview/share/gnome-shell/extensions/
+	cp -R data/icons .preview/share/icons
+	sed 's|^Exec=.*|Exec=env CHECKPOINTS_PREVIEW=1 "$(CURDIR)/target/debug/$(APP)"|' data/$(ID).desktop \
+		> .preview/share/applications/$(ID).desktop
+	test -f .preview/glib-2.0/settings/keyfile || printf '%s\n' '[org/gnome/shell]' \
+		"enabled-extensions=['$(UUID)']" "welcome-dialog-last-shown-version='99'" > .preview/glib-2.0/settings/keyfile
+	XDG_CONFIG_HOME="$(CURDIR)/.preview" GSETTINGS_BACKEND=keyfile MUTTER_DEBUG_DUMMY_MODE_SPECS=1280x800 \
+		XDG_DATA_DIRS="$(SHARE):$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
+		dbus-run-session -- gnome-shell --nested --wayland
+
+.PHONY: extension preview-extension
 
 # Optional, once and as root after `make preview`: with these two files Polkit asks for the password
 # with the message of the application in the preview too. Again if the helper changes. They do not

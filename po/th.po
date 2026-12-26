@@ -724,6 +724,9 @@ msgstr "การล้างตามจำนวน"
 msgid "Open"
 msgstr "เปิด"
 
+msgid "Open Checkpoints"
+msgstr "เปิดจุดตรวจสอบ"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "ยกเลิกการดำเนินการแล้ว"

@@ -724,6 +724,9 @@ msgstr "Pembersihan berdasarkan jumlah"
 msgid "Open"
 msgstr "Buka"
 
+msgid "Open Checkpoints"
+msgstr "Buka Titik Pemeriksaan"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Operasi dibatalkan"

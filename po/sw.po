@@ -730,6 +730,9 @@ msgstr "Usafishaji kwa idadi"
 msgid "Open"
 msgstr "Fungua"
 
+msgid "Open Checkpoints"
+msgstr "Fungua Vituo vya ukaguzi"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "Operesheni imeghairiwa"

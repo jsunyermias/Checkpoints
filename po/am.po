@@ -730,6 +730,9 @@ msgstr "በቁጥር ጽዳት"
 msgid "Open"
 msgstr "ክፈት"
 
+msgid "Open Checkpoints"
+msgstr "የፍተሻ ነጥቦችን ክፈት"
+
 #: src/window.rs:1682
 msgid "Operation cancelled"
 msgstr "ክዋኔው ተሰርዟል"
