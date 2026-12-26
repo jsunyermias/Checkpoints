@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} snapshot ang nakamarkang panatilihin."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… at {arg0} pa"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} walang pagbabago: hindi mga pares na pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Inirerekomenda ng Snapper ang “Bumalik sa snapshot na ito” at pag-restart."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "File"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Babaguhin ang mga file ng kasalukuyang sistema sa {arg0}. Ang mga item {scope} ay {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Babaguhin ang mga file ng kasalukuyang sistema sa {arg0}. Ang mga item {scope} ay {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Mag-restart upang matapos"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Hindi kumpleto ang pag-restore: {arg0}. Maaaring na-restore na ang ilang file ({done} item ang naproseso); suriin ang mga pagbabago bago subukan muli."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "I-restore ang lahat ng #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "I-restore gaya ng nasa {old_label}"
@@ -861,10 +841,6 @@ msgstr "I-restore ang lahat ng nasa loob…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "I-restore ang mga ipinapakitang item…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "I-restore ang buong snapshot…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "Ang “{path}” ay walang lamang subvolume na naka-mount na. Saglit ito
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "Mayroon nang “{path}”, at kailangang ang Snapper ang gumawa nito. Kung hindi mo kailangan ang laman nito, palitan ang pangalan o burahin ito at subukang muli."
+
+msgid "{path} cannot be rolled back"
+msgstr "Hindi maibabalik ang {path}"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Mase-save sa bagong snapshot ang kasalukuyang laman ng {path}, at papalit dito ang nasusulatang kopya ng #{n}. Hindi binabago ang mga setting ng pagsisimula at ang fstab."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Kung ginagamit ang {path}, magkakabisa ang pagbabago pagkatapos mag-restart. Mag-restart agad: mananatili sa bagong snapshot ang isusulat doon hanggang sa panahong iyon."
+
+msgid "Before rolling back to #{n}"
+msgstr "Bago bumalik sa #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "Ang {path} ay tulad na ng sa #{n}. Nasa snapshot #{m} ang dating laman."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "Ang {path} ay magiging tulad ng sa #{n} pagkatapos mag-restart. Mananatili sa snapshot #{m} ang isusulat doon hanggang sa panahong iyon."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "Hindi bahagi ng snapshot na ito ang /boot at hindi ito ibabalik."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Sa pag-restart, piliin ang kernel {version} sa boot menu: wala sa snapshot na ito ang mga module ng pinakabago."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Hindi ito mina-mount ng system sa pangalan ng subvolume nito (subvol=…), kaya pagkatapos mag-restart ay gagamitin muli ang kasalukuyang bersyon. Hindi binabago ng Checkpoints ang mga setting ng system."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "May naunang rollback na naghihintay ng pag-restart. Mag-restart muna."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "May naka-mount sa loob nito: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Walang lugar sa snapshot na ito ang mga subvolume na ito sa loob: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Wala sa snapshot na ito ang mga module ng alinmang kernel sa /boot, kaya hindi magsisimula nang maayos ang system."
+
+msgid "Entire subvolume"
+msgstr "Buong subvolume"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Papalit dito ang kopya ng snapshot, at itatago sa bagong snapshot ang laman nito ngayon. Kung ginagamit ito, makikita ang pagbabago pagkatapos mag-restart."
+
+msgid "File by file"
+msgstr "Isa-isang file"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Binabawi agad ang bawat pagbabago nang hindi nagre-restart. Hindi itinatago ang laman ngayon."
+
+msgid "btrfs settings"
+msgstr "Mga setting ng btrfs"
+
+msgid "Cloning settings"
+msgstr "Mga setting ng pag-clone"

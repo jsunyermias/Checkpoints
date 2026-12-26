@@ -185,9 +185,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                     let menu = snapshot_context_menu(selected.len(), false, pair);
                     // Only if the system starts from the default snapshot, and it is another one
                     let default = single && ui.boot.get().default.is_some_and(|d| d != number);
-                    if btrfs {
-                        menu.insert_section(1, None, &copy_items(default));
-                    }
+                    menu.insert_section(1, None, &whole_items(btrfs, default));
                     menu
                 }
             });
@@ -361,6 +359,7 @@ pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk
     add("all", select_all);
     add("none", clear_selection);
     add("compare", multicompare_selected);
+    add("history", changelog_selected);
     add("delete", delete_selected);
     let cleanup = gio::SimpleAction::new("cleanup", Some(glib::VariantTy::STRING));
     let weak = Rc::downgrade(ui);
@@ -419,6 +418,19 @@ pub(super) fn multicompare_selected(ui: &Rc<Ui>) {
         std::iter::once(pre.number).chain(post.iter().map(|snapshot| snapshot.number))
     }).collect();
     crate::multicompare::open(ui, &cfg, numbers);
+}
+
+/// The changelog between the two selected snapshots, on top of their comparison.
+pub(super) fn changelog_selected(ui: &Rc<Ui>) {
+    let Some(cfg) = ui.selected_cfg.borrow().clone() else { return };
+    if ui.current_config().as_deref() != Some(cfg.as_str()) {
+        return;
+    }
+    // In number order: from the first one to the end of the second one
+    let chosen: Vec<(Snapshot, Option<Snapshot>)> = ui.selected.borrow().values().cloned().collect();
+    let [(old, _), (pre, post)] = chosen.as_slice() else { return };
+    let new = post.as_ref().unwrap_or(pre).clone();
+    crate::browser::push_detail_at(ui, &cfg, old, &Some(new), Some(("/".into(), crate::browser::ExplorerAction::Action("history"))));
 }
 
 /// Changes the cleanup algorithm of the selected snapshots.
@@ -537,6 +549,9 @@ pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> 
     if all {
         let n = selected;
         crate::menu::append(&actions, &crate::trnf!("Compare {n} snapshot", "Compare {n} snapshots", n, n = n), "sel.compare", "view-dual-symbolic");
+        if n == 2 {
+            crate::menu::append(&actions, tr("Changelog"), "sel.history", "view-list-bullet-symbolic");
+        }
         crate::menu::append(&actions, &crate::trnf!("Delete {n} snapshot…", "Delete {n} snapshots…", n, n = n), "sel.delete", "user-trash-symbolic");
     } else {
         crate::menu::append(&actions, tr("Compare"), "snap.multicompare", "view-dual-symbolic");
@@ -557,12 +572,20 @@ pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> 
     menu
 }
 
-/// What can only be done with a snapshot on Btrfs. `default`: also start from it.
-fn copy_items(default: bool) -> gio::Menu {
+/// The menu entry to go back to a whole snapshot: how is asked afterwards (see `go_back`).
+pub(crate) fn rollback_label() -> String {
+    crate::i18n::tr("_Roll back to this snapshot").replace('_', "") + "…"
+}
+
+/// What is done with the snapshot as a whole. On Btrfs, also a copy; `default`: also start from it.
+fn whole_items(btrfs: bool, default: bool) -> gio::Menu {
     use crate::i18n::tr;
     let section = gio::Menu::new();
-    crate::menu::append(&section, tr("New snapshot from this one…"), "snap.copy", "list-add-symbolic");
-    if default {
+    if btrfs {
+        crate::menu::append(&section, tr("New snapshot from this one…"), "snap.copy", "list-add-symbolic");
+    }
+    crate::menu::append(&section, &rollback_label(), "snap.rollback", "edit-undo-symbolic");
+    if btrfs && default {
         crate::menu::append(&section, tr("Set as default"), "snap.default", "system-reboot-symbolic");
     }
     section
@@ -672,6 +695,21 @@ pub(super) fn snapshot_actions(
         // Of a pair, the later one, as when exploring
         let (ui, number) = (ui.clone(), post.as_ref().map_or(pre.number, |p| p.number));
         add("copy", Box::new(move || create_dialog_from(&ui, number)));
+    }
+    {
+        // Of a pair, the earlier one, as when restoring
+        let (ui, cfg, pre) = (ui.clone(), cfg.to_string(), pre.clone());
+        add("rollback", Box::new(move || {
+            let undo: Rc<dyn Fn()> = {
+                let (ui, cfg, pre) = (ui.clone(), cfg.clone(), pre.clone());
+                // It needs the comparison: its page opens and asks there
+                Rc::new(move || {
+                    let action = crate::browser::ExplorerAction::Action("undo-all");
+                    crate::browser::push_detail_at(&ui, &cfg, &pre, &None, Some(("/".into(), action)));
+                })
+            };
+            crate::browser::go_back(&ui, &cfg, pre.number, None, undo);
+        }));
     }
     {
         let (ui, cfg, number) = (ui.clone(), cfg.to_string(), pre.number);

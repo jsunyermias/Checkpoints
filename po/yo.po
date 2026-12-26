@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "A ti sàmì sí ẹ̀dà ìṣẹ́jú kan {n} láti tọ́jú."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… àti {arg0} mìíràn"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} kò yí padà: kì í ṣe àwọn méjì pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper dámọ̀ràn “Padà sí ẹ̀dà ìṣẹ́jú kan yìí” kí o sì tún ẹ̀rọ bẹ̀rẹ̀."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "Fáìlì"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"A ó yí àwọn fáìlì ètò ẹ̀rọ ìsinsìnyí padà nínú {arg0}. Àwọn ohun {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"A ó yí àwọn fáìlì ètò ẹ̀rọ ìsinsìnyí padà nínú {arg0}. Àwọn ohun {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Tún ẹ̀rọ bẹ̀rẹ̀ láti parí"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Ìdápadà kò pé: {arg0}. Àwọn fáìlì kan lè ti padà ({done} ohun ni a ti ṣiṣẹ́ lé lórí); ṣàyẹ̀wò àwọn àyípadà kí o tó tún gbìyànjú."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Dá gbogbo nǹkan #{a} padà?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Dá padà bí ó ti wà nínú {old_label}"
@@ -861,10 +841,6 @@ msgstr "Dá gbogbo ohun tó wà nínú rẹ̀ padà…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Dá àwọn ohun tí a ń fihàn padà…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Dá gbogbo ẹ̀dà ìṣẹ́jú kan padà…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” jẹ́ ìpín-kékeré òfìfo tí a ti gbé wọlé. A ó 
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” ti wà tẹ́lẹ̀, Snapper fúnra rẹ̀ ló sì yẹ kó ṣẹ̀dá rẹ̀. Bí o kò bá nílò ohun tó wà nínú rẹ̀, yí orúkọ rẹ̀ padà tàbí pa á rẹ́, kí o sì tún gbìyànjú."
+
+msgid "{path} cannot be rolled back"
+msgstr "A kò lè dá {path} padà"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "A ó fi ohun tó wà nínú {path} báyìí pamọ́ sínú ẹ̀dà ìṣẹ́jú kan tuntun, ẹ̀dà #{n} tí a lè kọ sí yóò sì gba ipò rẹ̀. A kò yí àwọn ètò ìbẹ̀rẹ̀ àti fstab padà."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Bí a bá ń lo {path} lọ́wọ́, ìyípadà náà yóò ṣiṣẹ́ lẹ́yìn àtúnbẹ̀rẹ̀. Tún bẹ̀rẹ̀ láìpẹ́: ohun tí a bá kọ síbẹ̀ títí di ìgbà náà yóò wà nínú ẹ̀dà ìṣẹ́jú kan tuntun náà."
+
+msgid "Before rolling back to #{n}"
+msgstr "Kí a tó padà sí #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} ti rí bó ṣe wà nínú #{n}. Ohun tó wà níbẹ̀ tẹ́lẹ̀ wà nínú ẹ̀dà #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} yóò rí bó ṣe wà nínú #{n} lẹ́yìn àtúnbẹ̀rẹ̀. Ohun tí a bá kọ síbẹ̀ títí di ìgbà náà yóò wà nínú ẹ̀dà #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot kì í ṣe apá ẹ̀dà yìí, a kò sì ní dá a padà."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Nígbà tí o bá ń tún bẹ̀rẹ̀, yan kernel {version} nínú àkójọ ìbẹ̀rẹ̀: ẹ̀dà yìí kò ní àwọn module ti kernel tuntun jùlọ."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Ètò náà kì í gbé e wọlé pẹ̀lú orúkọ ìpín-kékeré rẹ̀ (subvol=…), nítorí náà yóò tún lo ẹ̀yà ìsinsìnyí lẹ́yìn àtúnbẹ̀rẹ̀. Checkpoints kì í yí àwọn ètò ẹ̀rọ padà."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Ìdápadà kan tẹ́lẹ̀ ń dúró de àtúnbẹ̀rẹ̀. Kọ́kọ́ tún bẹ̀rẹ̀."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Ohun kan wà tí a gbé wọlé nínú rẹ̀: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Àwọn ìpín-kékeré wọ̀nyí tó wà nínú rẹ̀ kò ní àyè nínú ẹ̀dà yìí: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Ẹ̀dà yìí kò ní àwọn module ti kernel kankan tó wà ní /boot, nítorí náà ètò náà kò ní bẹ̀rẹ̀ dáadáa."
+
+msgid "Entire subvolume"
+msgstr "Gbogbo ìpín-kékeré"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Ẹ̀dà ìṣẹ́jú kan náà yóò gba ipò rẹ̀, a ó sì fi ohun tó wà níbẹ̀ báyìí pamọ́ sínú ẹ̀dà tuntun. Bí a bá ń lò ó, ìyípadà náà yóò hàn lẹ́yìn àtúnbẹ̀rẹ̀."
+
+msgid "File by file"
+msgstr "Fáìlì kọ̀ọ̀kan"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Ó ń dá ìyípadà kọ̀ọ̀kan padà lẹ́sẹ̀kẹsẹ̀, láìsí àtúnbẹ̀rẹ̀. A kì í fi ohun tó wà níbẹ̀ báyìí pamọ́."
+
+msgid "btrfs settings"
+msgstr "Àwọn ètò btrfs"
+
+msgid "Cloning settings"
+msgstr "Àwọn ètò ìdàkọ"

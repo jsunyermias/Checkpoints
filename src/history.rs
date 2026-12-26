@@ -93,6 +93,53 @@ fn changelog(title: &str, groups: &[Vec<Entry>; 3]) -> String {
     out
 }
 
+/// The changes of `paths`, or all of them, grouped as in the changelog.
+fn changes_text(tree: &changes::Tree, paths: Option<&[String]>) -> String {
+    let all;
+    let paths = match paths {
+        Some(paths) => paths,
+        None => {
+            all = tree.changed_under("/", None);
+            &all
+        }
+    };
+    let mut groups = [Vec::new(), Vec::new(), Vec::new()];
+    for path in paths {
+        let class = Class::of(tree.find(path).and_then(|i| tree.node(i).status).unwrap_or(0));
+        if let Some(index) = ORDER.iter().position(|c| *c == class) {
+            groups[index].push(single_line(&changes::display_marked(path)));
+        }
+    }
+    ORDER.into_iter().zip(groups).filter(|(_, rows)| !rows.is_empty())
+        .map(|(class, rows)| format!("{} ({})\n{}", heading(class), rows.len(), rows.join("\n")))
+        .collect::<Vec<_>>().join("\n\n")
+}
+
+/// Box with the changes that a restore will undo, for its confirmation.
+pub(crate) async fn changes_box(tree: Arc<changes::Tree>, paths: Option<Vec<String>>) -> gtk::ScrolledWindow {
+    let text = gio::spawn_blocking(move || changes_text(&tree, paths.as_deref())).await.unwrap_or_default();
+    let view = gtk::TextView::builder()
+        .editable(false)
+        .cursor_visible(false)
+        .accepts_tab(false)
+        .justification(gtk::Justification::Left)
+        .top_margin(9)
+        .bottom_margin(9)
+        .left_margin(12)
+        .right_margin(12)
+        .build();
+    view.update_property(&[gtk::accessible::Property::Label(tr("Changelog"))]);
+    view.buffer().set_text(&text);
+    gtk::ScrolledWindow::builder()
+        .child(&view)
+        .min_content_height(72)
+        .max_content_height(240)
+        .propagate_natural_height(true)
+        .css_classes(["card"])
+        .overflow(gtk::Overflow::Hidden)
+        .build()
+}
+
 fn chronological_changelog(title: &str, rows: &[(Entry, When)]) -> String {
     use std::fmt::Write;
     let mut out = format!("{} · {}\n\n", tr("Changelog"), single_line(title));
@@ -724,6 +771,16 @@ mod tests {
         assert_eq!(text, "Changelog · home\n\nAdded items (2)\n- /etc/a\n- /etc/z\n\nModified items (1)\n- /name\\nline\n\nDeleted items (1)\n- /gone\n");
         let text = changelog("home", &sections(&tree, Some(Class::Deleted)));
         assert_eq!(text, "Changelog · home\n\nDeleted items (1)\n- /gone\n");
+    }
+
+    #[test]
+    fn restore_lists_only_what_it_changes() {
+        let mut tree = changes::Tree::new();
+        tree.insert("/etc/z", CREATED);
+        tree.insert("/gone", DELETED);
+        tree.insert("/name\nline", 8);
+        assert_eq!(changes_text(&tree, None), "Added items (1)\n/etc/z\n\nModified items (1)\n/name\\nline\n\nDeleted items (1)\n/gone");
+        assert_eq!(changes_text(&tree, Some(&["/gone".into()])), "Deleted items (1)\n/gone");
     }
 
     #[test]

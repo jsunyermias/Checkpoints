@@ -285,7 +285,7 @@ pub(crate) fn fixed_subvolume_note() -> String {
 }
 
 /// What `rollback` puts on the snapshots it creates. `None`: cancelled.
-pub(crate) async fn rollback_options(ui: &Rc<Ui>, number: u32) -> Option<Vec<String>> {
+pub(crate) async fn rollback_options(ui: &Rc<Ui>, body: &str) -> Option<Vec<String>> {
     use crate::i18n::tr;
     let fields = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     let description = adw::EntryRow::builder().title(tr("Description")).activates_default(true).build();
@@ -298,9 +298,7 @@ pub(crate) async fn rollback_options(ui: &Rc<Ui>, number: u32) -> Option<Vec<Str
     fields.append(&description);
     fields.append(&cleanup);
     fields.append(&userdata);
-    let body = crate::trf!("The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}.", n = number)
-        + &fixed_subvolume_note();
-    let dialog = adw::AlertDialog::new(Some(&tr("_Roll back to this snapshot").replace('_', "")), Some(&body));
+    let dialog = adw::AlertDialog::new(Some(&tr("_Roll back to this snapshot").replace('_', "")), Some(body));
     dialog.set_extra_child(Some(&fields));
     dialog.add_responses(&[("cancel", tr("_Cancel")), ("rollback", tr("_Roll back to this snapshot"))]);
     dialog.set_response_appearance("rollback", adw::ResponseAppearance::Suggested);

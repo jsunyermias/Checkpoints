@@ -1369,7 +1369,7 @@ fn explorer_menu(root: bool) -> gio::Menu {
     menu.append_section(Some(tr("Show")), &changes);
     menu.append_section(None, &section(&[
         ("restore", tr("Restore items shown…"), "edit-undo-symbolic"),
-        ("restore-all", tr("Restore the entire snapshot…"), "edit-undo-symbolic"),
+        ("restore-all", &crate::window::rollback_label(), "edit-undo-symbolic"),
         ("delete", tr("Delete snapshot…"), "user-trash-symbolic"),
     ]));
     menu

@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "Nakala {n} zimewekwa alama ya kuhifadhiwa."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… na {arg0} zaidi"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} bila mabadiliko: si jozi za pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper inapendekeza “Rudi kwenye nakala hii” kisha uwashe upya."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "Faili"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Faili za mfumo wa sasa katika {arg0} zitabadilishwa. Vipengee {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Faili za mfumo wa sasa katika {arg0} zitabadilishwa. Vipengee {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "Washa upya ili kumaliza"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Urejeshaji haujakamilika: {arg0}. Huenda baadhi ya faili tayari zimerejeshwa (vipengee {done} vimechakatwa); kagua mabadiliko kabla ya kujaribu tena."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Rejesha kila kitu cha #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Rejesha kama ilivyokuwa katika {old_label}"
@@ -861,10 +841,6 @@ msgstr "Rejesha kila kitu kilichomo…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Rejesha vipengee vinavyoonyeshwa…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Rejesha nakala nzima…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” ni sehemu ndogo tupu ambayo tayari imepachikwa. Itapachuliw
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” tayari ipo, na Snapper inahitaji kuiunda yenyewe. Ikiwa huhitaji yaliyomo, ibadilishe jina au uifute kisha ujaribu tena."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} haiwezi kurudishwa nyuma"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Yaliyomo sasa ya {path} yatahifadhiwa katika nakala mpya, na nakala ya #{n} inayoandikika itachukua nafasi yake. Mipangilio ya kuanzisha na fstab hazibadilishwi."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Ikiwa {path} inatumika, badiliko litaanza baada ya kuwasha upya. Washa upya mapema: kitakachoandikwa humo hadi wakati huo kitabaki katika nakala mpya."
+
+msgid "Before rolling back to #{n}"
+msgstr "Kabla ya kurudi #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} sasa iko kama ilivyokuwa katika #{n}. Yaliyomo ya awali yako katika nakala #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} itakuwa kama ilivyokuwa katika #{n} baada ya kuwasha upya. Kitakachoandikwa humo hadi wakati huo kitabaki katika nakala #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot si sehemu ya nakala hii na haitarudishwa nyuma."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Unapowasha upya, chagua kernel {version} katika menyu ya kuwasha: nakala hii haina moduli za kernel mpya zaidi."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Mfumo hauipachiki kwa jina la sehemu ndogo yake (subvol=…), hivyo baada ya kuwasha upya ungetumia tena toleo la sasa. Checkpoints haibadilishi mipangilio ya mfumo."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Urejeshaji uliopita unasubiri kuwashwa upya. Washa upya kwanza."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Kuna kitu kimepachikwa ndani yake: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Sehemu ndogo hizi zilizo ndani yake hazina nafasi katika nakala hii: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Nakala hii haina moduli za kernel yoyote iliyo katika /boot, hivyo mfumo haungeanza vizuri."
+
+msgid "Entire subvolume"
+msgstr "Sehemu ndogo nzima"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Nakala huchukua nafasi yake, na yaliyomo sasa huhifadhiwa katika nakala mpya. Ikiwa inatumika, badiliko litaonekana baada ya kuwasha upya."
+
+msgid "File by file"
+msgstr "Faili moja moja"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Hutengua kila badiliko papo hapo, bila kuwasha upya. Yaliyomo sasa hayahifadhiwi."
+
+msgid "btrfs settings"
+msgstr "Mipangilio ya btrfs"
+
+msgid "Cloning settings"
+msgstr "Mipangilio ya kunakili"

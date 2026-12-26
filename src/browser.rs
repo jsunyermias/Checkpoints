@@ -214,20 +214,19 @@ pub(crate) fn confirm_restore_then(
     scope: String,
     on_done: Option<Rc<dyn Fn()>>,
 ) {
-    let (cfg, a, b, on_restored) = {
+    let (cfg, a, b, on_restored, tree) = {
         let s = st.borrow();
         if let Err(msg) = s.can_restore(generation) {
             return ui.toast(msg);
         }
-        (s.cfg.clone(), s.a, s.b, s.on_restored.clone())
+        let Some(tree) = s.tree() else { return };
+        (s.cfg.clone(), s.a, s.b, s.on_restored.clone(), tree)
     };
     if paths.is_empty() {
         return ui.toast(crate::i18n::tr("There are no changes to restore here"));
     }
     let (ui, st) = (ui.clone(), st.clone());
     glib::spawn_future_local(async move {
-        let preview: Vec<String> = paths.iter().take(5).map(|p| changes::display_marked(p)).collect();
-        let more = if paths.len() > 5 { crate::trf!("\n… and {arg0} more", arg0 = paths.len() - 5) } else { String::new() };
         let to = if b == 0 {
             crate::trf!("will return to their state in #{a}", a = a)
         } else {
@@ -236,8 +235,9 @@ pub(crate) fn confirm_restore_then(
         let heading = crate::trnf!("Restore {n} item?", "Restore {n} items?", paths.len(), n = paths.len());
         let dialog = adw::AlertDialog::new(
             Some(&heading),
-            Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n\n{arg1}{more}{arg2}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = preview.join("\n"), more = more, arg2 = writable_note(&ui, &cfg, a, b).await)),
+            Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = writable_note(&ui, &cfg, a, b).await)),
         );
+        dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), Some(paths.clone())).await));
         dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("restore", crate::i18n::tr("_Restore"))]);
         dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
@@ -250,11 +250,8 @@ pub(crate) fn confirm_restore_then(
             return ui.toast(msg);
         }
         // What the restore will delete: whatever did not exist in #a
-        let tree = st.borrow().tree.clone();
         let removes = move |p: &str| {
-            tree.as_ref()
-                .and_then(|t| t.find(p).and_then(|i| t.node(i).status))
-                .is_some_and(|s| s & snapper::CREATED != 0)
+            tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0)
         };
         let result = restore_with_progress(&ui, &cfg, a, b, &paths, removes).await;
         if result == Restored::Done {
@@ -434,31 +431,140 @@ pub(crate) async fn with_snapshots<T: Send + 'static>(
     out.map_err(|_| zbus::Error::Failure("the read failed".into()))
 }
 
-/// `snapper rollback`: the system will boot from snapshot `n` after rebooting.
-async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32) {
-    let Some(options) = crate::window::rollback_options(ui, n).await else { return };
+/// The two ways of going back to a whole snapshot.
+#[derive(Clone, Copy)]
+enum Way {
+    Subvolume,
+    Files,
+}
+
+/// Asks how to go back to snapshot `n`. `undo`: file by file, the only way without Btrfs.
+pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+    use crate::i18n::tr;
+    let btrfs = ui.configs.borrow().iter().find(|c| c.name == cfg)
+        .is_some_and(|c| c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+    if !btrfs {
+        return undo();
+    }
+    let body = format!("#{n} · {}", volume_label(ui, cfg));
+    let dialog = adw::AlertDialog::new(Some(&tr("_Roll back to this snapshot").replace('_', "")), Some(&body));
+    let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
+    let is_root = ui.configs.borrow().iter().any(|c| c.name == cfg && c.subvolume == "/");
+    let mut files = tr("Undoes each change right away, without restarting. What is there now is not kept.").to_string();
+    if is_root {
+        files.push(' ');
+        files.push_str(tr("\n\nDoing this on “/” while the system is running can make it unstable.").trim());
+    }
+    let whole = tr("A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting.");
+    for (way, title, subtitle) in [(Way::Subvolume, tr("Entire subvolume"), whole), (Way::Files, tr("File by file"), files.as_str())] {
+        let row = adw::ActionRow::builder().title(title).subtitle(subtitle).use_markup(false).activatable(true).build();
+        row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        let (weak, ui, cfg, on_done, undo) = (dialog.downgrade(), ui.clone(), cfg.to_owned(), on_done.clone(), undo.clone());
+        row.connect_activated(move |_| {
+            if let Some(dialog) = weak.upgrade() {
+                dialog.close();
+            }
+            match way {
+                Way::Files => undo(),
+                Way::Subvolume => {
+                    let (ui, cfg, on_done, undo) = (ui.clone(), cfg.clone(), on_done.clone(), undo.clone());
+                    glib::spawn_future_local(async move { rollback_with_progress(&ui, &cfg, n, on_done, undo).await });
+                }
+            }
+        });
+        list.append(&row);
+    }
+    dialog.set_extra_child(Some(&list));
+    dialog.add_response("cancel", tr("_Cancel"));
+    dialog.set_close_response("cancel");
+    dialog.present(Some(&ui.window));
+}
+
+/// Goes back to snapshot `n` as a whole, in the way this system allows (see `snapper::rollback_plan`).
+/// `on_done`: if the change can already be seen. `undo`: what is offered if it is not possible.
+async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+    use crate::i18n::tr;
+    use snapper::RollbackPlan;
+    let plan = match snapper::rollback_plan(cfg, n).await {
+        Ok(plan) => plan,
+        Err(e) => return ui.toast(crate::privileged::display_error(&e)),
+    };
+    let inform = |title: &str, body: &str| {
+        let alert = adw::AlertDialog::new(Some(title), Some(body));
+        alert.add_response("ok", tr("_OK"));
+        alert.present(Some(&ui.window));
+    };
+    let refused = |why: &str| {
+        let sub = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
+        let title = crate::trf!("{path} cannot be rolled back", path = sub.as_deref().unwrap_or(cfg));
+        let alert = adw::AlertDialog::new(Some(&title), Some(why));
+        alert.add_responses(&[("cancel", tr("_Cancel")), ("undo", tr("File by file"))]);
+        alert.set_default_response(Some("cancel"));
+        alert.set_close_response("cancel");
+        let undo = undo.clone();
+        alert.connect_response(Some("undo"), move |_, _| undo());
+        alert.present(Some(&ui.window));
+    };
+    let (body, path) = match plan {
+        RollbackPlan::Refused(why) => return refused(&why),
+        RollbackPlan::Snapper => {
+            // It refuses if the system does not start from one of its snapshots (or from the
+            // current subvolume). If snapperd cannot tell (old versions), it is offered.
+            if let Some(proxy) = ui.proxy() {
+                if proxy.get_default_snapshot(cfg).await.is_ok_and(|(valid, _)| !valid) {
+                    return refused(tr("This system is not set up to roll back to a snapshot."));
+                }
+            }
+            (crate::trf!("The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}.", n = n), None)
+        }
+        RollbackPlan::Swap { path, notes } => {
+            let mut body = vec![
+                crate::trf!("The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed.", path = path, n = n),
+                crate::trf!("If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot.", path = path),
+            ];
+            body.extend(notes);
+            (body.join("\n\n"), Some(path))
+        }
+    };
+    let Some(mut options) = crate::window::rollback_options(ui, &body).await else { return };
     let Some(lock) = crate::window::lock_config(ui, cfg) else {
         return;
     };
     let op = ui.ops.start(&crate::trf!("Rolling back to #{n}", n = n));
-    let res = snapper::rollback(cfg, n, &options, |line| op.progress(0, 0, line)).await;
+    let Some(path) = path else {
+        let res = snapper::rollback(cfg, n, &options, |line| op.progress(0, 0, line)).await;
+        drop(lock);
+        return match res {
+            Ok(_) => {
+                op.done(tr("Done. Restart to boot from the snapshot."));
+                inform(tr("Restart to finish"), &crate::trf!("Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart.", n = n));
+            }
+            Err(e) => op.failed(crate::privileged::display_error(&e)),
+        };
+    };
+    if !options.iter().any(|o| o == "--description") {
+        options.extend(["--description".to_owned(), crate::trf!("Before rolling back to #{n}", n = n)]);
+    }
+    let res = snapper::swap(cfg, n, &options).await;
     drop(lock);
     match res {
-        Ok(_) => {
-            op.done(crate::i18n::tr("Done. Restart to boot from the snapshot."));
-            let alert = adw::AlertDialog::new(
-                Some(crate::i18n::tr("Restart to finish")),
-                Some(&crate::trf!("Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart.", n = n)),
-            );
-            alert.add_response("ok", crate::i18n::tr("_OK"));
-            alert.present(Some(&ui.window));
+        Ok((kept, true)) => {
+            op.done(&crate::trf!("{path} is now as it was in #{n}. The previous contents are in snapshot #{m}.", path = path, n = n, m = kept));
+            if let Some(f) = on_done {
+                f();
+            }
+        }
+        Ok((kept, false)) => {
+            op.done(tr("Restart to finish"));
+            inform(tr("Restart to finish"), &crate::trf!("{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}.", path = path, n = n, m = kept));
         }
         Err(e) => op.failed(crate::privileged::display_error(&e)),
     }
+    crate::window::reload(ui);
 }
 
 /// Restore the whole snapshot: undo all changes between a and b
-/// (`undochange` without paths) or, for “/”, `rollback`.
+/// (`undochange` without paths).
 /// “Configuration “root” (/)”, so it is clear which volume is affected.
 pub(crate) fn volume_label(ui: &Rc<Ui>, cfg: &str) -> String {
     let sub = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
@@ -468,12 +574,12 @@ pub(crate) fn volume_label(ui: &Rc<Ui>, cfg: &str) -> String {
     }
 }
 
-fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
+fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
     let s = st.borrow();
     if let Err(msg) = s.can_restore(s.listed_for) {
         return ui.toast(msg);
     }
-    let Some(tree) = s.tree.as_ref() else { return };
+    let Some(tree) = s.tree() else { return };
     let counts = tree.node(0).counts;
     // The comparison the user is viewing when the dialog opens
     let (cfg, a, b, generation) = (s.cfg.clone(), s.a, s.b, s.listed_for);
@@ -485,18 +591,9 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
     let Some(proxy) = ui.proxy() else { return };
     let (ui, st) = (ui.clone(), st.clone());
     glib::spawn_future_local(async move {
-        // Rollback only where snapper supports it: “/” on btrfs
-        let attrs = proxy.get_config(&cfg).await.map(|c| (c.subvolume, c.attrs)).ok();
-        let btrfs_root = attrs
-            .as_ref()
-            .is_some_and(|(sub, at)| sub == "/" && at.get("FSTYPE").is_some_and(|f| f == "btrfs"));
-        // It refuses if the system does not start from one of its snapshots (or from the
-        // current subvolume). If snapperd cannot tell (old versions), it is offered.
-        let prepared = !btrfs_root || proxy.get_default_snapshot(&cfg).await.map_or(true, |(valid, _)| valid);
-        let can_rollback = btrfs_root && prepared;
         // If snapperd does not answer, use the subvolume already loaded for the
         // sidebar; if that is unknown too, warn as if it were “/” (never omit it)
-        let subvolume = attrs.as_ref().map(|(sub, _)| sub.clone()).or_else(|| {
+        let subvolume = proxy.get_config(&cfg).await.ok().map(|c| c.subvolume).or_else(|| {
             ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone())
         });
         let is_root = subvolume.as_deref().is_none_or(|sub| sub == "/");
@@ -513,21 +610,11 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
         body.push_str(&writable_note(&ui, &cfg, a, b).await);
         if is_root {
             body.push_str(crate::i18n::tr("\n\nDoing this on “/” while the system is running can make it unstable."));
-            if can_rollback {
-                body.push_str(crate::i18n::tr(" Snapper recommends “Roll back to this snapshot” and restarting."));
-            } else if !prepared {
-                body.push_str("\n\n");
-                body.push_str(crate::i18n::tr("This system is not set up to roll back to a snapshot."));
-            }
         }
-        let dialog = adw::AlertDialog::new(Some(&crate::trf!("Restore all of #{a}?", a = a)), Some(&body));
+        let dialog = adw::AlertDialog::new(Some(&crate::i18n::tr("_Undo all changes").replace('_', "")), Some(&body));
+        dialog.set_extra_child(Some(&crate::history::changes_box(tree, None).await));
         dialog.add_response("cancel", crate::i18n::tr("_Cancel"));
         dialog.add_response("undo", crate::i18n::tr("_Undo all changes"));
-        if can_rollback {
-            // The recommended option for “/”, the most visible one
-            dialog.add_response("rollback", crate::i18n::tr("_Roll back to this snapshot"));
-            dialog.set_response_appearance("rollback", adw::ResponseAppearance::Suggested);
-        }
         dialog.set_response_appearance("undo", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
@@ -544,13 +631,6 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
                         f();
                     }
                 }
-            }
-            "rollback" => {
-                if let Err(msg) = st.borrow().can_restore(generation) {
-                    return ui.toast(msg);
-                }
-                // It asks once more, and the comparison may change meanwhile: only the number is used
-                rollback_with_progress(&ui, &cfg, a).await
             }
             _ => {}
         }

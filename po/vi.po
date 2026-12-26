@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "{n} bản chụp nhanh được đánh dấu giữ lại."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… và {arg0} mục khác"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} không đổi: không phải cặp pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper khuyên dùng “Quay về bản chụp nhanh này” rồi khởi động lại."
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "Tập tin"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Các tập tin của hệ thống hiện tại trong {arg0} sẽ bị sửa đổi. Các mục {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Các tập tin của hệ thống hiện tại trong {arg0} sẽ bị sửa đổi. Các mục {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "Khởi động lại để hoàn tất"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Khôi phục chưa hoàn tất: {arg0}. Một số tập tin có thể đã được khôi phục (đã xử lý {done} mục); hãy xem lại các thay đổi trước khi thử lại."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Khôi phục toàn bộ #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Khôi phục như trong {old_label}"
@@ -855,10 +835,6 @@ msgstr "Khôi phục mọi thứ bên trong…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Khôi phục các mục đang hiển thị…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Khôi phục toàn bộ bản chụp nhanh…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "“{path}” là một ổ đĩa con trống đã được gắn kết. 
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” đã tồn tại, mà Snapper cần tự tạo nó. Nếu bạn không cần nội dung bên trong, hãy đổi tên hoặc xóa nó rồi thử lại."
+
+msgid "{path} cannot be rolled back"
+msgstr "Không thể khôi phục {path} về trước"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Nội dung hiện tại của {path} sẽ được lưu trong một bản chụp nhanh mới, và một bản sao ghi được của #{n} sẽ thay thế nó. Thiết lập khởi động và fstab không bị thay đổi."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Nếu {path} đang được dùng, thay đổi có hiệu lực sau khi khởi động lại. Hãy sớm khởi động lại: những gì được ghi vào đó cho đến lúc ấy sẽ nằm trong bản chụp nhanh mới."
+
+msgid "Before rolling back to #{n}"
+msgstr "Trước khi quay về #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} giờ đã như trong #{n}. Nội dung trước đó nằm trong bản chụp nhanh #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} sẽ như trong #{n} sau khi khởi động lại. Những gì được ghi vào đó cho đến lúc ấy sẽ nằm trong bản chụp nhanh #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot không thuộc bản chụp nhanh này và sẽ không được khôi phục."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "Khi khởi động lại, hãy chọn nhân {version} trong trình đơn khởi động: bản chụp nhanh này không có mô-đun của nhân mới nhất."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Hệ thống không gắn kết nó theo tên ổ đĩa con (subvol=…), nên sau khi khởi động lại sẽ lại dùng phiên bản hiện tại. Checkpoints không thay đổi thiết lập hệ thống."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Một lần khôi phục trước đang chờ khởi động lại. Hãy khởi động lại trước."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Có thứ được gắn kết bên trong: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Các ổ đĩa con bên trong sau đây không có chỗ trong bản chụp nhanh này: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Bản chụp nhanh này không có mô-đun của bất kỳ nhân nào trong /boot, nên hệ thống sẽ không khởi động đúng cách."
+
+msgid "Entire subvolume"
+msgstr "Toàn bộ ổ đĩa con"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Một bản sao của bản chụp nhanh sẽ thay thế nó, và nội dung hiện tại được giữ trong một bản chụp nhanh mới. Nếu đang được dùng, thay đổi sẽ thấy được sau khi khởi động lại."
+
+msgid "File by file"
+msgstr "Từng tệp một"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Hoàn tác từng thay đổi ngay lập tức mà không cần khởi động lại. Nội dung hiện tại không được giữ lại."
+
+msgid "btrfs settings"
+msgstr "Thiết lập btrfs"
+
+msgid "Cloning settings"
+msgstr "Thiết lập nhân bản"

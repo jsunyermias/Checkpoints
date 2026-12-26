@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} ቅጽበታዊ ቅጂዎች እንዲቀመጡ ምልክት ተደርጎባቸዋል።"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… እና ሌሎች {arg0}"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} ያልተቀየሩ፦ የpre/post ጥንዶች አይደሉም)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper “ወደዚህ ቅጽበታዊ ቅጂ ተመለስ” ከዚያም ዳግም ማስጀመርን ይመክራል።"
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "ፋይል"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"በ{arg0} ውስጥ የአሁኑ ስርዓት ፋይሎች ይቀየራሉ። ንጥሎች {scope} {to}።\n"
-"\n"
-"{arg1}{more}{arg2}"
+"በ{arg0} ውስጥ የአሁኑ ስርዓት ፋይሎች ይቀየራሉ። ንጥሎች {scope} {to}።{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "ለማጠናቀቅ ዳግም ያስጀምሩ"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "መመለሱ ያልተሟላ ነው፦ {arg0}። አንዳንድ ፋይሎች አስቀድመው ተመልሰው ሊሆኑ ይችላሉ ({done} ንጥሎች ተሠርተዋል)፤ እንደገና ከመሞከርዎ በፊት ለውጦቹን ይገምግሙ።"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "የ#{a} ሁሉም ነገር ይመለስ?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "በ{old_label} እንደነበረው መልስ"
@@ -861,10 +841,6 @@ msgstr "ውስጥ ያለውን ሁሉ መልስ…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "የሚታዩትን ንጥሎች መልስ…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "ሙሉውን ቅጽበታዊ ቅጂ መልስ…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "“{path}” አስቀድሞ የተሰካ ባዶ ንዑስ ክፍል ነ
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” አስቀድሞ አለ፣ Snapper ደግሞ ራሱ ሊፈጥረው ይገባል። በውስጡ ያለውን የማይፈልጉት ከሆነ ስሙን ይቀይሩ ወይም ይሰርዙትና እንደገና ይሞክሩ።"
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} ወደ ኋላ መመለስ አይቻልም"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "የ{path} የአሁኑ ይዘት በአዲስ ቅጽበታዊ ቅጂ ውስጥ ይቀመጣል፣ ሊጻፍበት የሚችል የ#{n} ቅጂም ቦታውን ይወስዳል። የማስጀመሪያ ቅንብሮችና fstab አይለወጡም።"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "{path} በጥቅም ላይ ከሆነ ለውጡ የሚሠራው እንደገና ከተጀመረ በኋላ ነው። በቶሎ እንደገና ያስጀምሩ፦ እስከዚያ የሚጻፈው በአዲሱ ቅጽበታዊ ቅጂ ውስጥ ይቀራል።"
+
+msgid "Before rolling back to #{n}"
+msgstr "ወደ #{n} ከመመለስ በፊት"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} አሁን በ#{n} እንደነበረው ነው። የቀድሞው ይዘት በቅጽበታዊ ቅጂ #{m} ውስጥ ነው።"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} እንደገና ከተጀመረ በኋላ በ#{n} እንደነበረው ይሆናል። እስከዚያ የሚጻፈው በቅጽበታዊ ቅጂ #{m} ውስጥ ይቀራል።"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot የዚህ ቅጽበታዊ ቅጂ አካል ስላልሆነ ወደ ኋላ አይመለስም።"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "እንደገና ሲጀምሩ በማስነሻ ምናሌው ውስጥ ከርነል {version}ን ይምረጡ፦ ይህ ቅጽበታዊ ቅጂ የአዲሱ ከርነል ሞጁሎች የሉትም።"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "ስርዓቱ በንዑስ ቮልዩሙ ስም (subvol=…) አይጭነውም፣ ስለዚህ እንደገና ከተጀመረ በኋላ የአሁኑን ስሪት ይጠቀማል። Checkpoints የስርዓቱን ቅንብሮች አይለውጥም።"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "ቀደም ያለ መመለስ ዳግም ማስጀመርን እየጠበቀ ነው። መጀመሪያ እንደገና ያስጀምሩ።"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "በውስጡ የተጫነ ነገር አለ፦ {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "በውስጡ ያሉት እነዚህ ንዑስ ቮልዩሞች በዚህ ቅጽበታዊ ቅጂ ውስጥ ቦታ የላቸውም፦ {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "ይህ ቅጽበታዊ ቅጂ በ/boot ውስጥ ያለ የማንኛውም ከርነል ሞጁሎች የሉትም፣ ስለዚህ ስርዓቱ በትክክል አይጀምርም።"
+
+msgid "Entire subvolume"
+msgstr "ሙሉ ንዑስ ቮልዩም"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "የቅጽበታዊ ቅጂው ቅጂ ቦታውን ይወስዳል፣ አሁን ያለውም በአዲስ ቅጽበታዊ ቅጂ ውስጥ ይቀመጣል። በጥቅም ላይ ከሆነ ለውጡ የሚታየው እንደገና ከተጀመረ በኋላ ነው።"
+
+msgid "File by file"
+msgstr "ፋይል በፋይል"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "እያንዳንዱን ለውጥ ያለ ዳግም ማስጀመር ወዲያውኑ ይቀለብሳል። አሁን ያለው አይቀመጥም።"
+
+msgid "btrfs settings"
+msgstr "የbtrfs ቅንብሮች"
+
+msgid "Cloning settings"
+msgstr "የክሎን ቅንብሮች"

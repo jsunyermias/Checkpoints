@@ -60,7 +60,7 @@ bus), like the `snapper` command, so it does not need to run as root.
   properties, delete, cleanup and explore in Files; on a file or folder, properties, restore,
   explore in Files and copy the path. On one of several selected items, or in the empty space
   of the list, it acts on all of them: compare, delete (a single snapper call) and cleanup for
-  snapshots; restore (a folder contributes everything that changed inside it) and copy for files.
+  snapshots, and with exactly two, the changelog between them; restore (a folder contributes everything that changed inside it) and copy for files.
 - **Compare** opens up to four snapshots side by side. One refresh button updates them all.
   Each explorer shows the whole snapshot. From its menu it can show only what changed since then
   up to the current system (hiding unchanged files, or with the filter), without leaving the window.
@@ -90,10 +90,25 @@ bus), like the `snapper` command, so it does not need to run as root.
   and it can be stopped. On Btrfs, what both versions share on disk is not read.
 - **Restore** an item, the current folder or the search results (`snapper undochange`),
   with progress taken from snapper's verbose output (`-v`) and any warnings it gives.
-- **Restore the whole snapshot**: undo all changes (`undochange` without paths)
-  or, on “/”, go back to it with `snapper rollback` (a reboot is needed), with an optional
-  description, cleanup and user data for the snapshots it creates. It is not offered if the
-  system is not set up to start from snapshots, as snapper would refuse.
+  The confirmation lists every path it will change, grouped as in the changelog.
+- **Roll back to a snapshot**, from its menu, that of its page or Compare. On Btrfs a small window
+  asks how: file by file or the entire subvolume. On LVM it is always file by file. Between two
+  snapshots the entry is “Undo all changes” instead, as only what changed from one to the other
+  is undone.
+- **File by file** undoes all changes at once (`undochange` without paths), after listing them.
+- **The entire subvolume** can go back wherever it is on Btrfs, with an optional
+  description, cleanup and user data for the snapshot that keeps the previous contents. The app
+  reads how the system mounts the subvolume and adapts to it; it never changes the boot loader or
+  fstab. If “/” starts from Btrfs's default subvolume, it uses `snapper rollback` (snapper refuses if
+  the system is not set up for it). If the subvolume is found by its name (`rootflags=subvol=…`,
+  `subvol=…` in fstab, or a folder of another subvolume), which that command ignores, a writable copy
+  of the snapshot takes its name, and what was there becomes the contents of a new snapshot. The
+  subvolumes inside it, such as `.snapshots`, go along. If it is in use, as “/” always is, the change
+  is seen after restarting, and until then everything written there stays in the new snapshot.
+  It is refused, saying why, if it is mounted by `subvolid=` or is not in fstab, if another rollback
+  waits for a restart, if something mounted inside would be lost of sight, if a subvolume inside it
+  has no place in the snapshot, or if no kernel in a separate `/boot` has its modules in the
+  snapshot. If only the newest one is missing, the dialog tells which one to choose at boot.
 - When undoing the changes between two snapshots, each file that changed between them
   returns to its version in the first one even if it changed again afterwards: those later
   changes are lost. Other files are not touched. The dialog says so.
@@ -224,6 +239,9 @@ permission on the corresponding folders.
 ## Operation safety
 
 - A single destructive operation (restore, rollback, delete) at a time per configuration.
+- A rollback checks everything again in the helper before changing anything, exchanges the names
+  at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
+  steps if one fails.
 - The snapshot selection is tied to its configuration; when switching configurations
   the list is cleared immediately.
 - Every restore is revalidated against the comparison shown when confirming, and the

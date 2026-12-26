@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <policyconfig>
+  <vendor>Checkpoints</vendor>
+  <vendor_url>https://github.com/jsunyermias/Checkpoints</vendor_url>
+  <icon_name>io.github.jsunyermias.Checkpoints</icon_name>
   <action id="io.github.jsunyermias.Checkpoints.admin">
     <description>Open an administrator session for Checkpoints</description>
     <description xml:lang="am">ለየፍተሻ ነጥቦች የአስተዳዳሪ ክፍለ ጊዜ ክፈት</description>
@@ -41,7 +44,7 @@
     <message xml:lang="bho">प्रमाणीकरण करीं ताकि ऐप बंद करे तक जाँच बिंदु स्नैपशॉट आ ओकर सेटिंग सँभाल सके।</message>
     <message xml:lang="bn">অ্যাপ বন্ধ না করা পর্যন্ত চেকপয়েন্ট যাতে স্ন্যাপশট ও সেগুলোর সেটিংস পরিচালনা করতে পারে, সেজন্য প্রমাণীকরণ করুন।</message>
     <message xml:lang="de">Legitimieren Sie sich, damit Prüfpunkte Schnappschüsse und deren Einstellungen verwalten kann, bis Sie die Anwendung schließen.</message>
-    <message xml:lang="es">Autorízate para que Puntos de control pueda gestionar las instantáneas y sus ajustes hasta que cierres la aplicación.</message>
+    <message xml:lang="es">Autentícate para que Puntos de control pueda gestionar las instantáneas y sus ajustes hasta que cierres la aplicación.</message>
     <message xml:lang="fa">احراز هویت کنید تا نقاط وارسی بتواند تا زمانی که برنامه را می‌بندید، نماگرفت‌ها و تنظیمات آن‌ها را مدیریت کند.</message>
     <message xml:lang="fr">Authentifiez-vous pour permettre à Points de contrôle de gérer les instantanés et leurs paramètres jusqu’à la fermeture de l’application.</message>
     <message xml:lang="gu">એપ બંધ કરો ત્યાં સુધી ચકાસણી બિંદુઓ સ્નેપશોટ અને તેમના સેટિંગ્સનું સંચાલન કરી શકે તે માટે પ્રમાણીકરણ કરો.</message>

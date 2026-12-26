@@ -59,21 +59,9 @@ msgstr[2] ""
 "\n"
 "{n} снимков помечены для хранения."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… и ещё {arg0}"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " (без изменений: {skipped}, это не пары pre/post)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper рекомендует выбрать «Вернуться к этому снимку» и перезагрузиться."
 
 #: src/browser.rs:185
 msgid " and "
@@ -492,13 +480,9 @@ msgstr "Файл"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"Будут изменены файлы текущей системы: {arg0}. Объекты {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Будут изменены файлы текущей системы: {arg0}. Объекты {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -852,10 +836,6 @@ msgstr "Перезагрузитесь для завершения"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "Восстановление не завершено: {arg0}. Некоторые файлы уже могли быть восстановлены (обработано объектов: {done}); проверьте изменения перед повторной попыткой."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "Восстановить всё из #{a}?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "Восстановить как в {old_label}"
@@ -867,10 +847,6 @@ msgstr "Восстановить всё содержимое…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "Восстановить показанные объекты…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "Восстановить весь снимок…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1757,3 +1733,60 @@ msgstr "«{path}» — пустой подтом, который уже смон
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "«{path}» уже существует, а Snapper должен создать его сам. Если содержимое вам не нужно, переименуйте или удалите его и повторите попытку."
+
+msgid "{path} cannot be rolled back"
+msgstr "Невозможно откатить {path}"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "Текущее содержимое {path} будет сохранено в новом снимке, а его место займёт доступная для записи копия #{n}. Параметры загрузки и fstab не изменяются."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Если {path} используется, изменение вступит в силу после перезагрузки. Перезагрузитесь поскорее: всё записанное туда до этого останется в новом снимке."
+
+msgid "Before rolling back to #{n}"
+msgstr "Перед откатом к #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} снова в том же состоянии, что и в #{n}. Прежнее содержимое находится в снимке #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "После перезагрузки {path} будет в том же состоянии, что и в #{n}. Всё записанное туда до этого останется в снимке #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot не входит в этот снимок и не будет откачен."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "При перезагрузке выберите в меню загрузки ядро {version}: в этом снимке нет модулей самого нового ядра."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "Система подключает его не по имени подтома (subvol=…), поэтому после перезагрузки снова использовалась бы текущая версия. Checkpoints не изменяет настройки системы."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Предыдущий откат ожидает перезагрузки. Сначала перезагрузитесь."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Внутри что-то смонтировано: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Для этих вложенных подтомов нет места в этом снимке: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "В этом снимке нет модулей ни одного ядра из /boot, поэтому система не загрузилась бы правильно."
+
+msgid "Entire subvolume"
+msgstr "Подтом целиком"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Его место занимает копия снимка, а текущее содержимое сохраняется в новом снимке. Если он используется, изменение станет видно после перезагрузки."
+
+msgid "File by file"
+msgstr "По файлам"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Отменяет каждое изменение сразу, без перезагрузки. Текущее содержимое не сохраняется."
+
+msgid "btrfs settings"
+msgstr "Настройки btrfs"
+
+msgid "Cloning settings"
+msgstr "Настройки клонирования"

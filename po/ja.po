@@ -51,21 +51,9 @@ msgstr[0] ""
 "\n"
 "{n} 個のスナップショットが保持対象に指定されています。"
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"…ほか {arg0} 件"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} 件は変更なし: pre/post ペアではありません)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " Snapper は「このスナップショットに戻す」を実行して再起動することを推奨しています。"
 
 #: src/browser.rs:185
 msgid " and "
@@ -480,13 +468,9 @@ msgstr "ファイル"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"現在のシステム ({arg0}) のファイルが変更されます。{scope}項目は{to}。\n"
-"\n"
-"{arg1}{more}{arg2}"
+"現在のシステム ({arg0}) のファイルが変更されます。{scope}項目は{to}。{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -840,10 +824,6 @@ msgstr "完了するには再起動してください"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "復元は完了していません: {arg0}。一部のファイルはすでに復元されている可能性があります ({done} 項目を処理済み)。再試行する前に変更を確認してください。"
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "#{a} をすべて復元しますか?"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "{old_label} の状態に復元"
@@ -855,10 +835,6 @@ msgstr "中身をすべて復元…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "表示中の項目を復元…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "スナップショット全体を復元…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1721,3 +1697,60 @@ msgstr "「{path}」はすでにマウントされている空のサブボリュ
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "「{path}」はすでに存在しますが、Snapper 自身が作成する必要があります。中身が不要な場合は、名前を変更するか削除してから、もう一度お試しください。"
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} はロールバックできません"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "{path} の現在の内容は新しいスナップショットに保存され、#{n} の書き込み可能なコピーに置き換わります。起動設定と fstab は変更しません。"
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "{path} が使用中の場合、変更は再起動後に有効になります。早めに再起動してください。それまでに書き込まれた内容は新しいスナップショットに残ります。"
+
+msgid "Before rolling back to #{n}"
+msgstr "#{n} に戻す前"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} は #{n} の時点の状態に戻りました。以前の内容はスナップショット #{m} にあります。"
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} は再起動後に #{n} の時点の状態になります。それまでに書き込まれた内容はスナップショット #{m} に残ります。"
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot はこのスナップショットに含まれないため、元に戻りません。"
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "再起動時に起動メニューでカーネル {version} を選んでください。このスナップショットには最新カーネルのモジュールがありません。"
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "システムはサブボリューム名 (subvol=…) でマウントしていないため、再起動すると再び現在の版が使われます。Checkpoints はシステム設定を変更しません。"
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "前回のロールバックが再起動を待っています。先に再起動してください。"
+
+msgid "Something is mounted inside it: {list}"
+msgstr "内部に何かがマウントされています: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "内部の次のサブボリュームは、このスナップショットに置き場所がありません: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "このスナップショットには /boot にあるどのカーネルのモジュールもないため、システムは正常に起動しません。"
+
+msgid "Entire subvolume"
+msgstr "サブボリューム全体"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "スナップショットのコピーに置き換わり、現在の内容は新しいスナップショットに保存されます。使用中の場合、変更は再起動後に反映されます。"
+
+msgid "File by file"
+msgstr "ファイルごと"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "再起動せずに、それぞれの変更をすぐに元に戻します。現在の内容は保存されません。"
+
+msgid "btrfs settings"
+msgstr "btrfs の設定"
+
+msgid "Cloning settings"
+msgstr "クローンの設定"

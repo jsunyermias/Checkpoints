@@ -55,21 +55,9 @@ msgstr[1] ""
 "\n"
 "{n} تصویر لحظه‌ای برای نگه‌داری علامت خورده است."
 
-#: src/browser.rs:218
-msgid ""
-"\n"
-"… and {arg0} more"
-msgstr ""
-"\n"
-"… و {arg0} مورد دیگر"
-
 #: src/window.rs:1245
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr " ({skipped} بدون تغییر: جفت pre/post نیستند)"
-
-#: src/browser.rs:449
-msgid " Snapper recommends “Roll back to this snapshot” and restarting."
-msgstr " ‏Snapper پیشنهاد می‌کند «بازگشت به این تصویر لحظه‌ای» را بزنید و سیستم را دوباره راه‌اندازی کنید."
 
 #: src/browser.rs:185
 msgid " and "
@@ -486,13 +474,9 @@ msgstr "پرونده"
 
 #: src/browser.rs:227
 msgid ""
-"Files on the current system in the {arg0} will be modified. Items {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
-"پرونده‌های سیستم فعلی در {arg0} تغییر خواهند کرد. موارد {scope} {to}.\n"
-"\n"
-"{arg1}{more}{arg2}"
+"پرونده‌های سیستم فعلی در {arg0} تغییر خواهند کرد. موارد {scope} {to}.{arg1}"
 
 #: src/browser.rs:441
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
@@ -846,10 +830,6 @@ msgstr "برای پایان، دوباره راه‌اندازی کنید"
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr "بازگردانی ناقص ماند: {arg0}. ممکن است برخی پرونده‌ها بازگردانی شده باشند ({done} مورد پردازش شد)؛ پیش از تلاش دوباره تغییرات را مرور کنید."
 
-#: src/browser.rs:452
-msgid "Restore all of #{a}?"
-msgstr "همهٔ #{a} بازگردانی شود؟"
-
 #: src/props.rs:268
 msgid "Restore as it was in {old_label}"
 msgstr "بازگردانی به حالت {old_label}"
@@ -861,10 +841,6 @@ msgstr "بازگردانی همهٔ محتوای درون…"
 #: src/browser.rs:889
 msgid "Restore items shown…"
 msgstr "بازگردانی موارد نمایش‌داده‌شده…"
-
-#: src/browser.rs:890
-msgid "Restore the entire snapshot…"
-msgstr "بازگردانی کل تصویر لحظه‌ای…"
 
 #: src/browser.rs:224
 msgid "Restore {n} item?"
@@ -1739,3 +1715,60 @@ msgstr "«{path}» یک زیرجلد خالی است که از پیش سوار �
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "«{path}» از پیش وجود دارد و Snapper باید خودش آن را بسازد. اگر به محتوای آن نیاز ندارید، نامش را تغییر دهید یا حذفش کنید و دوباره تلاش کنید."
+
+msgid "{path} cannot be rolled back"
+msgstr "{path} را نمی‌توان بازگرداند"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "محتوای کنونی {path} در یک نماگرفت تازه ذخیره می‌شود و رونوشتی نوشتنی از #{n} جای آن را می‌گیرد. تنظیمات راه‌اندازی و fstab تغییر نمی‌کنند."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "اگر {path} در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره اعمال می‌شود. زود راه‌اندازی دوباره کنید: آنچه تا آن زمان در آن نوشته شود در نماگرفت تازه می‌ماند."
+
+msgid "Before rolling back to #{n}"
+msgstr "پیش از بازگشت به #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} اکنون همان‌گونه است که در #{n} بود. محتوای پیشین در نماگرفت #{m} است."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} پس از راه‌اندازی دوباره همان‌گونه خواهد بود که در #{n} بود. آنچه تا آن زمان در آن نوشته شود در نماگرفت #{m} می‌ماند."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot بخشی از این نماگرفت نیست و بازگردانده نمی‌شود."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "هنگام راه‌اندازی دوباره، هستهٔ {version} را در فهرست راه‌اندازی برگزینید: این نماگرفت ماژول‌های تازه‌ترین هسته را ندارد."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "سامانه آن را با نام زیرحجمش (subvol=…) سوار نمی‌کند، پس از راه‌اندازی دوباره باز هم از نسخهٔ کنونی استفاده می‌کند. Checkpoints تنظیمات سامانه را تغییر نمی‌دهد."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "بازگشت پیشین در انتظار راه‌اندازی دوباره است. نخست دوباره راه‌اندازی کنید."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "چیزی درون آن سوار شده است: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "این زیرحجم‌های درون آن در این نماگرفت جایی ندارند: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "این نماگرفت ماژول‌های هیچ هسته‌ای در /boot را ندارد، پس سامانه درست راه‌اندازی نمی‌شود."
+
+msgid "Entire subvolume"
+msgstr "کل زیرحجم"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "رونوشتی از نماگرفت جای آن را می‌گیرد و آنچه اکنون هست در نماگرفتی تازه نگه داشته می‌شود. اگر در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره دیده می‌شود."
+
+msgid "File by file"
+msgstr "پرونده به پرونده"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "هر تغییر را بی‌درنگ و بدون راه‌اندازی دوباره برمی‌گرداند. آنچه اکنون هست نگه داشته نمی‌شود."
+
+msgid "btrfs settings"
+msgstr "تنظیمات btrfs"
+
+msgid "Cloning settings"
+msgstr "تنظیمات کلون‌سازی"

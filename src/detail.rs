@@ -120,7 +120,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
             let s = st.borrow();
             if (stack.visible_child_name().as_deref() == Some("status") && s.entries.is_empty() && s.separate)
                 || ui.content_nav.visible_page().as_ref() != Some(&page) || s.generation != 1
-                || s.path != folder || s.b != 0 || s.can_restore(1).is_err() { return; }
+                || s.path != folder || s.b != b || s.can_restore(1).is_err() { return; }
             drop(s);
             match action {
                 ExplorerAction::Action(id) => actions.activate_action(id, None),
@@ -327,7 +327,8 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
         let weak = Rc::downgrade(st);
         menu_btn.set_create_popup_func(move |button| {
             let root = weak.upgrade().is_some_and(|st| st.borrow().path == "/" && st.borrow().query.is_empty());
-            button.set_popover(Some(&crate::menu::popover(&detail_menu(root))));
+            let current = weak.upgrade().is_some_and(|st| st.borrow().b == 0);
+            button.set_popover(Some(&crate::menu::popover(&detail_menu(root, current))));
         });
     }
     let search_btn = gtk::ToggleButton::builder()
@@ -414,7 +415,8 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
 }
 
 /// The ⋮ menu of the page. `root`: the folder shown is that of the snapshot.
-fn detail_menu(root: bool) -> gio::Menu {
+/// `current`: compared with the current system, not with another snapshot.
+fn detail_menu(root: bool, current: bool) -> gio::Menu {
     let menu = gio::Menu::new();
     let s1 = gio::Menu::new();
     let s0 = gio::Menu::new();
@@ -431,7 +433,12 @@ fn detail_menu(root: bool) -> gio::Menu {
     menu.append_section(Some(crate::i18n::tr("Show")), &s2);
     let s4 = gio::Menu::new();
     crate::menu::append(&s4, crate::i18n::tr("Restore items shown…"), "detail.restore", "edit-undo-symbolic");
-    crate::menu::append(&s4, crate::i18n::tr("Restore the entire snapshot…"), "detail.restore-all", "edit-undo-symbolic");
+    let all = if current {
+        crate::window::rollback_label()
+    } else {
+        crate::i18n::tr("_Undo all changes").replace('_', "") + "…"
+    };
+    crate::menu::append(&s4, &all, "detail.restore-all", "edit-undo-symbolic");
     crate::menu::append(&s4, crate::i18n::tr("Delete snapshot…"), "detail.delete", "user-trash-symbolic");
     menu.append_section(None, &s4);
     menu
@@ -1092,8 +1099,26 @@ fn detail_actions(
         );
     }
     {
+        let undo: Rc<dyn Fn()> = {
+            let (ui, st) = (ui.clone(), st.clone());
+            Rc::new(move || undo_all_dialog(&ui, &st))
+        };
+        add("undo-all", Box::new({
+            let undo = undo.clone();
+            move || undo()
+        }));
         let (ui, st) = (ui.clone(), st.clone());
-        add("restore-all", Box::new(move || restore_all_dialog(&ui, &st)));
+        add("restore-all", Box::new(move || {
+            let (cfg, a, b, on_restored) = {
+                let s = st.borrow();
+                (s.cfg.clone(), s.a, s.b, s.on_restored.clone())
+            };
+            // Between two snapshots, only what changed from one to the other is undone
+            if b != 0 {
+                return undo();
+            }
+            go_back(&ui, &cfg, a, on_restored.and_then(|w| w.upgrade()), undo.clone());
+        }));
     }
     {
         let filter = gio::SimpleAction::new_stateful("filter", Some(glib::VariantTy::STRING), &"all".to_variant());
