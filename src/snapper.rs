@@ -578,6 +578,30 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
     })
 }
 
+/// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. `separate`: on LVM. Then it
+/// checks that it can be seen: some versions of snapperd mount it only for themselves (bsc#1216191),
+/// and everything would look deleted. Snapper itself would not restore, without failing.
+pub async fn mount(
+    proxy: &SnapperProxy<'static>, config: &str, number: u32, by_user: bool, separate: bool,
+) -> zbus::Result<String> {
+    let folder = proxy.mount_snapshot(config, number, by_user).await?;
+    if separate && !std::fs::read("/proc/self/mountinfo").is_ok_and(|m| is_mounted(&m, folder.as_ref())) {
+        let _ = proxy.umount_snapshot(config, number, by_user).await;
+        return Err(zbus::Error::Failure(crate::i18n::tr("This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it.").into()));
+    }
+    Ok(folder)
+}
+
+/// `folder` is that of a snapshot. The subvolume may be reached through a link, which the list of
+/// mounts does not have; what is inside may not be readable by the user.
+fn is_mounted(mountinfo: &[u8], folder: &std::path::Path) -> bool {
+    let real = folder.ancestors().nth(3).and_then(|top| {
+        Some(top.canonicalize().ok()?.join(folder.strip_prefix(top).ok()?))
+    });
+    mountinfo.split(|b| *b == b'\n').filter_map(|line| line.split(|b| *b == b' ').nth(4)).map(mount_field)
+        .any(|target| target == folder || Some(&target) == real.as_ref())
+}
+
 fn btrfs_mounts(mountinfo: &[u8]) -> Vec<std::path::PathBuf> {
     let mut mounts = Vec::new();
     for line in mountinfo.split(|b| *b == b'\n') {
@@ -963,6 +987,20 @@ mod tests {
         let swaps = b"Filename Type Size Used Priority\n/swap/swapfile file 1 0 -2\n";
         assert_eq!(suggested_subvolumes(info.as_bytes(), swaps, &["/home"]), ["/", "/srv/my data"]);
         assert!(suggested_subvolumes(b"", b"", &[]).is_empty());
+    }
+
+    #[test]
+    fn a_snapshot_mounted_only_for_snapperd() {
+        let top = std::env::temp_dir().join(format!("checkpoints-mounted-{}", std::process::id()));
+        std::fs::create_dir_all(top.join("my data")).unwrap();
+        let top = top.canonicalize().unwrap();
+        std::os::unix::fs::symlink("my data", top.join("link")).unwrap();
+        let line = |dir: &str| format!("31 1 253:5 / {}/{dir} ro - ext4 /dev/x ro\n", top.display());
+        let info = line("my\\040data") + &line("my\\040data/.snapshots/1/snapshot");
+        let seen = |dir: &str| is_mounted(info.as_bytes(), &top.join(dir));
+        let results = ["my data/.snapshots/1/snapshot", "link/.snapshots/1/snapshot", "my data/.snapshots/2/snapshot", "link/.snapshots/12/snapshot"].map(seen);
+        std::fs::remove_dir_all(&top).unwrap();
+        assert_eq!(results, [true, true, false, false]);
     }
 
     #[test]

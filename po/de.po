@@ -1796,3 +1796,6 @@ msgstr "Installiert. Zum Verwenden ab- und wieder anmelden."
 
 msgid "It needs GNOME Shell {version}"
 msgstr "Benötigt GNOME Shell {version}"
+
+msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
+msgstr "Diese Version von Snapper hat einen Fehler mit LVM: Andere Programme können die Schnappschüsse nicht lesen. Das Benutzerhandbuch erklärt, wie er sich beheben lässt."

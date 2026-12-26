@@ -1203,8 +1203,7 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
         let result = async {
             let old = if mounted {
                 PathBuf::from(
-                    proxy
-                        .mount_snapshot(&config, number, false)
+                    snapper::mount(&proxy, &config, number, false, true)
                         .await
                         .map_err(|e| snapper::describe_error(&e))?,
                 )
@@ -1540,8 +1539,7 @@ async fn read_snapshot(
         subvolume
     } else {
         PathBuf::from(
-            proxy
-                .mount_snapshot(config, number, false)
+            snapper::mount(proxy, config, number, false, true)
                 .await
                 .map_err(|error| snapper::describe_error(&error))?,
         )

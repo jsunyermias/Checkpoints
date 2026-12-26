@@ -44,6 +44,8 @@ for a new version, install its package in the same way.
 
 To remove it, use `sudo apt remove checkpoints`, `sudo dnf remove checkpoints` or
 `sudo pacman -R checkpoints`. The configurations and snapshots belong to Snapper and stay.
+On Fedora, `dnf` also removes Snapper if it was only installed for Checkpoints, and then no more
+automatic snapshots are taken. To keep it, run `sudo dnf mark user snapper` first.
 
 ## First steps
 
@@ -197,6 +199,20 @@ snapshot shows how much only it uses.
 **It says that a subvolume cannot be rolled back.** The dialog says why. The rollback adapts to how the
 system mounts the subvolume and never edits fstab or the boot loader, so some layouts are
 not possible: see [the cases](DETAILS.md#rollback). *File by file* and *Restore to another folder* still work.
+
+**It says that this version of Snapper has a bug with LVM.** Snapper 0.10.6, the one in Debian 13 and Ubuntu 24.04,
+[has it](https://bugzilla.suse.com/show_bug.cgi?id=1216191), and newer versions do not. The snapshots are right, but only
+Snapper sees them, so it would delete new files without bringing back the others. Checkpoints
+does not restore until it is solved. Update Snapper or, if your distribution has no newer version, run
+`sudo systemctl edit snapperd`, write these two lines, save and restart the computer:
+
+```ini
+[Service]
+PrivateMounts=no
+```
+
+**The power went out during a rollback.** The system starts as it was or already rolled back. If
+Snapper then finds no snapshots, follow [these steps](DETAILS.md#after-a-power-cut).
 
 **It cannot create snapshots on Fedora outside `/` and `/home`.** SELinux needs a label there: see
 [LVM and SELinux](DETAILS.md#thin-provisioned-lvm).

@@ -151,11 +151,32 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
         op.failed(crate::i18n::tr("Could not read snapshots"));
         return Restored::Nothing;
     };
+    // LVM: snapper mounts them too, but does not notice if it cannot read them, and by then it would
+    // already have deleted the new files
+    let separate = is_separate(ui, cfg);
+    let mounted = if separate {
+        let Some(proxy) = ui.proxy() else {
+            op.failed(crate::i18n::tr("Could not read snapshots"));
+            return Restored::Nothing;
+        };
+        match mount_for_read(&proxy, cfg, &[a, b]).await {
+            Ok(mounted) => Some((proxy, mounted)),
+            Err(e) => {
+                op.failed(&snapper::describe_error(&e));
+                return Restored::Nothing;
+            }
+        }
+    } else {
+        None
+    };
     let res = snapper::undo_change(cfg, &subvolume, a, b, items, |p| {
         op.progress(p.done, p.total, &p.current);
         done = p.done;
     })
     .await;
+    if let Some((proxy, mounted)) = mounted {
+        release(&proxy, cfg, mounted).await;
+    }
 
     match res {
         Ok(warnings) if warnings.is_empty() => {
@@ -400,15 +421,21 @@ pub(crate) enum Launch {
     Containing,
 }
 
+/// Whether the snapshots are separate filesystems (LVM), mounted only while they are read.
+pub(crate) fn is_separate(ui: &Ui, cfg: &str) -> bool {
+    ui.configs.borrow().iter().find(|c| c.name == cfg)
+        .and_then(|c| c.attrs.get("FSTYPE")).is_some_and(|f| f != "btrfs")
+}
+
 /// LVM: mounts `numbers` (0, the current system, needs nothing) as snapper does
 /// for each of its own commands: not as a user request, so snapperd unmounts them
 /// once nobody uses them. Returns the ones mounted, for [`release`]; if snapper
 /// cannot mount one, its error (and nothing stays mounted), since reading the
-/// empty mount point would show the versions as missing.
+/// empty mount point would show the versions as missing. Also if it cannot be seen from here.
 pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
     let mut mounted = Vec::new();
     for &n in numbers.iter().filter(|n| **n != 0) {
-        if let Err(e) = proxy.mount_snapshot(cfg, n, false).await {
+        if let Err(e) = snapper::mount(proxy, cfg, n, false, true).await {
             release(proxy, cfg, mounted).await;
             return Err(e);
         }

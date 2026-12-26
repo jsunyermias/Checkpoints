@@ -1778,3 +1778,6 @@ msgstr "已安装。注销并重新登录后即可开始使用。"
 
 msgid "It needs GNOME Shell {version}"
 msgstr "需要 GNOME Shell {version}"
+
+msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
+msgstr "此版本的 Snapper 在 LVM 上存在缺陷：其他程序无法读取其快照。用户指南说明了解决方法。"

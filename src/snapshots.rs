@@ -841,7 +841,7 @@ pub(crate) fn launch_in_snapshot_for(
     let (ui, cfg, path) = (ui.clone(), cfg.to_string(), path.to_string());
     let parent = parent.downgrade();
     glib::spawn_future_local(async move {
-        match proxy.mount_snapshot(&cfg, number, true).await {
+        match snapper::mount(&proxy, &cfg, number, true, crate::browser::is_separate(&ui, &cfg)).await {
             Ok(base) => {
                 // If snapper had to mount it, make “Unmount” show up
                 if ui.current_config().as_deref() == Some(cfg.as_str()) {
