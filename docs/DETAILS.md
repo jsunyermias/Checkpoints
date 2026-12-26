@@ -92,7 +92,7 @@ bus), like the `snapper` command, so it does not need to run as root.
   “Used Space” column of `snapper list`.
 - Access (`ALLOW_USERS`, `ALLOW_GROUPS`, `SYNC_ACL`) and advanced options.
 - Create configurations (main menu). Edit, hide or delete them from their context menu in the
-  sidebar. “Show hidden subvolumes” in the main menu shows the hidden ones, dimmed. Hiding only
+  sidebar. “Show hidden subvolumes” in the main menu shows the hidden ones, dimmed, and then reads “Hide subvolumes again”. Hiding only
   affects this list (`~/.config/snapper-gtk/sidebar.ini`): their snapshots and routines go on.
 - All changes are applied together when the dialog closes.
 

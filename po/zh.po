@@ -1607,3 +1607,15 @@ msgstr[0] "删除 {n} 个快照…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "恢复 {n} 项…"
+
+msgid "Hide subvolumes again"
+msgstr "重新隐藏子卷"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "浏览、创建和删除快照，将快照相互比较或与当前系统比较，并恢复单个文件或整个快照。"
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "还可管理每个子卷的设置，以及自动创建和清理快照的例行任务。"
+
+msgid "{name} documentation"
+msgstr "{name} 文档"

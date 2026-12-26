@@ -643,24 +643,27 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
     load(state, &panel, PathBuf::new());
 }
 
+/// Whether the search shows this item. The rows cannot tell until they are on screen.
+fn found(panel: &Panel, path: &Path) -> bool {
+    let name = path.file_name().unwrap_or_default().to_string_lossy().to_lowercase();
+    name.contains(&panel.search.text().to_lowercase())
+}
+
 fn selected_paths(panel: &Panel, all: bool) -> Vec<String> {
     panel
         .entries
         .borrow()
         .iter()
-        .enumerate()
-        .filter_map(|(i, (path, check))| {
-            let row = panel.list.row_at_index(i as i32)?;
-            (row.is_child_visible() && (all || check.is_active())).then(|| canonical(path))
-        })
+        .filter(|(path, check)| found(panel, path) && (all || check.is_active()))
+        .map(|(path, _)| canonical(path))
         .collect()
 }
 
 /// Selects or deselects what is shown (the search may leave rows out).
 fn select_shown(panel: &Panel, active: bool) {
     panel.updating.set(true);
-    for (i, (_, check)) in panel.entries.borrow().iter().enumerate() {
-        check.set_active(active && panel.list.row_at_index(i as i32).is_some_and(|row| row.is_child_visible()));
+    for (path, check) in panel.entries.borrow().iter() {
+        check.set_active(active && found(panel, path));
     }
     panel.updating.set(false);
     update_selection(panel);

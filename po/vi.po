@@ -1607,3 +1607,15 @@ msgstr[0] "Xóa {n} bản chụp nhanh…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "Khôi phục {n} mục…"
+
+msgid "Hide subvolumes again"
+msgstr "Ẩn lại các ổ đĩa con"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Duyệt, tạo và xóa bản chụp nhanh, so sánh chúng với nhau hoặc với hệ thống hiện tại, và khôi phục từng tập tin hoặc toàn bộ bản chụp nhanh."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "Ứng dụng cũng quản lý cài đặt của từng ổ đĩa con và các tác vụ tự động tạo và dọn dẹp bản chụp nhanh."
+
+msgid "{name} documentation"
+msgstr "Tài liệu {name}"

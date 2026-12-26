@@ -1643,3 +1643,15 @@ msgid_plural "Restore {n} items…"
 msgstr[0] "Восстановить {n} объект…"
 msgstr[1] "Восстановить {n} объекта…"
 msgstr[2] "Восстановить {n} объектов…"
+
+msgid "Hide subvolumes again"
+msgstr "Снова скрыть подтома"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Просматривайте, создавайте и удаляйте снимки, сравнивайте их между собой или с текущей системой, восстанавливайте отдельные файлы или снимок целиком."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "Также управляет настройками каждого подтома и заданиями, которые автоматически создают и очищают снимки."
+
+msgid "{name} documentation"
+msgstr "Документация {name}"

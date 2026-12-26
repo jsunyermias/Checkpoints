@@ -1625,3 +1625,15 @@ msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "{n} ögeyi geri yükle…"
 msgstr[1] "{n} ögeyi geri yükle…"
+
+msgid "Hide subvolumes again"
+msgstr "Alt birimleri yeniden gizle"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Anlık görüntülere göz atın, oluşturun ve silin; bunları birbiriyle veya geçerli sistemle karşılaştırın; tek tek dosyaları veya anlık görüntünün tamamını geri yükleyin."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "Ayrıca her alt birimin ayarlarını ve anlık görüntüleri otomatik olarak oluşturup temizleyen görevleri yönetir."
+
+msgid "{name} documentation"
+msgstr "{name} belgeleri"

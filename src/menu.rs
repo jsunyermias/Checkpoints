@@ -24,8 +24,6 @@ popover.menu label.title.separator {
 /* The kinds of change: four buttons that share one row */
 popover.menu box.menu-filters { margin: 2px 6px; }
 popover.menu box.menu-filters button { min-height: 32px; padding: 0; margin: 0; }
-popover.menu togglebutton.menuitem:checked:not(:hover),
-popover.menu button.menuitem.toggle:checked:not(:hover) { background: none; }
 ";
 
 /// Rows built here instead of by GTK: kept in the model by their `custom` name.
@@ -44,14 +42,6 @@ pub fn append_filters(section: &gio::Menu, action: &str) {
     let item = gio::MenuItem::new(None, None);
     item.set_attribute_value("custom", Some(&FILTERS.to_variant()));
     item.set_attribute_value("filter-action", Some(&action.to_variant()));
-    section.append_item(&item);
-}
-
-/// A switch whose icon only shows while it is on.
-pub fn append_switch(section: &gio::Menu, label: &str, action: &str, icon: &str) {
-    let item = gio::MenuItem::new(Some(label), Some(action));
-    item.set_attribute_value("custom", Some(&action.to_variant()));
-    item.set_attribute_value("switch-icon", Some(&icon.to_variant()));
     section.append_item(&item);
 }
 
@@ -83,28 +73,6 @@ fn filter_row(menu: &gtk::PopoverMenu, action: &str) -> gtk::Box {
     row
 }
 
-fn switch_row(menu: &gtk::PopoverMenu, label: &str, action: &str, icon: &str) -> gtk::ToggleButton {
-    let image = gtk::Image::from_icon_name(icon);
-    image.set_pixel_size(16);
-    image.set_opacity(0.0);
-    let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    content.append(&image);
-    content.append(&gtk::Label::new(Some(label)));
-    let button = gtk::ToggleButton::builder()
-        .child(&content)
-        .action_name(action)
-        .css_classes(["flat", "menuitem"])
-        .hexpand(true)
-        .build();
-    button.update_property(&[gtk::accessible::Property::Label(label)]);
-    button.bind_property("active", &image, "opacity")
-        .transform_to(|_, on: bool| Some(if on { 1.0f64 } else { 0.0 }))
-        .sync_create()
-        .build();
-    button.connect_clicked(glib::clone!(#[weak] menu, move |_| menu.popdown()));
-    button
-}
-
 pub fn popover(model: &gio::Menu) -> gtk::PopoverMenu {
     let menu = gtk::PopoverMenu::from_model(Some(model));
     add_icons(&menu, model.upcast_ref());
@@ -125,11 +93,6 @@ fn add_icons(menu: &gtk::PopoverMenu, model: &gio::MenuModel) {
         if let Some(action) = attr("filter-action") {
             menu.add_css_class("snap-actions");
             menu.add_child(&filter_row(menu, &action), FILTERS);
-            continue;
-        }
-        if let (Some(action), Some(label), Some(icon)) = (attr("custom"), attr("label"), attr("switch-icon")) {
-            menu.add_css_class("snap-actions");
-            menu.add_child(&switch_row(menu, &label, &action, &icon), &action);
             continue;
         }
         let (Some(action), Some(label), Some(icon)) =

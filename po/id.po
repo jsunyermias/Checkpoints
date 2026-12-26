@@ -1607,3 +1607,15 @@ msgstr[0] "Hapus {n} rekam jepret…"
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "Pulihkan {n} item…"
+
+msgid "Hide subvolumes again"
+msgstr "Sembunyikan lagi subvolume"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Jelajahi, buat, dan hapus rekam jepret, bandingkan satu sama lain atau dengan sistem saat ini, dan pulihkan berkas tunggal atau seluruh rekam jepret."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "Aplikasi ini juga mengelola pengaturan setiap subvolume dan rutinitas yang membuat serta membersihkan rekam jepret secara otomatis."
+
+msgid "{name} documentation"
+msgstr "Dokumentasi {name}"

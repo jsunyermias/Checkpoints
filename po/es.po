@@ -1626,3 +1626,15 @@ msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] "Restaurar {n} elemento…"
 msgstr[1] "Restaurar {n} elementos…"
+
+msgid "Hide subvolumes again"
+msgstr "Volver a ocultar subvolúmenes"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Explora, crea y elimina instantáneas, compáralas entre sí o con el sistema actual y restaura archivos sueltos o una instantánea completa."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "También gestiona los ajustes de cada subvolumen y las rutinas que crean y limpian instantáneas automáticamente."
+
+msgid "{name} documentation"
+msgstr "Documentación de {name}"
