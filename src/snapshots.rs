@@ -88,6 +88,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     ui.list_rows.borrow_mut().clear();
     let started = std::time::Instant::now();
     ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
+    ui.boot.set(snapper::Boot::default());
     let entries = group(snaps);
     // Selected items that no longer exist leave the selection
     // and the rest are updated with the new data (it may have changed elsewhere)
@@ -114,6 +115,8 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
 
     let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
     let mounted = subvolume.map(|s| mounted_snapshots(&s)).unwrap_or_default();
+    let config = ui.configs.borrow().iter().find(|c| c.name == cfg).cloned();
+    let mut marks = Vec::new();
     // Rows to add the used space to, as `snapper list` does with quotas
     let mut used_rows = Vec::new();
 
@@ -147,6 +150,14 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
             std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).filter(|n| mounted.contains(n)).collect();
         row.insert_action_group("sel", Some(&ui.selection_group));
         row.insert_action_group("snap", Some(&snapshot_actions(ui, cfg, &pre, &post, &mounted_here)));
+        // Active or default, known later
+        let mark = gtk::Label::builder()
+            .valign(gtk::Align::Center)
+            .css_classes(["caption-heading", "boot-mark"])
+            .visible(false)
+            .build();
+        row.add_suffix(&mark);
+        marks.push((std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).collect::<Vec<_>>(), mark));
         // Cleanup selector, then unmount (if mounted), then the arrow
         row.add_suffix(&cleanup_button(&pre, &post, ui));
         if !mounted_here.is_empty() {
@@ -161,6 +172,8 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
         {
             let (weak, number, pair) = (Rc::downgrade(ui), pre.number, post.is_some() || pre.cleanup == "empty-pre-post");
+            let single = post.is_none();
+            let btrfs = config.as_ref().is_some_and(|c| c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
             attach_context_menu(&row, move || {
                 let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
                 let selected = ui.selected.borrow();
@@ -169,7 +182,13 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                     let pairs = selected.values().any(|(_, post)| post.is_some());
                     snapshot_context_menu(selected.len(), true, pairs)
                 } else {
-                    snapshot_context_menu(selected.len(), false, pair)
+                    let menu = snapshot_context_menu(selected.len(), false, pair);
+                    // Only if the system starts from the default snapshot, and it is another one
+                    let default = single && ui.boot.get().default.is_some_and(|d| d != number);
+                    if btrfs {
+                        menu.insert_section(1, None, &copy_items(default));
+                    }
+                    menu
                 }
             });
         }
@@ -209,7 +228,34 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     }
     glib::g_debug!("snapper-gtk", "Full list: {:?}", started.elapsed());
     ui.stack.set_visible_child_name("list");
+    if let (Some(config), Some(proxy)) = (config, ui.proxy()) {
+        let boot = snapper::boot(&proxy, &config).await;
+        if ui.generation.get() != generation {
+            return;
+        }
+        ui.boot.set(boot);
+        for (numbers, mark) in marks {
+            if let Some((text, tooltip)) = boot_mark(boot, &numbers) {
+                mark.set_label(&text);
+                mark.set_tooltip_text(Some(&tooltip));
+                mark.set_visible(true);
+            }
+        }
+    }
     show_used_space(ui, cfg, used_rows, generation).await;
+}
+
+/// Text and explanation for the row of these snapshots, if the system starts from one.
+fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String, String)> {
+    use crate::i18n::tr;
+    let has = |n: Option<u32>| n.is_some_and(|n| numbers.contains(&n));
+    let marks: Vec<(&'static str, &'static str)> = [
+        (has(boot.active), tr("Active"), tr("The system is running from this snapshot")),
+        (has(boot.default), tr("Default"), tr("The system will start from this snapshot after restarting")),
+    ]
+    .into_iter().filter(|m| m.0).map(|m| (m.1, m.2)).collect();
+    let join = |f: fn(&(&'static str, &'static str)) -> &'static str, by: &str| marks.iter().map(f).collect::<Vec<_>>().join(by);
+    (!marks.is_empty()).then(|| (join(|m| m.0, " · "), join(|m| m.1, "\n")))
 }
 
 /// Only with Btrfs quotas set up (QGROUP), the only case where snapper can tell it.
@@ -452,6 +498,7 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
     dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
     dialog.set_default_response(Some("cancel"));
     dialog.set_close_response("cancel");
+    let wait = wait_check(ui, &cfg, &dialog);
 
     let ui = ui.clone();
     glib::spawn_future_local(async move {
@@ -461,6 +508,7 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
         match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
             Ok(msg) => {
                 ui.toast(&msg);
+                wait_for_space(&ui, &cfg, &wait);
                 clear_selection(&ui);
                 reload(&ui);
             }
@@ -497,7 +545,8 @@ pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> 
     }
     menu.append_section(None, &actions);
     let cleanup = gio::Menu::new();
-    cleanup.append_submenu(Some(tr("Cleanup")), &cleanup_options(if all { "sel.cleanup" } else { "snap.cleanup" }, pairs));
+    let options = cleanup_options(if all { "sel.cleanup" } else { "snap.cleanup" }, pairs);
+    crate::menu::append_submenu(&cleanup, tr("Cleanup"), &options, "user-trash-full-symbolic");
     menu.append_section(None, &cleanup);
     if !all {
         let explore = gio::Menu::new();
@@ -506,6 +555,17 @@ pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> 
     }
     menu.append_section(None, &select_items("sel", selected));
     menu
+}
+
+/// What can only be done with a snapshot on Btrfs. `default`: also start from it.
+fn copy_items(default: bool) -> gio::Menu {
+    use crate::i18n::tr;
+    let section = gio::Menu::new();
+    crate::menu::append(&section, tr("New snapshot from this one…"), "snap.copy", "list-add-symbolic");
+    if default {
+        crate::menu::append(&section, tr("Set as default"), "snap.default", "system-reboot-symbolic");
+    }
+    section
 }
 
 pub(super) fn cleanup_options(action: &str, include_pair: bool) -> gio::Menu {
@@ -561,13 +621,19 @@ pub(super) fn cleanup_button(pre: &Snapshot, post: &Option<Snapshot>, ui: &Ui) -
     });
     child.append(&gtk::Image::from_icon_name(icon));
     child.append(&label);
-    gtk::MenuButton::builder()
+    let button = gtk::MenuButton::builder()
         .child(&child)
         .tooltip_text(crate::trf!("Cleanup: {long}", long = long))
-        .menu_model(&cleanup_menu(pre, post))
         .valign(gtk::Align::Center)
         .css_classes(["flat"])
-        .build()
+        .build();
+    // Made when it opens: with one menu per row, moving the list to another
+    // column (resizing the window) took longer each time
+    let menu = cleanup_menu(pre, post);
+    button.set_create_popup_func(move |button| {
+        button.set_popover(Some(&gtk::PopoverMenu::from_model(Some(&menu))));
+    });
+    button
 }
 
 /// Actions of a snapshot in the list: compare, edit, cleanup, explore, delete.
@@ -601,6 +667,15 @@ pub(super) fn snapshot_actions(
         let (ui, cfg) = (ui.clone(), cfg.to_string());
         let number = post.as_ref().map(|p| p.number).unwrap_or(pre.number);
         add("explore", Box::new(move || explore_snapshot(&ui, &cfg, number, "/")));
+    }
+    {
+        // Of a pair, the later one, as when exploring
+        let (ui, number) = (ui.clone(), post.as_ref().map_or(pre.number, |p| p.number));
+        add("copy", Box::new(move || create_dialog_from(&ui, number)));
+    }
+    {
+        let (ui, cfg, number) = (ui.clone(), cfg.to_string(), pre.number);
+        add("default", Box::new(move || confirm_default(&ui, &cfg, number)));
     }
     {
         let (ui, cfg, numbers) = (ui.clone(), cfg.to_string(), mounted.to_vec());

@@ -76,6 +76,8 @@ pub struct Ui {
     show_hidden: Cell<bool>,
     /// Section of the main menu that starts with the hidden subvolumes.
     hidden_menu: gio::Menu,
+    /// What the system starts from, for the configuration in the list.
+    boot: Cell<snapper::Boot>,
     /// Actions on the selected snapshots.
     selection_group: gio::SimpleActionGroup,
 
@@ -354,7 +356,9 @@ pub fn build(app: &adw::Application) {
         .tooltip_text(crate::i18n::tr("New snapshot"))
         .action_name("win.new-snapshot")
         .halign(gtk::Align::Center)
-        .css_classes(["pill", "suggested-action"])
+        .width_request(48)
+        .height_request(48)
+        .css_classes(["circular", "suggested-action"])
         .visible(false)
         .build();
     let status_buttons = gtk::Box::new(gtk::Orientation::Vertical, 6);
@@ -486,6 +490,7 @@ pub fn build(app: &adw::Application) {
         hidden_configs: RefCell::new(hidden),
         show_hidden: Cell::new(show_hidden),
         hidden_menu: about_section,
+        boot: Cell::default(),
         selection_group: gio::SimpleActionGroup::new(),
         proxy: RefCell::new(None),
         configs: RefCell::new(Vec::new()),
@@ -992,6 +997,7 @@ fn add_actions(ui: &Rc<Ui>) {
         ui.window.add_action(&a);
     }
 
+    action("free-space", free_space_dialog);
     action("shortcuts", shortcuts_dialog);
     {
         // No state: GTK would add a mark, and this menu has none. The text says it.

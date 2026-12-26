@@ -1,4 +1,5 @@
-//! Icons for one-off actions. Selectors and submenus use GTK's own rows.
+//! Icons for one-off actions. Selectors and submenus use GTK's own rows
+//! (`append_submenu` adds an icon to that of a submenu).
 use adw::prelude::*;
 use gtk::{gio, glib};
 
@@ -34,6 +35,32 @@ pub fn append(section: &gio::Menu, label: &str, action: &str, icon: &str) {
     item.set_attribute_value("custom", Some(&action.to_variant()));
     item.set_attribute_value("symbolic-icon", Some(&icon.to_variant()));
     section.append_item(&item);
+}
+
+/// A submenu with an icon.
+pub fn append_submenu(section: &gio::Menu, label: &str, submenu: &gio::Menu, icon: &str) {
+    let item = gio::MenuItem::new_submenu(Some(label), submenu);
+    item.set_attribute_value("symbolic-icon", Some(&icon.to_variant()));
+    section.append_item(&item);
+}
+
+/// GTK's row shows either an icon or a text: the icon goes in the space kept for marks.
+fn add_submenu_icon(menu: &gtk::PopoverMenu, label: &str, icon: &str) {
+    let mut place = None;
+    walk(menu.upcast_ref(), &mut |w| {
+        // The title of the submenu itself has the same label
+        if place.is_some() || w.css_name() != "modelbutton" || w.has_css_class("title") {
+            return;
+        }
+        let mut matches = false;
+        walk(w, &mut |l| matches |= l.downcast_ref::<gtk::Label>().is_some_and(|l| l.label() == label));
+        if matches {
+            place = w.first_child().and_then(|b| b.downcast::<gtk::Box>().ok());
+        }
+    });
+    let Some(place) = place else { return };
+    let image = gtk::Image::builder().icon_name(icon).pixel_size(16).build();
+    place.prepend(&image);
 }
 
 /// One row with the kinds of change as icons: `ACTION` with all, created,
@@ -93,6 +120,12 @@ fn add_icons(menu: &gtk::PopoverMenu, model: &gio::MenuModel) {
         if let Some(action) = attr("filter-action") {
             menu.add_css_class("snap-actions");
             menu.add_child(&filter_row(menu, &action), FILTERS);
+            continue;
+        }
+        if model.item_link(index, "submenu").is_some() {
+            if let (Some(label), Some(icon)) = (attr("label"), attr("symbolic-icon")) {
+                add_submenu_icon(menu, &label, &icon);
+            }
             continue;
         }
         let (Some(action), Some(label), Some(icon)) =

@@ -190,6 +190,15 @@ pub trait Snapper {
     /// Space only that snapshot takes (its exclusive qgroup size), as `snapper list` shows.
     fn get_used_space(&self, config: &str, number: u32) -> zbus::Result<u64>;
 
+    /// The snapshot the system will start from, if it is one (0 = the current system).
+    fn get_default_snapshot(&self, config: &str) -> zbus::Result<(bool, u32)>;
+
+    /// The snapshot the system is running from, if it is one (0 = the current system).
+    fn get_active_snapshot(&self, config: &str) -> zbus::Result<(bool, u32)>;
+
+    /// Waits until the space of the deleted snapshots is free (`delete --sync`).
+    fn sync(&self, config: &str) -> zbus::Result<()>;
+
     #[zbus(signal)]
     fn config_created(&self, config: String) -> zbus::Result<()>;
 
@@ -253,9 +262,110 @@ pub fn parse_userdata(text: &str) -> Result<HashMap<String, String>, String> {
 /// `snapper cleanup ALGORITHM` on a configuration. The cleanup is done by
 /// snapper's own client, not by snapperd, so it goes through the command. With
 /// `admin`, in the shared session (if the user has no permission on the configuration).
-pub async fn cleanup_now(config: &str, algorithm: &str, admin: bool) -> Result<String, String> {
-    let args = ["snapper", "-c", config, "cleanup", algorithm].map(String::from);
-    crate::privileged::run_streaming(&args, admin, |_| {}).await
+pub async fn cleanup_now(config: &str, cleanup: &Cleanup, admin: bool) -> Result<String, String> {
+    crate::privileged::run_streaming(&cleanup.args(config), admin, |_| {}).await
+}
+
+/// What `snapper cleanup` is asked for.
+#[derive(Clone, Default)]
+pub struct Cleanup {
+    /// An algorithm, or “all”
+    pub algorithm: String,
+    /// Stops once there is this much free space, in GiB
+    pub free_space: Option<u32>,
+    /// All the configurations on the filesystem of this path
+    pub path: Option<String>,
+}
+
+impl Cleanup {
+    fn args(&self, config: &str) -> Vec<String> {
+        let mut args = ["snapper", "-c", config, "cleanup"].map(String::from).to_vec();
+        if let Some(path) = &self.path {
+            args.extend(["--path".into(), path.clone()]);
+        }
+        if let Some(gib) = self.free_space {
+            args.extend(["--free-space".into(), format!("{gib}GiB")]);
+        }
+        args.push(self.algorithm.clone());
+        args
+    }
+}
+
+/// Which snapshots the system starts from (`None`: not a snapshot, or unknown).
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
+pub struct Boot {
+    pub active: Option<u32>,
+    pub default: Option<u32>,
+}
+
+/// Only for “/” on Btrfs, as only there can the system start from a snapshot.
+pub async fn boot(proxy: &SnapperProxy<'_>, config: &Config) -> Boot {
+    if !starts_system(config) {
+        return Boot::default();
+    }
+    let valid = |r: zbus::Result<(bool, u32)>| r.ok().filter(|(valid, _)| *valid).map(|(_, n)| n);
+    Boot {
+        active: valid(proxy.get_active_snapshot(&config.name).await),
+        default: valid(proxy.get_default_snapshot(&config.name).await),
+    }
+}
+
+pub fn starts_system(config: &Config) -> bool {
+    config.subvolume == "/" && config.attrs.get("FSTYPE").is_some_and(|f| f == "btrfs")
+}
+
+/// The kernel is told which subvolume to start from: Btrfs's default does not count.
+pub fn fixed_subvolume() -> bool {
+    std::fs::read_to_string("/proc/cmdline").is_ok_and(|line| has_fixed_subvolume(&line))
+}
+
+fn has_fixed_subvolume(cmdline: &str) -> bool {
+    cmdline
+        .split_whitespace()
+        .filter_map(|arg| arg.strip_prefix("rootflags="))
+        .flat_map(|flags| flags.split(','))
+        .any(|flag| flag.starts_with("subvol=") || flag.starts_with("subvolid="))
+}
+
+/// `snapper modify --default`: snapperd does not offer it, so it needs an administrator.
+pub async fn set_default(config: &str, number: u32) -> Result<(), String> {
+    let args = ["snapper", "-c", config, "modify", "--default", &number.to_string()].map(String::from);
+    crate::privileged::run_as_admin(&args).await.map(|_| ())
+}
+
+/// `snapper create --command`: a snapshot before the command and another after it. The
+/// command runs as the user, never as an administrator.
+pub async fn create_around(
+    config: &str, command: &str, description: &str, cleanup: &str, userdata: &HashMap<String, String>, on_line: impl FnMut(&[u8]),
+) -> Result<String, String> {
+    let mut args = ["snapper", "-c", config, "create", "--command", command,
+        "--description", description, "--cleanup-algorithm", cleanup].map(String::from).to_vec();
+    if !userdata.is_empty() {
+        let mut pairs: Vec<String> = userdata.iter().map(|(k, v)| format!("{k}={v}")).collect();
+        pairs.sort();
+        args.extend(["--userdata".into(), pairs.join(",")]);
+    }
+    crate::privileged::run_streaming(&args, false, on_line).await
+}
+
+/// Names of the configuration templates, “default” first.
+pub fn templates() -> Vec<String> {
+    let mut names = std::collections::BTreeSet::new();
+    for dir in ["/etc/snapper/config-templates", "/usr/share/snapper/config-templates"] {
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            if let Some(name) = entry.file_name().to_str().filter(|n| valid_template(n)) {
+                names.insert(name.to_owned());
+            }
+        }
+    }
+    names.remove("default");
+    std::iter::once("default".to_owned()).chain(names).collect()
+}
+
+/// Not the copies packages leave (`default.rpmnew`, `default~`).
+fn valid_template(name: &str) -> bool {
+    name.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
 pub fn cleanup_info(value: &str) -> (&'static str, &'static str, &'static str) {
@@ -370,6 +480,26 @@ pub fn is_permission_error(e: &zbus::Error) -> bool {
         if name.as_str().ends_with("no_permissions") || name.as_str().ends_with("AccessDenied"))
 }
 
+/// `GetConfig` over D-Bus; if snapperd denies it, reads it through the shared session.
+pub async fn get_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<Config, String> {
+    match proxy.get_config(config).await {
+        Ok(c) => Ok(c),
+        Err(e) if is_permission_error(&e) => {
+            let mut attrs = HashMap::new();
+            crate::admin::request("settings", &[config], |line| {
+                let line = String::from_utf8_lossy(line);
+                if let Some((key, value)) = line.split_once('\0') {
+                    attrs.insert(key.to_owned(), value.to_owned());
+                }
+            }).await?;
+            // Over D-Bus the subvolume comes apart
+            let subvolume = attrs.remove("SUBVOLUME").unwrap_or_default();
+            Ok(Config { name: config.to_owned(), subvolume, attrs })
+        }
+        Err(e) => Err(describe_error(&e)),
+    }
+}
+
 /// `SetConfig` over D-Bus; if snapperd denies it (only root may), retries with
 /// `snapper set-config` through the shared session.
 pub async fn set_config(
@@ -401,13 +531,97 @@ pub async fn delete_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<(),
 }
 
 /// `fstype` from [`lvm_fstype`]; without it snapper detects the filesystem.
-pub async fn create_config(name: &str, subvolume: &str, fstype: Option<&str>) -> Result<(), String> {
-    let mut args = ["snapper", "-c", name, "create-config", "-t", "default"].map(String::from).to_vec();
+pub async fn create_config(name: &str, subvolume: &str, template: &str, fstype: Option<&str>) -> Result<(), String> {
+    let mut args = ["snapper", "-c", name, "create-config", "-t", template].map(String::from).to_vec();
     if let Some(fstype) = fstype {
         args.extend(["--fstype".into(), fstype.into()]);
     }
     args.push(subvolume.into());
     crate::privileged::run_as_admin(&args).await.map(|_| ())
+}
+
+/// What there is where snapper has to create `.snapshots`.
+#[derive(Debug, PartialEq)]
+pub enum SnapshotsDir {
+    Missing,
+    /// An empty subvolume, mounted from fstab: snapper can use it
+    Adoptable,
+    Occupied,
+}
+
+pub fn snapshots_dir(path: &str) -> SnapshotsDir {
+    use std::os::unix::fs::MetadataExt;
+    let dir = std::path::Path::new(path).join(".snapshots");
+    // If it cannot be known, snapper will say
+    let Ok(meta) = std::fs::symlink_metadata(&dir) else { return SnapshotsDir::Missing };
+    let empty = match std::fs::read_dir(&dir) {
+        Ok(mut entries) => entries.next().is_none(),
+        // Only the administrator can see it: the helper checks it again anyway
+        Err(e) => e.kind() == std::io::ErrorKind::PermissionDenied,
+    };
+    let mounted = std::fs::read("/proc/self/mountinfo").is_ok_and(|m| btrfs_mounts(&m).contains(&dir));
+    let listed = std::fs::read("/etc/fstab").is_ok_and(|f| in_fstab(&f, &dir));
+    if empty && mounted && listed && meta.ino() == SUBVOLUME_INODE {
+        SnapshotsDir::Adoptable
+    } else {
+        SnapshotsDir::Occupied
+    }
+}
+
+/// The root of every Btrfs subvolume
+const SUBVOLUME_INODE: u64 = 256;
+
+fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
+    fstab.split(|b| *b == b'\n').any(|line| {
+        let mut fields = line.split(|b| b.is_ascii_whitespace()).filter(|f| !f.is_empty());
+        fields.next().is_some_and(|f| !f.starts_with(b"#")) && fields.next().is_some_and(|f| mount_field(f) == dir)
+    })
+}
+
+fn btrfs_mounts(mountinfo: &[u8]) -> Vec<std::path::PathBuf> {
+    let mut mounts = Vec::new();
+    for line in mountinfo.split(|b| *b == b'\n') {
+        let fields: Vec<&[u8]> = line.split(|b| *b == b' ').collect();
+        let fstype = fields.iter().position(|f| *f == b"-").and_then(|dash| fields.get(dash + 1));
+        if let (Some(dir), Some(b"btrfs")) = (fields.get(4), fstype.copied()) {
+            mounts.push(mount_field(dir));
+        }
+    }
+    mounts
+}
+
+/// Mounted Btrfs subvolumes that snapper could take care of and does not yet.
+pub fn unconfigured_subvolumes(configs: &[Config]) -> Vec<String> {
+    use std::os::unix::fs::MetadataExt;
+    let mountinfo = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
+    let swaps = std::fs::read("/proc/swaps").unwrap_or_default();
+    let configured: Vec<&str> = configs.iter().map(|c| c.subvolume.as_str()).collect();
+    let mut found = suggested_subvolumes(&mountinfo, &swaps, &configured);
+    found.retain(|dir| std::fs::metadata(dir).is_ok_and(|m| m.ino() == SUBVOLUME_INODE));
+    found
+}
+
+fn suggested_subvolumes(mountinfo: &[u8], swaps: &[u8], configured: &[&str]) -> Vec<String> {
+    let mounts = btrfs_mounts(mountinfo);
+    // Btrfs takes no snapshots of a subvolume with swap in use
+    let swap: Vec<_> = swaps.split(|b| *b == b'\n').skip(1)
+        .filter_map(|line| line.split(|b| b.is_ascii_whitespace()).next()).map(mount_field)
+        .filter_map(|file| mounts.iter().filter(|m| file.starts_with(m)).max_by_key(|m| m.as_os_str().len()))
+        .collect();
+    let mut found: Vec<String> = mounts.iter()
+        .filter(|dir| !swap.contains(dir) && !dir.starts_with("/run") && !dir.iter().any(|c| c == ".snapshots"))
+        .filter_map(|dir| dir.to_str())
+        .filter(|dir| !configured.contains(dir))
+        .map(str::to_owned)
+        .collect();
+    found.sort();
+    found.dedup();
+    found
+}
+
+/// Like [`create_config`], keeping the empty subvolume mounted on `.snapshots`.
+pub async fn create_config_adopting(name: &str, subvolume: &str, template: &str) -> Result<(), String> {
+    crate::admin::request("adopt", &[name, template, subvolume], |_| {}).await.map(|_| ())
 }
 
 /// One field of /proc/self/mountinfo, with its octal escapes (`\040`) decoded.
@@ -640,8 +854,11 @@ pub async fn undo_change(
 /// `snapper rollback N` (only “root” on btrfs): creates a read-write
 /// snapshot of N and sets it as the boot subvolume. A reboot is
 /// needed. Returns snapper's output.
-pub async fn rollback(config: &str, number: u32, mut on_line: impl FnMut(&str)) -> Result<String, String> {
-    let args: Vec<String> = vec!["snapper".into(), "-c".into(), config.into(), "rollback".into(), number.to_string()];
+/// `options`: what to put on the snapshots it creates, as `--option value`.
+pub async fn rollback(config: &str, number: u32, options: &[String], mut on_line: impl FnMut(&str)) -> Result<String, String> {
+    let mut args = ["snapper", "-c", config, "rollback"].map(String::from).to_vec();
+    args.extend_from_slice(options);
+    args.push(number.to_string());
     let mut out = String::new();
     crate::privileged::run_as_admin_streaming(&args, |line| {
         out.push_str(line);
@@ -674,6 +891,47 @@ pub fn describe_error(e: &zbus::Error) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn subvolumes_without_configuration() {
+        let line = |dir: &str, kind: &str| format!("31 1 0:27 /@ {dir} rw,noatime shared:1 - {kind} /dev/x rw\n");
+        let info: String = [("/", "btrfs"), ("/home", "btrfs"), ("/srv/my\\040data", "btrfs"), ("/.snapshots", "btrfs"),
+            ("/swap", "btrfs"), ("/boot", "ext4"), ("/run/media/x", "btrfs"), ("/", "btrfs")]
+            .map(|(d, k)| line(d, k)).concat();
+        let swaps = b"Filename Type Size Used Priority\n/swap/swapfile file 1 0 -2\n";
+        assert_eq!(suggested_subvolumes(info.as_bytes(), swaps, &["/home"]), ["/", "/srv/my data"]);
+        assert!(suggested_subvolumes(b"", b"", &[]).is_empty());
+    }
+
+    #[test]
+    fn mounted_from_fstab() {
+        let fstab = b"# UUID=1 /srv btrfs\nUUID=1  /.snapshots btrfs subvol=@.snapshots 0 0\n\nUUID=1\t/my\\040dir btrfs\n";
+        assert!(in_fstab(fstab, "/.snapshots".as_ref()) && in_fstab(fstab, "/my dir".as_ref()));
+        assert!(!in_fstab(fstab, "/srv".as_ref()));
+    }
+
+    #[test]
+    fn cleanup_arguments() {
+        let args = |c: Cleanup| c.args("home").join(" ");
+        assert_eq!(args(Cleanup { algorithm: "number".into(), ..Default::default() }), "snapper -c home cleanup number");
+        assert_eq!(
+            args(Cleanup { algorithm: "all".into(), free_space: Some(20), path: Some("/home".into()) }),
+            "snapper -c home cleanup --path /home --free-space 20GiB all"
+        );
+    }
+
+    #[test]
+    fn kernel_with_a_fixed_subvolume() {
+        assert!(has_fixed_subvolume("root=UUID=1 ro rootflags=subvol=@ quiet\n"));
+        assert!(has_fixed_subvolume("rootflags=compress=zstd,subvolid=256"));
+        assert!(!has_fixed_subvolume("root=UUID=1 rootflags=compress=zstd subvol=@"));
+    }
+
+    #[test]
+    fn template_names() {
+        assert!(valid_template("default") && valid_template("my-server_2"));
+        assert!(!valid_template("default.rpmnew") && !valid_template("default~") && !valid_template(".x"));
+    }
+
     #[test]
     fn lvm_fstype_uses_the_mount_that_contains_the_path() {
         let info = b"22 1 0:30 / / rw - btrfs /dev/sda2 rw\n\

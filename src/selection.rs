@@ -16,6 +16,14 @@ checkbutton.selection-circle check {
 .explorer-list > row { min-height: 34px; }
 .explorer-list > row:dir(ltr) { padding: 0 8px 0 0; }
 .explorer-list > row:dir(rtl) { padding: 0 0 0 8px; }
+label.boot-mark {
+    padding: 2px 8px;
+    border-radius: 9px;
+    background-color: alpha(@accent_bg_color, .15);
+    color: @accent_color;
+}
+row.search-match { background-image: linear-gradient(alpha(@warning_bg_color, .25), alpha(@warning_bg_color, .25)); }
+row.search-current { background-image: linear-gradient(alpha(@warning_bg_color, .65), alpha(@warning_bg_color, .65)); }
 label.selection-count {
     padding: 6px 12px;
     border-radius: 12px;

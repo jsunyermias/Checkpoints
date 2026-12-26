@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "તે દરેક ઉપવોલ્યુમની સેટિંગ
 
 msgid "{name} documentation"
 msgstr "{name} દસ્તાવેજીકરણ"
+
+msgid "Active"
+msgstr "સક્રિય"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "રીસ્ટાર્ટ પછી સિસ્ટમ સ્નૅપશૉટ #{n} પરથી શરૂ થશે, અને તમારા ફેરફારો તેમાં જ સચવાશે."
+
+msgid "All"
+msgstr "બધા"
+
+msgid "Before and after a command"
+msgstr "કમાન્ડ પહેલાં અને પછી"
+
+msgid "Command"
+msgstr "કમાન્ડ"
+
+msgid "Comparing…"
+msgstr "સરખામણી થઈ રહી છે…"
+
+msgid "Compress the change lists"
+msgstr "ફેરફારોની યાદીઓ સંકુચિત કરો"
+
+msgid "Contents"
+msgstr "સામગ્રી"
+
+msgid "Copy of"
+msgstr "કોની નકલ"
+
+msgid "Default"
+msgstr "ડિફૉલ્ટ"
+
+msgid "Extended attributes"
+msgstr "વિસ્તૃત ગુણધર્મો"
+
+msgid "Free space to reach (GiB)"
+msgstr "જોઈતી ખાલી જગ્યા (GiB)"
+
+msgid "Free up space"
+msgstr "જગ્યા ખાલી કરો"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "આ ફાઇલ સિસ્ટમ પરનાં અન્ય કન્ફિગરેશન સામેલ કરો"
+
+msgid "It runs as your user and without a terminal"
+msgstr "તે તમારા વપરાશકર્તા તરીકે અને ટર્મિનલ વગર ચાલે છે"
+
+msgid "New snapshot from this one…"
+msgstr "આના પરથી નવો સ્નૅપશૉટ…"
+
+msgid "Set as default"
+msgstr "ડિફૉલ્ટ તરીકે સેટ કરો"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "પૂરતી ખાલી જગ્યા થાય ત્યાં સુધી સેટિંગની મર્યાદા ઓળંગતા સ્નૅપશૉટ કાઢી નાખવામાં આવશે. આ પૂર્વવત્ થઈ શકશે નહીં."
+
+msgid "Stop"
+msgstr "રોકો"
+
+msgid "Tell me when the space is free"
+msgstr "જગ્યા ખાલી થાય ત્યારે મને જણાવો"
+
+msgid "Template"
+msgstr "ટેમ્પ્લેટ"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "હાલની સિસ્ટમ નવા સ્નૅપશૉટમાં સચવાશે. રીસ્ટાર્ટ પછી સિસ્ટમ #{n} ની લખી શકાય તેવી નકલ પરથી શરૂ થશે."
+
+msgid "The system is running from this snapshot"
+msgstr "સિસ્ટમ આ સ્નૅપશૉટ પરથી ચાલી રહી છે"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "રીસ્ટાર્ટ પછી સિસ્ટમ આ સ્નૅપશૉટ પરથી શરૂ થશે"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "આ કમ્પ્યુટર હંમેશાં એ જ ઉપવોલ્યુમ પરથી શરૂ થાય છે (rootflags=subvol=…), તેથી આની અસર કદાચ ન થાય."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "આ સ્નૅપશૉટ ફક્ત વાંચવા માટે છે: સિસ્ટમ તેના પરથી કદાચ બરાબર શરૂ ન થાય."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "આ સિસ્ટમ સ્નૅપશૉટ પર પાછા જવા માટે ગોઠવેલી નથી."
+
+msgid "{free} free of {size}"
+msgstr "{size} માંથી {free} ખાલી"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "પાથ Btrfs ઉપવોલ્યુમ અથવા thin-provisioned LVM વોલ્યુમનું માઉન્ટ પોઇન્ટ હોવો જોઈએ."
+
+msgid "Previous match"
+msgstr "પાછલો મેળ"
+
+msgid "Next match"
+msgstr "આગલો મેળ"
+
+msgid "Subvolumes without configuration"
+msgstr "કન્ફિગરેશન વગરનાં ઉપવોલ્યુમ"
+
+msgid "Use the existing subvolume?"
+msgstr "હાલનું ઉપવોલ્યુમ વાપરવું?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” ખાલી ઉપવોલ્યુમ છે જે પહેલેથી માઉન્ટ થયેલું છે. Snapper કન્ફિગરેશન બનાવી શકે તે માટે તેને થોડી ક્ષણ અનમાઉન્ટ કરી ફરી માઉન્ટ કરાશે. સ્નૅપશૉટ તેમાં સચવાશે."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” પહેલેથી છે, અને Snapper એ તેને જાતે બનાવવું પડે છે. તેમાંની સામગ્રીની જરૂર ન હોય તો નામ બદલો અથવા કાઢી નાખો અને ફરી પ્રયાસ કરો."

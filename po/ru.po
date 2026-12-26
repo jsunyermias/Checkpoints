@@ -1566,9 +1566,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1655,3 +1652,108 @@ msgstr "Также управляет настройками каждого по
 
 msgid "{name} documentation"
 msgstr "Документация {name}"
+
+msgid "Active"
+msgstr "Активный"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "После перезагрузки система запустится со снимка #{n}, и ваши изменения будут сохраняться в нём."
+
+msgid "All"
+msgstr "Все"
+
+msgid "Before and after a command"
+msgstr "До и после команды"
+
+msgid "Command"
+msgstr "Команда"
+
+msgid "Comparing…"
+msgstr "Сравнение…"
+
+msgid "Compress the change lists"
+msgstr "Сжимать списки изменений"
+
+msgid "Contents"
+msgstr "Содержимое"
+
+msgid "Copy of"
+msgstr "Копия"
+
+msgid "Default"
+msgstr "По умолчанию"
+
+msgid "Extended attributes"
+msgstr "Расширенные атрибуты"
+
+msgid "Free space to reach (GiB)"
+msgstr "Сколько места должно быть свободно (ГиБ)"
+
+msgid "Free up space"
+msgstr "Освободить место"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Включить другие конфигурации в этой файловой системе"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Выполняется от имени вашего пользователя и без терминала"
+
+msgid "New snapshot from this one…"
+msgstr "Новый снимок на основе этого…"
+
+msgid "Set as default"
+msgstr "Сделать снимком по умолчанию"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Снимки, превышающие ограничения из настроек, будут удаляться, пока не станет достаточно свободного места. Это действие нельзя отменить."
+
+msgid "Stop"
+msgstr "Остановить"
+
+msgid "Tell me when the space is free"
+msgstr "Сообщить, когда место освободится"
+
+msgid "Template"
+msgstr "Шаблон"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Текущая система будет сохранена в новом снимке. После перезагрузки система запустится с копии #{n}, доступной для записи."
+
+msgid "The system is running from this snapshot"
+msgstr "Система работает с этого снимка"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "После перезагрузки система запустится с этого снимка"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Этот компьютер всегда запускается с одного и того же подтома (rootflags=subvol=…), поэтому это может не подействовать."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Этот снимок доступен только для чтения: система может не запуститься с него должным образом."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Эта система не настроена для возврата к снимку."
+
+msgid "{free} free of {size}"
+msgstr "Свободно {free} из {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Путь должен быть подтомом Btrfs или точкой монтирования тонкого тома LVM."
+
+msgid "Previous match"
+msgstr "Предыдущее совпадение"
+
+msgid "Next match"
+msgstr "Следующее совпадение"
+
+msgid "Subvolumes without configuration"
+msgstr "Подтома без конфигурации"
+
+msgid "Use the existing subvolume?"
+msgstr "Использовать существующий подтом?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» — пустой подтом, который уже смонтирован. Он будет ненадолго размонтирован, чтобы Snapper мог создать конфигурацию, а затем смонтирован снова. Снимки будут сохраняться в нём."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» уже существует, а Snapper должен создать его сам. Если содержимое вам не нужно, переименуйте или удалите его и повторите попытку."

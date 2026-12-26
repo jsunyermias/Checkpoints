@@ -42,10 +42,9 @@ pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<
 }
 
 pub(crate) enum ExplorerAction {
-    Show,
-    Filter(String),
     Action(&'static str),
-    Restore(Vec<String>),
+    /// With the filter in use, if only what it shows is restored
+    Restore(Vec<String>, Option<changes::Class>),
 }
 
 /// Use the ordinary comparison, including its generation and restore checks.
@@ -124,14 +123,12 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
                 || s.path != folder || s.b != 0 || s.can_restore(1).is_err() { return; }
             drop(s);
             match action {
-                ExplorerAction::Show => (),
-                ExplorerAction::Filter(id) => actions.activate_action("filter", Some(&id.to_variant())),
                 ExplorerAction::Action(id) => actions.activate_action(id, None),
-                ExplorerAction::Restore(entries) => {
+                ExplorerAction::Restore(entries, filter) => {
                     let paths = {
                         let s = st.borrow();
                         let Some(tree) = &s.tree else { return };
-                        entries.iter().flat_map(|item| tree.changed_under(item, None)).collect()
+                        entries.iter().flat_map(|item| tree.changed_under(item, filter)).collect()
                     };
                     let scope = crate::trf!("in {arg0}", arg0 = changes::display_marked(&folder));
                     confirm_restore(&ui, &st, 1, paths, scope);
@@ -352,25 +349,36 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
     pair.append(&gtk::Image::from_icon_name("go-next-symbolic"));
     pair.append(&names[1]);
     let selectors = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(6)
+        .homogeneous(true)
+        .spacing(12)
         .margin_top(6)
         .margin_bottom(6)
         .margin_start(6)
         .margin_end(6)
-        .width_request(280)
         .build();
+    // In the same order as in the button
+    selectors.set_direction(gtk::TextDirection::Ltr);
     for (selector, label) in [(&source, crate::i18n::tr("Snapshot to display")), (&compare, crate::i18n::tr("Compare with"))] {
-        selectors.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading", "dim-label"]).build());
-        selectors.append(selector);
+        let side = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).width_request(SELECTOR_WIDTH).build();
+        side.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading", "dim-label"]).build());
+        side.append(selector);
+        selectors.append(&side);
     }
+    let popover = gtk::Popover::builder().child(&selectors).build();
+    close_on_outside_click(&popover);
     let versions = gtk::MenuButton::builder()
         .child(&pair)
         .always_show_arrow(true)
         .tooltip_text(crate::i18n::tr("Comparison"))
-        .popover(&gtk::Popover::builder().child(&selectors).build())
+        .popover(&popover)
         .css_classes(["flat"])
         .build();
+    // Side by side if they fit in this column
+    let column = header.downgrade();
+    versions.set_create_popup_func(move |_| {
+        let fits = column.upgrade().is_some_and(|h| h.width() >= 2 * SELECTOR_WIDTH + 60);
+        selectors.set_orientation(if fits { gtk::Orientation::Horizontal } else { gtk::Orientation::Vertical });
+    });
     header.set_title_widget(Some(&versions));
     let weak = Rc::downgrade(ui);
     crate::window::back_button(&header, move || {
@@ -1126,6 +1134,27 @@ fn detail_actions(
         actions.add_action(&history);
     }
     actions
+}
+
+const SELECTOR_WIDTH: i32 = 280;
+
+/// Once the list of a dropdown inside `popover` closes, GTK no longer closes the
+/// popover with a click outside, but still keeps the clicks from the window.
+/// They reach the popover, as it holds the input.
+fn close_on_outside_click(popover: &gtk::Popover) {
+    let clicks = gtk::EventControllerLegacy::new();
+    clicks.set_propagation_phase(gtk::PropagationPhase::Capture);
+    clicks.connect_event(|controller, event| {
+        let pressed = matches!(event.event_type(), gtk::gdk::EventType::ButtonPress | gtk::gdk::EventType::TouchBegin);
+        let popover = controller.widget().and_downcast::<gtk::Popover>();
+        let window = popover.as_ref().and_then(|p| p.root()).and_then(|r| r.surface());
+        if let Some(popover) = popover.filter(|_| pressed && window.is_some() && event.surface() == window) {
+            popover.popdown();
+            return glib::Propagation::Stop;
+        }
+        glib::Propagation::Proceed
+    });
+    popover.add_controller(clicks);
 }
 
 fn version_selector(label: &str) -> gtk::DropDown {

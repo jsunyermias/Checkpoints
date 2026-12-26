@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "Ó tún ń ṣàkóso àwọn ètò ìpín-kékeré kọ̀ọ̀kan àti 
 
 msgid "{name} documentation"
 msgstr "Ìwé ìtọ́sọ́nà {name}"
+
+msgid "Active"
+msgstr "Ó ń ṣiṣẹ́"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Lẹ́yìn àtúnbẹ̀rẹ̀, ètò náà yóò bẹ̀rẹ̀ láti ẹ̀dà ìṣẹ́jú kan #{n}, a ó sì fi ohun tí o bá yí padà pamọ́ sínú rẹ̀."
+
+msgid "All"
+msgstr "Gbogbo rẹ̀"
+
+msgid "Before and after a command"
+msgstr "Ṣáájú àti lẹ́yìn àṣẹ kan"
+
+msgid "Command"
+msgstr "Àṣẹ"
+
+msgid "Comparing…"
+msgstr "Ó ń ṣe àfiwé…"
+
+msgid "Compress the change lists"
+msgstr "Fún àwọn àkójọ ìyípadà pọ̀"
+
+msgid "Contents"
+msgstr "Àkóónú"
+
+msgid "Copy of"
+msgstr "Ẹ̀dà ti"
+
+msgid "Default"
+msgstr "Àiyipadà"
+
+msgid "Extended attributes"
+msgstr "Àwọn àbùdá àfikún"
+
+msgid "Free space to reach (GiB)"
+msgstr "Àyè òfìfo tí a fẹ́ dé (GiB)"
+
+msgid "Free up space"
+msgstr "Dá àyè sílẹ̀"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Fi àwọn ìṣètò mìíràn lórí ètò fáìlì yìí kún un"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Ó ń ṣiṣẹ́ gẹ́gẹ́ bí oníṣe rẹ láìsí tẹ́mínà"
+
+msgid "New snapshot from this one…"
+msgstr "Ẹ̀dà ìṣẹ́jú kan tuntun láti inú èyí…"
+
+msgid "Set as default"
+msgstr "Ṣètò bí àiyipadà"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "A ó pa àwọn ẹ̀dà ìṣẹ́jú kan tó kọjá ààlà inú ètò rẹ́ títí àyè òfìfo yóò fi tó. A kò lè yí èyí padà."
+
+msgid "Stop"
+msgstr "Dúró"
+
+msgid "Tell me when the space is free"
+msgstr "Sọ fún mi nígbà tí àyè bá ti ṣófo"
+
+msgid "Template"
+msgstr "Àwòṣe"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "A ó fi ètò lọ́wọ́lọ́wọ́ pamọ́ sínú ẹ̀dà ìṣẹ́jú kan tuntun. Lẹ́yìn àtúnbẹ̀rẹ̀, ètò náà yóò bẹ̀rẹ̀ láti ẹ̀dà #{n} tí a lè kọ sí."
+
+msgid "The system is running from this snapshot"
+msgstr "Ètò náà ń ṣiṣẹ́ láti ẹ̀dà ìṣẹ́jú kan yìí"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Ètò náà yóò bẹ̀rẹ̀ láti ẹ̀dà ìṣẹ́jú kan yìí lẹ́yìn àtúnbẹ̀rẹ̀"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Kọ̀ǹpútà yìí máa ń bẹ̀rẹ̀ láti ìpín-kékeré kan náà nígbà gbogbo (rootflags=subvol=…), nítorí náà èyí lè má ní ipa."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Ẹ̀dà ìṣẹ́jú kan yìí jẹ́ fún kíkà nìkan: ètò náà lè má bẹ̀rẹ̀ dáadáa láti inú rẹ̀."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "A kò ṣètò ètò yìí láti padà sí ẹ̀dà ìṣẹ́jú kan."
+
+msgid "{free} free of {size}"
+msgstr "{free} ṣófo nínú {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Ọ̀nà náà gbọ́dọ̀ jẹ́ ìpín-kékeré Btrfs tàbí ibi ìgbéwọlé ìpín LVM thin-provisioned."
+
+msgid "Previous match"
+msgstr "Ìbáramu tó ṣáájú"
+
+msgid "Next match"
+msgstr "Ìbáramu tó kàn"
+
+msgid "Subvolumes without configuration"
+msgstr "Àwọn ìpín-kékeré tí kò ní ìṣètò"
+
+msgid "Use the existing subvolume?"
+msgstr "Ṣé kí a lo ìpín-kékeré tó wà?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” jẹ́ ìpín-kékeré òfìfo tí a ti gbé wọlé. A ó yọ ọ́ fún ìgbà díẹ̀ kí Snapper lè ṣẹ̀dá ìṣètò náà, a ó sì tún gbé e wọlé. Inú rẹ̀ ni a ó fi àwọn ẹ̀dà ìṣẹ́jú kan pamọ́ sí."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” ti wà tẹ́lẹ̀, Snapper fúnra rẹ̀ ló sì yẹ kó ṣẹ̀dá rẹ̀. Bí o kò bá nílò ohun tó wà nínú rẹ̀, yí orúkọ rẹ̀ padà tàbí pa á rẹ́, kí o sì tún gbìyànjú."

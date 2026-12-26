@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "Gestisce anche le impostazioni di ogni sottovolume e le routine che crea
 
 msgid "{name} documentation"
 msgstr "Documentazione di {name}"
+
+msgid "Active"
+msgstr "Attiva"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Dopo il riavvio, il sistema partirà dall’istantanea #{n} e le modifiche verranno salvate al suo interno."
+
+msgid "All"
+msgstr "Tutte"
+
+msgid "Before and after a command"
+msgstr "Prima e dopo un comando"
+
+msgid "Command"
+msgstr "Comando"
+
+msgid "Comparing…"
+msgstr "Confronto in corso…"
+
+msgid "Compress the change lists"
+msgstr "Comprimi gli elenchi delle modifiche"
+
+msgid "Contents"
+msgstr "Contenuto"
+
+msgid "Copy of"
+msgstr "Copia di"
+
+msgid "Default"
+msgstr "Predefinita"
+
+msgid "Extended attributes"
+msgstr "Attributi estesi"
+
+msgid "Free space to reach (GiB)"
+msgstr "Spazio libero da raggiungere (GiB)"
+
+msgid "Free up space"
+msgstr "Libera spazio"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Includi le altre configurazioni di questo file system"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Viene eseguito con il tuo utente e senza terminale"
+
+msgid "New snapshot from this one…"
+msgstr "Nuova istantanea da questa…"
+
+msgid "Set as default"
+msgstr "Imposta come predefinita"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Le istantanee che superano i limiti delle impostazioni verranno eliminate finché non ci sarà abbastanza spazio libero. L’operazione non può essere annullata."
+
+msgid "Stop"
+msgstr "Ferma"
+
+msgid "Tell me when the space is free"
+msgstr "Avvisami quando lo spazio è libero"
+
+msgid "Template"
+msgstr "Modello"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Il sistema attuale verrà salvato in una nuova istantanea. Dopo il riavvio, il sistema partirà da una copia scrivibile di #{n}."
+
+msgid "The system is running from this snapshot"
+msgstr "Il sistema è in esecuzione da questa istantanea"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Il sistema partirà da questa istantanea dopo il riavvio"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Questo computer si avvia sempre dallo stesso sottovolume (rootflags=subvol=…), quindi potrebbe non avere effetto."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Questa istantanea è di sola lettura: il sistema potrebbe non avviarsi correttamente."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Questo sistema non è configurato per tornare a un’istantanea."
+
+msgid "{free} free of {size}"
+msgstr "{free} liberi di {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Il percorso deve essere un sottovolume Btrfs o il punto di montaggio di un volume LVM thin."
+
+msgid "Previous match"
+msgstr "Corrispondenza precedente"
+
+msgid "Next match"
+msgstr "Corrispondenza successiva"
+
+msgid "Subvolumes without configuration"
+msgstr "Sottovolumi senza configurazione"
+
+msgid "Use the existing subvolume?"
+msgstr "Usare il sottovolume esistente?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” è un sottovolume vuoto già montato. Verrà smontato per un momento affinché Snapper possa creare la configurazione, poi rimontato. Le istantanee verranno salvate al suo interno."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” esiste già e Snapper deve crearlo. Se non ti serve ciò che contiene, rinominalo o eliminalo e riprova."

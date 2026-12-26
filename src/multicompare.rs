@@ -1,12 +1,13 @@
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use crate::breadcrumbs::{canonical, edited_path};
 use crate::browser::ExplorerAction;
+use crate::changes::{Class, Tree};
 use crate::i18n::tr;
 use crate::snapper::{self, SnapperProxy, Snapshot};
 use crate::window::Ui;
@@ -32,6 +33,10 @@ struct Panel {
     /// The circles are being set all at once
     updating: Cell<bool>,
     path: RefCell<PathBuf>,
+    filter: Cell<Option<Class>>,
+    unchanged: Cell<bool>,
+    /// What changed from this snapshot to the current system. Only read to filter.
+    changes: RefCell<Option<(u32, Rc<Tree>)>>,
     ready: Cell<bool>,
     generation: Cell<u64>,
 }
@@ -456,6 +461,7 @@ fn show(
 /// Reads the folder of every explorer again.
 fn refresh_all(state: &Rc<Comparison>) {
     for panel in state.panels.borrow().iter() {
+        panel.changes.take();
         let path = panel.path.borrow().clone();
         load(state, panel, path);
     }
@@ -631,6 +637,9 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         updating: Cell::new(false),
         entries: RefCell::default(),
         path: RefCell::default(),
+        filter: Cell::default(),
+        unchanged: Cell::new(true),
+        changes: RefCell::default(),
         ready: Cell::new(false),
         generation: Cell::new(0),
     });
@@ -874,6 +883,53 @@ fn match_failure(number: u32, path: &Path, reason: &str) -> String {
     )
 }
 
+/// Something shown in an explorer.
+struct Item {
+    name: OsString,
+    kind: Kind,
+    class: Option<Class>,
+    /// What changed inside a folder
+    summary: String,
+    /// Not in the snapshot: created later
+    missing: bool,
+}
+
+impl Item {
+    fn plain((name, kind): (OsString, Kind)) -> Self {
+        Self { name, kind, class: None, summary: String::new(), missing: false }
+    }
+}
+
+/// Leaves what changed from the snapshot to the current system (`subvolume`), and adds what
+/// was created later, which the snapshot does not have.
+fn only_changes(
+    entries: Vec<(OsString, Kind)>, tree: &Tree, subvolume: &Path, path: &Path, filter: Option<Class>,
+) -> Vec<Item> {
+    use std::os::unix::ffi::{OsStrExt, OsStringExt};
+    let Some(folder) = tree.find(&canonical(path)) else { return Vec::new() };
+    let mut kinds: std::collections::HashMap<OsString, Kind> = entries.into_iter().collect();
+    let mut items: Vec<Item> = tree.node(folder).children.iter()
+        .filter(|(_, i)| tree.matches(**i, filter))
+        .map(|(name, i)| {
+            let node = tree.node(*i);
+            let name = OsString::from_vec(crate::changes::unescape(name));
+            let found = kinds.remove(&name);
+            let kind = found.unwrap_or_else(|| {
+                let now = subvolume.join(path).join(OsStr::from_bytes(name.as_bytes()));
+                if !node.children.is_empty() || now.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+                    Kind::Directory
+                } else {
+                    Kind::File
+                }
+            });
+            let summary = if node.children.is_empty() { String::new() } else { node.counts.summary() };
+            Item { name, kind, class: node.status.map(Class::of), summary, missing: found.is_none() }
+        })
+        .collect();
+    items.sort_by(|a, b| b.kind.is_dir().cmp(&a.kind.is_dir()).then_with(|| a.name.cmp(&b.name)));
+    items
+}
+
 fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matching: bool) {
     let number = match panel.selector.selected() {
         0 => 0,
@@ -927,25 +983,61 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
         state.config.clone(),
         state.subvolume.clone(),
     );
+    // Only for snapshots: the current system is what they are compared with
+    let filter = panel.filter.get();
+    let filtering = number != 0 && (filter.is_some() || !panel.unchanged.get());
+    let known = panel.changes.borrow().as_ref().filter(|(n, _)| *n == number).map(|(_, tree)| tree.clone());
     glib::spawn_future_local(async move {
-        let result = read_snapshot(&proxy, &config, subvolume, btrfs, number, path.clone()).await;
+        let mut result = read_snapshot(&proxy, &config, subvolume.clone(), btrfs, number, path.clone()).await;
+        let mut read = None;
+        if filtering {
+            let tree = match known {
+                Some(tree) => Ok(tree),
+                None => snapper::compare(&proxy, &config, number, 0, |_| {}).await
+                    .map(Rc::new).map_err(|e| snapper::describe_error(&e)),
+            };
+            result = match tree {
+                Ok(tree) => {
+                    // The folder may have been created later
+                    let entries = match result {
+                        Err(_) if tree.find(&canonical(&path)).is_some() => Ok(Vec::new()),
+                        other => other,
+                    };
+                    read = Some(tree);
+                    entries
+                }
+                Err(e) => Err(e),
+            };
+        }
+        let result = result.map(|entries| match &read {
+            Some(tree) => only_changes(entries, tree, &subvolume, &path, filter),
+            None => entries.into_iter().map(Item::plain).collect(),
+        });
         let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
             return;
         };
         if panel.generation.get() != generation {
             return;
         }
+        if let Some(tree) = read {
+            panel.changes.replace(Some((number, tree)));
+        }
         panel.ready.set(result.is_ok());
         update_align(&state, &panel);
         match result {
-            Ok(entries) if entries.is_empty() => panel.status.set_label(tr("Empty folder")),
+            Ok(entries) if entries.is_empty() => {
+                panel.status.set_label(if filtering { tr("No changes") } else { tr("Empty folder") })
+            }
             Ok(entries) => {
                 panel.status.set_visible(false);
-                for (name, kind) in entries {
+                for Item { name, kind, class, summary, missing } in entries {
                     let directory = kind.is_dir();
+                    // What the snapshot does not have is opened from the current system
+                    let from = if missing { 0 } else { number };
                     let display = name.to_string_lossy();
                     let row = adw::ActionRow::builder()
                         .title(display.as_ref())
+                        .subtitle(&summary)
                         .use_markup(false)
                         .activatable(directory || kind.is_file())
                         .build();
@@ -969,7 +1061,7 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                         let (weak, target) = (Rc::downgrade(&state), Rc::downgrade(&panel));
                         row.connect_activated(move |_| {
                             if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-                                open_file(&state, &panel, number, &path, false);
+                                open_file(&state, &panel, from, &path, false);
                             }
                         });
                     }
@@ -988,7 +1080,10 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                         check.set_sensitive(false);
                     }
                     row.add_prefix(&check);
-                    entry_menu(&state, &panel, &row, number, path.join(&name), directory);
+                    if let Some(class) = class {
+                        row.add_suffix(&gtk::Label::builder().label(class.label()).css_classes(["caption-heading", class.css()]).build());
+                    }
+                    entry_menu(&state, &panel, &row, number, from, path.join(&name), directory);
                     panel.list.append(&row);
                 }
                 update_selection(&panel);
@@ -1126,6 +1221,11 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
             let result = crate::props::explorer_properties(
                 [Some(old.join(&path)), Some(base.join(&path))],
                 &label,
+                mounted.then(|| crate::content::Mounts {
+                    proxy: proxy.clone(),
+                    config: config.clone(),
+                    numbers: vec![number],
+                }),
             )
             .await;
             if mounted {
@@ -1158,6 +1258,8 @@ fn entry_menu(
     panel: &Rc<Panel>,
     row: &adw::ActionRow,
     number: u32,
+    // Where it is opened from
+    from: u32,
     path: PathBuf,
     directory: bool,
 ) {
@@ -1196,9 +1298,9 @@ fn entry_menu(
                 "restore" => detail(
                     &state,
                     &panel,
-                    ExplorerAction::Restore(vec![canonical(&path)]),
+                    ExplorerAction::Restore(vec![canonical(&path)], None),
                 ),
-                "open" => open_file(&state, &panel, number, &path, !directory),
+                "open" => open_file(&state, &panel, from, &path, !directory),
                 _ => panel
                     .frame
                     .clipboard()
@@ -1255,11 +1357,6 @@ fn explorer_menu(root: bool) -> gio::Menu {
         }
         section
     };
-    menu.append_section(None, &section(&[
-        ("root", tr("Go to Snapshot Root"), "drive-harddisk-symbolic"),
-        ("compare", tr("Compare with"), "view-dual-symbolic"),
-        ("history", tr("Changelog"), "view-list-bullet-symbolic"),
-    ]));
     if root {
         menu.append_section(None, &section(&[
             ("folder-props", tr("Properties of this folder"), "document-properties-symbolic"),
@@ -1281,12 +1378,16 @@ fn explorer_menu(root: bool) -> gio::Menu {
 fn extra_actions(state: &Rc<Comparison>, panel: &Rc<Panel>) -> gio::SimpleActionGroup {
     let actions = gio::SimpleActionGroup::new();
     for name in [
-        "root", "folder-props", "open", "compare", "history", "filter", "show-unchanged", "restore", "restore-all",
-        "delete", "all", "none", "restore-selected", "copy-selected",
+        "folder-props", "open", "filter", "show-unchanged", "restore", "restore-all", "delete",
+        "all", "none", "restore-selected", "copy-selected",
     ] {
-        let action = gio::SimpleAction::new(name, (name == "filter").then_some(glib::VariantTy::STRING));
+        let action = match name {
+            "filter" => gio::SimpleAction::new_stateful(name, Some(glib::VariantTy::STRING), &"all".to_variant()),
+            "show-unchanged" => gio::SimpleAction::new_stateful(name, None, &panel.unchanged.get().to_variant()),
+            _ => gio::SimpleAction::new(name, None),
+        };
         // The others compare a snapshot, or need one
-        if !matches!(name, "root" | "folder-props" | "open") {
+        if !matches!(name, "folder-props" | "open") {
             action.set_enabled(panel.selector.selected() != 0);
             let weak = action.downgrade();
             panel.selector.connect_selected_notify(move |s| {
@@ -1296,20 +1397,25 @@ fn extra_actions(state: &Rc<Comparison>, panel: &Rc<Panel>) -> gio::SimpleAction
             });
         }
         let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-        action.connect_activate(move |_, value| {
+        action.connect_activate(move |action, value| {
             let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
                 return;
             };
             let number = selected_snapshot(&state, &panel).map_or(0, |s| s.number);
             let path = panel.path.borrow().clone();
             match name {
-                "root" => load(&state, &panel, PathBuf::new()),
                 "folder-props" => properties_for(&state, &panel, number, path),
                 "open" => open_file(&state, &panel, number, &path, false),
-                "compare" | "show-unchanged" => detail(&state, &panel, ExplorerAction::Show),
+                "show-unchanged" => {
+                    panel.unchanged.set(!panel.unchanged.get());
+                    action.set_state(&panel.unchanged.get().to_variant());
+                    load(&state, &panel, path);
+                }
                 "filter" => {
-                    let id = value.and_then(|v| v.str()).unwrap_or("all").to_owned();
-                    detail(&state, &panel, ExplorerAction::Filter(id))
+                    let Some(id) = value else { return };
+                    action.set_state(id);
+                    panel.filter.set(id.str().and_then(Class::from_id));
+                    load(&state, &panel, path);
                 }
                 "all" => select_shown(&panel, true),
                 "none" => select_shown(&panel, false),
@@ -1320,7 +1426,8 @@ fn extra_actions(state: &Rc<Comparison>, panel: &Rc<Panel>) -> gio::SimpleAction
                 "restore" | "restore-selected" => {
                     let paths = selected_paths(&panel, name == "restore");
                     if !paths.is_empty() {
-                        detail(&state, &panel, ExplorerAction::Restore(paths));
+                        let filter = if name == "restore" { panel.filter.get() } else { None };
+                        detail(&state, &panel, ExplorerAction::Restore(paths, filter));
                     }
                 }
                 _ => detail(&state, &panel, ExplorerAction::Action(name)),
@@ -1556,6 +1663,24 @@ mod tests {
                 assert!(message.contains(&format!("#{n}")));
             }
         }
+    }
+
+    #[test]
+    fn changes_include_what_was_created_later() {
+        use crate::snapper::{CREATED, DELETED};
+        let mut tree = Tree::new();
+        for (path, status) in [("/etc/new", CREATED), ("/etc/gone", DELETED), ("/etc/a", 8), ("/etc/dir/x", 8), ("/other", 8)] {
+            tree.insert(path, status);
+        }
+        let folder = || [("gone", Kind::File), ("a", Kind::File), ("same", Kind::File), ("dir", Kind::Directory)]
+            .map(|(n, k)| (OsString::from(n), k)).to_vec();
+        let show = |filter| only_changes(folder(), &tree, Path::new("/nonexistent"), Path::new("etc"), filter)
+            .into_iter().map(|i| (i.name.into_string().unwrap(), i.missing)).collect::<Vec<_>>();
+        let item = |n: &str, missing| (n.to_owned(), missing);
+        assert_eq!(show(None), [item("dir", false), item("a", false), item("gone", false), item("new", true)]);
+        assert_eq!(show(Some(Class::Created)), [item("new", true)]);
+        assert_eq!(show(Some(Class::Modified)), [item("dir", false), item("a", false)]);
+        assert!(only_changes(folder(), &tree, Path::new("/nonexistent"), Path::new("usr"), None).is_empty());
     }
 
     #[test]

@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "Pia husimamia mipangilio ya kila sehemu ndogo na ratiba zinazounda na ku
 
 msgid "{name} documentation"
 msgstr "Nyaraka za {name}"
+
+msgid "Active"
+msgstr "Inatumika"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Baada ya kuwasha upya, mfumo utaanza kutoka nakala #{n}, na utakachobadilisha kitahifadhiwa humo."
+
+msgid "All"
+msgstr "Zote"
+
+msgid "Before and after a command"
+msgstr "Kabla na baada ya amri"
+
+msgid "Command"
+msgstr "Amri"
+
+msgid "Comparing…"
+msgstr "Inalinganisha…"
+
+msgid "Compress the change lists"
+msgstr "Bana orodha za mabadiliko"
+
+msgid "Contents"
+msgstr "Yaliyomo"
+
+msgid "Copy of"
+msgstr "Nakala ya"
+
+msgid "Default"
+msgstr "Chaguomsingi"
+
+msgid "Extended attributes"
+msgstr "Sifa za ziada"
+
+msgid "Free space to reach (GiB)"
+msgstr "Nafasi huru ya kufikia (GiB)"
+
+msgid "Free up space"
+msgstr "Futa ili kupata nafasi"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Jumuisha mipangilio mingine kwenye mfumo huu wa faili"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Inaendeshwa kwa mtumiaji wako na bila terminali"
+
+msgid "New snapshot from this one…"
+msgstr "Nakala mpya kutoka hii…"
+
+msgid "Set as default"
+msgstr "Weka kuwa chaguomsingi"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Nakala zinazozidi mipaka ya mipangilio zitafutwa hadi kuwe na nafasi huru ya kutosha. Hili haliwezi kutenduliwa."
+
+msgid "Stop"
+msgstr "Simamisha"
+
+msgid "Tell me when the space is free"
+msgstr "Nijulishe nafasi ikiwa huru"
+
+msgid "Template"
+msgstr "Kiolezo"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Mfumo wa sasa utahifadhiwa katika nakala mpya. Baada ya kuwasha upya, mfumo utaanza kutoka nakala ya #{n} inayoweza kuandikwa."
+
+msgid "The system is running from this snapshot"
+msgstr "Mfumo unaendeshwa kutoka nakala hii"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Mfumo utaanza kutoka nakala hii baada ya kuwasha upya"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Kompyuta hii huanza kila mara kutoka sehemu ndogo ileile (rootflags=subvol=…), kwa hivyo huenda hili lisiwe na athari."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Nakala hii ni ya kusoma tu: huenda mfumo usianze vizuri kutoka kwayo."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Mfumo huu haujaandaliwa kurudi kwenye nakala."
+
+msgid "{free} free of {size}"
+msgstr "{free} huru kati ya {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Njia lazima iwe sehemu ndogo ya Btrfs au sehemu ya kupachika ya juzuu la LVM la thin-provisioning."
+
+msgid "Previous match"
+msgstr "Tokeo lililotangulia"
+
+msgid "Next match"
+msgstr "Tokeo linalofuata"
+
+msgid "Subvolumes without configuration"
+msgstr "Sehemu ndogo zisizo na mipangilio"
+
+msgid "Use the existing subvolume?"
+msgstr "Tumia sehemu ndogo iliyopo?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” ni sehemu ndogo tupu ambayo tayari imepachikwa. Itapachuliwa kwa muda mfupi ili Snapper iweze kuunda mipangilio, kisha ipachikwe tena. Nakala zitahifadhiwa ndani yake."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” tayari ipo, na Snapper inahitaji kuiunda yenyewe. Ikiwa huhitaji yaliyomo, ibadilishe jina au uifute kisha ujaribu tena."

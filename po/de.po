@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "Verwaltet außerdem die Einstellungen jedes Subvolumes und die Routinen,
 
 msgid "{name} documentation"
 msgstr "{name}-Dokumentation"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Nach dem Neustart startet das System vom Schnappschuss #{n}, und Ihre Änderungen werden darin gespeichert."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Before and after a command"
+msgstr "Vor und nach einem Befehl"
+
+msgid "Command"
+msgstr "Befehl"
+
+msgid "Comparing…"
+msgstr "Wird verglichen …"
+
+msgid "Compress the change lists"
+msgstr "Änderungslisten komprimieren"
+
+msgid "Contents"
+msgstr "Inhalt"
+
+msgid "Copy of"
+msgstr "Kopie von"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "Extended attributes"
+msgstr "Erweiterte Attribute"
+
+msgid "Free space to reach (GiB)"
+msgstr "Zu erreichender freier Speicherplatz (GiB)"
+
+msgid "Free up space"
+msgstr "Speicherplatz freigeben"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Die anderen Konfigurationen in diesem Dateisystem einbeziehen"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Wird mit Ihrem Benutzer und ohne Terminal ausgeführt"
+
+msgid "New snapshot from this one…"
+msgstr "Neuer Schnappschuss aus diesem …"
+
+msgid "Set as default"
+msgstr "Als Standard festlegen"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Schnappschüsse, die die Grenzen in den Einstellungen überschreiten, werden gelöscht, bis genug Speicherplatz frei ist. Dies kann nicht rückgängig gemacht werden."
+
+msgid "Stop"
+msgstr "Anhalten"
+
+msgid "Tell me when the space is free"
+msgstr "Benachrichtigen, wenn der Speicherplatz frei ist"
+
+msgid "Template"
+msgstr "Vorlage"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Das aktuelle System wird in einem neuen Schnappschuss gespeichert. Nach dem Neustart startet das System von einer beschreibbaren Kopie von #{n}."
+
+msgid "The system is running from this snapshot"
+msgstr "Das System läuft von diesem Schnappschuss"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Das System startet nach dem Neustart von diesem Schnappschuss"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Dieser Rechner startet immer vom selben Subvolume (rootflags=subvol=…), daher hat dies möglicherweise keine Wirkung."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Dieser Schnappschuss ist schreibgeschützt: Das System startet davon möglicherweise nicht richtig."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Dieses System ist nicht dafür eingerichtet, zu einem Schnappschuss zurückzukehren."
+
+msgid "{free} free of {size}"
+msgstr "{free} von {size} frei"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Der Pfad muss ein Btrfs-Subvolume oder der Einhängepunkt eines LVM-Thin-Volumes sein."
+
+msgid "Previous match"
+msgstr "Vorheriger Treffer"
+
+msgid "Next match"
+msgstr "Nächster Treffer"
+
+msgid "Subvolumes without configuration"
+msgstr "Subvolumes ohne Konfiguration"
+
+msgid "Use the existing subvolume?"
+msgstr "Vorhandenes Subvolume verwenden?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "„{path}“ ist ein leeres, bereits eingehängtes Subvolume. Es wird kurz ausgehängt, damit Snapper die Konfiguration erstellen kann, und dann wieder eingehängt. Die Schnappschüsse werden darin gespeichert."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "„{path}“ ist bereits vorhanden, Snapper muss es aber selbst erstellen. Wenn Sie den Inhalt nicht benötigen, benennen Sie es um oder löschen Sie es und versuchen Sie es erneut."

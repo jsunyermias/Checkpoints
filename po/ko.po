@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "각 하위 볼륨의 설정과 스냅샷을 자동으로 만들고 정�
 
 msgid "{name} documentation"
 msgstr "{name} 문서"
+
+msgid "Active"
+msgstr "사용 중"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "다시 시작하면 시스템이 스냅샷 #{n}에서 시작되며, 변경한 내용은 그 스냅샷에 저장됩니다."
+
+msgid "All"
+msgstr "모두"
+
+msgid "Before and after a command"
+msgstr "명령 실행 전후"
+
+msgid "Command"
+msgstr "명령"
+
+msgid "Comparing…"
+msgstr "비교 중…"
+
+msgid "Compress the change lists"
+msgstr "변경 목록 압축"
+
+msgid "Contents"
+msgstr "내용"
+
+msgid "Copy of"
+msgstr "복사 원본"
+
+msgid "Default"
+msgstr "기본값"
+
+msgid "Extended attributes"
+msgstr "확장 속성"
+
+msgid "Free space to reach (GiB)"
+msgstr "확보할 여유 공간(GiB)"
+
+msgid "Free up space"
+msgstr "공간 확보"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "이 파일 시스템의 다른 구성도 포함"
+
+msgid "It runs as your user and without a terminal"
+msgstr "사용자 권한으로 터미널 없이 실행됩니다"
+
+msgid "New snapshot from this one…"
+msgstr "이 스냅샷으로 새로 만들기…"
+
+msgid "Set as default"
+msgstr "기본값으로 설정"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "여유 공간이 충분해질 때까지 설정의 한도를 초과한 스냅샷을 삭제합니다. 이 작업은 취소할 수 없습니다."
+
+msgid "Stop"
+msgstr "중지"
+
+msgid "Tell me when the space is free"
+msgstr "공간이 확보되면 알림"
+
+msgid "Template"
+msgstr "템플릿"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "현재 시스템은 새 스냅샷에 저장됩니다. 다시 시작하면 시스템이 #{n}의 쓰기 가능한 복사본에서 시작됩니다."
+
+msgid "The system is running from this snapshot"
+msgstr "시스템이 이 스냅샷에서 실행 중입니다"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "다시 시작하면 시스템이 이 스냅샷에서 시작됩니다"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "이 컴퓨터는 항상 같은 하위 볼륨에서 시작되므로(rootflags=subvol=…) 효과가 없을 수 있습니다."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "이 스냅샷은 읽기 전용이므로 시스템이 제대로 시작되지 않을 수 있습니다."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "이 시스템은 스냅샷으로 되돌리도록 설정되어 있지 않습니다."
+
+msgid "{free} free of {size}"
+msgstr "{size} 중 {free} 사용 가능"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "경로는 Btrfs 하위 볼륨이거나 씬 프로비저닝된 LVM 볼륨의 마운트 지점이어야 합니다."
+
+msgid "Previous match"
+msgstr "이전 일치 항목"
+
+msgid "Next match"
+msgstr "다음 일치 항목"
+
+msgid "Subvolumes without configuration"
+msgstr "구성이 없는 하위 볼륨"
+
+msgid "Use the existing subvolume?"
+msgstr "기존 하위 볼륨을 사용할까요?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}”은(는) 이미 마운트된 빈 하위 볼륨입니다. Snapper가 구성을 만들 수 있도록 잠시 마운트를 해제했다가 다시 마운트합니다. 스냅샷은 여기에 저장됩니다."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}”이(가) 이미 있지만 Snapper가 직접 만들어야 합니다. 안에 있는 내용이 필요 없으면 이름을 바꾸거나 삭제한 뒤 다시 시도하세요."

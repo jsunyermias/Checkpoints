@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "همچنین تنظیمات هر زیرجلد و کارهایی را ک�
 
 msgid "{name} documentation"
 msgstr "مستندات {name}"
+
+msgid "Active"
+msgstr "فعال"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "پس از راه‌اندازی دوباره، سیستم از تصویر لحظه‌ای #{n} آغاز می‌شود و تغییرات شما در آن ذخیره می‌شود."
+
+msgid "All"
+msgstr "همه"
+
+msgid "Before and after a command"
+msgstr "پیش و پس از یک فرمان"
+
+msgid "Command"
+msgstr "فرمان"
+
+msgid "Comparing…"
+msgstr "در حال مقایسه…"
+
+msgid "Compress the change lists"
+msgstr "فشرده‌سازی فهرست‌های تغییرات"
+
+msgid "Contents"
+msgstr "محتوا"
+
+msgid "Copy of"
+msgstr "رونوشت از"
+
+msgid "Default"
+msgstr "پیش‌فرض"
+
+msgid "Extended attributes"
+msgstr "ویژگی‌های گسترده"
+
+msgid "Free space to reach (GiB)"
+msgstr "فضای آزاد موردنظر (GiB)"
+
+msgid "Free up space"
+msgstr "آزاد کردن فضا"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "شامل پیکربندی‌های دیگر این سامانهٔ پرونده"
+
+msgid "It runs as your user and without a terminal"
+msgstr "با کاربر شما و بدون پایانه اجرا می‌شود"
+
+msgid "New snapshot from this one…"
+msgstr "تصویر لحظه‌ای جدید از این…"
+
+msgid "Set as default"
+msgstr "تنظیم به‌عنوان پیش‌فرض"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "تصاویر لحظه‌ای فراتر از محدودیت‌های تنظیمات حذف می‌شوند تا فضای آزاد کافی فراهم شود. این کار برگشت‌پذیر نیست."
+
+msgid "Stop"
+msgstr "توقف"
+
+msgid "Tell me when the space is free"
+msgstr "وقتی فضا آزاد شد خبرم کن"
+
+msgid "Template"
+msgstr "قالب"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "سیستم کنونی در یک تصویر لحظه‌ای جدید ذخیره می‌شود. پس از راه‌اندازی دوباره، سیستم از رونوشتی نوشتنی از #{n} آغاز می‌شود."
+
+msgid "The system is running from this snapshot"
+msgstr "سیستم از این تصویر لحظه‌ای در حال اجراست"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "سیستم پس از راه‌اندازی دوباره از این تصویر لحظه‌ای آغاز می‌شود"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "این رایانه همیشه از همان زیرجلد آغاز می‌شود (rootflags=subvol=…)، پس شاید این کار اثری نداشته باشد."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "این تصویر لحظه‌ای فقط‌خواندنی است: شاید سیستم از آن درست آغاز نشود."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "این سیستم برای بازگشت به تصویر لحظه‌ای آماده نشده است."
+
+msgid "{free} free of {size}"
+msgstr "{free} آزاد از {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "مسیر باید یک زیرجلد Btrfs یا نقطهٔ اتصال یک جلد LVM با تأمین نازک (thin) باشد."
+
+msgid "Previous match"
+msgstr "مورد پیشین"
+
+msgid "Next match"
+msgstr "مورد بعدی"
+
+msgid "Subvolumes without configuration"
+msgstr "زیرجلدهای بدون پیکربندی"
+
+msgid "Use the existing subvolume?"
+msgstr "از زیرجلد موجود استفاده شود؟"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» یک زیرجلد خالی است که از پیش سوار شده است. برای لحظه‌ای پیاده می‌شود تا Snapper بتواند پیکربندی را بسازد و سپس دوباره سوار می‌شود. تصاویر لحظه‌ای در آن ذخیره می‌شوند."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» از پیش وجود دارد و Snapper باید خودش آن را بسازد. اگر به محتوای آن نیاز ندارید، نامش را تغییر دهید یا حذفش کنید و دوباره تلاش کنید."

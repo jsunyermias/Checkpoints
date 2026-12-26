@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "ایہہ ہر سب والیوم دیاں سیٹنگاں تے آپے سن
 
 msgid "{name} documentation"
 msgstr "{name} دی دستاویز"
+
+msgid "Active"
+msgstr "چالو"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "مڑ چالو کرن توں بعد سسٹم سنیپ شاٹ #{n} توں شروع ہووے گا، تے تہاڈیاں تبدیلیاں اوسے وچ محفوظ ہون گیاں۔"
+
+msgid "All"
+msgstr "سارے"
+
+msgid "Before and after a command"
+msgstr "کمانڈ توں پہلاں تے بعد"
+
+msgid "Command"
+msgstr "کمانڈ"
+
+msgid "Comparing…"
+msgstr "موازنہ ہو رہیا اے…"
+
+msgid "Compress the change lists"
+msgstr "تبدیلیاں دیاں لسٹاں کمپریس کرو"
+
+msgid "Contents"
+msgstr "مواد"
+
+msgid "Copy of"
+msgstr "کیہدی نقل"
+
+msgid "Default"
+msgstr "ڈیفالٹ"
+
+msgid "Extended attributes"
+msgstr "ودھیک خاصیتاں"
+
+msgid "Free space to reach (GiB)"
+msgstr "لوڑیندی خالی تھاں (GiB)"
+
+msgid "Free up space"
+msgstr "تھاں خالی کرو"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "ایس فائل سسٹم دیاں دوجیاں کنفیگریشناں وی شامل کرو"
+
+msgid "It runs as your user and without a terminal"
+msgstr "ایہ تہاڈے ورتنوالے دے طور تے تے ٹرمینل توں بغیر چلدی اے"
+
+msgid "New snapshot from this one…"
+msgstr "ایس توں نواں سنیپ شاٹ…"
+
+msgid "Set as default"
+msgstr "ڈیفالٹ بناؤ"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "سیٹنگاں دیاں حداں توں ودھ سنیپ شاٹ مٹائے جان گے جدوں تک کافی خالی تھاں نہ ہو جاوے۔ ایہ واپس نہیں ہو سکدا۔"
+
+msgid "Stop"
+msgstr "روکو"
+
+msgid "Tell me when the space is free"
+msgstr "تھاں خالی ہون تے مینوں دسو"
+
+msgid "Template"
+msgstr "سانچہ"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "موجودہ سسٹم اک نویں سنیپ شاٹ وچ محفوظ ہووے گا۔ مڑ چالو کرن توں بعد سسٹم #{n} دی لکھن جوگی نقل توں شروع ہووے گا۔"
+
+msgid "The system is running from this snapshot"
+msgstr "سسٹم ایس سنیپ شاٹ توں چل رہیا اے"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "مڑ چالو کرن توں بعد سسٹم ایس سنیپ شاٹ توں شروع ہووے گا"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "ایہ کمپیوٹر ہمیشہ اوسے سب والیوم توں شروع ہوندا اے (rootflags=subvol=…)، ایس لئی ہو سکدا اے ایہدا اثر نہ ہووے۔"
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "ایہ سنیپ شاٹ صرف پڑھن لئی اے: ہو سکدا اے سسٹم ایس توں ٹھیک طرح شروع نہ ہووے۔"
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "ایہ سسٹم سنیپ شاٹ تے واپس جان لئی تیار نہیں کیتا گیا۔"
+
+msgid "{free} free of {size}"
+msgstr "{size} وچوں {free} خالی"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "‏پاتھ Btrfs سب والیوم یا thin-provisioned LVM والیوم دا ماؤنٹ پوائنٹ ہونا چاہیدا اے۔"
+
+msgid "Previous match"
+msgstr "پچھلا میل"
+
+msgid "Next match"
+msgstr "اگلا میل"
+
+msgid "Subvolumes without configuration"
+msgstr "بغیر کنفیگریشن والے سب والیوم"
+
+msgid "Use the existing subvolume?"
+msgstr "موجود سب والیوم ورتنا اے؟"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» اک خالی سب والیوم اے جیہڑا پہلاں ای ماؤنٹ اے۔ ایہنوں تھوڑی دیر لئی ان ماؤنٹ کیتا جاوے گا تاں جے Snapper کنفیگریشن بنا سکے، تے فیر ماؤنٹ کیتا جاوے گا۔ سنیپ شاٹ ایہدے وچ محفوظ ہون گے۔"
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» پہلاں ای موجود اے، تے Snapper نوں ایہ آپ بنانا پیندا اے۔ جے ایہدے وچلی شے نہیں چاہیدی تے ناں بدلو یا مٹا دیو تے فیر کوشش کرو۔"

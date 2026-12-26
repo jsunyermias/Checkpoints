@@ -436,11 +436,12 @@ pub(crate) async fn with_snapshots<T: Send + 'static>(
 
 /// `snapper rollback`: the system will boot from snapshot `n` after rebooting.
 async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32) {
+    let Some(options) = crate::window::rollback_options(ui, n).await else { return };
     let Some(lock) = crate::window::lock_config(ui, cfg) else {
         return;
     };
     let op = ui.ops.start(&crate::trf!("Rolling back to #{n}", n = n));
-    let res = snapper::rollback(cfg, n, |line| op.progress(0, 0, line)).await;
+    let res = snapper::rollback(cfg, n, &options, |line| op.progress(0, 0, line)).await;
     drop(lock);
     match res {
         Ok(_) => {
@@ -486,9 +487,13 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
     glib::spawn_future_local(async move {
         // Rollback only where snapper supports it: “/” on btrfs
         let attrs = proxy.get_config(&cfg).await.map(|c| (c.subvolume, c.attrs)).ok();
-        let can_rollback = attrs
+        let btrfs_root = attrs
             .as_ref()
             .is_some_and(|(sub, at)| sub == "/" && at.get("FSTYPE").is_some_and(|f| f == "btrfs"));
+        // It refuses if the system does not start from one of its snapshots (or from the
+        // current subvolume). If snapperd cannot tell (old versions), it is offered.
+        let prepared = !btrfs_root || proxy.get_default_snapshot(&cfg).await.map_or(true, |(valid, _)| valid);
+        let can_rollback = btrfs_root && prepared;
         // If snapperd does not answer, use the subvolume already loaded for the
         // sidebar; if that is unknown too, warn as if it were “/” (never omit it)
         let subvolume = attrs.as_ref().map(|(sub, _)| sub.clone()).or_else(|| {
@@ -510,6 +515,9 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
             body.push_str(crate::i18n::tr("\n\nDoing this on “/” while the system is running can make it unstable."));
             if can_rollback {
                 body.push_str(crate::i18n::tr(" Snapper recommends “Roll back to this snapshot” and restarting."));
+            } else if !prepared {
+                body.push_str("\n\n");
+                body.push_str(crate::i18n::tr("This system is not set up to roll back to a snapshot."));
             }
         }
         let dialog = adw::AlertDialog::new(Some(&crate::trf!("Restore all of #{a}?", a = a)), Some(&body));
@@ -541,6 +549,7 @@ fn restore_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
                 if let Err(msg) = st.borrow().can_restore(generation) {
                     return ui.toast(msg);
                 }
+                // It asks once more, and the comparison may change meanwhile: only the number is used
                 rollback_with_progress(&ui, &cfg, a).await
             }
             _ => {}

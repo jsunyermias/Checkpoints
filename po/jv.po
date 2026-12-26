@@ -1536,9 +1536,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1619,3 +1616,108 @@ msgstr "Uga ngatur setelan saben subvolume lan rutinitas sing nggawe lan ngresik
 
 msgid "{name} documentation"
 msgstr "Dokumentasi {name}"
+
+msgid "Active"
+msgstr "Aktif"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Sawise diwiwiti maneh, sistem bakal diwiwiti saka snapshot #{n}, lan owah-owahanmu bakal disimpen ing kono."
+
+msgid "All"
+msgstr "Kabeh"
+
+msgid "Before and after a command"
+msgstr "Sadurunge lan sawise prentah"
+
+msgid "Command"
+msgstr "Prentah"
+
+msgid "Comparing…"
+msgstr "Mbandhingake…"
+
+msgid "Compress the change lists"
+msgstr "Kompres dhaptar owah-owahan"
+
+msgid "Contents"
+msgstr "Isi"
+
+msgid "Copy of"
+msgstr "Salinan saka"
+
+msgid "Default"
+msgstr "Baku"
+
+msgid "Extended attributes"
+msgstr "Atribut tambahan"
+
+msgid "Free space to reach (GiB)"
+msgstr "Ruang kosong sing arep digayuh (GiB)"
+
+msgid "Free up space"
+msgstr "Kosongake ruang"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Lebokake konfigurasi liyane ing sistem berkas iki"
+
+msgid "It runs as your user and without a terminal"
+msgstr "Mlaku nganggo panganggomu lan tanpa terminal"
+
+msgid "New snapshot from this one…"
+msgstr "Snapshot anyar saka iki…"
+
+msgid "Set as default"
+msgstr "Dadekake baku"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Snapshot sing ngluwihi wates ing setelan bakal dibusak nganti ruang kosong cukup. Iki ora bisa dibatalake."
+
+msgid "Stop"
+msgstr "Mandheg"
+
+msgid "Tell me when the space is free"
+msgstr "Kandhani aku yen ruange wis kosong"
+
+msgid "Template"
+msgstr "Cithakan"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "Sistem saiki bakal disimpen ing snapshot anyar. Sawise diwiwiti maneh, sistem bakal diwiwiti saka salinan #{n} sing bisa ditulisi."
+
+msgid "The system is running from this snapshot"
+msgstr "Sistem mlaku saka snapshot iki"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "Sistem bakal diwiwiti saka snapshot iki sawise diwiwiti maneh"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Komputer iki mesthi diwiwiti saka subvolume sing padha (rootflags=subvol=…), dadi iki bisa uga ora ana pengaruhe."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Snapshot iki mung bisa diwaca: sistem bisa uga ora diwiwiti kanthi bener saka kene."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Sistem iki ora disiapake kanggo bali menyang snapshot."
+
+msgid "{free} free of {size}"
+msgstr "{free} kosong saka {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Path kudu subvolume Btrfs utawa titik pasang volume LVM thin-provisioned."
+
+msgid "Previous match"
+msgstr "Sing cocog sadurunge"
+
+msgid "Next match"
+msgstr "Sing cocog sabanjure"
+
+msgid "Subvolumes without configuration"
+msgstr "Subvolume tanpa konfigurasi"
+
+msgid "Use the existing subvolume?"
+msgstr "Gunakake subvolume sing wis ana?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "“{path}” iku subvolume kosong sing wis dipasang. Bakal dicopot sedhela supaya Snapper bisa nggawe konfigurasi, banjur dipasang maneh. Snapshot bakal disimpen ing kono."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "“{path}” wis ana, lan Snapper kudu nggawe dhewe. Yen ora butuh isine, ganti jenenge utawa busak, banjur coba maneh."

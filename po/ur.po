@@ -1551,9 +1551,6 @@ msgstr "Search"
 msgid "Refresh"
 msgstr "Refresh"
 
-msgid "Go to Snapshot Root"
-msgstr "Go to Snapshot Root"
-
 msgid "Empty folder"
 msgstr "Empty folder"
 
@@ -1637,3 +1634,108 @@ msgstr "یہ ہر ذیلی والیوم کی ترتیبات اور خودکار 
 
 msgid "{name} documentation"
 msgstr "{name} کی دستاویزات"
+
+msgid "Active"
+msgstr "فعال"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "دوبارہ شروع کرنے کے بعد سسٹم اسنیپ شاٹ #{n} سے شروع ہوگا، اور آپ کی تبدیلیاں اسی میں محفوظ ہوں گی۔"
+
+msgid "All"
+msgstr "تمام"
+
+msgid "Before and after a command"
+msgstr "کمانڈ سے پہلے اور بعد"
+
+msgid "Command"
+msgstr "کمانڈ"
+
+msgid "Comparing…"
+msgstr "موازنہ ہو رہا ہے…"
+
+msgid "Compress the change lists"
+msgstr "تبدیلیوں کی فہرستیں کمپریس کریں"
+
+msgid "Contents"
+msgstr "مواد"
+
+msgid "Copy of"
+msgstr "کس کی نقل"
+
+msgid "Default"
+msgstr "ڈیفالٹ"
+
+msgid "Extended attributes"
+msgstr "توسیعی خصوصیات"
+
+msgid "Free space to reach (GiB)"
+msgstr "مطلوبہ خالی جگہ (GiB)"
+
+msgid "Free up space"
+msgstr "جگہ خالی کریں"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "اس فائل سسٹم کی دیگر کنفیگریشنز شامل کریں"
+
+msgid "It runs as your user and without a terminal"
+msgstr "یہ آپ کے صارف کے طور پر اور ٹرمینل کے بغیر چلتی ہے"
+
+msgid "New snapshot from this one…"
+msgstr "اس سے نیا اسنیپ شاٹ…"
+
+msgid "Set as default"
+msgstr "ڈیفالٹ بنائیں"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "ترتیبات کی حدود سے زیادہ اسنیپ شاٹس حذف کیے جائیں گے جب تک کافی خالی جگہ نہ ہو جائے۔ اسے واپس نہیں کیا جا سکتا۔"
+
+msgid "Stop"
+msgstr "روکیں"
+
+msgid "Tell me when the space is free"
+msgstr "جگہ خالی ہونے پر مجھے بتائیں"
+
+msgid "Template"
+msgstr "سانچہ"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "موجودہ سسٹم ایک نئے اسنیپ شاٹ میں محفوظ ہوگا۔ دوبارہ شروع کرنے کے بعد سسٹم #{n} کی قابلِ تحریر نقل سے شروع ہوگا۔"
+
+msgid "The system is running from this snapshot"
+msgstr "سسٹم اس اسنیپ شاٹ سے چل رہا ہے"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "دوبارہ شروع کرنے کے بعد سسٹم اس اسنیپ شاٹ سے شروع ہوگا"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "یہ کمپیوٹر ہمیشہ ایک ہی ذیلی والیوم سے شروع ہوتا ہے (rootflags=subvol=…)، اس لیے ممکن ہے اس کا اثر نہ ہو۔"
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "یہ اسنیپ شاٹ صرف پڑھنے کے لیے ہے: ممکن ہے سسٹم اس سے ٹھیک طرح شروع نہ ہو۔"
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "یہ سسٹم اسنیپ شاٹ پر واپس جانے کے لیے ترتیب نہیں دیا گیا۔"
+
+msgid "{free} free of {size}"
+msgstr "{size} میں سے {free} خالی"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "‏پاتھ کو Btrfs ذیلی والیوم یا thin-provisioned LVM والیوم کا ماؤنٹ پوائنٹ ہونا چاہیے۔"
+
+msgid "Previous match"
+msgstr "پچھلی مماثلت"
+
+msgid "Next match"
+msgstr "اگلی مماثلت"
+
+msgid "Subvolumes without configuration"
+msgstr "بغیر کنفیگریشن کے ذیلی والیوم"
+
+msgid "Use the existing subvolume?"
+msgstr "موجودہ ذیلی والیوم استعمال کریں؟"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» ایک خالی ذیلی والیوم ہے جو پہلے سے ماؤنٹ ہے۔ اسے کچھ دیر کے لیے ان ماؤنٹ کیا جائے گا تاکہ Snapper کنفیگریشن بنا سکے، پھر دوبارہ ماؤنٹ کیا جائے گا۔ اسنیپ شاٹس اسی میں محفوظ ہوں گے۔"
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» پہلے سے موجود ہے، اور Snapper کو اسے خود بنانا ہوتا ہے۔ اگر آپ کو اس کے مواد کی ضرورت نہیں تو اس کا نام بدلیں یا اسے حذف کریں اور دوبارہ کوشش کریں۔"

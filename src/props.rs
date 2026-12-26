@@ -43,15 +43,84 @@ async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Result<[Lookup; 
     Ok(parse_admin(&response))
 }
 
-pub(crate) async fn explorer_properties(paths: [Option<std::path::PathBuf>; 2], label: &str) -> Result<adw::Dialog, String> {
-    let [old, new] = props_admin(paths).await?;
+/// Extended attributes of each version: name and value. Without those that cannot be read
+/// (the filesystem may not have them).
+type Attributes = std::collections::BTreeMap<String, Vec<u8>>;
+
+async fn attributes(path: &Option<std::path::PathBuf>) -> Attributes {
+    let mut out = Attributes::new();
+    let Some(path) = path else { return out };
+    let _ = crate::admin::request("xattrs", &[path], |line| {
+        if let Some(end) = line.iter().position(|b| *b == 0) {
+            out.insert(String::from_utf8_lossy(&line[..end]).into_owned(), line[end + 1..].to_vec());
+        }
+    }).await;
+    out
+}
+
+/// Text if it is text (they usually end in NUL); otherwise its bytes.
+fn attribute_value(value: &[u8]) -> String {
+    let text = value.strip_suffix(b"\0").unwrap_or(value);
+    match std::str::from_utf8(text) {
+        Ok(t) if !t.chars().any(char::is_control) => t.to_owned(),
+        _ => {
+            let hex: String = value.iter().take(32).map(|b| format!("{b:02x}")).collect();
+            if value.len() > 32 { format!("0x{hex}…") } else { format!("0x{hex}") }
+        }
+    }
+}
+
+/// The attributes of both versions; nothing if there are none.
+fn attributes_group([old, new]: &[Attributes; 2], old_label: &str, new_label: &str) -> Option<adw::PreferencesGroup> {
+    if old.is_empty() && new.is_empty() {
+        return None;
+    }
+    let group = adw::PreferencesGroup::builder().title(crate::i18n::tr("Extended attributes")).build();
+    let names: std::collections::BTreeSet<&String> = old.keys().chain(new.keys()).collect();
+    for name in names {
+        let (o, n) = (old.get(name), new.get(name));
+        let show = |v: Option<&Vec<u8>>| v.map_or_else(|| "—".to_string(), |v| attribute_value(v));
+        if o == n {
+            add_property(&group, name, &show(o), false);
+        } else {
+            add_property(&group, name, &format!("{old_label}: {}\n{new_label}: {}", show(o), show(n)), true);
+        }
+    }
+    Some(group)
+}
+
+/// Adds how much of the contents changed, if both versions are files with something in them.
+fn add_contents(
+    group: &adw::PreferencesGroup, old: &Lookup, new: &Lookup,
+    paths: &[Option<std::path::PathBuf>; 2], mounts: Option<crate::content::Mounts>,
+) {
+    if let (Lookup::Found(o), Lookup::Found(n), [Some(a), Some(b)]) = (old, new, paths) {
+        let file = |p: &Props| p.kind == crate::i18n::tr("File");
+        if file(o) && file(n) && o.size.max(n.size) > 0 {
+            crate::content::add_row(group, [a.clone(), b.clone()], o.size.max(n.size), mounts);
+        }
+    }
+}
+
+pub(crate) async fn explorer_properties(
+    paths: [Option<std::path::PathBuf>; 2], label: &str, mounts: Option<crate::content::Mounts>,
+) -> Result<adw::Dialog, String> {
+    let [old, new] = props_admin(paths.clone()).await?;
     if matches!(old, Lookup::Denied) || matches!(new, Lookup::Denied) {
         return Err(crate::i18n::tr("Cannot read the snapshots.").to_owned());
     }
     let group = adw::PreferencesGroup::new();
-    fill_props(&group, &old, &new, label, crate::i18n::tr("Current system"));
+    let current = crate::i18n::tr("Current system");
+    fill_props(&group, &old, &new, label, current);
     let page = adw::PreferencesPage::new();
     page.add(&group);
+    // The current system compared with itself says nothing
+    if paths[0] != paths[1] {
+        add_contents(&group, &old, &new, &paths, mounts);
+    }
+    if let Some(group) = attributes_group(&[attributes(&paths[0]).await, attributes(&paths[1]).await], label, current) {
+        page.add(&group);
+    }
     Ok(props_dialog(&adw::HeaderBar::new(), &page))
 }
 
@@ -164,6 +233,30 @@ fn fmt_datetime(ts: i64) -> String {
         .unwrap_or_default()
 }
 
+fn add_property(group: &adw::PreferencesGroup, title: &str, value: &str, changed: bool) {
+    let row = adw::ActionRow::builder()
+        .title(title)
+        .subtitle(value)
+        .use_markup(false)
+        .subtitle_selectable(true)
+        .css_classes(["property"])
+        .build();
+    if changed {
+        mark_changed(&row);
+    }
+    group.add(&row);
+}
+
+pub(crate) fn mark_changed(row: &adw::ActionRow) {
+    row.add_suffix(
+        &gtk::Label::builder()
+            .label(crate::i18n::tr("Changed"))
+            .valign(gtk::Align::Center)
+            .css_classes(["caption-heading", "warning"])
+            .build(),
+    );
+}
+
 fn fill_props(
     group: &adw::PreferencesGroup,
     old: &Lookup,
@@ -171,25 +264,7 @@ fn fill_props(
     old_label: &str,
     new_label: &str,
 ) {
-    let add = |title: &str, value: String, changed: bool| {
-        let row = adw::ActionRow::builder()
-            .title(title)
-            .subtitle(value)
-            .use_markup(false)
-            .subtitle_selectable(true)
-            .css_classes(["property"])
-            .build();
-        if changed {
-            row.add_suffix(
-                &gtk::Label::builder()
-                    .label(crate::i18n::tr("Changed"))
-                    .valign(gtk::Align::Center)
-                    .css_classes(["caption-heading", "warning"])
-                    .build(),
-            );
-        }
-        group.add(&row);
-    };
+    let add = |title: &str, value: String, changed: bool| add_property(group, title, &value, changed);
 
     type Get = fn(&Props) -> String;
     let fields: [(&str, Get); 7] = [
@@ -253,7 +328,8 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
             _ => None,
         };
         // The first query requires authorization even for readable files.
-        let result = props_admin(paths).await;
+        let result = props_admin(paths.clone()).await;
+        let extended = if result.is_ok() { [attributes(&paths[0]).await, attributes(&paths[1]).await] } else { Default::default() };
         if let (Some((proxy, numbers)), Some((cfg, _))) = (mounted, &mounts) {
             crate::browser::release(&proxy, cfg, numbers).await;
         }
@@ -263,12 +339,24 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
         match result {
             Err(e) => ui.toast(crate::privileged::display_error(&e)),
             Ok([Lookup::Denied, _] | [_, Lookup::Denied]) => ui.toast(crate::i18n::tr("Cannot read the snapshots.")),
-            Ok(values) => show_props(&ui, &st, &path, status, generation, values),
+            Ok(values) => {
+                let mounts = mounts.zip(ui.proxy()).map(|((config, numbers), proxy)| {
+                    crate::content::Mounts { proxy, config, numbers: numbers.to_vec() }
+                });
+                show_props(&ui, &st, &path, status, generation, values, Extra { paths, extended, mounts });
+            }
         }
     });
 }
 
-fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option<u32>, generation: u64, [old, new]: [Lookup; 2]) {
+/// What the properties show besides the usual fields.
+struct Extra {
+    paths: [Option<std::path::PathBuf>; 2],
+    extended: [Attributes; 2],
+    mounts: Option<crate::content::Mounts>,
+}
+
+fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option<u32>, generation: u64, [old, new]: [Lookup; 2], extra: Extra) {
     let (cfg, a, b, on_restored) = {
         let s = st.borrow();
         (s.cfg.clone(), s.a, s.b, s.on_restored.clone())
@@ -293,11 +381,18 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
             .unwrap_or_else(|| crate::i18n::tr("No changes to this item").into()),
     ));
     summary.add(&info_row(crate::i18n::tr("Comparison"), &format!("{old_label} → {new_label}")));
+    // Snapper has already compared the contents: only if it found them different
+    if status.is_some_and(|s| s & snapper::CONTENT != 0) {
+        add_contents(&summary, &old, &new, &extra.paths, extra.mounts);
+    }
     page_content.add(&summary);
 
     let props = adw::PreferencesGroup::builder().title(crate::i18n::tr("Properties")).build();
     page_content.add(&props);
     fill_props(&props, &old, &new, &old_label, &new_label);
+    if let Some(group) = attributes_group(&extra.extended, &old_label, &new_label) {
+        page_content.add(&group);
+    }
 
     let header = adw::HeaderBar::new();
     header.set_title_widget(Some(&adw::WindowTitle::new(crate::i18n::tr("Properties"), &basename)));
@@ -378,6 +473,13 @@ mod tests {
         assert!(matches!((outside, traversal), (Lookup::Denied, Lookup::Denied)));
         let [missing, blocked] = context.block_on(props_admin([Some(dir.join("missing")), Some(link.join("file"))])).unwrap();
         assert!(matches!((missing, blocked), (Lookup::Missing, Lookup::Denied)));
+        // Contents: through the same helper
+        let other = dir.join("other-file");
+        std::fs::write(&other, "1235").unwrap();
+        let mut response = Vec::new();
+        context.block_on(crate::admin::request("blocks", &[dir.join("file").as_os_str(), other.as_os_str(), "0".as_ref()],
+            |line| response = line.to_vec())).unwrap();
+        assert_eq!(response, [4, 0, 0, 0, 0, 0, 0, 0, 1]);
         let Lookup::Found(l) = l else { panic!("the link could not be read") };
         assert_eq!(l.kind, "Symbolic link");
         assert_eq!(l.target.as_deref(), Some("a\nMISSING\nb\n"));
@@ -385,6 +487,13 @@ mod tests {
         let Lookup::Found(f) = f else { panic!("the file could not be read") };
         assert_eq!((f.kind.as_str(), f.size, f.target), ("File", 4, None));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn attribute_values_are_text_or_bytes() {
+        assert_eq!(attribute_value(b"system_u:object_r:etc_t:s0\0"), "system_u:object_r:etc_t:s0");
+        assert_eq!(attribute_value(b"\x02\0\0\0"), "0x02000000");
+        assert_eq!(attribute_value(&[255; 40]), format!("0x{}…", "ff".repeat(32)));
     }
 
     #[test]
