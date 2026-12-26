@@ -119,12 +119,20 @@ fn valid_limit(s: &str) -> bool {
     }
 }
 
-/// A fraction of the filesystem, or a size with its unit (`20GiB`, `1.5 T`).
+/// A fraction of the filesystem, or a size with its unit (`20GiB`, `1.5 T`) that fits in 64 bits.
 fn valid_size(s: &str) -> bool {
     let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
     let (number, unit) = (s[..end].parse::<f64>(), s[end..].trim().to_ascii_lowercase());
-    let units = ["b", "k", "kb", "kib", "m", "mb", "mib", "g", "gb", "gib", "t", "tb", "tib", "p", "pb", "pib", "e", "eb", "eib"];
-    number.is_ok_and(|n| n.is_finite() && if unit.is_empty() { n <= 1.0 } else { units.contains(&unit.as_str()) })
+    let Ok(number) = number else { return false };
+    if unit.is_empty() {
+        return number <= 1.0;
+    }
+    let power = unit.chars().next().and_then(|c| "bkmgtpe".find(c)).filter(|p| match &unit[1..] {
+        "" => true,
+        "b" | "ib" => *p > 0,
+        _ => false,
+    });
+    power.is_some_and(|p| number * 1024f64.powi(p as i32) < 18_446_744_073_709_551_616.0)
 }
 
 fn spin_row(field: &Field, min: f64, max: f64, digits: u32, value: f64) -> adw::SpinRow {
@@ -925,7 +933,15 @@ pub(crate) struct SnapshotEdit {
     pub description: Option<String>,
     pub cleanup: Option<String>,
     pub important: Option<bool>,
-    pub userdata: Option<HashMap<String, String>>,
+    /// Only the keys that were changed. `None`: deleted.
+    pub userdata: Option<HashMap<String, Option<String>>>,
+}
+
+/// What to change in `old` to have `new`.
+fn userdata_changes(old: &HashMap<String, String>, new: &HashMap<String, String>) -> HashMap<String, Option<String>> {
+    let gone = old.keys().filter(|k| !new.contains_key(*k)).map(|k| (k.clone(), None));
+    let set = new.iter().filter(|(k, v)| old.get(*k) != Some(*v)).map(|(k, v)| (k.clone(), Some(v.clone())));
+    gone.chain(set).collect()
 }
 
 impl SnapshotEdit {
@@ -946,6 +962,9 @@ pub(crate) async fn save_edit(
     for &(number, is_pre) in snaps {
         let fresh = proxy.get_snapshot(cfg, number).await?;
         let (d, c, userdata) = merge_edit(&fresh, edit, is_pre);
+        if (&d, &c, &userdata) == (&fresh.description, &fresh.cleanup, &fresh.userdata) {
+            continue;
+        }
         let userdata = snapper::to_wire(&userdata);
         proxy.set_snapshot(cfg, number, &d, &c, snapper::borrowed(&userdata)).await?;
     }
@@ -962,17 +981,13 @@ pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) ->
         _ => fresh.description.clone(),
     };
     let cleanup = edit.cleanup.clone().unwrap_or_else(|| fresh.cleanup.clone());
-    let mut userdata = match (&edit.userdata, is_pre) {
-        (Some(edited), true) => {
-            let mut edited = edited.clone();
-            // It has its own switch, so the text that was edited does not have it
-            if let (false, Some(value)) = (edited.contains_key("important"), fresh.userdata.get("important")) {
-                edited.insert("important".into(), value.clone());
-            }
-            edited
-        }
-        _ => fresh.userdata.clone(),
-    };
+    let mut userdata = fresh.userdata.clone();
+    for (key, value) in edit.userdata.iter().filter(|_| is_pre).flatten() {
+        match value {
+            Some(value) => userdata.insert(key.clone(), value.clone()),
+            None => userdata.remove(key),
+        };
+    }
     match edit.important {
         Some(true) => {
             userdata.insert("important".into(), "yes".into());
@@ -1102,8 +1117,9 @@ pub(crate) fn snapshot_properties_dialog_for(
         // If the field was not touched, the data stays as is (without
         // going through the text, which would trim spaces at the ends)
         let edited_ud = if userdata.is_sensitive() && Some(userdata.text().as_str()) != ud_text.as_deref() {
+            let shown = ud_text.as_deref().and_then(|t| snapper::parse_userdata(t).ok()).unwrap_or_default();
             match snapper::parse_userdata(&userdata.text()) {
-                Ok(u) => Some(u),
+                Ok(u) => Some(userdata_changes(&shown, &u)),
                 Err(_) => return,
             }
         } else {
@@ -1134,12 +1150,14 @@ pub(crate) fn snapshot_properties_dialog_for(
                 let snaps: Vec<(u32, bool)> =
                     std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
                 if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit).await {
+                    window::reload(&ui); // one of a pair may have been saved
                     return ui.toast(&snapper::describe_error(&e));
                 }
             }
             if let Some(ro) = ro_change {
                 for snap in std::iter::once(&pre).chain(post.iter()) {
                     if let Err(e) = proxy.set_snapshot_read_only(&cfg, snap.number, ro).await {
+                        window::reload(&ui);
                         return ui.toast(&snapper::describe_error(&e));
                     }
                 }
@@ -1169,8 +1187,8 @@ mod tests {
     fn limits_that_snapper_understands() {
         assert!(["0", "10", "2-10", "5-5"].iter().all(|l| valid_limit(l)));
         assert!(["", "-", "10-2", "a", "+1", "1-", "18446744073709551616", "18446744073709551616-1"].iter().all(|l| !valid_limit(l)));
-        assert!(["0.5", "1", "20GiB", "1.5 TiB", "300 mb"].iter().all(|l| valid_size(l)));
-        assert!(["", "a lot", "GiB", "20 apples", "1000", "-1", "nan"].iter().all(|l| !valid_size(l)));
+        assert!(["0.5", "1", "20GiB", "1.5 TiB", "300 mb", "15.9 E", "5 B"].iter().all(|l| valid_size(l)));
+        assert!(["", "a lot", "GiB", "20 apples", "1000", "-1", "nan", "16EiB", "20000 PB", "1 i", "1 bb", "1 ñ"].iter().all(|l| !valid_size(l)));
     }
 
     #[test]
@@ -1215,11 +1233,18 @@ mod tests {
     #[test]
     fn editing_the_data_keeps_important() {
         let fresh = snap(1, "", "number", &[("important", "yes"), ("tag", "one")]);
-        let edit = |important, text| SnapshotEdit { important, userdata: Some(snapper::parse_userdata(text).unwrap()), ..Default::default() };
+        let shown = snapper::parse_userdata("tag=one").unwrap();
+        let edit = |important, text| SnapshotEdit {
+            important, userdata: Some(userdata_changes(&shown, &snapper::parse_userdata(text).unwrap())), ..Default::default()
+        };
         let after = |edit| merge_edit(&fresh, &edit, true).2;
         assert_eq!(after(edit(None, "tag=two")), snap(1, "", "", &[("important", "yes"), ("tag", "two")]).userdata);
         assert!(!after(edit(Some(false), "tag=two")).contains_key("important"));
         assert_eq!(after(edit(None, "important=no"))["important"], "no");
+        // Someone else added a key and changed another meanwhile
+        let fresh = snap(1, "", "", &[("by", "zypper"), ("old", "2"), ("tag", "one")]);
+        let edit = SnapshotEdit { userdata: Some(userdata_changes(&shown, &HashMap::new())), ..Default::default() };
+        assert_eq!(merge_edit(&fresh, &edit, true).2, snap(1, "", "", &[("by", "zypper"), ("old", "2")]).userdata);
     }
 
     #[test]
@@ -1238,7 +1263,7 @@ mod tests {
         let edit = SnapshotEdit {
             description: Some("other".into()),
             cleanup: Some("timeline".into()),
-            userdata: Some([("b".to_string(), "2".to_string())].into()),
+            userdata: Some([("b".to_string(), Some("2".to_string())), ("a".to_string(), None)].into()),
             ..Default::default()
         };
         let (d, c, ud) = merge_edit(&pre, &edit, true);

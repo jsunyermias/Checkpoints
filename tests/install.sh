@@ -13,6 +13,10 @@ install install good
 (cd "$stage/good" && find . -type f | sed 's|^\.||') | packaging/check-files.sh /usr/libexec
 install install-extension good
 diff -r build/extension/checkpoints@jsunyermias.github.io "$stage/good/usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io"
+# What the extension imports of its own
+(cd extension && grep -ho 'from "\./[^"]*"' *.js) | cut -d'"' -f2 | sort -u | while read -r module; do
+    [ -f "build/extension/checkpoints@jsunyermias.github.io/$module" ] || { echo "The extension lacks $module" >&2; exit 1; }
+done
 install uninstall good
 install uninstall-extension good
 [ -z "$(find "$stage/good" -type f)" ] || { echo "Not removed: $(find "$stage/good" -type f)" >&2; exit 1; }

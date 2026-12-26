@@ -1813,3 +1813,6 @@ msgstr "పునరుద్ధరించబడనివి: {done} లో {f
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” లోపాలతో ముగిసింది"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "దీనికి “{package}” ప్యాకేజీ అవసరం, అది స్థాపించబడలేదు."

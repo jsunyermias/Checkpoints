@@ -1795,3 +1795,6 @@ msgstr "ไม่ได้กู้คืน: {failed} จาก {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” สิ้นสุดโดยมีข้อผิดพลาด"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "การทำงานนี้ต้องใช้แพ็กเกจ “{package}” ซึ่งยังไม่ได้ติดตั้ง"

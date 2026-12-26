@@ -1813,3 +1813,6 @@ msgstr "மீட்டெடுக்கப்படாதவை: {done} இல
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” பிழைகளுடன் முடிந்தது"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "இதற்கு “{package}” தொகுப்பு தேவை, அது நிறுவப்படவில்லை."

@@ -1813,3 +1813,6 @@ msgstr "E no restore: {failed} out of {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” finish with errors"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Dis one need di package “{package}”, wey dem never install."

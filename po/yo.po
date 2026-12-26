@@ -1813,3 +1813,6 @@ msgstr "A kò mú padà: {failed} nínú {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” parí pẹ̀lú àṣìṣe"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Èyí nílò àkójọpọ̀ “{package}”, tí a kò tíì fi sórí ẹ̀rọ."

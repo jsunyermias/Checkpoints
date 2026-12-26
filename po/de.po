@@ -1813,3 +1813,6 @@ msgstr "Nicht wiederhergestellt: {failed} von {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "„{arg0}“ wurde mit Fehlern beendet"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Dafür wird das Paket „{package}“ benötigt, das nicht installiert ist."

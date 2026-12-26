@@ -1813,3 +1813,6 @@ msgstr "ಮರುಸ್ಥಾಪಿಸದವು: {done} ರಲ್ಲಿ {failed}
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” ದೋಷಗಳೊಂದಿಗೆ ಮುಗಿದಿದೆ"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "ಇದಕ್ಕೆ “{package}” ಪ್ಯಾಕೇಜ್ ಅಗತ್ಯವಿದೆ, ಅದನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ."

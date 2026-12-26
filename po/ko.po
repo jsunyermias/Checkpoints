@@ -1795,3 +1795,6 @@ msgstr "복원되지 않음: {done}개 중 {failed}개"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}”이(가) 오류와 함께 끝났습니다"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "이 작업에는 “{package}” 패키지가 필요하지만 설치되어 있지 않습니다."

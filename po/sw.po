@@ -1813,3 +1813,6 @@ msgstr "Havikurejeshwa: {failed} kati ya {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” imeisha na makosa"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Hii inahitaji kifurushi “{package}”, ambacho hakijasakinishwa."

@@ -1813,3 +1813,6 @@ msgstr "بحال نہیں ہوئے: {done} میں سے {failed}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” خرابیوں کے ساتھ ختم ہوا"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "اس کے لیے پیکیج “{package}” درکار ہے، جو نصب نہیں ہے۔"

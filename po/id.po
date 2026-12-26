@@ -1795,3 +1795,6 @@ msgstr "Tidak dipulihkan: {failed} dari {done}"
 
 msgid "“{arg0}” ended with errors"
 msgstr "“{arg0}” berakhir dengan kesalahan"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Ini memerlukan paket “{package}”, yang tidak terpasang."

@@ -414,10 +414,14 @@ pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
 }
 
 async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
-    // With `path`, snapper cleans up every configuration on that filesystem. Which ones it does not
-    // say beforehand, so all those that could be
+    // With `path`, snapper cleans up every configuration on that filesystem
     let affected: Vec<String> = match cleanup.path {
-        Some(_) => ui.configs.borrow().iter().filter(|c| c.is_btrfs()).map(|c| c.name.clone()).collect(),
+        Some(ref path) => {
+            let mounts = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
+            ui.configs.borrow().iter()
+                .filter(|c| c.is_btrfs() && snapper::may_share_disk(&mounts, path.as_ref(), c.subvolume.as_ref()))
+                .map(|c| c.name.clone()).collect()
+        }
         None => vec![cfg.to_owned()],
     };
     let Some(_locks) = lock_configs(ui, &affected) else { return };

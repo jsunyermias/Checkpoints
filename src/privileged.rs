@@ -74,6 +74,9 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
                 // Read to the end, or the program would wait, but not all of it is kept
                 let room = MAX_KEPT.saturating_sub(data.len());
                 data.extend_from_slice(&chunk[..chunk.len().min(room)]);
+                if room > 0 && chunk.len() > room {
+                    data.extend_from_slice(b"\n[...]");
+                }
             }
         })
     };
@@ -95,17 +98,15 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
                             if tail.is_empty() {
                                 on_line(line);
                             } else {
-                                tail.extend_from_slice(line);
+                                let room = MAX_KEPT.saturating_sub(tail.len());
+                                tail.extend_from_slice(&line[..line.len().min(room)]);
                                 on_line(&tail);
                                 tail.clear();
                             }
-                        } else if tail.len() + part.len() <= MAX_KEPT {
-                            tail.extend_from_slice(part);
                         } else {
-                            // No path is that long
-                            proc.force_exit();
-                            read_error = Some(crate::i18n::tr("no output").into());
-                            break;
+                            // The program goes on: only what is shown is cut
+                            let room = MAX_KEPT.saturating_sub(tail.len());
+                            tail.extend_from_slice(&part[..part.len().min(room)]);
                         }
                     }
                 }
@@ -169,6 +170,11 @@ mod tests {
 
     #[test]
     fn exit_codes_and_output() {
+        // A long line without an end does not stop the program: it is cut
+        let mut lines = Vec::new();
+        let r = block(run_streaming(&["sh", "-c", r"printf '%05000000d' 0; sleep .1; printf 'x\nend\n'"], false, |l| lines.push(l.len())));
+        assert!(r.is_ok(), "{r:?}");
+        assert_eq!(lines, [MAX_KEPT, 3]);
         let r = block(run_streaming(&["sh", "-c", "exit 3"], false, |_| {}));
         assert!(r.as_ref().is_err_and(|e| e.contains("code 3")), "{r:?}");
         let r = block(run_streaming(&["sh", "-c", "echo malo >&2; exit 1"], false, |_| {}));

@@ -188,6 +188,19 @@ pub fn display(path: &str) -> String {
     String::from_utf8_lossy(&unescape(path)).into_owned()
 }
 
+/// In one line, and different for each name: `\\`, `\xff` and `\n` for what cannot be shown as it is.
+pub fn exact(path: &str) -> String {
+    let mut out = String::new();
+    for c in path.chars() {
+        if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
+            out.extend(c.escape_default());
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Like [`display`], but flags names that are not valid UTF-8 (as
 /// Nautilus does): “caf� (invalid encoding)”. For titles and names.
 pub fn display_marked(path: &str) -> String {

@@ -240,12 +240,20 @@ class Operations(unittest.TestCase):
                 else:
                     self.assertEqual(helper["kernels"](root, [root, boot], b"/s"), expected)
 
-    def swapped(self, busy, broken):
-        """Swaps names in memory. `broken`: which calls fail. Returns the names, what was deleted and the error."""
+    def swapped(self, mode, broken):
+        """Swaps names in memory. `broken`: which calls fail. Returns the names, what was deleted and the error.
+
+        What can be seen in the place of the subvolume is written to at once by someone else."""
+        busy = mode == "busy"
         path, current, kept = b"/srv", b"/top/data", b"/top/snaps/9/snapshot"
-        plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", path, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
+        target = b"/" if mode == "folder" else path
+        plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", target, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
                               False, [], b"snaps", busy, [], b"token")
         names, deleted, calls = {current: "original"}, [], []
+
+        def written():
+            if names[current] == "copy":
+                names[current] = "copy+written"
 
         def step(what):
             calls.append(what)
@@ -258,15 +266,19 @@ class Operations(unittest.TestCase):
                 names[kept] = "saved"
                 return b"9"
             if b"rootid" in args:
-                return names[args[-1]].encode()
+                return names[args[-1]].split("+")[0].encode()
             if b"snapshot" in args:
                 names[args[-1]] = "copy"
             if b"delete" in args:
                 deleted.append(names.pop(kept if args[-1] == b"9" else args[-1]))
+            if args[0] == b"/usr/bin/mount":
+                written()
 
         def exchange(a, b):
             step(b"exchange")
             names[a], names[b] = names[b], names[a]
+            if mode == "folder":
+                written()
 
         scope, error = helper["swap"].__globals__, None
         with patch.dict(scope, rollback_plan=lambda *a: contextlib.nullcontext((b"/top", plan)), command=command,
@@ -281,20 +293,25 @@ class Operations(unittest.TestCase):
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for busy in (True, False):
-            names, deleted, error, steps = self.swapped(busy, ())
+        for mode in ("busy", "unmounted", "folder"):
+            names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
-            self.assertEqual((names, deleted), ({b"/top/data": "copy", b"/top/snaps/9/snapshot": "original"}, ["saved"]))
+            there = "copy" if mode == "busy" else "copy+written"
+            self.assertEqual((names, deleted), ({b"/top/data": there, b"/top/snaps/9/snapshot": "original"}, ["saved"]))
             for first in range(1, steps + 1):
-                once, _, error, longest = self.swapped(busy, (first,))
+                once, deleted, error, longest = self.swapped(mode, (first,))
                 if error is None:  # in use, or only what was left over is still there
                     self.assertEqual(once[b"/top/snaps/9/snapshot"], "original", first)
+                elif isinstance(error, helper["Refused"]):  # already in use: everything stays
+                    self.assertEqual((error.args[0], once[b"/top/data"], deleted), ("halfway", "copy+written", []), first)
+                    self.assertIn("original", once.values())
                 else:  # as it was, with nothing left over
                     self.assertNotIsInstance(error, helper["Refused"])
                     self.assertEqual(once, {b"/top/data": "original"}, first)
                 for second in range(first + 1, longest + 1):
-                    names, deleted, error, _ = self.swapped(busy, (first, second))
+                    names, deleted, error, _ = self.swapped(mode, (first, second))
                     self.assertNotIn("original", deleted, (first, second))
+                    self.assertNotIn("copy+written", deleted, (first, second))
                     self.assertIn("original", names.values(), (first, second))
                     if names[b"/top/data"] != "original" and error is not None:
                         self.assertEqual(error.args[0], "halfway", (first, second))
@@ -318,8 +335,8 @@ class Operations(unittest.TestCase):
                 raise FileNotFoundError
             return names[device]
 
-        def run(*mounted, kind=b"lvm(ext4)"):
-            table = [here] + [Mount(d, b"", b"/srv/.snapshots/1/snapshot", b"ext4", b"x") for d in mounted]
+        def run(*mounted, kind=b"lvm(ext4)", root=b""):
+            table = [here] + [Mount(d, root, b"/srv/.snapshots/1/snapshot", b"ext4", b"x") for d in mounted]
             with patch.dict(readable.__globals__, volume=volume, mounts=lambda: table,
                             settings=lambda name: [b"FSTYPE\0" + kind, b"SUBVOLUME\0/srv"]):
                 try:
@@ -328,9 +345,28 @@ class Operations(unittest.TestCase):
                     return reason.args
         self.assertIsNone(run(b"253:5"))
         self.assertIsNone(run(kind=b"btrfs"))
+        self.assertEqual(run(b"253:5", root=b"docs"), ("unmounted", b"1"))
         self.assertEqual(run(), ("unseen",))
         for wrong in (b"253:6", b"253:4", b"0:30"):
             self.assertEqual(run(wrong), ("unmounted", b"1"))
+
+    def test_no_second_rollback_before_restarting(self):
+        Mount, prepare = helper["Mount"], helper["prepare_native"]
+        root = Mount(b"0:42", b"@/.snapshots/3/snapshot", b"/", b"btrfs", b"/dev/x")
+        import types
+        for active, expected in ((b"304", None), (b"303", ("pending",))):
+            ids = {b"/": active, b"/.snapshots/4/snapshot": b"304", b"/.snapshots/7/snapshot": b"307"}
+
+            def command(*args, **_):
+                return b"ID 304 gen 19 top level 256 path @/.snapshots/4/snapshot" if b"get-default" in args else b"ro=false"
+            with patch.dict(prepare.__globals__, command=command, identity=ids.__getitem__, disk_of=lambda s: b"1",
+                            kernels=lambda *a: [], os=types.SimpleNamespace(lstat=lambda p: types.SimpleNamespace(st_ino=256))):
+                try:
+                    prepare(b"7", b"/", root, [root])
+                    refused = None
+                except helper["Refused"] as reason:
+                    refused = reason.args
+                self.assertEqual(refused, expected)
 
     def test_place_for_a_subvolume(self):
         with tempfile.TemporaryDirectory() as top:

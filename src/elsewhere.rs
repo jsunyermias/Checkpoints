@@ -201,11 +201,19 @@ async fn fetch(from: &Path, to: &Path, make: fn(&Path) -> io::Result<()>) -> Res
 /// contains them all.
 pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>) {
     let title = tr("Restore to another folder…").trim_end_matches('…');
+    // Snapper may give the number of the last one again after deleting it
+    let date = || async {
+        Some(ui.proxy()?.get_snapshot(&source.config, source.number).await.ok()?.date)
+    };
+    let asked = date().await;
     let chooser = gtk::FileDialog::builder().title(title).modal(true).build();
     // Dismissed, or not in this computer
     let Some(place) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
+    if asked.is_some() && date().await != asked {
+        return ui.toast(tr("Something has changed since you were asked, so nothing has been done. Try again."));
+    }
     let op = ui.ops.start(title);
 
     let mounted = match ui.proxy().filter(|_| source.separate) {

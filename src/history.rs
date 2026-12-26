@@ -66,30 +66,16 @@ fn icon(class: Class) -> gtk::Image {
     icon
 }
 
-// Keep one entry per line even for paths containing tabs or line breaks.
-// Canonical paths already escape backslashes and non-UTF-8 bytes.
-fn single_line(text: &str) -> String {
-    let mut out = String::new();
-    for c in text.chars() {
-        if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
-            out.extend(c.escape_default());
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}
-
 fn changelog(title: &str, groups: &[Vec<Entry>; 3]) -> String {
     use std::fmt::Write;
-    let mut out = format!("{} · {}\n", tr("Changelog"), single_line(title));
+    let mut out = format!("{} · {}\n", tr("Changelog"), changes::exact(title));
     for (class, rows) in ORDER.into_iter().zip(groups) {
         if rows.is_empty() {
             continue;
         }
         let _ = writeln!(out, "\n{} ({})", heading(class), rows.len());
         for entry in rows {
-            let _ = writeln!(out, "- {}", single_line(&entry.path));
+            let _ = writeln!(out, "- {}", changes::exact(&entry.path));
         }
     }
     if groups.iter().all(Vec::is_empty) {
@@ -112,7 +98,7 @@ fn changes_text(tree: &changes::Tree, paths: Option<&[String]>) -> String {
     for path in paths {
         let class = Class::of(tree.find(path).and_then(|i| tree.node(i).status).unwrap_or(0));
         if let Some(index) = ORDER.iter().position(|c| *c == class) {
-            groups[index].push(single_line(&changes::display_marked(path)));
+            groups[index].push(changes::exact(path));
         }
     }
     ORDER.into_iter().zip(groups).filter(|(_, rows)| !rows.is_empty())
@@ -147,10 +133,10 @@ pub(crate) async fn changes_box(tree: Arc<changes::Tree>, paths: Option<Vec<Stri
 
 fn chronological_changelog(title: &str, rows: &[(Entry, When)]) -> String {
     use std::fmt::Write;
-    let mut out = format!("{} · {}\n\n", tr("Changelog"), single_line(title));
+    let mut out = format!("{} · {}\n\n", tr("Changelog"), changes::exact(title));
     for (entry, when) in rows {
         let class = Class::of(entry.status.unwrap_or(0));
-        let _ = writeln!(out, "- {} · {} · {}", date(*when), class.label(), single_line(&entry.path));
+        let _ = writeln!(out, "- {} · {} · {}", date(*when), class.label(), changes::exact(&entry.path));
     }
     if rows.is_empty() {
         let _ = writeln!(out, "{}", tr("No changes"));
@@ -341,7 +327,7 @@ impl Paged {
 }
 
 fn names<'a>(entries: impl Iterator<Item = &'a Entry>) -> Vec<String> {
-    entries.map(|e| single_line(&e.path).to_lowercase()).collect()
+    entries.map(|e| changes::exact(&e.path).to_lowercase()).collect()
 }
 
 /// The position after moving through `count` matches, going round at both ends.
@@ -604,7 +590,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
             let (ui, st) = (ui.clone(), st.clone());
             Rc::new(move |e, when| {
                 let row = adw::ActionRow::builder()
-                    .title(single_line(&e.path))
+                    .title(changes::exact(&e.path))
                     .use_markup(false)
                     .activatable(true)
                     .build();
@@ -811,5 +797,19 @@ mod tests {
                 .count(),
             PAGE + 1
         );
+    }
+
+    /// What is confirmed: two names that look alike are not shown as the same.
+    #[test]
+    fn names_in_a_confirmation_are_exact() {
+        let mut tree = changes::Tree::new();
+        let names: [&[u8]; 4] = [b"/n-\xfe", b"/n-\xff", b"/n\n", b"/n\\n"];
+        let texts: std::collections::HashSet<String> = names.iter().map(|name| {
+            let path = changes::escape(name);
+            tree.insert(&path, crate::snapper::CREATED);
+            changes_text(&tree, Some(&[path]))
+        }).collect();
+        assert_eq!(texts.len(), 4);
+        assert!(texts.iter().all(|t| t.lines().count() == 2));
     }
 }
