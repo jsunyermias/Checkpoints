@@ -1775,3 +1775,9 @@ msgstr "Àwọn ètò btrfs"
 
 msgid "Cloning settings"
 msgstr "Àwọn ètò ìdàkọ"
+
+msgid "Restore to another folder…"
+msgstr "Dá a padà sí fódà mìíràn…"
+
+msgid "Search snapshots"
+msgstr "Wá àwọn ẹ̀dà ìṣẹ́jú kan"

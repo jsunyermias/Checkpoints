@@ -52,6 +52,8 @@ bus), like the `snapper` command, so it does not need to run as root.
   `semanage fcontext -a -t snapperd_data_t '/srv/data/\.snapshots(/.*)?'` and
   `restorecon -R /srv/data`. `tools/test-vm.sh` builds a small VM with LVM thin volumes
   for testing.
+- **Search the snapshots** (the magnifier of the header, or Ctrl+F) by their description. The list
+  changes while typing. Selecting everything then selects only what is found.
 - **Multiple selection** with a circle on the left of each snapshot, file or folder.
   How many are selected shows in the bottom-left corner. In the browser, the circle beside
   the parent folder button selects or deselects everything shown. The selection
@@ -94,6 +96,12 @@ bus), like the `snapper` command, so it does not need to run as root.
 - **Restore** an item, the current folder or the search results (`snapper undochange`),
   with progress taken from snapper's verbose output (`-v`) and any warnings it gives.
   The confirmation lists every path it will change, grouped as in the changelog.
+- **Restore to another folder**, from the same confirmation: copies the items as they were in the
+  snapshot and leaves the current system as it is. They go inside a new folder with the name of the
+  one that contained them (a single file or folder goes on its own), and nothing is overwritten:
+  if the name is taken, “(2)” is added. Items that did not exist in the snapshot are left out.
+  Permissions and dates are kept, but not owners, extended attributes or special permissions, as
+  it is the user who writes. The helper is only asked for what the user cannot read.
 - **Roll back to a snapshot**, from its menu, that of its page or Compare. On Btrfs a small window
   asks how: file by file or the entire subvolume. On LVM it is always file by file. Between two
   snapshots the entry is “Undo all changes” instead, as only what changed from one to the other
@@ -188,7 +196,7 @@ The app does not store the password or change Polkit rules. Restore and delete
 confirmations are still required.
 
 Operations allowed by snapperd still use D-Bus. The helper process accepts
-metadata queries and specific Snapper and Snapper timer operations.
+metadata queries, reading items of a snapshot to copy them, and specific Snapper and Snapper timer operations.
 It does not share permissions with other applications.
 
 ## Dependencies
@@ -242,6 +250,7 @@ permission on the corresponding folders.
   size), `src/snapshots.rs` (snapshot list, selection and menus) and `src/dialogs.rs`
   (create, delete, shortcuts and About).
 - `src/browser.rs`: comparison state and folder operations.
+- `src/elsewhere.rs`: restore to another folder (with tests).
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
 - `src/props.rs`: properties of a file in both versions.
 - `src/content.rs`: how much of a file changed, and where.

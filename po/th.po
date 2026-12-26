@@ -1757,3 +1757,9 @@ msgstr "การตั้งค่า btrfs"
 
 msgid "Cloning settings"
 msgstr "การตั้งค่าการโคลน"
+
+msgid "Restore to another folder…"
+msgstr "กู้คืนไปยังโฟลเดอร์อื่น…"
+
+msgid "Search snapshots"
+msgstr "ค้นหาสแนปช็อต"

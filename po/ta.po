@@ -1775,3 +1775,9 @@ msgstr "btrfs அமைப்புகள்"
 
 msgid "Cloning settings"
 msgstr "நகலாக்க அமைப்புகள்"
+
+msgid "Restore to another folder…"
+msgstr "வேறொரு கோப்புறையில் மீட்டமை…"
+
+msgid "Search snapshots"
+msgstr "நிலைநகல்களைத் தேடு"

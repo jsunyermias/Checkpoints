@@ -388,6 +388,7 @@ pub(super) fn shortcuts_dialog(ui: &Rc<Ui>) {
     add_group(tr("Snapshots"), &[
         (tr("New snapshot"), "<Control>n"),
         (tr("Refresh"), "F5 <Control>r"),
+        (tr("Search"), "<Control>f"),
         (tr("Properties"), "<Alt>Return"),
         (tr("Delete"), "Delete"),
         (tr("Select all"), "<Control>a"),

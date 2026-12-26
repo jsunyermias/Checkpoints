@@ -1847,3 +1847,9 @@ msgstr "إعدادات btrfs"
 
 msgid "Cloning settings"
 msgstr "إعدادات الاستنساخ"
+
+msgid "Restore to another folder…"
+msgstr "استعادة إلى مجلد آخر…"
+
+msgid "Search snapshots"
+msgstr "البحث في اللقطات"

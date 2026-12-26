@@ -1757,3 +1757,9 @@ msgstr "Setelan btrfs"
 
 msgid "Cloning settings"
 msgstr "Setelan kloning"
+
+msgid "Restore to another folder…"
+msgstr "Balekake menyang folder liya…"
+
+msgid "Search snapshots"
+msgstr "Golèki snapshot"

@@ -1775,3 +1775,9 @@ msgstr "تنظیمات btrfs"
 
 msgid "Cloning settings"
 msgstr "تنظیمات کلون‌سازی"
+
+msgid "Restore to another folder…"
+msgstr "بازگردانی در پوشه‌ای دیگر…"
+
+msgid "Search snapshots"
+msgstr "جست‌وجوی تصاویر لحظه‌ای"

@@ -1757,3 +1757,9 @@ msgstr "btrfs 设置"
 
 msgid "Cloning settings"
 msgstr "克隆设置"
+
+msgid "Restore to another folder…"
+msgstr "恢复到其他文件夹…"
+
+msgid "Search snapshots"
+msgstr "搜索快照"

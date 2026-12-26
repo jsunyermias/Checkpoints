@@ -1775,3 +1775,9 @@ msgstr "Mga setting ng btrfs"
 
 msgid "Cloning settings"
 msgstr "Mga setting ng pag-clone"
+
+msgid "Restore to another folder…"
+msgstr "I-restore sa ibang folder…"
+
+msgid "Search snapshots"
+msgstr "Maghanap ng mga snapshot"
