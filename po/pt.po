@@ -859,10 +859,6 @@ msgstr "Restaurar?"
 msgid "Restore…"
 msgstr "Restaurar…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "A restaurar todo o #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "A restaurar {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "Necessita do GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Esta versão do Snapper tem um erro com LVM: os outros programas não conseguem ler os seus instantâneos. O guia do utilizador explica como o corrigir."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Não foi possível verificar se este instantâneo tem os módulos do kernel em /boot. Sem eles, o sistema não arrancaria corretamente."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Algo mudou desde a pergunta, por isso nada foi feito. Tente novamente."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "A reversão falhou e não pôde ser totalmente desfeita. Nada foi eliminado: o conteúdo anterior pode estar no instantâneo #{n} ou no subvolume “{path}”. Não elimine nenhum deles antes de verificar."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Não foi possível verificar se o que está montado é o instantâneo #{n}, por isso não é usado."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Não restaurados: {failed} de {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” terminou com erros"

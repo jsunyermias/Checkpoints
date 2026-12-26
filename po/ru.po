@@ -866,10 +866,6 @@ msgstr "Восстановить?"
 msgid "Restore…"
 msgstr "Восстановить…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Восстановление всего из #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Восстановление {arg0}"
@@ -1817,3 +1813,21 @@ msgstr "Требуется GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "В этой версии Snapper есть ошибка при работе с LVM: другие программы не могут читать её снимки. Как её исправить, описано в руководстве пользователя."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Не удалось проверить, есть ли в этом снимке модули ядра из /boot. Без них система не запустится как следует."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "С момента запроса что-то изменилось, поэтому ничего не сделано. Повторите попытку."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Откат не удался, и его не получилось полностью отменить. Ничего не удалено: прежнее содержимое может находиться в снимке #{n} или в подтоме «{path}». Не удаляйте ни то, ни другое без проверки."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Не удалось проверить, что подключён именно снимок #{n}, поэтому он не используется."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Не восстановлено: {failed} из {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "«{arg0}»: завершено с ошибками"

@@ -436,7 +436,12 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this.menu.close();
         try {
             // Of a pair, the later one, as in Checkpoints
-            const folder = await this._snapper.folder(config, entry.numbers.at(-1));
+            const number = entry.numbers.at(-1);
+            const folder = await this._snapper.folder(config, number);
+            if (!folder) {
+                return Main.notifyError(tr("Checkpoints"),
+                    fill(tr("Could not check that what is mounted is snapshot #{n}, so it is not used."), {n: number}));
+            }
             // Whatever opens folders, not what is chosen for this path
             Gio.AppInfo.launch_default_for_uri(folder.get_uri(), global.create_app_launch_context(0, -1));
         } catch (error) {

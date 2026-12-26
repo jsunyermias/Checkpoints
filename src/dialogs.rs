@@ -13,9 +13,10 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     glib::spawn_future_local(async move {
         // Pre without post, so that a pair can be closed
         let snaps = proxy.list_snapshots(&cfg).await.unwrap_or_default();
+        let closed: std::collections::HashSet<u32> = snaps.iter().filter(|s| s.kind == 2).map(|s| s.pre_number).collect();
         let open_pres: Vec<Snapshot> = snaps
             .iter()
-            .filter(|s| s.kind == 1 && !snaps.iter().any(|p| p.kind == 2 && p.pre_number == s.number))
+            .filter(|s| s.kind == 1 && !closed.contains(&s.number))
             .cloned()
             .collect();
 
@@ -52,7 +53,7 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
             .activates_default(true)
             .build();
         // Only Btrfs can copy another snapshot
-        let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+        let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.is_btrfs());
         let mut sources = vec![(0, crate::i18n::tr("Current system").to_owned())];
         sources.extend(snaps.iter().rev().filter(|s| s.number != 0)
             .map(|s| (s.number, format!("#{} {}", s.number, crate::changes::display(&s.description)))));
@@ -160,7 +161,8 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
             }
             return reload(&ui);
         }
-        let ud: HashMap<&str, &str> = ud.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        let ud = snapper::to_wire(&ud);
+        let ud = snapper::borrowed(&ud);
         let text = crate::changes::escape(desc.text().as_bytes());
         let source = if btrfs { sources.get(source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
         let res = match chosen {
@@ -227,7 +229,7 @@ pub(super) fn wait_check(ui: &Rc<Ui>, cfg: &str, dialog: &adw::AlertDialog) -> g
         .label(crate::i18n::tr("Tell me when the space is free"))
         .halign(gtk::Align::Center)
         .build();
-    let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+    let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.is_btrfs());
     if btrfs {
         dialog.set_extra_child(Some(&check));
     }
@@ -288,7 +290,7 @@ pub(crate) fn fixed_subvolume_note() -> String {
 pub(crate) async fn rollback_options(ui: &Rc<Ui>, body: &str) -> Option<Vec<String>> {
     use crate::i18n::tr;
     let fields = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
-    let description = adw::EntryRow::builder().title(tr("Description")).activates_default(true).build();
+    let description = adw::EntryRow::builder().title(tr("Description")).build();
     let mut labels = vec![tr("Default")];
     // The pairs do not apply here
     let algorithms: Vec<_> = snapper::CLEANUP_ALGORITHMS.iter().filter(|c| c.0 != "empty-pre-post").collect();
@@ -301,8 +303,8 @@ pub(crate) async fn rollback_options(ui: &Rc<Ui>, body: &str) -> Option<Vec<Stri
     let dialog = adw::AlertDialog::new(Some(&tr("_Roll back to this snapshot").replace('_', "")), Some(body));
     dialog.set_extra_child(Some(&fields));
     dialog.add_responses(&[("cancel", tr("_Cancel")), ("rollback", tr("_Roll back to this snapshot"))]);
-    dialog.set_response_appearance("rollback", adw::ResponseAppearance::Suggested);
-    dialog.set_default_response(Some("rollback"));
+    dialog.set_response_appearance("rollback", adw::ResponseAppearance::Destructive);
+    dialog.set_default_response(Some("cancel"));
     dialog.set_close_response("cancel");
     {
         let d = dialog.downgrade();

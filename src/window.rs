@@ -219,6 +219,11 @@ pub(crate) fn lock_config(ui: &Rc<Ui>, cfg: &str) -> Option<ConfigLock> {
     }
 }
 
+/// Same for several: all of them or none.
+pub(crate) fn lock_configs(ui: &Rc<Ui>, configs: &[String]) -> Option<Vec<ConfigLock>> {
+    configs.iter().map(|cfg| lock_config(ui, cfg)).collect()
+}
+
 // When the panel collapses there are two navigation stacks. Each header
 // goes back to its own level without relying on the inherited action.
 pub(crate) fn back_button(header: &adw::HeaderBar, back: impl Fn() + 'static) -> gtk::Button {
@@ -563,6 +568,10 @@ pub fn build(app: &adw::Application) {
                 ui2.config.replace(Some(name));
                 ui2.new_btn.set_sensitive(true);
                 ui2.settings_action.set_enabled(true);
+                let btrfs = ui2.configs.borrow().get(row.index() as usize).is_some_and(|c| c.is_btrfs());
+                if let Some(action) = ui2.window.lookup_action("free-space").and_downcast::<gio::SimpleAction>() {
+                    action.set_enabled(btrfs);
+                }
                 // The list of the previous configuration disappears right away: that way
                 // nothing from it can be selected (or deleted) with the new one active.
                 clear_selection(&ui2);
@@ -835,11 +844,19 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
         let timeline = ui.configs.borrow().iter().find(|c| c.name == cfg)
             .and_then(|c| c.attrs.get("TIMELINE_CREATE")).map(|v| v == "yes");
         update_sidebar(&ui, &cfg, &res, timeline);
-        let wanted = ui.wanted.take().filter(|(config, number)| *config == cfg && *number != 0);
+        let asked = ui.wanted.take();
+        let wanted = asked.clone().filter(|(config, number)| *config == cfg && *number != 0);
         match res {
             Ok(snaps) => {
                 let wanted = wanted.map(|(_, number)| with_its_pair(&snaps, number));
                 fill_snapshots(&ui, &cfg, snaps, generation).await;
+                if ui.generation.get() != generation {
+                    // The read that replaced this one opens it, unless something else was asked
+                    if ui.wanted.borrow().is_none() && ui.current_config().as_ref() == Some(&cfg) {
+                        ui.wanted.replace(asked);
+                    }
+                    return;
+                }
                 match wanted {
                     Some(Some((pre, post))) => push_detail(&ui, &cfg, &pre, &post),
                     Some(None) => ui.toast(crate::i18n::tr("Could not read the snapshot")),
@@ -848,6 +865,9 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
             }
             Err(e) => {
                 ui.snap_list.remove_all();
+                ui.list_rows.borrow_mut().clear();
+                ui.listed_snapshots.replace(None);
+                clear_selection(&ui);
                 ui.show_error(crate::i18n::tr("Could not read snapshots"), &e);
             }
         }

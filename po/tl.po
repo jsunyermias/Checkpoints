@@ -859,10 +859,6 @@ msgstr "I-restore?"
 msgid "Restore…"
 msgstr "I-restore…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Nire-restore ang lahat ng #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Nire-restore ang {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "Kailangan ang GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "May bug sa LVM ang bersyong ito ng Snapper: hindi mabasa ng ibang program ang mga snapshot nito. Ipinapaliwanag ng gabay ng gumagamit kung paano ito ayusin."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Hindi masuri kung nasa snapshot na ito ang mga module ng kernel sa /boot. Kung wala ang mga iyon, hindi magsisimula nang maayos ang system."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "May nagbago mula nang tanungin ka, kaya walang ginawa. Subukang muli."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Nabigo ang pagbabalik at hindi ito ganap na na-undo. Walang binura: ang dating nilalaman ay maaaring nasa snapshot #{n} o nasa subvolume na “{path}”. Huwag burahin ang alinman sa mga ito bago suriin."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Hindi matiyak na ang naka-mount ay ang snapshot #{n}, kaya hindi ito gagamitin."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Hindi naibalik: {failed} sa {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "Natapos nang may mga error ang “{arg0}”"

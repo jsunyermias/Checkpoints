@@ -87,18 +87,21 @@ fn main() -> glib::ExitCode {
         gtk::Window::set_default_icon_name(APP_ID);
     });
 
+    /// Not the active one, which may be that of Compare.
+    fn main_window(app: &adw::Application) -> Option<adw::ApplicationWindow> {
+        app.windows().into_iter().find_map(|w| w.downcast().ok())
+    }
+
     // It arrives here also when the application was already open
     app.connect_command_line(|app, line| {
         app.activate();
         let options = line.options_dict();
-        if let (Some(config), Some(window)) = (options.lookup::<String>("config").ok().flatten(), app.active_window()) {
+        if let (Some(config), Some(window)) = (options.lookup::<String>("config").ok().flatten(), main_window(app)) {
             let number = options.lookup::<i32>("snapshot").ok().flatten().and_then(|n| u32::try_from(n).ok()).unwrap_or(0);
-            gtk::prelude::WidgetExt::activate_action(&window, "win.open-snapshot", Some(&(config, number).to_variant()))
-                .expect("the window has this action");
+            ActionGroupExt::activate_action(&window, "open-snapshot", Some(&(config, number).to_variant()));
         }
-        if let (Some(name), Some(window)) = (options.lookup::<String>("action").ok().flatten(), app.active_window()) {
-            gtk::prelude::WidgetExt::activate_action(&window, "win.from-launcher", Some(&name.to_variant()))
-                .expect("the window has this action");
+        if let (Some(name), Some(window)) = (options.lookup::<String>("action").ok().flatten(), main_window(app)) {
+            ActionGroupExt::activate_action(&window, "from-launcher", Some(&name.to_variant()));
         }
         glib::ExitCode::SUCCESS
     });

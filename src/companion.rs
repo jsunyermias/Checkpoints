@@ -34,6 +34,11 @@ fn version(metadata: &str) -> Option<&str> {
     field(metadata, "version-name").map(|v| v.trim_matches('"'))
 }
 
+/// To compare versions. `None` if it is not one of ours.
+fn number(version: &str) -> Option<Vec<u32>> {
+    version.split('.').map(|n| n.parse().ok()).collect()
+}
+
 /// The versions of GNOME Shell it works with.
 fn supported() -> impl Iterator<Item = &'static str> {
     field(METADATA, "shell-version").unwrap_or_default().split(|c: char| !c.is_ascii_digit()).filter(|v| !v.is_empty())
@@ -48,7 +53,8 @@ fn folder(data: &Path) -> PathBuf {
 fn installed(user: &Path, system: &[PathBuf]) -> bool {
     let read = |data: &Path| fs::read_to_string(folder(data).join("metadata.json")).ok();
     match read(user) {
-        Some(metadata) => version(&metadata) == version(METADATA),
+        // A newer one is not replaced
+        Some(metadata) => version(&metadata).and_then(number) >= version(METADATA).and_then(number),
         None => system.iter().any(|data| read(data).is_some()),
     }
 }
@@ -65,8 +71,10 @@ fn remove(path: &Path) -> io::Result<()> {
 /// Everything is written aside first: what was installed is only replaced by something complete.
 fn install(data: &Path, catalogs: &[PathBuf]) -> io::Result<()> {
     let target = folder(data);
-    let new = target.with_extension("new");
+    let own = |what: &str| target.with_extension(format!("{what}-{}", std::process::id()));
+    let (new, old) = (own("new"), own("old"));
     remove(&new)?;
+    remove(&old)?;
     let write = || {
         for (name, contents) in FILES {
             let path = new.join(name);
@@ -80,35 +88,46 @@ fn install(data: &Path, catalogs: &[PathBuf]) -> io::Result<()> {
             fs::create_dir_all(path.parent().unwrap_or(&new))?;
             fs::write(path, fs::read(catalog)?)?;
         }
-        remove(&target)?;
-        fs::rename(&new, &target)
+        let replaced = match fs::rename(&target, &old) {
+            Ok(()) => true,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => false,
+            Err(e) => return Err(e),
+        };
+        fs::rename(&new, &target).inspect_err(|_| {
+            if replaced {
+                let _ = fs::rename(&old, &target);
+            }
+        })
     };
     let result = write();
     if result.is_err() {
         let _ = remove(&new);
+    } else {
+        let _ = remove(&old);
     }
     result
 }
 
 /// Turns it on in the settings of the user, for the next session.
-fn enable() {
+fn enable() -> Result<(), glib::BoolError> {
     let schema = gio::SettingsSchemaSource::default().and_then(|s| s.lookup("org.gnome.shell", true));
     if !schema.is_some_and(|s| s.has_key("enabled-extensions") && s.has_key("disabled-extensions")) {
-        return;
+        return Ok(());
     }
     let settings = gio::Settings::new("org.gnome.shell");
     let list = |key: &str| settings.strv(key).iter().map(|s| s.to_string()).collect::<Vec<_>>();
     let mut enabled = list("enabled-extensions");
     if !enabled.iter().any(|e| e == UUID) {
         enabled.push(UUID.into());
-        let _ = settings.set_strv("enabled-extensions", enabled);
+        settings.set_strv("enabled-extensions", enabled)?;
     }
     let mut disabled = list("disabled-extensions");
     if disabled.iter().any(|e| e == UUID) {
         disabled.retain(|e| e != UUID);
-        let _ = settings.set_strv("disabled-extensions", disabled);
+        settings.set_strv("disabled-extensions", disabled)?;
     }
     gio::Settings::sync();
+    Ok(())
 }
 
 async fn shell(interface: &str, method: &str, arguments: glib::Variant) -> Option<glib::Variant> {
@@ -172,8 +191,11 @@ pub(crate) fn row() -> adw::ActionRow {
             let Some(row) = weak.upgrade() else { return };
             match result {
                 Ok(()) => {
-                    enable();
+                    let enabled = enable();
                     show_state(&row, &button).await;
+                    if let Err(e) = enabled {
+                        row.set_subtitle(&format!("{}\n\n{}", row.subtitle().unwrap_or_default(), e.message));
+                    }
                 }
                 Err(e) => row.set_subtitle(&e.to_string()),
             }
@@ -236,6 +258,9 @@ mod tests {
         assert_eq!(fs::read(folder(&user).join("locale/es/LC_MESSAGES/snapper-gtk.mo")).unwrap(), b"catalog");
         assert!(folder(&user).join("icons/checkpoints-symbolic.svg").exists());
         assert_eq!(fs::read_dir(user.join("gnome-shell/extensions")).unwrap().count(), 1);
+        // A newer one stays
+        fs::write(folder(&user).join("metadata.json"), "{\n  \"version-name\": \"99.0.0\",\n}").unwrap();
+        assert!(installed(&user, &system));
         fs::remove_dir_all(&root).unwrap();
     }
 }

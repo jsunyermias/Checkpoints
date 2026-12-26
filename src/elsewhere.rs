@@ -5,7 +5,7 @@ use std::ffi::{OsStr, OsString};
 use std::fs::{self, File, OpenOptions, Permissions};
 use std::io::{self, ErrorKind, Write};
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
@@ -81,14 +81,51 @@ fn finish(file: &File, (mode, modified): Attributes) -> io::Result<()> {
     file.set_permissions(Permissions::from_mode(mode & 0o777))
 }
 
-/// Copies an item, but not what a folder contains. The attributes of a folder are returned:
-/// they could not allow writing inside it, which also changes its date.
-fn copy(from: &Path, to: &Path) -> Result<Option<Attributes>, Failure> {
+/// Until everything is in it, only the user can change what a new folder contains.
+fn folder(path: &Path) -> io::Result<()> {
+    fs::DirBuilder::new().mode(0o700).create(path)
+}
+
+/// A folder inside the new one, which may be there already.
+fn inner_folder(path: &Path) -> io::Result<()> {
+    fs::DirBuilder::new().mode(0o700).recursive(true).create(path)
+}
+
+/// Creates a folder that did not exist, with the first free name.
+fn reserve(place: &Path, name: &OsStr) -> io::Result<PathBuf> {
+    loop {
+        let path = free(place, name);
+        match folder(&path) {
+            Ok(()) => return Ok(path),
+            // Someone else has just taken it
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// What became of an item.
+#[derive(Default)]
+struct Copied {
+    /// Those of a folder: they could not allow writing inside it, which also changes its date
+    folder: Option<Attributes>,
+    /// It is there, but not with its permissions or date (some filesystems do not have them)
+    incomplete: Option<String>,
+}
+
+impl Copied {
+    fn file(finished: io::Result<()>) -> Self {
+        Self { folder: None, incomplete: finished.err().map(|e| e.to_string()) }
+    }
+}
+
+/// Copies an item, but not what a folder contains. `make`: how to create it, if it is one.
+fn copy(from: &Path, to: &Path, make: fn(&Path) -> io::Result<()>) -> Result<Copied, Failure> {
     let meta = fs::symlink_metadata(from).map_err(reading)?;
     let attributes = (meta.permissions().mode(), meta.modified()?);
     if meta.is_dir() {
-        fs::create_dir_all(to)?;
-        return Ok(Some(attributes));
+        make(to)?;
+        return Ok(Copied { folder: Some(attributes), incomplete: None });
     }
     if meta.is_symlink() {
         std::os::unix::fs::symlink(fs::read_link(from).map_err(reading)?, to)?;
@@ -96,14 +133,15 @@ fn copy(from: &Path, to: &Path) -> Result<Option<Attributes>, Failure> {
         let mut source = File::open(from).map_err(reading)?;
         let mut file = create(to)?;
         // On Btrfs this shares the blocks
-        if let Err(e) = io::copy(&mut source, &mut file).and_then(|_| finish(&file, attributes)) {
+        if let Err(e) = io::copy(&mut source, &mut file) {
             let _ = fs::remove_file(to);
             return Err(e.into());
         }
+        return Ok(Copied::file(finish(&file, attributes)));
     } else {
         return Err(Failure::Other(io::Error::from(ErrorKind::Unsupported).to_string()));
     }
-    Ok(None)
+    Ok(Copied::default())
 }
 
 /// What the helper answers to `fetch`: “kind mode date”, and then the contents.
@@ -115,7 +153,7 @@ struct Fetched {
 }
 
 impl Fetched {
-    fn add(&mut self, data: &[u8], to: &Path) -> io::Result<()> {
+    fn add(&mut self, data: &[u8], to: &Path, make: fn(&Path) -> io::Result<()>) -> io::Result<()> {
         if self.attributes.is_none() {
             let bad = || io::Error::from(ErrorKind::InvalidData);
             let text = std::str::from_utf8(data).map_err(|_| bad())?;
@@ -128,7 +166,7 @@ impl Fetched {
             self.kind = *kind.as_bytes().first().ok_or_else(bad)?;
             self.attributes = Some((u32::from_str_radix(mode, 8).map_err(|_| bad())?, date));
             return match self.kind {
-                b'd' => fs::create_dir_all(to),
+                b'd' => make(to),
                 b'f' => create(to).map(|file| self.file = Some(file)),
                 _ => Ok(()),
             };
@@ -140,24 +178,23 @@ impl Fetched {
     }
 }
 
-async fn fetch(from: &Path, to: &Path) -> Result<Option<Attributes>, String> {
+async fn fetch(from: &Path, to: &Path, make: fn(&Path) -> io::Result<()>) -> Result<Copied, String> {
     let mut fetched = Fetched::default();
     let mut written = Ok(());
     let answer = crate::admin::request("fetch", &[from], |data| {
         if written.is_ok() {
-            written = fetched.add(data, to);
+            written = fetched.add(data, to, make);
         }
     }).await;
-    let result = answer.map(|_| ()).and_then(|()| {
-        written.and_then(|()| match (&fetched.file, fetched.attributes) {
-            (Some(file), Some(attributes)) => finish(file, attributes),
-            _ => Ok(()),
-        }).map_err(|e| e.to_string())
-    });
+    let result = answer.map(|_| ()).and_then(|()| written.map_err(|e| e.to_string()));
     if result.is_err() && fetched.file.is_some() {
         let _ = fs::remove_file(to);
     }
-    result.map(|()| fetched.attributes.filter(|_| fetched.kind == b'd'))
+    result.map(|()| match (&fetched.file, fetched.attributes) {
+        (Some(file), Some(attributes)) => Copied::file(finish(file, attributes)),
+        (None, attributes) if fetched.kind == b'd' => Copied { folder: attributes, incomplete: None },
+        _ => Copied::default(),
+    })
 }
 
 /// Asks for a folder and restores `paths` (canonical forms) to it, inside the last folder that
@@ -166,7 +203,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     let title = tr("Restore to another folder…").trim_end_matches('…');
     let chooser = gtk::FileDialog::builder().title(title).modal(true).build();
     // Dismissed, or not in this computer
-    let Some(folder) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
+    let Some(place) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
     let op = ui.ops.start(title);
@@ -184,7 +221,21 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     let shared = common(&paths).to_owned();
     let name = changes::unescape(shared.rsplit('/').next().unwrap_or_default());
     let name = if name.is_empty() { source.config.clone().into_bytes() } else { name };
-    let top = free(&folder, OsStr::from_bytes(&name));
+    let name = OsStr::from_bytes(&name);
+    // A folder for several is taken from the start: nobody else can put or change anything in it.
+    // What is alone is created by its own copy, which fails if something has that name by then.
+    let alone = paths.len() == 1;
+    let top = if alone { Ok(free(&place, name)) } else { reserve(&place, name) };
+    let top = match top {
+        Ok(top) => top,
+        Err(e) => {
+            if let Some((proxy, mounted)) = mounted {
+                crate::browser::release(&proxy, &source.config, mounted).await;
+            }
+            return op.failed(&e.to_string());
+        }
+    };
+    let make = if alone { folder } else { inner_folder };
 
     let total = paths.len() as u32;
     let (mut done, mut problems, mut folders) = (0, Vec::new(), Vec::new());
@@ -195,21 +246,22 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
         let copied = {
             let (from, to) = (from.clone(), to.clone());
             gio::spawn_blocking(move || {
-                if let Some(parent) = to.parent() {
-                    fs::create_dir_all(parent)?;
+                if let Some(parent) = to.parent().filter(|_| !alone) {
+                    inner_folder(parent)?;
                 }
-                copy(&from, &to)
+                copy(&from, &to, make)
             }).await.unwrap_or_else(|_| Err(Failure::Other(tr("Could not read the snapshot").into())))
         };
         let copied = match copied {
-            Err(Failure::Unreadable) => fetch(&from, &to).await,
+            Err(Failure::Unreadable) => fetch(&from, &to, make).await,
             Err(Failure::Other(e)) => Err(e),
-            Ok(attributes) => Ok(attributes),
+            Ok(copied) => Ok(copied),
         };
         match copied {
-            Ok(attributes) => {
+            Ok(copied) => {
                 done += 1;
-                folders.extend(attributes.map(|a| (to, a)));
+                folders.extend(copied.folder.map(|a| (to, a)));
+                problems.extend(copied.incomplete.map(|e| format!("{}: {e}", changes::display(path))));
             }
             // Without authorization nothing else would be read either
             Err(e) if e == crate::privileged::AUTH_CANCELLED || e == crate::privileged::NOT_AUTHORIZED => {
@@ -221,17 +273,19 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     }
     // From the inside out
     for (path, (mode, modified)) in folders.into_iter().rev() {
-        let _ = File::open(&path).and_then(|f| finish(&f, (mode | 0o700, modified)));
+        if let Err(e) = File::open(&path).and_then(|f| finish(&f, (mode | 0o700, modified))) {
+            problems.push(format!("{}: {e}", path.display()));
+        }
     }
     if let Some((proxy, mounted)) = mounted {
         crate::browser::release(&proxy, &source.config, mounted).await;
     }
 
-    let place = top.display();
+    let top = top.display();
     if problems.is_empty() {
-        op.done(&format!("{}: {place}", crate::trf!("{done} items restored", done = done)));
+        op.done(&format!("{}: {top}", crate::trf!("{done} items restored", done = done)));
     } else if done > 0 {
-        op.warning(&format!("{}: {place}", crate::trf!("{done} items restored, with warnings", done = done)), &problems.join("\n"));
+        op.warning(&format!("{}: {top}", crate::trf!("{done} items restored, with warnings", done = done)), &problems.join("\n"));
     } else {
         op.failed(&problems.join("\n"));
     }
@@ -264,31 +318,41 @@ mod tests {
         std::os::unix::fs::symlink("nowhere", old.join("link")).unwrap();
         fs::write(new.join("a.txt"), "mine").unwrap();
 
-        assert!(copy(&old.join("a.txt"), &new.join("a.txt")).is_err());
+        assert!(copy(&old.join("a.txt"), &new.join("a.txt"), folder).is_err());
         let to = free(&new, OsStr::new("a.txt"));
         assert_eq!(to, new.join("a (2).txt"));
-        assert!(copy(&old.join("a.txt"), &to).is_ok_and(|a| a.is_none()));
+        assert!(copy(&old.join("a.txt"), &to, folder).is_ok_and(|c| c.folder.is_none() && c.incomplete.is_none()));
         assert_eq!(fs::read(new.join("a.txt")).unwrap(), b"mine");
         assert_eq!(fs::read(&to).unwrap(), b"old");
         let meta = |p: &Path| fs::symlink_metadata(p).unwrap();
         assert_eq!(meta(&to).permissions().mode() & 0o7777, 0o755);
         assert_eq!(meta(&to).modified().unwrap(), meta(&old.join("a.txt")).modified().unwrap());
-        assert!(copy(&old.join("link"), &new.join("link")).is_ok());
+        assert!(copy(&old.join("link"), &new.join("link"), folder).is_ok());
         assert_eq!(fs::read_link(new.join("link")).unwrap(), Path::new("nowhere"));
-        assert!(copy(&old.join("dir"), &new.join("dir")).is_ok_and(|a| a.is_some()));
+        assert!(copy(&old.join("dir"), &new.join("dir"), folder).is_ok_and(|c| c.folder.is_some()));
+        // Not into one that is already there, nor for anyone else until it is finished
+        assert!(copy(&old.join("dir"), &new.join("dir"), folder).is_err());
+        assert_eq!(meta(&new.join("dir")).permissions().mode() & 0o777, 0o700);
         assert_eq!(free(&new, OsStr::new(".bashrc")), new.join(".bashrc"));
         assert_eq!(free(&new, OsStr::new("dir")), new.join("dir (2)"));
+
+        // Several at once: each one gets its own
+        let taken = std::thread::scope(|scope| {
+            let all: Vec<_> = (0..8).map(|_| scope.spawn(|| reserve(&new, OsStr::new("same")).unwrap())).collect();
+            all.into_iter().map(|t| t.join().unwrap()).collect::<std::collections::HashSet<_>>()
+        });
+        assert_eq!(taken.len(), 8);
 
         // What the helper sends
         let mut fetched = Fetched::default();
         let to = new.join("fetched");
         for data in [&b"f 640 1000"[..], b"one ", b"two"] {
-            fetched.add(data, &to).unwrap();
+            fetched.add(data, &to, folder).unwrap();
         }
         assert_eq!(fs::read(&to).unwrap(), b"one two");
         assert_eq!(fetched.attributes, Some((0o640, SystemTime::UNIX_EPOCH + Duration::from_secs(1000))));
-        assert!(Fetched::default().add(b"f 640 1000", &to).is_err());
-        assert!(Fetched::default().add(b"nonsense", &to).is_err());
+        assert!(Fetched::default().add(b"f 640 1000", &to, folder).is_err());
+        assert!(Fetched::default().add(b"nonsense", &to, folder).is_err());
 
         // Through the helper itself, which only reads snapshots
         let snapshot = root.join(".snapshots/1/snapshot");
@@ -297,12 +361,12 @@ mod tests {
         std::os::unix::fs::symlink("nowhere", snapshot.join("link")).unwrap();
         gtk::glib::MainContext::new().block_on(async {
             crate::admin::local(root.to_str().unwrap()).await;
-            for (name, folder) in [("big", false), ("link", false), ("dir", true)] {
+            for (name, is_folder) in [("big", false), ("link", false), ("dir", true)] {
                 let to = new.join("from-helper").with_extension(name);
-                assert_eq!(fetch(&snapshot.join(name), &to).await.unwrap().is_some(), folder);
+                assert_eq!(fetch(&snapshot.join(name), &to, folder).await.unwrap().folder.is_some(), is_folder);
                 assert!(fs::symlink_metadata(&to).is_ok());
             }
-            assert!(fetch(&old.join("a.txt"), &new.join("refused")).await.is_err());
+            assert!(fetch(&old.join("a.txt"), &new.join("refused"), folder).await.is_err());
         });
         assert_eq!(fs::read(new.join("from-helper.big")).unwrap(), vec![7; 200_000]);
         assert!(!new.join("refused").exists());

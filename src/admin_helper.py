@@ -3,6 +3,7 @@ import collections
 import contextlib
 import ctypes
 import fcntl
+import hashlib
 import json
 import os
 import re
@@ -258,7 +259,8 @@ def allowed(args):
         return False
     op, params = rest[2], rest[3:]
     if verbose:
-        return (op == b"undochange" and bool(params)
+        # Without paths snapper would undo everything, also what the user has not seen
+        return (op == b"undochange" and len(params) > 1
                 and bool(re.fullmatch(rb"[1-9][0-9]*\.\.[0-9]+", params[0]))
                 and all(absolute(p) for p in params[1:]))
     if op == b"delete-config":
@@ -273,11 +275,6 @@ def allowed(args):
         return params is not None and len(params) == 1 and absolute(params[0])
     if op == b"modify":
         return len(params) == 2 and params[0] == b"--default" and bool(re.fullmatch(rb"[1-9][0-9]*", params[1]))
-    if op == b"rollback":
-        params = options(params, {
-            b"--description": text, b"--userdata": text,
-            b"--cleanup-algorithm": lambda v: v == b"" or v in CLEANUPS})
-        return params is not None and len(params) == 1 and bool(re.fullmatch(rb"[1-9][0-9]*", params[0]))
     if op == b"cleanup":
         params = options(params, {
             b"--path": absolute, b"--free-space": lambda v: re.fullmatch(rb"[1-9][0-9]*GiB", v)})
@@ -292,6 +289,14 @@ def allowed(args):
 def execute(args, use_list):
     if not allowed(args):
         raise ValueError("Invalid request")
+    if args[1:2] == [b"-v"]:
+        # Snapper goes on if it cannot read a snapshot, and deletes the new files all the same
+        old, new = args[5].split(b"..")
+        readable(args[3], old, new)
+    return stream(args, use_list)
+
+
+def stream(args, use_list=False):
     cmd = [b"/usr/bin/" + args[0], *args[1:]]
     with tempfile.TemporaryFile() as errors, tempfile.TemporaryDirectory() as work:
         if use_list:
@@ -309,7 +314,7 @@ def execute(args, use_list):
                 print("OUT " + line.removesuffix(b"\n").hex(), flush=True)
             result = proc.wait()
         errors.seek(0)
-        detail = errors.read().strip()
+        detail = errors.read(1 << 22).strip()
         if result and not detail:
             detail = f"{os.fsdecode(args[0])}: {result}".encode()
         return result, detail
@@ -346,6 +351,47 @@ def settings(name):
     values = json.loads(command(b"/usr/bin/snapper", b"--jsonout", b"-c", name, b"get-config", output=subprocess.PIPE))
     for key, value in values.items():
         yield f"{key}\0{value}".encode(errors="surrogateescape")
+
+
+class Refused(ValueError):
+    """Not possible here: a reason the application knows, and what it is about."""
+
+    def __bytes__(self):
+        return b"\0".join(a if isinstance(a, bytes) else str(a).encode(errors="replace") for a in ("refused", *self.args))
+
+
+def volume(device):
+    """The name of a logical volume, from the major:minor of what is mounted."""
+    with open(b"/sys/dev/block/" + device + b"/dm/name", "rb") as f:
+        return f.read().strip()
+
+
+def readable(name, *numbers):
+    """On LVM snapshots are mounted to be read. Refused if this process does not see the right ones."""
+    config = dict(e.partition(b"\0")[::2] for e in settings(name))
+    if not config.get(b"FSTYPE", b"").startswith(b"lvm("):
+        return
+    path, table = config[b"SUBVOLUME"], list(mounts())
+    for number in numbers:
+        if number == b"0":
+            continue
+        target = path.rstrip(b"/") + b"/.snapshots/" + number + b"/snapshot"
+        there = [m for m in table if m.target == target]
+        if not there:
+            raise Refused("unseen")
+        try:
+            right = volume(there[-1].device) == volume(mount_of(path, table).device) + b"--snapshot" + number
+        except OSError:
+            right = False
+        if not right:
+            raise Refused("unmounted", number)
+
+
+def configured():
+    """The subvolumes of every configuration, as snapper knows them now."""
+    listed = json.loads(command(b"/usr/bin/snapper", b"--jsonout", b"list-configs", output=subprocess.PIPE))
+    paths = [os.fsencode(c["subvolume"]) for c in listed["configs"]]
+    return tuple(p.rstrip(b"/") + b"/" for p in paths if absolute(p))
 
 
 def adopt(name, template, path):
@@ -395,11 +441,7 @@ def adopt(name, template, path):
 # they do not lead to the new one after restarting, the rollback is refused.
 
 Mount = collections.namedtuple("Mount", "device root target kind source")
-Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes")
-
-
-class Refused(ValueError):
-    """The rollback is not possible here: a reason the application knows, and what it is about."""
+Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes token")
 
 
 def mounts():
@@ -424,6 +466,26 @@ def inside(path, mount):
     return b"/".join(filter(None, (mount.root, path[len(mount.target):].strip(b"/"))))
 
 
+def disk_of(source):
+    """The UUID of the mounted Btrfs filesystem that a device, or an entry of fstab, is part of."""
+    tag, _, value = source.partition(b"=")
+    folder = {b"UUID": b"uuid", b"LABEL": b"label", b"PARTUUID": b"partuuid", b"PARTLABEL": b"partlabel"}.get(tag)
+    value = value.strip(b'"')
+    if folder == b"uuid":
+        return value.lower()
+    if folder:
+        # udev escapes them in the names of the links
+        value = re.sub(rb"[^A-Za-z0-9#+.:=@_\x80-\xff-]", lambda m: b"\\x%02x" % m[0], value)
+        source = b"/dev/disk/by-" + folder + b"/" + value
+    if not source.startswith(b"/dev/") or not os.path.exists(source):
+        return None
+    name = os.path.basename(os.path.realpath(source))
+    for uuid in os.listdir(b"/sys/fs/btrfs"):
+        if os.path.exists(b"/sys/fs/btrfs/" + uuid + b"/devices/" + name):
+            return uuid.lower()
+    return None
+
+
 def starts_from_default(path, mount, name):
     """Whether what is mounted after restarting is Btrfs's default. Refused if it is not `name` either."""
     if path != mount.target:
@@ -435,7 +497,11 @@ def starts_from_default(path, mount, name):
         with open("/etc/fstab", "rb") as f:
             entries = [e for e in map(bytes.split, f) if len(e) > 3 and not e[0].startswith(b"#")
                        and (unescape(e[1]).rstrip(b"/") or b"/") == path]
-        if len(entries) != 1:
+        # The same name in another disk is another subvolume
+        if len(entries) != 1 or entries[0][2] not in (b"btrfs", b"auto"):
+            raise Refused("fixed")
+        here = disk_of(mount.source)
+        if here is None or disk_of(unescape(entries[0][0])) != here:
             raise Refused("fixed")
         given = unescape(entries[0][3])
     given = dict(o.partition(b"=")[::2] for o in given.split(b","))
@@ -502,18 +568,34 @@ def natural(version):
 
 def kernels(root, table, snapshot):
     """What to know about /boot if it is not part of the snapshot."""
-    if mount_of(b"/boot", table) == root or mount_of(b"/usr/lib/modules", table) != root:
+    modules = b"/usr/lib/modules/"
+    if mount_of(b"/boot", table) == root or mount_of(modules[:-1], table) != root:
         return []
-    current = []
-    for name in map(os.fsencode, os.listdir("/boot")):
-        version = name.removeprefix(b"vmlinuz-")
-        if version != name and os.path.isdir(b"/usr/lib/modules/" + version):
-            current.append(version)
-    current.sort(key=natural)
-    usable = [v for v in current if os.path.isdir(snapshot + b"/usr/lib/modules/" + v)]
+    # Some distributions name the kernel after its package, not its version
+    versions = {}
+    for version in map(os.fsencode, os.listdir("/usr/lib/modules") if os.path.isdir(modules) else ()):
+        versions[version] = version
+        with contextlib.suppress(OSError):
+            with open(modules + version + b"/pkgbase", "rb") as f:
+                versions[f.read().strip()] = version
+    names = [n.removeprefix(b"vmlinuz-") for n in map(os.fsencode, os.listdir("/boot")) if n.startswith(b"vmlinuz-")]
+    current = sorted({versions[n] for n in names if n in versions}, key=natural)
+    usable = [v for v in current if os.path.isdir(snapshot + modules + v)]
     if current and not usable:
         raise Refused("kernel", current[-1])
-    return [(b"boot",)] + ([(b"kernel", usable[-1])] if current and usable[-1] != current[-1] else [])
+    if not current:
+        return [(b"boot",), (b"unknown",)]
+    return [(b"boot",)] + ([(b"kernel", usable[-1])] if usable[-1] != current[-1] else [])
+
+
+def identity(path):
+    """The number of a subvolume, which stays when its name changes."""
+    return command(b"/usr/bin/btrfs", b"inspect-internal", b"rootid", path, output=subprocess.PIPE).strip()
+
+
+def fingerprint(*what):
+    """What the user agrees to. If it is not the same later, it has to be asked again."""
+    return hashlib.sha256(repr(what).encode()).hexdigest().encode()
 
 
 def prepare(name, number, top, path, table):
@@ -553,12 +635,35 @@ def prepare(name, number, top, path, table):
         m is not mount and m.device == mount.device and below(m.root, here)
         and not any(below(m.root, here + b"/" + n) for n in nested) for m in table)
     notes = kernels(mount, table, source) if path == b"/" else []
-    return Plan(path, mount, here, nested, own, held, snapshots, restart, notes)
+    token = fingerprint("swap", path, disk_of(mount.source), here, sorted(nested), own, sorted(held), snapshots,
+                        restart, notes, identity(source), identity(top + b"/" + here))
+    return Plan(path, mount, here, nested, own, held, snapshots, restart, notes, token)
+
+
+def prepare_native(number, path, mount, table):
+    """`snapper rollback`, only where it does what is announced: from a writable snapshot, to a copy."""
+    snapshots = path.rstrip(b"/") + b"/.snapshots/"
+    source = snapshots + number + b"/snapshot"
+    btrfs = b"/usr/bin/btrfs"
+    default = command(btrfs, b"subvolume", b"get-default", path, output=subprocess.PIPE).strip()
+    found = re.search(rb"/([1-9][0-9]*)/snapshot$", default)
+    if path != b"/" or not found or os.lstat(source).st_ino != 256:
+        raise Refused("unsupported")
+    current = snapshots + found[1] + b"/snapshot"
+    # Read-only systems go back in another way, without copies
+    # The rest of the answer changes with every write
+    started = default.split()[1]
+    if (identity(current) != started
+            or command(btrfs, b"property", b"get", b"-ts", current, b"ro", output=subprocess.PIPE).strip() != b"ro=false"):
+        raise Refused("unsupported")
+    notes = kernels(mount, table, source)
+    token = fingerprint("snapper", disk_of(mount.source), started, notes, identity(source))
+    return Plan(path, mount, None, [], False, [], None, True, notes, token)
 
 
 @contextlib.contextmanager
 def rollback_plan(name, number):
-    """What a rollback would do, with the filesystem mounted meanwhile. None: `snapper rollback`."""
+    """What a rollback would do, with the filesystem mounted meanwhile. Without it: `snapper rollback`."""
     if not re.fullmatch(NAME, name) or not re.fullmatch(rb"[1-9][0-9]*", number):
         raise ValueError("Invalid request")
     path = next((v for k, _, v in (e.partition(b"\0") for e in settings(name)) if k == b"SUBVOLUME"), b"")
@@ -580,7 +685,7 @@ def rollback_plan(name, number):
                 if reason.args == ("pending",):
                     raise
     if starts_from_default(path, mount, inside(path, mount)):
-        yield None, None
+        yield None, prepare_native(number, path, mount, table)
         return
     if not inside(path, mount):
         raise Refused("fixed")
@@ -591,12 +696,12 @@ def rollback_plan(name, number):
 def plan(name, number):
     """`snapper` or `swap`, and what to warn of; or why it is not possible."""
     try:
-        with rollback_plan(name, number) as (_, found):
-            yield b"snapper" if found is None else b"swap\0" + found.path
-            for note in found.notes if found else ():
+        with rollback_plan(name, number) as (top, found):
+            yield b"\0".join((b"swap" if top else b"snapper", found.path, found.token))
+            for note in found.notes:
                 yield b"\0".join(note)
     except Refused as reason:
-        yield b"\0".join(a if isinstance(a, bytes) else a.encode() for a in ("refused", *reason.args))
+        yield bytes(reason)
 
 
 def call(name, *args):
@@ -674,31 +779,65 @@ def hide(target, create=True):
         os.rmdir(target)
 
 
-def swap(name, number, *given):
+def given_options(given):
+    if options(list(given), {b"--description": text, b"--userdata": text,
+                             b"--cleanup-algorithm": lambda v: v == b"" or v in CLEANUPS}) != []:
+        raise ValueError("Invalid request")
+    return given
+
+
+@contextlib.contextmanager
+def agreed(name, number, token, native):
+    """The plan again, only if it is still the one the user agreed to."""
+    with rollback_plan(name, number) as (top, found):
+        if (top is None) != native or found.token != token:
+            raise Refused("changed")
+        yield top, found
+
+
+def rollback(name, number, token, *given):
+    given = given_options(given)
+    with agreed(name, number, token, True):
+        return stream([b"snapper", b"-c", name, b"--ambit", b"classic", b"rollback", *given, number])
+
+
+def swap(name, number, token, *given):
     """Puts a writable copy of a snapshot in the place of the subvolume.
 
     What was there becomes the contents of a new snapshot of snapper, so nothing is left outside its
-    lists. Subvolumes inside it go along to the copy. Any failure undoes the previous steps.
+    lists. Subvolumes inside it go along to the copy. Any failure undoes the previous steps. If one
+    of them cannot be undone it stops there, and nothing is deleted: names may not be what they were.
     """
-    given = list(given)
-    if options(given, {b"--description": text, b"--userdata": text,
-                       b"--cleanup-algorithm": lambda v: v == b"" or v in CLEANUPS}) != []:
-        raise ValueError("Invalid request")
+    given = given_options(given)
     btrfs, snapper = b"/usr/bin/btrfs", (b"/usr/bin/snapper", b"-c", name)
-    with rollback_plan(name, number) as (top, found):
-        if found is None:
-            raise ValueError("Invalid request")
+    with agreed(name, number, token, False) as (top, found):
         path, current = found.path, top + b"/" + found.inside
         done = []  # how to undo each step
+        kept = new = b""
+
+        def delete(what, was, *how):
+            """Only what this created, whatever its name is now."""
+            if identity(what) != was:
+                raise OSError(os.fsdecode(what) + " is not what it was")
+            command(*how)
+
+        def created(what, *how):
+            done.append(lambda: command(*how))  # nothing has changed its name yet
+            was = identity(what)
+            done[-1] = lambda: delete(what, was, *how)
+            return was
+
         try:
             kept = command(*snapper, b"create", b"--print-number", *given, output=subprocess.PIPE).strip()
             if not re.fullmatch(rb"[1-9][0-9]*", kept):
                 raise OSError("Snapper did not give the number of the new snapshot")
-            done.append(lambda: command(*snapper, b"delete", kept))
             snapshots = top + b"/" + found.snapshots + b"/"
+            kept_name = found.snapshots + b"/" + kept + b"/snapshot"
+            kept_path = top + b"/" + kept_name
+            saved = created(kept_path, *snapper, b"delete", kept)
             new = current + b".checkpoints-" + secrets.token_hex(4).encode()
             command(btrfs, b"subvolume", b"snapshot", snapshots + number + b"/snapshot", new)
-            done.append(lambda: command(btrfs, b"subvolume", b"delete", new))
+            created(new, btrfs, b"subvolume", b"delete", new)
             unmounted, live = False, path != found.mount.target
             base = path.rstrip(b"/") + b"/"
             if not live and not found.restart:
@@ -721,14 +860,15 @@ def swap(name, number, *given):
             rename(exchange, current, new)
             done.append(lambda: rename(exchange, current, new))
             # The previous one, now under the provisional name, takes the place of its own snapshot
-            kept_name = found.snapshots + b"/" + kept + b"/snapshot"
-            kept_path = top + b"/" + kept_name
             command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false")
             rename(exchange, new, kept_path)
             done.append(lambda: rename(exchange, new, kept_path))
             if unmounted:
                 command(b"/usr/bin/mount", path)
                 done.append(lambda: command(b"/usr/bin/umount", path))
+                back = mount_of(path, list(mounts()))
+                if (back.device, back.root) != (found.mount.device, found.inside):
+                    raise OSError(os.fsdecode(path) + ": another subvolume was mounted")
                 command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"true")
                 done.append(lambda: command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"false"))
             elif not live:
@@ -740,15 +880,14 @@ def swap(name, number, *given):
                     done.append(lambda each=each: hide(base + each))
             command(btrfs, b"filesystem", b"sync", top)
         except BaseException as exc:
-            failed = [exc]
             for undo in reversed(done):
                 try:
                     undo()
                 except OSError as other:
-                    failed.append(other)
-            raise OSError("\n".join(map(str, failed))) from exc
+                    raise Refused("halfway", kept, new[len(top) + 1:], f"{exc}\n{other}") from exc
+            raise OSError(str(exc)) from exc
         with contextlib.suppress(OSError):
-            command(btrfs, b"subvolume", b"delete", new)
+            delete(new, saved, btrfs, b"subvolume", b"delete", new)
     yield kept + (b"\0now" if live else b"\0restart")
 
 
@@ -788,7 +927,12 @@ def serve():
                 for entry in settings(args[0]):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
-            elif op == b"plan" and len(args) == 2 or op == b"swap" and len(args) >= 2:
+            elif op == b"roots" and not args:
+                roots = configured()
+                result, detail = 0, b""
+            elif op == b"rollback" and len(args) >= 3:
+                result, detail = rollback(*args)
+            elif op == b"plan" and len(args) == 2 or op == b"swap" and len(args) >= 3:
                 for entry in (plan if op == b"plan" else swap)(*args):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
@@ -802,6 +946,8 @@ def serve():
                     roots += (args[-1].rstrip(b"/") + b"/",)
             else:
                 raise ValueError("Invalid operation")
+        except Refused as reason:
+            result, detail = 1, bytes(reason)
         except (ValueError, OSError) as exc:
             result, detail = 1, str(exc).encode(errors="replace")
         print(("ERR " if result else "OK ") + detail.hex(), flush=True)

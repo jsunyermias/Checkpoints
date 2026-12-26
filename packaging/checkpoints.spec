@@ -1,7 +1,7 @@
 # RPM package of Checkpoints. Builds from the release archive of the tag;
 # the release workflow (.github/workflows/packages.yml) puts it in SOURCES.
 Name:           checkpoints
-Version:        0.2.3
+Version:        0.2.4
 Release:        1%{?dist}
 Summary:        Browse, compare and restore Snapper snapshots
 License:        GPL-3.0-or-later
@@ -21,6 +21,8 @@ Requires:       libadwaita >= 1.5
 Requires:       snapper
 Requires:       python3
 Requires:       polkit
+Recommends:     btrfs-progs
+Suggests:       lvm2
 
 %description
 Browse, compare and restore Snapper snapshots. A GNOME application; administrative operations go through
@@ -50,6 +52,9 @@ a Polkit helper.
 %{_datadir}/icons/hicolor/*/*/*.*
 
 %changelog
+* Sat Dec 26 2026 jsunyermias - 0.2.4-1
+- Version 0.2.4
+
 * Sat Dec 26 2026 jsunyermias - 0.2.3-1
 - Version 0.2.3
 

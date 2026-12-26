@@ -887,10 +887,6 @@ msgstr "هل تريد الاستعادة؟"
 msgid "Restore…"
 msgstr "استعد…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "تجري استعادة كل ما في #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "تجري استعادة {arg0}"
@@ -1871,3 +1867,21 @@ msgstr "يتطلب GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "في هذا الإصدار من Snapper خلل مع LVM: لا تستطيع البرامج الأخرى قراءة لقطاته. يشرح دليل المستخدم كيفية إصلاحه."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "تعذّر التحقق مما إذا كانت هذه اللقطة تحتوي على وحدات النواة الموجودة في ‎/boot. من دونها لن يبدأ النظام كما ينبغي."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "تغيّر شيء ما منذ سؤالك، لذلك لم يُنفَّذ أي شيء. حاول مرة أخرى."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "فشل الرجوع ولم يمكن إلغاؤه بالكامل. لم يُحذف أي شيء: قد يكون المحتوى السابق في اللقطة #{n} أو في الوحدة الفرعية «{path}». لا تحذف أيًّا منهما قبل التحقق."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "تعذّر التحقق من أن ما تم وصله هو اللقطة #{n}، لذلك لن تُستخدم."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "لم تتم استعادتها: {failed} من {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "انتهى «{arg0}» مع أخطاء"

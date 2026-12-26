@@ -66,6 +66,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.4" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Undoing all changes only touches the files that were shown, and says how many could not be restored</li>
+          <li>A rollback only does what was confirmed, and never deletes the previous contents if it fails</li>
+          <li>On LVM, it is checked that what is mounted is the right snapshot</li>
+          <li>Fixes for paths with accents, unusual file names, and opening a snapshot from outside while comparing</li>
+          <li>New instructions for a power cut during a rollback: do not follow those of 0.2.3</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.3" date="2026-12-26">
       <description>
         <ul>

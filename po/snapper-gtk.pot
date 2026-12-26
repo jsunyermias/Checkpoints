@@ -1,12 +1,12 @@
 # Generated from English source messages.
 msgid ""
 msgstr ""
-"Project-Id-Version: snapper-gtk 0.2.3\n"
+"Project-Id-Version: snapper-gtk 0.2.4\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/browser.rs:490 src/browser.rs:646
+#: src/browser.rs:490 src/browser.rs:641
 msgid "\n\nDoing this on “/” while the system is running can make it unstable."
 msgstr ""
 
@@ -40,7 +40,7 @@ msgstr ""
 msgid "% of the filesystem"
 msgstr ""
 
-#: src/snapper.rs:925
+#: src/snapper.rs:1023
 msgid "/boot is not part of this snapshot and will not be rolled back."
 msgstr ""
 
@@ -48,15 +48,15 @@ msgstr ""
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr ""
 
-#: src/snapper.rs:934
+#: src/snapper.rs:1060
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr ""
 
-#: src/window.rs:256
+#: src/window.rs:261
 msgid "About Checkpoints"
 msgstr ""
 
-#: src/settings.rs:814 src/settings.rs:87
+#: src/settings.rs:852 src/settings.rs:87
 msgid "Access"
 msgstr ""
 
@@ -68,7 +68,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: src/multicompare.rs:309
+#: src/multicompare.rs:307
 msgid "Add snapshot"
 msgstr ""
 
@@ -84,11 +84,11 @@ msgstr ""
 msgid "After creating pre/post pairs"
 msgstr ""
 
-#: src/dialogs.rs:256
+#: src/dialogs.rs:258
 msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
 msgstr ""
 
-#: src/sidebar.rs:293
+#: src/sidebar.rs:296
 msgid "All"
 msgstr ""
 
@@ -96,7 +96,7 @@ msgstr ""
 msgid "All changes"
 msgstr ""
 
-#: src/settings.rs:360
+#: src/settings.rs:370
 msgid "All its snapshots will also be deleted"
 msgstr ""
 
@@ -112,7 +112,7 @@ msgstr ""
 msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
 msgstr ""
 
-#: src/window.rs:253
+#: src/window.rs:258
 msgid "Appearance"
 msgstr ""
 
@@ -124,19 +124,19 @@ msgstr ""
 msgid "Automatic cleanup"
 msgstr ""
 
-#: src/settings.rs:597 src/window.rs:247
+#: src/settings.rs:626 src/window.rs:252
 msgid "Automatic routines"
 msgstr ""
 
-#: src/window.rs:228
+#: src/window.rs:233
 msgid "Back"
 msgstr ""
 
-#: src/dialogs.rs:153
+#: src/dialogs.rs:154
 msgid "Before and after a command"
 msgstr ""
 
-#: src/browser.rs:580
+#: src/browser.rs:575
 msgid "Before rolling back to #{n}"
 msgstr ""
 
@@ -144,19 +144,19 @@ msgstr ""
 msgid "Both versions are identical"
 msgstr ""
 
-#: src/dialogs.rs:423
+#: src/dialogs.rs:425
 msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
 msgstr ""
 
-#: src/settings.rs:237
+#: src/settings.rs:247
 msgid "Btrfs quotas"
 msgstr ""
 
-#: src/settings.rs:257
+#: src/settings.rs:267
 msgid "Btrfs quotas set up"
 msgstr ""
 
-#: extension/create.js:159 src/sidebar.rs:254 src/sidebar.rs:293 src/snapper.rs:226
+#: extension/create.js:159 src/sidebar.rs:254 src/sidebar.rs:296 src/snapper.rs:276
 msgid "By number"
 msgstr ""
 
@@ -164,19 +164,19 @@ msgstr ""
 msgid "Cannot access the snapshot"
 msgstr ""
 
-#: src/changes.rs:528
+#: src/changes.rs:534
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
 msgstr ""
 
-#: src/detail.rs:531 src/props.rs:110 src/props.rs:341
+#: src/detail.rs:531 src/props.rs:120 src/props.rs:354
 msgid "Cannot read the snapshots."
 msgstr ""
 
-#: src/props.rs:378
+#: src/props.rs:391
 msgid "Change"
 msgstr ""
 
-#: src/filemap.rs:84 src/props.rs:253
+#: src/filemap.rs:84 src/props.rs:263
 msgid "Changed"
 msgstr ""
 
@@ -188,11 +188,11 @@ msgstr ""
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:166 extension/extension.js:294 extension/extension.js:37 extension/extension.js:49 src/main.rs:28
+#: extension/extension.js:166 extension/extension.js:294 extension/extension.js:37 extension/extension.js:442 extension/extension.js:49 src/main.rs:28
 msgid "Checkpoints"
 msgstr ""
 
-#: src/multicompare.rs:109
+#: src/multicompare.rs:110
 msgid "Choose up to four snapshots"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: extension/extension.js:329 src/window.rs:318
+#: extension/extension.js:329 src/window.rs:323
 msgid "Clean up now"
 msgstr ""
 
-#: extension/extension.js:425 src/sidebar.rs:397
+#: extension/extension.js:425 src/sidebar.rs:400
 msgid "Clean up now?"
 msgstr ""
 
@@ -212,15 +212,15 @@ msgstr ""
 msgid "Clean up old snapshots"
 msgstr ""
 
-#: src/sidebar.rs:424
+#: src/sidebar.rs:434
 msgid "Cleaning up “{cfg}”"
 msgstr ""
 
-#: extension/create.js:157 src/dialogs.rs:296 src/dialogs.rs:74 src/settings.rs:988 src/sidebar.rs:292 src/snapshots.rs:618
+#: extension/create.js:157 src/dialogs.rs:298 src/dialogs.rs:75 src/settings.rs:1030 src/sidebar.rs:295 src/snapshots.rs:618
 msgid "Cleanup"
 msgstr ""
 
-#: src/dialogs.rs:244 src/sidebar.rs:442
+#: src/dialogs.rs:246 src/sidebar.rs:449
 msgid "Cleanup completed"
 msgstr ""
 
@@ -238,19 +238,19 @@ msgstr ""
 msgid "Cloning settings"
 msgstr ""
 
-#: src/dialogs.rs:412
+#: src/dialogs.rs:414
 msgid "Close"
 msgstr ""
 
-#: extension/create.js:153 src/dialogs.rs:46
+#: extension/create.js:153 src/dialogs.rs:47
 msgid "Closes the pair started by"
 msgstr ""
 
-#: extension/create.js:151 extension/create.js:154 src/dialogs.rs:35 src/dialogs.rs:67
+#: extension/create.js:151 extension/create.js:154 src/dialogs.rs:36 src/dialogs.rs:68
 msgid "Command"
 msgstr ""
 
-#: src/content.rs:136 src/content.rs:159 src/content.rs:220 src/multicompare.rs:297 src/snapshots.rs:611
+#: src/content.rs:136 src/content.rs:159 src/content.rs:220 src/multicompare.rs:295 src/snapshots.rs:611
 msgid "Compare"
 msgstr ""
 
@@ -276,7 +276,7 @@ msgstr ""
 msgid "Comparing…"
 msgstr ""
 
-#: src/detail.rs:374 src/history.rs:532 src/history.rs:594 src/props.rs:383
+#: src/detail.rs:374 src/history.rs:532 src/history.rs:594 src/props.rs:396
 msgid "Comparison"
 msgstr ""
 
@@ -288,27 +288,27 @@ msgstr ""
 msgid "Completed with warnings"
 msgstr ""
 
-#: src/settings.rs:105
+#: src/settings.rs:107
 msgid "Compress the change lists"
 msgstr ""
 
-#: src/settings.rs:315
+#: src/settings.rs:325
 msgid "Configuration"
 msgstr ""
 
-#: src/dialogs.rs:396
+#: src/dialogs.rs:398
 msgid "Configuration settings"
 msgstr ""
 
-#: src/window.rs:298
+#: src/window.rs:303
 msgid "Configuration settings…"
 msgstr ""
 
-#: src/settings.rs:290
+#: src/settings.rs:300
 msgid "Configuration “{cfg}” deleted"
 msgstr ""
 
-#: src/settings.rs:869
+#: src/settings.rs:904
 msgid "Configuration “{n}” created"
 msgstr ""
 
@@ -316,27 +316,31 @@ msgstr ""
 msgid "Contents"
 msgstr ""
 
-#: src/dialogs.rs:410
+#: src/dialogs.rs:412
 msgid "Context menu"
 msgstr ""
 
-#: extension/create.js:155 src/dialogs.rs:61
+#: extension/create.js:155 src/dialogs.rs:62
 msgid "Copy of"
 msgstr ""
 
-#: src/browser.rs:410 src/detail.rs:181 src/dialogs.rs:403 src/multicompare.rs:1279 src/multicompare.rs:1341
+#: src/browser.rs:410 src/detail.rs:181 src/dialogs.rs:405 src/multicompare.rs:1286 src/multicompare.rs:1348
 msgid "Copy path"
 msgstr ""
 
-#: src/detail.rs:181 src/multicompare.rs:1341
+#: src/detail.rs:181 src/multicompare.rs:1348
 msgid "Copy paths"
+msgstr ""
+
+#: extension/extension.js:443 src/snapper.rs:1058
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
 msgstr ""
 
 #: src/content.rs:246 src/detail.rs:718
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:296 src/window.rs:669
+#: extension/extension.js:296 src/window.rs:678
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -344,31 +348,31 @@ msgstr ""
 msgid "Could not load changes"
 msgstr ""
 
-#: src/multicompare.rs:881
+#: src/multicompare.rs:879
 msgid "Could not match folders"
 msgstr ""
 
-#: src/multicompare.rs:1569
+#: src/multicompare.rs:1582
 msgid "Could not open folder: {error}"
 msgstr ""
 
-#: src/window.rs:697
+#: src/window.rs:706
 msgid "Could not read configurations"
 msgstr ""
 
-#: src/settings.rs:442
+#: src/settings.rs:453
 msgid "Could not read its status"
 msgstr ""
 
-#: src/browser.rs:151 src/browser.rs:159 src/window.rs:851
+#: src/browser.rs:147 src/browser.rs:155 src/window.rs:871
 msgid "Could not read snapshots"
 msgstr ""
 
-#: src/privileged.rs:121
+#: src/privileged.rs:125
 msgid "Could not read the response: {e}"
 msgstr ""
 
-#: src/elsewhere.rs:202 src/multicompare.rs:1570 src/window.rs:845
+#: src/elsewhere.rs:253 src/multicompare.rs:1009 src/multicompare.rs:1583 src/window.rs:862
 msgid "Could not read the snapshot"
 msgstr ""
 
@@ -384,7 +388,7 @@ msgstr ""
 msgid "Could not save language: {error}"
 msgstr ""
 
-#: src/settings.rs:412 src/settings.rs:873 src/sidebar.rs:67
+#: src/settings.rs:423 src/settings.rs:908 src/sidebar.rs:67
 msgid "Could not save settings: {e}"
 msgstr ""
 
@@ -392,15 +396,15 @@ msgstr ""
 msgid "Could not verify the resulting status"
 msgstr ""
 
-#: src/systemd.rs:109
+#: src/settings.rs:572 src/systemd.rs:109
 msgid "Could not verify the resulting status: {e}"
 msgstr ""
 
-#: extension/create.js:163 src/dialogs.rs:80 src/settings.rs:995
+#: extension/create.js:163 src/dialogs.rs:81 src/settings.rs:1037
 msgid "Counts towards “Maximum important”"
 msgstr ""
 
-#: src/window.rs:720
+#: src/window.rs:729
 msgid "Create one from the main menu → “New configuration…”"
 msgstr ""
 
@@ -420,7 +424,7 @@ msgstr ""
 msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
 msgstr ""
 
-#: extension/create.js:155 src/detail.rs:1224 src/dialogs.rs:56 src/history.rs:519 src/multicompare.rs:1216 src/multicompare.rs:531 src/multicompare.rs:874 src/props.rs:113 src/props.rs:365
+#: extension/create.js:155 src/detail.rs:1224 src/dialogs.rs:57 src/history.rs:519 src/multicompare.rs:1223 src/multicompare.rs:529 src/multicompare.rs:872 src/props.rs:123 src/props.rs:378
 msgid "Current system"
 msgstr ""
 
@@ -432,11 +436,11 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/settings.rs:966
+#: src/settings.rs:1008
 msgid "Date"
 msgstr ""
 
-#: src/settings.rs:968
+#: src/settings.rs:1010
 msgid "Date (post)"
 msgstr ""
 
@@ -444,23 +448,23 @@ msgstr ""
 msgid "Date unknown"
 msgstr ""
 
-#: src/dialogs.rs:292 src/snapshots.rs:253
+#: src/dialogs.rs:294 src/snapshots.rs:253
 msgid "Default"
 msgstr ""
 
-#: src/dialogs.rs:393 src/settings.rs:363 src/sidebar.rs:172 src/snapshots.rs:613
+#: src/dialogs.rs:395 src/settings.rs:373 src/sidebar.rs:172 src/snapshots.rs:613
 msgid "Delete"
 msgstr ""
 
-#: src/settings.rs:359
+#: src/settings.rs:369
 msgid "Delete configuration"
 msgstr ""
 
-#: extension/extension.js:402 src/dialogs.rs:198
+#: extension/extension.js:402 src/dialogs.rs:200
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:111 src/detail.rs:443 src/multicompare.rs:1372
+#: extension/extension.js:111 src/detail.rs:443 src/multicompare.rs:1379
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -480,11 +484,11 @@ msgid_plural "Delete {n} snapshots…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/settings.rs:275
+#: src/settings.rs:285
 msgid "Delete “{cfg}”?"
 msgstr ""
 
-#: src/changes.rs:43 src/snapper.rs:75
+#: src/changes.rs:43 src/snapper.rs:125
 msgid "Deleted"
 msgstr ""
 
@@ -496,7 +500,7 @@ msgstr ""
 msgid "Deleted only"
 msgstr ""
 
-#: extension/extension.js:413 src/dialogs.rs:353
+#: extension/extension.js:413 src/dialogs.rs:355
 msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
 msgstr ""
 
@@ -504,27 +508,27 @@ msgstr ""
 msgid "Deletes excess snapshots according to each configuration's limits"
 msgstr ""
 
-#: extension/create.js:156 src/dialogs.rs:291 src/dialogs.rs:51 src/settings.rs:974
+#: extension/create.js:156 src/dialogs.rs:293 src/dialogs.rs:52 src/settings.rs:1016
 msgid "Description"
 msgstr ""
 
-#: src/dialogs.rs:395 src/dialogs.rs:405 src/selection.rs:73 src/snapshots.rs:592
+#: src/dialogs.rs:397 src/dialogs.rs:407 src/selection.rs:73 src/snapshots.rs:592
 msgid "Deselect all"
 msgstr ""
 
-#: src/props.rs:172
+#: src/props.rs:182
 msgid "Device"
 msgstr ""
 
-#: extension/create.js:165 src/dialogs.rs:85
+#: extension/create.js:165 src/dialogs.rs:86
 msgid "Disable to allow modifications later"
 msgstr ""
 
-#: src/settings.rs:1015
+#: src/settings.rs:1057
 msgid "Disable to allow modifications to the snapshot"
 msgstr ""
 
-#: src/settings.rs:454
+#: src/settings.rs:465
 msgid "Disabled"
 msgstr ""
 
@@ -532,11 +536,11 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/props.rs:304
+#: src/props.rs:314
 msgid "Does not exist in either version"
 msgstr ""
 
-#: src/browser.rs:573
+#: src/browser.rs:568
 msgid "Done. Restart to boot from the snapshot."
 msgstr ""
 
@@ -544,7 +548,7 @@ msgstr ""
 msgid "Edit"
 msgstr ""
 
-#: src/multicompare.rs:1029
+#: src/multicompare.rs:1028
 msgid "Empty folder"
 msgstr ""
 
@@ -552,7 +556,7 @@ msgstr ""
 msgid "Empty pre/post pairs"
 msgstr ""
 
-#: src/settings.rs:455
+#: src/settings.rs:466
 msgid "Enabled, but currently stopped"
 msgstr ""
 
@@ -560,27 +564,27 @@ msgstr ""
 msgid "Entire subvolume"
 msgstr ""
 
-#: src/snapper.rs:409
+#: src/snapper.rs:464
 msgid "Error processing changes"
 msgstr ""
 
-#: src/snapper.rs:446
+#: src/snapper.rs:501
 msgid "Error reading the change list"
 msgstr ""
 
-#: src/props.rs:296
+#: src/props.rs:306
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:110 src/browser.rs:409 src/detail.rs:428 src/multicompare.rs:1278 src/multicompare.rs:1362 src/snapshots.rs:622
+#: extension/extension.js:110 src/browser.rs:409 src/detail.rs:428 src/multicompare.rs:1285 src/multicompare.rs:1369 src/snapshots.rs:622
 msgid "Explore in Files"
 msgstr ""
 
-#: src/props.rs:78
+#: src/props.rs:76
 msgid "Extended attributes"
 msgstr ""
 
-#: src/props.rs:169 src/props.rs:98
+#: src/props.rs:108 src/props.rs:179
 msgid "File"
 msgstr ""
 
@@ -588,7 +592,7 @@ msgstr ""
 msgid "File by file"
 msgstr ""
 
-#: src/dialogs.rs:398
+#: src/dialogs.rs:400
 msgid "File explorer"
 msgstr ""
 
@@ -596,11 +600,11 @@ msgstr ""
 msgid "Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
 
-#: src/browser.rs:640
+#: src/browser.rs:635
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
 msgstr ""
 
-#: src/settings.rs:317
+#: src/settings.rs:327
 msgid "Filesystem"
 msgstr ""
 
@@ -608,7 +612,7 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: src/props.rs:167
+#: src/props.rs:177
 msgid "Folder"
 msgstr ""
 
@@ -620,31 +624,31 @@ msgstr ""
 msgid "For snapshots with “number” cleanup, such as package installation snapshots"
 msgstr ""
 
-#: src/sidebar.rs:285
+#: src/sidebar.rs:288
 msgid "Free space to reach (GiB)"
 msgstr ""
 
-#: src/dialogs.rs:240 src/sidebar.rs:265 src/sidebar.rs:303
+#: src/dialogs.rs:242 src/sidebar.rs:265 src/sidebar.rs:306
 msgid "Free up space"
 msgstr ""
 
-#: src/dialogs.rs:408
+#: src/dialogs.rs:410
 msgid "General"
 msgstr ""
 
-#: src/settings.rs:803 src/settings.rs:92
+#: src/settings.rs:841 src/settings.rs:92
 msgid "Grant access to the .snapshots folder"
 msgstr ""
 
-#: src/dialogs.rs:422
+#: src/dialogs.rs:424
 msgid "Graphical interface for Snapper"
 msgstr ""
 
-#: src/props.rs:276
+#: src/props.rs:286
 msgid "Group"
 msgstr ""
 
-#: src/settings.rs:800 src/settings.rs:91
+#: src/settings.rs:838 src/settings.rs:91
 msgid "Groups"
 msgstr ""
 
@@ -652,7 +656,7 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: src/window.rs:236
+#: src/window.rs:241
 msgid "Hide subvolumes again"
 msgstr ""
 
@@ -660,27 +664,27 @@ msgstr ""
 msgid "Hourly"
 msgstr ""
 
-#: src/snapper.rs:228
+#: src/snapper.rs:278
 msgid "If unchanged"
 msgstr ""
 
-#: src/window.rs:635
+#: src/window.rs:644
 msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
 msgstr ""
 
-#: src/browser.rs:557
+#: src/browser.rs:552
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
 msgstr ""
 
-#: extension/create.js:163 src/dialogs.rs:79 src/settings.rs:994
+#: extension/create.js:163 src/dialogs.rs:80 src/settings.rs:1036
 msgid "Important"
 msgstr ""
 
-#: extension/extension.js:426 src/sidebar.rs:398
+#: extension/extension.js:426 src/sidebar.rs:401
 msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
 msgstr ""
 
-#: src/sidebar.rs:296
+#: src/sidebar.rs:299
 msgid "Include the other configurations on this filesystem"
 msgstr ""
 
@@ -688,47 +692,51 @@ msgstr ""
 msgid "Information"
 msgstr ""
 
-#: src/companion.rs:161
+#: src/companion.rs:180
 msgid "Install"
 msgstr ""
 
-#: src/companion.rs:143
+#: src/companion.rs:162
 msgid "Installed"
 msgstr ""
 
-#: src/companion.rs:141
+#: src/companion.rs:160
 msgid "Installed. Log out and back in to start using it."
 msgstr ""
 
-#: src/snapper.rs:471
+#: src/snapper.rs:524
 msgid "Invalid line in the change list: {line}"
 msgstr ""
 
-#: src/dialogs.rs:424
+#: src/dialogs.rs:426
 msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
 msgstr ""
 
-#: src/companion.rs:137
+#: src/snapper.rs:1025
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr ""
+
+#: src/companion.rs:156
 msgid "It needs GNOME Shell {version}"
 msgstr ""
 
-#: src/dialogs.rs:68
+#: src/dialogs.rs:69
 msgid "It runs as your user and without a terminal"
 msgstr ""
 
-#: src/snapper.rs:225
+#: src/snapper.rs:275
 msgid "Keep"
 msgstr ""
 
-#: extension/create.js:158 src/snapper.rs:225
+#: extension/create.js:158 src/snapper.rs:275
 msgid "Keep (no automatic cleanup)"
 msgstr ""
 
-#: src/dialogs.rs:373 src/dialogs.rs:411 src/window.rs:255
+#: src/dialogs.rs:375 src/dialogs.rs:413 src/window.rs:260
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: src/window.rs:254 src/window.rs:259
+#: src/window.rs:259 src/window.rs:264
 msgid "Language"
 msgstr ""
 
@@ -736,7 +744,7 @@ msgstr ""
 msgid "Language saved. Restart the application to apply it."
 msgstr ""
 
-#: src/props.rs:277
+#: src/props.rs:287
 msgid "Last modified"
 msgstr ""
 
@@ -744,7 +752,7 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: src/props.rs:272
+#: src/props.rs:282
 msgid "Link to"
 msgstr ""
 
@@ -752,15 +760,15 @@ msgstr ""
 msgid "Loading folder…"
 msgstr ""
 
-#: src/history.rs:532 src/history.rs:684 src/multicompare.rs:976
+#: src/history.rs:532 src/history.rs:684 src/multicompare.rs:974
 msgid "Loading…"
 msgstr ""
 
-#: src/dialogs.rs:409 src/window.rs:262
+#: src/dialogs.rs:411 src/window.rs:267
 msgid "Main menu"
 msgstr ""
 
-#: src/multicompare.rs:310
+#: src/multicompare.rs:308
 msgid "Match Folder"
 msgstr ""
 
@@ -788,7 +796,7 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-#: src/browser.rs:711 src/changes.rs:44 src/snapper.rs:86
+#: src/browser.rs:708 src/changes.rs:44 src/snapper.rs:136
 msgid "Modified"
 msgstr ""
 
@@ -804,23 +812,23 @@ msgstr ""
 msgid "Monthly"
 msgstr ""
 
-#: src/detail.rs:324 src/dialogs.rs:406 src/multicompare.rs:529
+#: src/detail.rs:324 src/dialogs.rs:408 src/multicompare.rs:527
 msgid "More Options"
 msgstr ""
 
-#: src/settings.rs:760
+#: src/settings.rs:798
 msgid "Name (e.g. home)"
 msgstr ""
 
-#: src/changes.rs:42 src/snapper.rs:72
+#: src/changes.rs:42 src/snapper.rs:122
 msgid "New"
 msgstr ""
 
-#: src/settings.rs:787 src/settings.rs:859
+#: src/settings.rs:825 src/settings.rs:894
 msgid "New configuration"
 msgstr ""
 
-#: src/window.rs:246
+#: src/window.rs:251
 msgid "New configuration…"
 msgstr ""
 
@@ -828,7 +836,7 @@ msgstr ""
 msgid "New only"
 msgstr ""
 
-#: extension/extension.js:335 extension/extension.js:382 src/dialogs.rs:118 src/dialogs.rs:389 src/window.rs:285 src/window.rs:376
+#: extension/extension.js:335 extension/extension.js:382 src/dialogs.rs:119 src/dialogs.rs:391 src/window.rs:290 src/window.rs:381
 msgid "New snapshot"
 msgstr ""
 
@@ -840,11 +848,11 @@ msgstr ""
 msgid "Next match"
 msgstr ""
 
-#: src/settings.rs:461
+#: src/settings.rs:472
 msgid "Next: {next} · Last: {last}"
 msgstr ""
 
-#: src/detail.rs:600 src/history.rs:156 src/history.rs:597 src/history.rs:96 src/multicompare.rs:1029
+#: src/detail.rs:600 src/history.rs:156 src/history.rs:597 src/history.rs:96 src/multicompare.rs:1028
 msgid "No changes"
 msgstr ""
 
@@ -852,15 +860,15 @@ msgstr ""
 msgid "No changes of this kind in this folder"
 msgstr ""
 
-#: src/content.rs:113 src/props.rs:381
+#: src/content.rs:113 src/props.rs:394
 msgid "No changes to this item"
 msgstr ""
 
-#: src/browser.rs:623
+#: src/browser.rs:618
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:300 src/window.rs:719
+#: extension/extension.js:300 src/window.rs:728
 msgid "No configurations"
 msgstr ""
 
@@ -872,7 +880,7 @@ msgstr ""
 msgid "No later than {date}"
 msgstr ""
 
-#: extension/extension.js:323 extension/extension.js:37 src/sidebar.rs:244 src/sidebar.rs:364
+#: extension/extension.js:323 extension/extension.js:37 src/sidebar.rs:244 src/sidebar.rs:367
 msgid "No permission"
 msgstr ""
 
@@ -880,11 +888,11 @@ msgstr ""
 msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
 msgstr ""
 
-#: src/detail.rs:570 src/detail.rs:605 src/history.rs:463 src/window.rs:352
+#: src/detail.rs:570 src/detail.rs:605 src/history.rs:463 src/window.rs:357
 msgid "No results"
 msgstr ""
 
-#: src/multicompare.rs:71 src/multicompare.rs:83
+#: src/multicompare.rs:72 src/multicompare.rs:84
 msgid "No selected snapshots are available"
 msgstr ""
 
@@ -896,15 +904,19 @@ msgstr ""
 msgid "Not authorized"
 msgstr ""
 
-#: extension/extension.js:294 extension/extension.js:49 src/settings.rs:445
+#: extension/extension.js:294 extension/extension.js:49 src/settings.rs:456
 msgid "Not installed"
 msgstr ""
 
-#: src/settings.rs:397
+#: src/browser.rs:179
+msgid "Not restored: {failed} of {done}"
+msgstr ""
+
+#: src/settings.rs:408
 msgid "Not saved (invalid value): {arg0}"
 msgstr ""
 
-#: src/settings.rs:238
+#: src/settings.rs:248
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
 msgstr ""
 
@@ -912,7 +924,7 @@ msgstr ""
 msgid "Nothing to show"
 msgstr ""
 
-#: src/settings.rs:965
+#: src/settings.rs:1007
 msgid "Number"
 msgstr ""
 
@@ -920,7 +932,7 @@ msgstr ""
 msgid "Number cleanup"
 msgstr ""
 
-#: src/multicompare.rs:111
+#: src/multicompare.rs:112
 msgid "Open"
 msgstr ""
 
@@ -928,7 +940,7 @@ msgstr ""
 msgid "Open Checkpoints"
 msgstr ""
 
-#: src/dialogs.rs:335
+#: src/dialogs.rs:337
 msgid "Operation cancelled"
 msgstr ""
 
@@ -936,35 +948,35 @@ msgstr ""
 msgid "Operation in progress"
 msgstr ""
 
-#: src/window.rs:634
+#: src/window.rs:643
 msgid "Operations are in progress"
 msgstr ""
 
-#: src/props.rs:173 src/snapper.rs:376
+#: src/props.rs:183 src/snapper.rs:431
 msgid "Other"
 msgstr ""
 
-#: src/settings.rs:983
+#: src/settings.rs:1025
 msgid "Other: {arg0}"
 msgstr ""
 
-#: src/props.rs:275
+#: src/props.rs:285
 msgid "Owner"
 msgstr ""
 
-#: src/dialogs.rs:401
+#: src/dialogs.rs:403
 msgid "Parent folder"
 msgstr ""
 
-#: src/detail.rs:291 src/multicompare.rs:579
+#: src/detail.rs:291 src/multicompare.rs:577
 msgid "Parent folder (Alt+↑)"
 msgstr ""
 
-#: src/breadcrumbs.rs:73 src/breadcrumbs.rs:78 src/dialogs.rs:400 src/props.rs:376
+#: src/breadcrumbs.rs:73 src/breadcrumbs.rs:78 src/dialogs.rs:402 src/props.rs:389
 msgid "Path"
 msgstr ""
 
-#: src/settings.rs:762
+#: src/settings.rs:800
 msgid "Path (e.g. /home)"
 msgstr ""
 
@@ -972,15 +984,15 @@ msgstr ""
 msgid "Path copied"
 msgstr ""
 
-#: src/snapper.rs:964
+#: src/snapper.rs:1088
 msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
 msgstr ""
 
-#: src/props.rs:274
+#: src/props.rs:284
 msgid "Permissions"
 msgstr ""
 
-#: src/props.rs:170
+#: src/props.rs:180
 msgid "Pipe (FIFO)"
 msgstr ""
 
@@ -1000,11 +1012,11 @@ msgstr ""
 msgid "Processing changes ({n})…"
 msgstr ""
 
-#: src/browser.rs:402 src/detail.rs:393 src/dialogs.rs:392 src/dialogs.rs:402 src/multicompare.rs:1268 src/multicompare.rs:524 src/props.rs:133 src/props.rs:390 src/props.rs:398 src/settings.rs:1042 src/snapshots.rs:612
+#: src/browser.rs:402 src/detail.rs:393 src/dialogs.rs:394 src/dialogs.rs:404 src/multicompare.rs:1275 src/multicompare.rs:522 src/props.rs:143 src/props.rs:403 src/props.rs:411 src/settings.rs:1084 src/snapshots.rs:612
 msgid "Properties"
 msgstr ""
 
-#: src/detail.rs:427 src/multicompare.rs:1361
+#: src/detail.rs:427 src/multicompare.rs:1368
 msgid "Properties of this folder"
 msgstr ""
 
@@ -1012,23 +1024,23 @@ msgstr ""
 msgid "Quarterly"
 msgstr ""
 
-#: src/settings.rs:317
+#: src/settings.rs:327
 msgid "Quota group"
 msgstr ""
 
-#: extension/create.js:165 src/dialogs.rs:84 src/settings.rs:1014
+#: extension/create.js:165 src/dialogs.rs:85 src/settings.rs:1056
 msgid "Read-only"
 msgstr ""
 
-#: extension/extension.js:195 src/dialogs.rs:390 src/multicompare.rs:314
+#: extension/extension.js:195 src/dialogs.rs:392 src/multicompare.rs:312
 msgid "Refresh"
 msgstr ""
 
-#: src/multicompare.rs:522
+#: src/multicompare.rs:520
 msgid "Remove explorer"
 msgstr ""
 
-#: src/settings.rs:804 src/settings.rs:92
+#: src/settings.rs:842 src/settings.rs:92
 msgid "Required to explore and view differences"
 msgstr ""
 
@@ -1036,7 +1048,7 @@ msgstr ""
 msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
 msgstr ""
 
-#: src/browser.rs:574 src/browser.rs:592 src/browser.rs:593 src/dialogs.rs:272
+#: src/browser.rs:569 src/browser.rs:587 src/browser.rs:588 src/dialogs.rs:274
 msgid "Restart to finish"
 msgstr ""
 
@@ -1044,19 +1056,19 @@ msgstr ""
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr ""
 
-#: src/props.rs:403
+#: src/props.rs:416
 msgid "Restore as it was in {old_label}"
 msgstr ""
 
-#: src/browser.rs:404 src/multicompare.rs:1272
+#: src/browser.rs:404 src/multicompare.rs:1279
 msgid "Restore everything inside…"
 msgstr ""
 
-#: src/detail.rs:436 src/multicompare.rs:1370
+#: src/detail.rs:436 src/multicompare.rs:1377
 msgid "Restore items shown…"
 msgstr ""
 
-#: src/browser.rs:262 src/elsewhere.rs:166
+#: src/browser.rs:262 src/elsewhere.rs:203
 msgid "Restore to another folder…"
 msgstr ""
 
@@ -1066,45 +1078,41 @@ msgid_plural "Restore {n} items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:180 src/multicompare.rs:1340
+#: src/detail.rs:180 src/multicompare.rs:1347
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/props.rs:422
+#: src/props.rs:435
 msgid "Restore?"
 msgstr ""
 
-#: src/browser.rs:404 src/multicompare.rs:1274
+#: src/browser.rs:404 src/multicompare.rs:1281
 msgid "Restore…"
 msgstr ""
 
-#: src/browser.rs:140
-msgid "Restoring all of #{a}"
-msgstr ""
-
-#: src/browser.rs:142
+#: src/browser.rs:138
 msgid "Restoring {arg0}"
 msgstr ""
 
-#: src/browser.rs:144
+#: src/browser.rs:140
 msgid "Restoring {arg0} items to #{a}"
 msgstr ""
 
-#: src/window.rs:369
+#: src/window.rs:374
 msgid "Retry"
 msgstr ""
 
-#: src/browser.rs:567
+#: src/browser.rs:562
 msgid "Rolling back to #{n}"
 msgstr ""
 
-#: src/settings.rs:486
+#: src/settings.rs:497
 msgid "Run now"
 msgstr ""
 
-#: src/settings.rs:456
+#: src/settings.rs:467
 msgid "Running, but will not start at boot"
 msgstr ""
 
@@ -1112,11 +1120,11 @@ msgstr ""
 msgid "Save changelog"
 msgstr ""
 
-#: src/dialogs.rs:391 src/dialogs.rs:399
+#: src/dialogs.rs:393 src/dialogs.rs:401
 msgid "Search"
 msgstr ""
 
-#: src/detail.rs:337 src/history.rs:548 src/multicompare.rs:526 src/window.rs:411
+#: src/detail.rs:337 src/history.rs:548 src/multicompare.rs:524 src/window.rs:416
 msgid "Search (Ctrl+F)"
 msgstr ""
 
@@ -1124,23 +1132,23 @@ msgstr ""
 msgid "Search changes"
 msgstr ""
 
-#: src/window.rs:402
+#: src/window.rs:407
 msgid "Search snapshots"
 msgstr ""
 
-#: src/detail.rs:229 src/multicompare.rs:1070 src/snapshots.rs:196
+#: src/detail.rs:229 src/multicompare.rs:1077 src/snapshots.rs:196
 msgid "Select"
 msgstr ""
 
-#: src/window.rs:428
+#: src/window.rs:433
 msgid "Select a snapshot to explore it"
 msgstr ""
 
-#: src/detail.rs:148 src/dialogs.rs:394 src/dialogs.rs:404 src/multicompare.rs:580 src/selection.rs:73 src/snapshots.rs:590
+#: src/detail.rs:148 src/dialogs.rs:396 src/dialogs.rs:406 src/multicompare.rs:578 src/selection.rs:73 src/snapshots.rs:590
 msgid "Select all"
 msgstr ""
 
-#: src/detail.rs:227 src/multicompare.rs:1068
+#: src/detail.rs:227 src/multicompare.rs:1075
 msgid "Select {arg0}"
 msgstr ""
 
@@ -1148,23 +1156,23 @@ msgstr ""
 msgid "Select {arg0} {arg1}"
 msgstr ""
 
-#: src/dialogs.rs:262 src/dialogs.rs:263 src/snapshots.rs:643
+#: src/dialogs.rs:264 src/dialogs.rs:265 src/snapshots.rs:643
 msgid "Set as default"
 msgstr ""
 
-#: src/settings.rs:241
+#: src/settings.rs:251
 msgid "Set up"
 msgstr ""
 
-#: src/settings.rs:310
+#: src/settings.rs:320
 msgid "Settings for “{cfg}”"
 msgstr ""
 
-#: src/settings.rs:406 src/settings.rs:665
+#: src/settings.rs:417 src/settings.rs:694
 msgid "Settings saved"
 msgstr ""
 
-#: src/detail.rs:434 src/multicompare.rs:1368 src/sidebar.rs:168
+#: src/detail.rs:434 src/multicompare.rs:1375 src/sidebar.rs:168
 msgid "Show"
 msgstr ""
 
@@ -1172,7 +1180,7 @@ msgstr ""
 msgid "Show by operation"
 msgstr ""
 
-#: src/sidebar.rs:105 src/window.rs:236
+#: src/sidebar.rs:105 src/window.rs:241
 msgid "Show hidden subvolumes"
 msgstr ""
 
@@ -1180,7 +1188,7 @@ msgstr ""
 msgid "Show in chronological order"
 msgstr ""
 
-#: src/detail.rs:433 src/multicompare.rs:1367
+#: src/detail.rs:433 src/multicompare.rs:1374
 msgid "Show unchanged files"
 msgstr ""
 
@@ -1192,23 +1200,23 @@ msgstr ""
 msgid "Showing {n} of {f} results; refine the search"
 msgstr ""
 
-#: extension/create.js:148 src/dialogs.rs:23 src/snapper.rs:46
+#: extension/create.js:148 src/dialogs.rs:24 src/snapper.rs:96
 msgid "Single"
 msgstr ""
 
-#: src/props.rs:273
+#: src/props.rs:283
 msgid "Size"
 msgstr ""
 
-#: src/dialogs.rs:346
+#: src/dialogs.rs:348
 msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
 msgstr ""
 
-#: src/browser.rs:574
+#: src/browser.rs:569
 msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
 msgstr ""
 
-#: extension/extension.js:391 src/dialogs.rs:178
+#: extension/extension.js:391 src/dialogs.rs:180
 msgid "Snapshot #{n} created"
 msgstr ""
 
@@ -1216,7 +1224,7 @@ msgstr ""
 msgid "Snapshot at boot"
 msgstr ""
 
-#: src/detail.rs:295 src/detail.rs:363 src/multicompare.rs:539
+#: src/detail.rs:295 src/detail.rs:363 src/multicompare.rs:537
 msgid "Snapshot to display"
 msgstr ""
 
@@ -1224,11 +1232,11 @@ msgstr ""
 msgid "Snapshot unmounted"
 msgstr ""
 
-#: src/settings.rs:1105
+#: src/settings.rs:1147
 msgid "Snapshot updated"
 msgstr ""
 
-#: src/dialogs.rs:388 src/window.rs:311 src/window.rs:420 src/window.rs:444
+#: src/dialogs.rs:390 src/window.rs:316 src/window.rs:425 src/window.rs:449
 msgid "Snapshots"
 msgstr ""
 
@@ -1236,11 +1244,15 @@ msgstr ""
 msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
 msgstr ""
 
-#: src/sidebar.rs:304
+#: src/sidebar.rs:307
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
 msgstr ""
 
-#: src/snapper.rs:935
+#: src/snapper.rs:1055
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr ""
+
+#: src/snapper.rs:1061
 msgid "Something is mounted inside it: {list}"
 msgstr ""
 
@@ -1248,11 +1260,11 @@ msgstr ""
 msgid "Space"
 msgstr ""
 
-#: src/settings.rs:449
+#: src/settings.rs:460
 msgid "Starting…"
 msgstr ""
 
-#: src/props.rs:304
+#: src/props.rs:314
 msgid "Status"
 msgstr ""
 
@@ -1260,11 +1272,11 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: src/settings.rs:448
+#: src/settings.rs:459
 msgid "Stopping…"
 msgstr ""
 
-#: src/settings.rs:316
+#: src/settings.rs:326
 msgid "Subvolume"
 msgstr ""
 
@@ -1272,11 +1284,11 @@ msgstr ""
 msgid "Subvolume root"
 msgstr ""
 
-#: src/settings.rs:692
+#: src/settings.rs:721
 msgid "Subvolumes without configuration"
 msgstr ""
 
-#: src/props.rs:168
+#: src/props.rs:178
 msgid "Symbolic link"
 msgstr ""
 
@@ -1284,23 +1296,23 @@ msgstr ""
 msgid "System language"
 msgstr ""
 
-#: src/companion.rs:145 src/companion.rs:158
+#: src/companion.rs:164 src/companion.rs:177
 msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
 msgstr ""
 
-#: src/dialogs.rs:227
+#: src/dialogs.rs:229
 msgid "Tell me when the space is free"
 msgstr ""
 
-#: src/settings.rs:778
+#: src/settings.rs:816
 msgid "Template"
 msgstr ""
 
-#: src/admin.rs:22
+#: src/admin.rs:26
 msgid "The administrator session has closed"
 msgstr ""
 
-#: src/snapper.rs:421
+#: src/snapper.rs:476
 msgid "The change list was incomplete: {arg0} of {expected} files"
 msgstr ""
 
@@ -1308,19 +1320,19 @@ msgstr ""
 msgid "The comparison has changed; open it again"
 msgstr ""
 
-#: src/settings.rs:276
+#: src/settings.rs:286
 msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
 msgstr ""
 
-#: src/browser.rs:556
+#: src/browser.rs:551
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
 msgstr ""
 
-#: src/props.rs:416
+#: src/props.rs:429
 msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
 msgstr ""
 
-#: src/browser.rs:552
+#: src/browser.rs:545
 msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
 msgstr ""
 
@@ -1328,11 +1340,15 @@ msgstr ""
 msgid "The following will be permanently deleted:\n\n{arg0}"
 msgstr ""
 
-#: src/settings.rs:789
+#: src/settings.rs:827
 msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
-#: src/settings.rs:621
+#: src/snapper.rs:1056
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr ""
+
+#: src/settings.rs:650
 msgid "The routine only creates snapshots for configurations enabled here."
 msgstr ""
 
@@ -1340,7 +1356,7 @@ msgstr ""
 msgid "The selection was from another configuration and has been discarded"
 msgstr ""
 
-#: src/snapper.rs:933
+#: src/snapper.rs:1059
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
 msgstr ""
 
@@ -1352,7 +1368,7 @@ msgstr ""
 msgid "The system will start from this snapshot after restarting"
 msgstr ""
 
-#: src/settings.rs:791
+#: src/settings.rs:829
 msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
@@ -1360,47 +1376,47 @@ msgstr ""
 msgid "There are no changes to restore here"
 msgstr ""
 
-#: extension/extension.js:431 src/sidebar.rs:439
+#: extension/extension.js:431 src/sidebar.rs:446
 msgid "There was nothing to delete"
 msgstr ""
 
-#: src/snapper.rs:936
+#: src/snapper.rs:1062
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
 msgstr ""
 
-#: src/dialogs.rs:284
+#: src/dialogs.rs:286
 msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
 msgstr ""
 
-#: src/multicompare.rs:1567
+#: src/multicompare.rs:997
 msgid "This folder does not exist in this snapshot"
 msgstr ""
 
-#: src/snapper.rs:937
+#: src/snapper.rs:1063
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr ""
 
-#: src/dialogs.rs:259
+#: src/dialogs.rs:261
 msgid "This snapshot is read-only: the system may not start properly from it."
 msgstr ""
 
-#: src/browser.rs:549 src/snapper.rs:938 src/snapper.rs:941
+#: src/snapper.rs:1064
 msgid "This system is not set up to roll back to a snapshot."
 msgstr ""
 
-#: src/snapper.rs:590
+#: src/snapper.rs:1057
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr ""
 
-#: extension/extension.js:394 src/dialogs.rs:182
+#: extension/extension.js:394 src/dialogs.rs:184
 msgid "This version of snapper does not support creating writable snapshots"
 msgstr ""
 
-#: src/sidebar.rs:255 src/sidebar.rs:293 src/snapper.rs:227
+#: src/sidebar.rs:255 src/sidebar.rs:296 src/snapper.rs:277
 msgid "Timeline"
 msgstr ""
 
-#: extension/create.js:160 src/snapper.rs:227
+#: extension/create.js:160 src/snapper.rs:277
 msgid "Timeline (timeline)"
 msgstr ""
 
@@ -1412,11 +1428,11 @@ msgstr ""
 msgid "Timeline snapshots enabled"
 msgstr ""
 
-#: src/settings.rs:620
+#: src/settings.rs:649
 msgid "Timeline snapshots per configuration"
 msgstr ""
 
-#: src/settings.rs:601
+#: src/settings.rs:630
 msgid "Timers"
 msgstr ""
 
@@ -1424,15 +1440,15 @@ msgstr ""
 msgid "Try a different name or remove the filter"
 msgstr ""
 
-#: extension/create.js:147 src/dialogs.rs:39 src/props.rs:271 src/settings.rs:971
+#: extension/create.js:147 src/dialogs.rs:40 src/props.rs:281 src/settings.rs:1013
 msgid "Type"
 msgstr ""
 
-#: extension/create.js:161 src/snapper.rs:228
+#: extension/create.js:161 src/snapper.rs:278
 msgid "Unchanged pre/post pair"
 msgstr ""
 
-#: src/sidebar.rs:256 src/sidebar.rs:293
+#: src/sidebar.rs:256 src/sidebar.rs:296
 msgid "Unchanged pre/post pairs"
 msgstr ""
 
@@ -1444,27 +1460,27 @@ msgstr ""
 msgid "Unmount"
 msgstr ""
 
-#: src/settings.rs:731
+#: src/settings.rs:769
 msgid "Use the existing subvolume?"
 msgstr ""
 
-#: src/settings.rs:970
+#: src/settings.rs:1012
 msgid "User"
 msgstr ""
 
-#: extension/create.js:164 src/window.rs:1063
+#: extension/create.js:164 src/window.rs:1083
 msgid "User data (key=value, …)"
 msgstr ""
 
-#: src/settings.rs:1004
+#: src/settings.rs:1046
 msgid "User data contains commas; edit it using snapper"
 msgstr ""
 
-#: src/settings.rs:800 src/settings.rs:90
+#: src/settings.rs:838 src/settings.rs:90
 msgid "Users"
 msgstr ""
 
-#: src/settings.rs:815 src/settings.rs:88
+#: src/settings.rs:853 src/settings.rs:88
 msgid "Users and groups that can use this configuration without being root"
 msgstr ""
 
@@ -1492,7 +1508,7 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
-#: src/snapper.rs:926
+#: src/snapper.rs:1024
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
 msgstr ""
 
@@ -1500,55 +1516,55 @@ msgstr ""
 msgid "Yearly"
 msgstr ""
 
-#: extension/dialogs.js:22 src/browser.rs:262 src/browser.rs:512 src/browser.rs:535 src/browser.rs:650 src/dialogs.rs:119 src/dialogs.rs:201 src/dialogs.rs:263 src/dialogs.rs:303 src/multicompare.rs:110 src/props.rs:423 src/settings.rs:1043 src/settings.rs:278 src/settings.rs:734 src/settings.rs:794 src/sidebar.rs:307 src/sidebar.rs:400 src/snapshots.rs:563
+#: extension/dialogs.js:22 src/browser.rs:262 src/browser.rs:512 src/browser.rs:535 src/browser.rs:645 src/dialogs.rs:120 src/dialogs.rs:203 src/dialogs.rs:265 src/dialogs.rs:305 src/multicompare.rs:111 src/props.rs:436 src/settings.rs:1085 src/settings.rs:288 src/settings.rs:772 src/settings.rs:832 src/sidebar.rs:310 src/sidebar.rs:403 src/snapshots.rs:563
 msgid "_Cancel"
 msgstr ""
 
-#: extension/extension.js:428 src/sidebar.rs:307 src/sidebar.rs:400
+#: extension/extension.js:428 src/sidebar.rs:310 src/sidebar.rs:403
 msgid "_Clean up"
 msgstr ""
 
-#: src/window.rs:637
+#: src/window.rs:646
 msgid "_Close when finished"
 msgstr ""
 
-#: extension/extension.js:382 src/dialogs.rs:119 src/settings.rs:734 src/settings.rs:794
+#: extension/extension.js:382 src/dialogs.rs:120 src/settings.rs:772 src/settings.rs:832
 msgid "_Create"
 msgstr ""
 
-#: extension/extension.js:407 src/dialogs.rs:201 src/settings.rs:278 src/snapshots.rs:563
+#: extension/extension.js:407 src/dialogs.rs:203 src/settings.rs:288 src/snapshots.rs:563
 msgid "_Delete"
 msgstr ""
 
-#: src/browser.rs:528 src/settings.rs:862
+#: src/browser.rs:528 src/settings.rs:897
 msgid "_OK"
 msgstr ""
 
-#: src/browser.rs:262 src/props.rs:423
+#: src/browser.rs:262 src/props.rs:436
 msgid "_Restore"
 msgstr ""
 
-#: src/browser.rs:484 src/dialogs.rs:301 src/dialogs.rs:303 src/snapshots.rs:631
+#: src/browser.rs:484 src/dialogs.rs:303 src/dialogs.rs:305 src/snapshots.rs:631
 msgid "_Roll back to this snapshot"
 msgstr ""
 
-#: src/settings.rs:1043
+#: src/settings.rs:1085
 msgid "_Save"
 msgstr ""
 
-#: src/window.rs:637
+#: src/window.rs:646
 msgid "_Stay here"
 msgstr ""
 
-#: src/browser.rs:648 src/browser.rs:651 src/detail.rs:440
+#: src/browser.rs:643 src/browser.rs:646 src/detail.rs:440
 msgid "_Undo all changes"
 msgstr ""
 
-#: src/settings.rs:429
+#: src/settings.rs:440
 msgid "a moment ago"
 msgstr ""
 
-#: src/browser.rs:638
+#: src/browser.rs:633
 msgid "between #{a} and #{b}"
 msgstr ""
 
@@ -1556,19 +1572,19 @@ msgstr ""
 msgid "btrfs settings"
 msgstr ""
 
-#: src/browser.rs:607
+#: src/browser.rs:600
 msgid "configuration “{cfg}”"
 msgstr ""
 
-#: src/browser.rs:606
+#: src/browser.rs:599
 msgid "configuration “{cfg}” ({arg0})"
 msgstr ""
 
-#: src/snapper.rs:79
+#: src/snapper.rs:129
 msgid "content"
 msgstr ""
 
-#: src/browser.rs:636
+#: src/browser.rs:631
 msgid "from #{a} until now"
 msgstr ""
 
@@ -1576,7 +1592,7 @@ msgstr ""
 msgid "from {arg0}"
 msgstr ""
 
-#: src/snapper.rs:82
+#: src/snapper.rs:132
 msgid "group"
 msgstr ""
 
@@ -1584,7 +1600,7 @@ msgstr ""
 msgid "in {arg0}"
 msgstr ""
 
-#: src/settings.rs:437
+#: src/settings.rs:448
 msgid "in {s}"
 msgstr ""
 
@@ -1592,31 +1608,31 @@ msgstr ""
 msgid "matching “{arg0}”"
 msgstr ""
 
-#: src/settings.rs:460
+#: src/settings.rs:471
 msgid "never"
 msgstr ""
 
-#: src/privileged.rs:119 src/privileged.rs:69
+#: src/privileged.rs:123 src/privileged.rs:66
 msgid "no error output"
 msgstr ""
 
-#: src/privileged.rs:115 src/snapper.rs:956
+#: src/privileged.rs:107 src/privileged.rs:119 src/snapper.rs:1080
 msgid "no output"
 msgstr ""
 
-#: src/settings.rs:429
+#: src/settings.rs:440
 msgid "now"
 msgstr ""
 
-#: src/snapper.rs:81
+#: src/snapper.rs:131
 msgid "owner"
 msgstr ""
 
-#: src/snapper.rs:80
+#: src/snapper.rs:130
 msgid "permissions"
 msgstr ""
 
-#: extension/extension.js:422 src/sidebar.rs:394
+#: extension/extension.js:422 src/sidebar.rs:397
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
@@ -1624,11 +1640,11 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: src/snapper.rs:967
+#: src/snapper.rs:1091
 msgid "snapperd is not available. Is snapper installed?"
 msgstr ""
 
-#: extension/extension.js:420 src/sidebar.rs:392
+#: extension/extension.js:420 src/sidebar.rs:395
 msgid "snapshots with “By number” cleanup that exceed the number limits"
 msgstr ""
 
@@ -1636,7 +1652,7 @@ msgstr ""
 msgid "systemd has not finished yet (the routine is “{s}”)"
 msgstr ""
 
-#: src/settings.rs:613
+#: src/settings.rs:642
 msgid "systemd is not available"
 msgstr ""
 
@@ -1652,23 +1668,23 @@ msgstr ""
 msgid "systemd reported no error, but the routine is not enabled and running"
 msgstr ""
 
-#: src/settings.rs:602
+#: src/settings.rs:631
 msgid "systemd routines. They apply to all configurations."
 msgstr ""
 
-#: extension/extension.js:421 src/sidebar.rs:393
+#: extension/extension.js:421 src/sidebar.rs:396
 msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
 msgstr ""
 
-#: src/snapper.rs:78
+#: src/snapper.rs:128
 msgid "type"
 msgstr ""
 
-#: src/props.rs:417
+#: src/props.rs:430
 msgid "will return to its state in #{a}"
 msgstr ""
 
-#: src/props.rs:419
+#: src/props.rs:432
 msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
 msgstr ""
 
@@ -1680,19 +1696,19 @@ msgstr ""
 msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
 msgstr ""
 
-#: src/settings.rs:204
+#: src/settings.rs:214
 msgid "{arg0} (fraction or size)"
 msgstr ""
 
-#: src/changes.rs:193
+#: src/changes.rs:197
 msgid "{arg0} (invalid encoding)"
 msgstr ""
 
-#: src/settings.rs:202
+#: src/settings.rs:212
 msgid "{arg0} (number or “min-max” range)"
 msgstr ""
 
-#: src/settings.rs:435
+#: src/settings.rs:446
 msgid "{arg0} days"
 msgstr ""
 
@@ -1708,11 +1724,11 @@ msgstr ""
 msgid "{arg0}: cleanup “{arg1}”"
 msgstr ""
 
-#: src/browser.rs:183 src/elsewhere.rs:232
+#: src/browser.rs:183 src/elsewhere.rs:286
 msgid "{done} items restored"
 msgstr ""
 
-#: src/browser.rs:187 src/elsewhere.rs:234
+#: src/browser.rs:187 src/elsewhere.rs:288
 msgid "{done} items restored, with warnings"
 msgstr ""
 
@@ -1720,7 +1736,7 @@ msgstr ""
 msgid "{done} of {total}"
 msgstr ""
 
-#: src/sidebar.rs:287
+#: src/sidebar.rs:290
 msgid "{free} free of {size}"
 msgstr ""
 
@@ -1728,7 +1744,7 @@ msgstr ""
 msgid "{label} (pairs only)"
 msgstr ""
 
-#: extension/extension.js:404 src/dialogs.rs:199
+#: extension/extension.js:404 src/dialogs.rs:201
 msgid "{label} will be permanently deleted."
 msgstr ""
 
@@ -1736,7 +1752,7 @@ msgstr ""
 msgid "{left} of {arg0} remaining"
 msgstr ""
 
-#: src/dialogs.rs:439 src/dialogs.rs:440 src/dialogs.rs:442
+#: src/dialogs.rs:441 src/dialogs.rs:442 src/dialogs.rs:444
 msgid "{name} documentation"
 msgstr ""
 
@@ -1746,7 +1762,7 @@ msgid_plural "{n} deleted items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:169 src/multicompare.rs:689
+#: src/detail.rs:169 src/multicompare.rs:687
 msgid "{n} item selected"
 msgid_plural "{n} items selected"
 msgstr[0] ""
@@ -1774,13 +1790,13 @@ msgid_plural "{n} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/sidebar.rs:361
+#: src/sidebar.rs:364
 msgid "{n} snapshot"
 msgid_plural "{n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:412 extension/extension.js:431 src/dialogs.rs:350 src/sidebar.rs:440
+#: extension/extension.js:412 extension/extension.js:431 src/dialogs.rs:352 src/sidebar.rs:447
 msgid "{n} snapshot deleted"
 msgid_plural "{n} snapshots deleted"
 msgstr[0] ""
@@ -1796,15 +1812,15 @@ msgstr[1] ""
 msgid "{path} cannot be rolled back"
 msgstr ""
 
-#: src/browser.rs:586
+#: src/browser.rs:581
 msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
 msgstr ""
 
-#: src/browser.rs:593
+#: src/browser.rs:588
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
 msgstr ""
 
-#: src/sidebar.rs:446
+#: src/sidebar.rs:453
 msgid "{removed}, with warnings"
 msgstr ""
 
@@ -1812,27 +1828,31 @@ msgstr ""
 msgid "{size} used"
 msgstr ""
 
-#: src/settings.rs:437
+#: src/settings.rs:448
 msgid "{s} ago"
 msgstr ""
 
-#: src/settings.rs:546
+#: src/settings.rs:571
+msgid "“{arg0}” ended with errors"
+msgstr ""
+
+#: src/settings.rs:568
 msgid "“{arg0}” running"
 msgstr ""
 
-#: src/snapper.rs:255
+#: src/snapper.rs:310
 msgid "“{part}” has no key"
 msgstr ""
 
-#: src/snapper.rs:251
+#: src/snapper.rs:306
 msgid "“{part}” is not in key=value form"
 msgstr ""
 
-#: src/settings.rs:860
+#: src/settings.rs:895
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr ""
 
-#: src/settings.rs:732
+#: src/settings.rs:770
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
 msgstr ""
 
@@ -1845,17 +1865,17 @@ msgctxt "language autonym"
 msgid "English"
 msgstr ""
 
-#: extension/create.js:150 src/dialogs.rs:25 src/snapper.rs:45
+#: extension/create.js:150 src/dialogs.rs:26 src/snapper.rs:95
 msgctxt "snapshot type"
 msgid "Post"
 msgstr ""
 
-#: extension/create.js:149 src/dialogs.rs:24 src/snapper.rs:44
+#: extension/create.js:149 src/dialogs.rs:25 src/snapper.rs:94
 msgctxt "snapshot type"
 msgid "Pre"
 msgstr ""
 
-#: src/snapper.rs:38
+#: src/snapper.rs:88
 msgctxt "snapshot type"
 msgid "Pre/Post"
 msgstr ""

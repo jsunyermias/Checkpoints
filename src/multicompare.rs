@@ -4,6 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::breadcrumbs::{canonical, edited_path};
 use crate::browser::ExplorerAction;
@@ -36,7 +37,7 @@ struct Panel {
     filter: Cell<Option<Class>>,
     unchanged: Cell<bool>,
     /// What changed from this snapshot to the current system. Only read to filter.
-    changes: RefCell<Option<(u32, Rc<Tree>)>>,
+    changes: RefCell<Option<(u32, Arc<Tree>)>>,
     ready: Cell<bool>,
     generation: Cell<u64>,
 }
@@ -285,10 +286,7 @@ fn show(
         .map(|candidate| {
             (
                 PathBuf::from(&candidate.subvolume),
-                candidate
-                    .attrs
-                    .get("FSTYPE")
-                    .is_some_and(|fs| fs.trim() == "btrfs"),
+                !candidate.is_lvm(),
             )
         })
     else {
@@ -901,7 +899,7 @@ impl Item {
 }
 
 /// Leaves what changed from the snapshot to the current system (`subvolume`), and adds what
-/// was created later, which the snapshot does not have.
+/// was created later, which the snapshot does not have. It reads the disk.
 fn only_changes(
     entries: Vec<(OsString, Kind)>, tree: &Tree, subvolume: &Path, path: &Path, filter: Option<Class>,
 ) -> Vec<Item> {
@@ -988,31 +986,32 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
     let filtering = number != 0 && (filter.is_some() || !panel.unchanged.get());
     let known = panel.changes.borrow().as_ref().filter(|(n, _)| *n == number).map(|(_, tree)| tree.clone());
     glib::spawn_future_local(async move {
-        let mut result = read_snapshot(&proxy, &config, subvolume.clone(), btrfs, number, path.clone()).await;
+        let entries = read_snapshot(&proxy, &config, subvolume.clone(), btrfs, number, path.clone()).await;
         let mut read = None;
-        if filtering {
-            let tree = match known {
-                Some(tree) => Ok(tree),
-                None => snapper::compare(&proxy, &config, number, 0, |_| {}).await
-                    .map(Rc::new).map_err(|e| snapper::describe_error(&e)),
-            };
-            result = match tree {
-                Ok(tree) => {
-                    // The folder may have been created later
-                    let entries = match result {
-                        Err(_) if tree.find(&canonical(&path)).is_some() => Ok(Vec::new()),
-                        other => other,
-                    };
-                    read = Some(tree);
-                    entries
+        let tree = match (filtering, known) {
+            (false, _) => Ok(None),
+            (true, Some(tree)) => Ok(Some(tree)),
+            (true, None) => snapper::compare(&proxy, &config, number, 0, |_| {}).await
+                .map(|tree| Some(Arc::new(tree))).map_err(|e| snapper::describe_error(&e)),
+        };
+        let absent = || tr("This folder does not exist in this snapshot").to_owned();
+        let result = match (entries, tree) {
+            (Err(e), _) | (_, Err(e)) => Err(e),
+            (Ok(entries), Ok(None)) => entries.map(|e| e.into_iter().map(Item::plain).collect()).ok_or_else(absent),
+            (Ok(entries), Ok(Some(tree))) => {
+                read = Some(tree.clone());
+                // It may have been created later. Not if it could not be read for another reason:
+                // everything would look new
+                match entries.or_else(|| tree.find(&canonical(&path)).map(|_| Vec::new())) {
+                    Some(entries) => {
+                        let (subvolume, path) = (subvolume.clone(), path.clone());
+                        gio::spawn_blocking(move || only_changes(entries, &tree, &subvolume, &path, filter)).await
+                            .map_err(|_| tr("Could not read the snapshot").to_owned())
+                    }
+                    None => Err(absent()),
                 }
-                Err(e) => Err(e),
-            };
-        }
-        let result = result.map(|entries| match &read {
-            Some(tree) => only_changes(entries, tree, &subvolume, &path, filter),
-            None => entries.into_iter().map(Item::plain).collect(),
-        });
+            }
+        };
         let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
             return;
         };
@@ -1030,7 +1029,15 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
             }
             Ok(entries) => {
                 panel.status.set_visible(false);
+                let mut batch = std::time::Instant::now();
                 for Item { name, kind, class, summary, missing } in entries {
+                    if batch.elapsed().as_millis() >= 8 {
+                        glib::timeout_future(std::time::Duration::from_millis(1)).await;
+                        if panel.generation.get() != generation {
+                            return;
+                        }
+                        batch = std::time::Instant::now();
+                    }
                     let directory = kind.is_dir();
                     // What the snapshot does not have is opened from the current system
                     let from = if missing { 0 } else { number };
@@ -1504,10 +1511,10 @@ impl Kind {
     }
 }
 
-async fn privileged_directory(path: &Path) -> Result<Vec<(OsString, Kind)>, String> {
+async fn privileged_directory(path: &Path) -> Result<Option<Vec<(OsString, Kind)>>, String> {
     use std::os::unix::ffi::OsStringExt;
     let mut entries = Vec::new();
-    crate::admin::request("directory", &[path], |line| {
+    let answer = crate::admin::request("directory", &[path], |line| {
         if let Some((&tag, name)) = line.split_first() {
             if name.is_empty() || name.contains(&b'/') || matches!(name, b"." | b"..") {
                 return;
@@ -1520,12 +1527,18 @@ async fn privileged_directory(path: &Path) -> Result<Vec<(OsString, Kind)>, Stri
             entries.push((OsString::from_vec(name.to_vec()), kind));
         }
     })
-    .await
-    .map_err(|e| crate::privileged::display_error(&e).to_owned())?;
+    .await;
+    match answer {
+        // ENOENT
+        Err(e) if e.starts_with("[Errno 2]") => return Ok(None),
+        Err(e) => return Err(crate::privileged::display_error(&e).to_owned()),
+        Ok(_) => {}
+    }
     entries.sort_by(|a, b| b.1.is_dir().cmp(&a.1.is_dir()).then_with(|| a.0.cmp(&b.0)));
-    Ok(entries)
+    Ok(Some(entries))
 }
 
+/// The contents of a folder. `None`: the snapshot does not have it.
 async fn read_snapshot(
     proxy: &SnapperProxy<'static>,
     config: &str,
@@ -1533,7 +1546,7 @@ async fn read_snapshot(
     btrfs: bool,
     number: u32,
     path: PathBuf,
-) -> Result<Vec<(OsString, Kind)>, String> {
+) -> Result<Option<Vec<(OsString, Kind)>>, String> {
     let needs_mount = number != 0 && !btrfs;
     let base = if !needs_mount {
         subvolume
@@ -1562,9 +1575,9 @@ async fn read_snapshot(
         Ok(Err(error)) if error.kind() == std::io::ErrorKind::PermissionDenied => {
             privileged_directory(&actual).await
         }
-        Ok(Ok(entries)) => Ok(entries),
+        Ok(Ok(entries)) => Ok(Some(entries)),
         Ok(Err(error)) if number != 0 && error.kind() == std::io::ErrorKind::NotFound => {
-            Err(tr("This folder does not exist in this snapshot").to_owned())
+            Ok(None)
         }
         Ok(Err(error)) => Err(crate::trf!("Could not open folder: {error}", error = error)),
         Err(_) => Err(tr("Could not read the snapshot").to_owned()),

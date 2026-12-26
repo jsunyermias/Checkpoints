@@ -852,10 +852,6 @@ msgstr "Khôi phục?"
 msgid "Restore…"
 msgstr "Khôi phục…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Đang khôi phục toàn bộ #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Đang khôi phục {arg0}"
@@ -1781,3 +1777,21 @@ msgstr "Cần GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Phiên bản Snapper này có lỗi với LVM: các chương trình khác không thể đọc bản chụp nhanh của nó. Hướng dẫn sử dụng giải thích cách khắc phục."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Không thể kiểm tra xem bản chụp nhanh này có các mô-đun của nhân trong /boot hay không. Thiếu chúng, hệ thống sẽ không khởi động đúng cách."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Có gì đó đã thay đổi từ khi bạn được hỏi, nên chưa làm gì cả. Hãy thử lại."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Việc khôi phục thất bại và không thể hoàn tác hết. Không có gì bị xóa: nội dung trước đó có thể nằm trong bản chụp nhanh #{n} hoặc trong ổ đĩa con “{path}”. Đừng xóa cái nào trước khi kiểm tra."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Không thể xác nhận thứ đang được gắn là bản chụp nhanh #{n}, nên không dùng nó."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Chưa khôi phục: {failed} trên {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” đã kết thúc với lỗi"

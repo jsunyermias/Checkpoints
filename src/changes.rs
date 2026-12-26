@@ -126,7 +126,11 @@ fn components(path: &str) -> impl Iterator<Item = &str> {
 
 /// Undoes snapper's escaping (or the canonical one) and returns the real bytes.
 pub fn unescape(s: &str) -> Vec<u8> {
-    let b = s.as_bytes();
+    unescape_bytes(s.as_bytes())
+}
+
+/// The same from the pipe, where the bytes that are not UTF-8 may come as they are.
+pub fn unescape_bytes(b: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
@@ -274,7 +278,6 @@ impl Tree {
     }
 
     pub fn insert(&mut self, name: &str, status: u32) {
-        self.total += 1;
         let nodes = &mut self.nodes;
         let class = Class::of(status);
         let mut cur = 0;
@@ -297,7 +300,10 @@ impl Tree {
                 }
             };
         }
-        nodes[cur].status = Some(status);
+        // Two that end up as one would not add up to what snapper announced
+        if nodes[cur].status.replace(status).is_none() {
+            self.total += 1;
+        }
     }
 
     pub fn find(&self, path: &str) -> Option<usize> {

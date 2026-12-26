@@ -95,15 +95,12 @@ pub(crate) fn later_changes_note(a: u32, b: u32) -> String {
     crate::trf!("Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched.", a = a, b = b)
 }
 
-/// Runs `snapper -v undochange` and reports progress in the operations
-/// indicator. Without `paths` it undoes all changes (whole snapshot).
-/// Returns whether it finished successfully.
 /// How a restore ended.
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Restored {
     /// Finished (perhaps with snapper warnings).
     Done,
-    /// Failed, but it may have changed files before that: recalculate.
+    /// Failed, in all or in some items, but it may have changed files: recalculate.
     Partial,
     /// Did not touch anything (cancelled, locked…).
     Nothing,
@@ -116,7 +113,8 @@ impl Restored {
     }
 }
 
-/// `paths` in canonical form; `removes` says which ones the restore will delete.
+/// Runs `snapper -v undochange` with exactly the `paths` the user was shown (canonical form), and
+/// reports progress in the operations indicator. `removes` says which ones it will delete.
 pub(crate) async fn restore_with_progress(
     ui: &Rc<Ui>,
     cfg: &str,
@@ -136,9 +134,7 @@ pub(crate) async fn restore_with_progress(
 
 async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper::UndoItem]) -> Restored {
     let paths: Vec<&str> = items.iter().map(|i| i.path.as_str()).collect();
-    let title = if paths.is_empty() {
-        crate::trf!("Restoring all of #{a}", a = a)
-    } else if paths.len() == 1 {
+    let title = if paths.len() == 1 {
         crate::trf!("Restoring {arg0}", arg0 = changes::display(paths[0].rsplit('/').next().unwrap_or(paths[0])))
     } else {
         crate::trf!("Restoring {arg0} items to #{a}", arg0 = paths.len(), a = a)
@@ -179,12 +175,16 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
     }
 
     match res {
-        Ok(warnings) if warnings.is_empty() => {
+        Ok(undone) if undone.failed > 0 => {
+            op.failed_with(&crate::trf!("Not restored: {failed} of {done}", failed = undone.failed, done = done), &undone.warnings);
+            Restored::Partial
+        }
+        Ok(undone) if undone.warnings.is_empty() => {
             op.done(&crate::trf!("{done} items restored", done = done));
             Restored::Done
         }
-        Ok(warnings) => {
-            op.warning(&crate::trf!("{done} items restored, with warnings", done = done), &warnings);
+        Ok(undone) => {
+            op.warning(&crate::trf!("{done} items restored, with warnings", done = done), &undone.warnings);
             Restored::Done
         }
         Err(e) if e.touched => {
@@ -424,7 +424,7 @@ pub(crate) enum Launch {
 /// Whether the snapshots are separate filesystems (LVM), mounted only while they are read.
 pub(crate) fn is_separate(ui: &Ui, cfg: &str) -> bool {
     ui.configs.borrow().iter().find(|c| c.name == cfg)
-        .and_then(|c| c.attrs.get("FSTYPE")).is_some_and(|f| f != "btrfs")
+        .is_some_and(|c| c.is_lvm())
 }
 
 /// LVM: mounts `numbers` (0, the current system, needs nothing) as snapper does
@@ -476,7 +476,7 @@ enum Way {
 pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
     use crate::i18n::tr;
     let btrfs = ui.configs.borrow().iter().find(|c| c.name == cfg)
-        .is_some_and(|c| c.attrs.get("FSTYPE").is_none_or(|f| f == "btrfs"));
+        .is_some_and(|c| c.is_btrfs());
     if !btrfs {
         return undo();
     }
@@ -539,25 +539,20 @@ async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<
         alert.connect_response(Some("undo"), move |_, _| undo());
         alert.present(Some(&ui.window));
     };
-    let (body, path) = match plan {
+    let (body, path, token) = match plan {
         RollbackPlan::Refused(why) => return refused(&why),
-        RollbackPlan::Snapper => {
-            // It refuses if the system does not start from one of its snapshots (or from the
-            // current subvolume). If snapperd cannot tell (old versions), it is offered.
-            if let Some(proxy) = ui.proxy() {
-                if proxy.get_default_snapshot(cfg).await.is_ok_and(|(valid, _)| !valid) {
-                    return refused(tr("This system is not set up to roll back to a snapshot."));
-                }
-            }
-            (crate::trf!("The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}.", n = n), None)
+        RollbackPlan::Snapper { token, notes } => {
+            let mut body = vec![crate::trf!("The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}.", n = n)];
+            body.extend(notes);
+            (body.join("\n\n"), None, token)
         }
-        RollbackPlan::Swap { path, notes } => {
+        RollbackPlan::Swap { path, token, notes } => {
             let mut body = vec![
                 crate::trf!("The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed.", path = path, n = n),
                 crate::trf!("If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot.", path = path),
             ];
             body.extend(notes);
-            (body.join("\n\n"), Some(path))
+            (body.join("\n\n"), Some(path), token)
         }
     };
     let Some(mut options) = crate::window::rollback_options(ui, &body).await else { return };
@@ -566,20 +561,20 @@ async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<
     };
     let op = ui.ops.start(&crate::trf!("Rolling back to #{n}", n = n));
     let Some(path) = path else {
-        let res = snapper::rollback(cfg, n, &options, |line| op.progress(0, 0, line)).await;
+        let res = snapper::rollback(cfg, n, &token, &options, |line| op.progress(0, 0, line)).await;
         drop(lock);
         return match res {
             Ok(_) => {
                 op.done(tr("Done. Restart to boot from the snapshot."));
                 inform(tr("Restart to finish"), &crate::trf!("Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart.", n = n));
             }
-            Err(e) => op.failed(crate::privileged::display_error(&e)),
+            Err(e) => op.failed(&e),
         };
     };
     if !options.iter().any(|o| o == "--description") {
         options.extend(["--description".to_owned(), crate::trf!("Before rolling back to #{n}", n = n)]);
     }
-    let res = snapper::swap(cfg, n, &options).await;
+    let res = snapper::swap(cfg, n, &token, &options).await;
     drop(lock);
     match res {
         Ok((kept, true)) => {
@@ -592,13 +587,11 @@ async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<
             op.done(tr("Restart to finish"));
             inform(tr("Restart to finish"), &crate::trf!("{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}.", path = path, n = n, m = kept));
         }
-        Err(e) => op.failed(crate::privileged::display_error(&e)),
+        Err(e) => op.failed(&e),
     }
     crate::window::reload(ui);
 }
 
-/// Restore the whole snapshot: undo all changes between a and b
-/// (`undochange` without paths).
 /// “Configuration “root” (/)”, so it is clear which volume is affected.
 pub(crate) fn volume_label(ui: &Rc<Ui>, cfg: &str) -> String {
     let sub = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
@@ -608,6 +601,8 @@ pub(crate) fn volume_label(ui: &Rc<Ui>, cfg: &str) -> String {
     }
 }
 
+/// Restore the whole snapshot: undo all changes between a and b. Those that were shown: without
+/// paths snapper would compare again and also delete what was created since then.
 fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
     let s = st.borrow();
     if let Err(msg) = s.can_restore(s.listed_for) {
@@ -646,7 +641,7 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
             body.push_str(crate::i18n::tr("\n\nDoing this on “/” while the system is running can make it unstable."));
         }
         let dialog = adw::AlertDialog::new(Some(&crate::i18n::tr("_Undo all changes").replace('_', "")), Some(&body));
-        dialog.set_extra_child(Some(&crate::history::changes_box(tree, None).await));
+        dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), None).await));
         dialog.add_response("cancel", crate::i18n::tr("_Cancel"));
         dialog.add_response("undo", crate::i18n::tr("_Undo all changes"));
         dialog.set_response_appearance("undo", adw::ResponseAppearance::Destructive);
@@ -659,7 +654,9 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
                 return ui.toast(msg);
             }
             let on_restored = st.borrow().on_restored.clone();
-            if restore_with_progress(&ui, &cfg, a, b, &[], |_| false).await.touched() && b == 0 {
+            let paths = tree.changed_under("/", None);
+            let removes = |p: &str| tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0);
+            if restore_with_progress(&ui, &cfg, a, b, &paths, removes).await.touched() && b == 0 {
                 if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
                     f();
                 }

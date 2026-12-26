@@ -36,11 +36,8 @@ pub async fn run_as_admin<S: AsRef<OsStr>>(argv: &[S]) -> Result<String, String>
     crate::admin::request("run", argv, |_| {}).await
 }
 
-pub async fn run_as_admin_streaming<S: AsRef<OsStr>>(
-    argv: &[S], mut on_line: impl FnMut(&str),
-) -> Result<String, String> {
-    crate::admin::request("run", argv, |line| on_line(&String::from_utf8_lossy(line))).await
-}
+/// How much is kept of what a program writes as errors, or without a line break.
+const MAX_KEPT: usize = 1 << 22;
 
 /// Runs `argv` (in the shared session if `admin`), handing over each line of standard
 /// output as it arrives, as bytes and without the line break. Returns the
@@ -74,7 +71,9 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
                 if chunk.is_empty() {
                     return Ok(String::from_utf8_lossy(&data).trim().to_owned());
                 }
-                data.extend_from_slice(&chunk);
+                // Read to the end, or the program would wait, but not all of it is kept
+                let room = MAX_KEPT.saturating_sub(data.len());
+                data.extend_from_slice(&chunk[..chunk.len().min(room)]);
             }
         })
     };
@@ -100,8 +99,13 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
                                 on_line(&tail);
                                 tail.clear();
                             }
-                        } else {
+                        } else if tail.len() + part.len() <= MAX_KEPT {
                             tail.extend_from_slice(part);
+                        } else {
+                            // No path is that long
+                            proc.force_exit();
+                            read_error = Some(crate::i18n::tr("no output").into());
+                            break;
                         }
                     }
                 }

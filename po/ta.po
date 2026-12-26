@@ -859,10 +859,6 @@ msgstr "மீட்டமைக்கவா?"
 msgid "Restore…"
 msgstr "மீட்டமை…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "#{a} இன் அனைத்தும் மீட்டமைக்கப்படுகிறது"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "{arg0} மீட்டமைக்கப்படுகிறது"
@@ -1799,3 +1795,21 @@ msgstr "GNOME Shell {version} தேவை"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Snapper இன் இந்தப் பதிப்பில் LVM தொடர்பான பிழை உள்ளது: பிற நிரல்களால் அதன் நிலைநகல்களைப் படிக்க முடியாது. அதைச் சரிசெய்யும் முறையைப் பயனர் வழிகாட்டி விளக்குகிறது."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "இந்த நிலைநகலில் /boot-இல் உள்ள கெர்னலின் தொகுதிகள் உள்ளனவா எனச் சரிபார்க்க முடியவில்லை. அவை இல்லாமல் கணினி சரியாகத் தொடங்காது."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "உங்களிடம் கேட்ட பிறகு ஏதோ மாறியுள்ளது, எனவே எதுவும் செய்யப்படவில்லை. மீண்டும் முயலவும்."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "மீட்டெடுப்பு தோல்வியடைந்தது; அதை முழுமையாகச் செயல்தவிர்க்க முடியவில்லை. எதுவும் நீக்கப்படவில்லை: முந்தைய உள்ளடக்கம் நிலைநகல் #{n} அல்லது துணைத்தொகுதி “{path}” இல் இருக்கலாம். சரிபார்க்காமல் இரண்டில் எதையும் நீக்க வேண்டாம்."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "ஏற்றப்பட்டிருப்பது நிலைநகல் #{n} தானா எனச் சரிபார்க்க முடியவில்லை, எனவே அது பயன்படுத்தப்படாது."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "மீட்டெடுக்கப்படாதவை: {done} இல் {failed}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” பிழைகளுடன் முடிந்தது"

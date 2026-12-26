@@ -13,8 +13,57 @@ use zbus::zvariant::Type;
 #[derive(Debug, Clone, Deserialize, Serialize, Type)]
 pub struct Config {
     pub name: String,
+    #[serde(deserialize_with = "text_from_wire")]
     pub subvolume: String,
+    #[serde(deserialize_with = "map_from_wire")]
     pub attrs: HashMap<String, String>,
+}
+
+impl Config {
+    fn fstype(&self) -> &str {
+        // Without it snapper takes it as Btrfs
+        self.attrs.get("FSTYPE").map_or("btrfs", |f| f.trim())
+    }
+
+    pub fn is_btrfs(&self) -> bool {
+        self.fstype() == "btrfs"
+    }
+
+    /// Its snapshots are separate filesystems, mounted only while they are read.
+    pub fn is_lvm(&self) -> bool {
+        self.fstype().starts_with("lvm(")
+    }
+}
+
+// snapperd sends every text with the bytes that are not ASCII as “\xNN” and the backslash as “\\”,
+// and expects the backslash in the same way. File names and descriptions are kept like that
+// (see `changes`); the rest is only escaped on its way.
+
+/// If it is not UTF-8 it stays as it came.
+fn from_wire(text: String) -> String {
+    if !text.contains('\\') {
+        return text;
+    }
+    String::from_utf8(crate::changes::unescape(&text)).unwrap_or(text)
+}
+
+fn text_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+    String::deserialize(d).map(from_wire)
+}
+
+fn map_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<HashMap<String, String>, D::Error> {
+    let map = HashMap::<String, String>::deserialize(d)?;
+    Ok(map.into_iter().map(|(k, v)| (from_wire(k), from_wire(v))).collect())
+}
+
+/// User data or settings, as snapperd expects them.
+pub fn to_wire(map: &HashMap<String, String>) -> HashMap<String, String> {
+    let escape = |t: &String| crate::changes::escape(t.as_bytes());
+    map.iter().map(|(k, v)| (escape(k), escape(v))).collect()
+}
+
+pub fn borrowed(map: &HashMap<String, String>) -> HashMap<&str, &str> {
+    map.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect()
 }
 
 /// `(uquxussa{ss})`
@@ -30,6 +79,7 @@ pub struct Snapshot {
     pub user: u32,
     pub description: String,
     pub cleanup: String,
+    #[serde(deserialize_with = "map_from_wire")]
     pub userdata: HashMap<String, String>,
 }
 
@@ -228,12 +278,17 @@ pub const CLEANUP_ALGORITHMS: &[(&str, &str, &str, &str)] = &[
     ("empty-pre-post", crate::i18n::mark("If unchanged"), crate::i18n::mark("Unchanged pre/post pair"), "edit-clear-symbolic"),
 ];
 
-/// User data in snapper's command-line format
-/// (`--userdata "key=value,key=value"`), without `important`, which has its
-/// own switch. `None` if any of it cannot be written that way (a key
-/// with “=” or “,”, or a value with “,”).
+/// User data to edit it, without `important`, which has its own switch.
+pub fn editable_userdata(userdata: &HashMap<String, String>) -> Option<String> {
+    let mut rest = userdata.clone();
+    rest.remove("important");
+    format_userdata(&rest)
+}
+
+/// User data in snapper's command-line format (`--userdata "key=value,key=value"`).
+/// `None` if any of it cannot be written that way (a key with “=” or “,”, or a value with “,”).
 pub fn format_userdata(userdata: &HashMap<String, String>) -> Option<String> {
-    let mut pairs: Vec<(&String, &String)> = userdata.iter().filter(|(k, _)| *k != "important").collect();
+    let mut pairs: Vec<(&String, &String)> = userdata.iter().collect();
     pairs.sort();
     if pairs.iter().any(|(k, v)| k.contains(['=', ',']) || v.contains(',')) {
         return None;
@@ -311,7 +366,7 @@ pub async fn boot(proxy: &SnapperProxy<'_>, config: &Config) -> Boot {
 }
 
 pub fn starts_system(config: &Config) -> bool {
-    config.subvolume == "/" && config.attrs.get("FSTYPE").is_some_and(|f| f == "btrfs")
+    config.subvolume == "/" && config.is_btrfs()
 }
 
 /// The kernel is told which subvolume to start from: Btrfs's default does not count.
@@ -454,21 +509,19 @@ fn parse_pipe(mut input: impl std::io::BufRead) -> std::io::Result<crate::change
     loop {
         buffer.clear();
         if input.read_until(b'\n', &mut buffer)? == 0 { break; }
-        let text = String::from_utf8_lossy(&buffer);
-        let line = text.trim_end_matches(['\r', '\n']);
+        let line = buffer.strip_suffix(b"\n").unwrap_or(&buffer);
         if line.is_empty() { continue; }
-        let mut fields = line.split(' ');
-        match (fields.next().filter(|s| !s.is_empty()), fields.next().and_then(|s| s.parse().ok())) {
-            (Some(name), Some(status)) => {
-                if name.contains('\\') {
-                    tree.insert(&crate::changes::canonical(name), status);
-                } else {
-                    tree.insert(name, status);
-                }
-            }
+        // Names as bytes: two that are not UTF-8 would look the same as text
+        let mut fields = line.split(|b| *b == b' ');
+        let name = fields.next().filter(|s| !s.is_empty());
+        match (name, fields.next().and_then(|s| std::str::from_utf8(s).ok()?.parse().ok())) {
+            (Some(name), Some(status)) => match std::str::from_utf8(name) {
+                Ok(name) if !name.contains('\\') => tree.insert(name, status),
+                _ => tree.insert(&crate::changes::escape(&crate::changes::unescape_bytes(name)), status),
+            },
             _ => return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                crate::trf!("Invalid line in the change list: {line}", line = format!("{:?}", line)),
+                crate::trf!("Invalid line in the change list: {line}", line = format!("{:?}", String::from_utf8_lossy(line))),
             )),
         }
     }
@@ -507,8 +560,7 @@ pub async fn set_config(
     config: &str,
     changes: &HashMap<String, String>,
 ) -> Result<(), String> {
-    let raw: HashMap<&str, &str> = changes.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    match proxy.set_config(config, raw).await {
+    match proxy.set_config(config, borrowed(&to_wire(changes))).await {
         Ok(()) => Ok(()),
         Err(e) if is_permission_error(&e) => {
             let mut args = vec!["snapper".to_string(), "-c".into(), config.into(), "set-config".into()];
@@ -578,28 +630,61 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
     })
 }
 
-/// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. `separate`: on LVM. Then it
-/// checks that it can be seen: some versions of snapperd mount it only for themselves (bsc#1216191),
-/// and everything would look deleted. Snapper itself would not restore, without failing.
+/// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. `lvm`: it also checks that
+/// it can be seen from here, as some versions of snapperd mount it only for themselves (bsc#1216191),
+/// and that it is the right one. Otherwise everything would look deleted.
 pub async fn mount(
-    proxy: &SnapperProxy<'static>, config: &str, number: u32, by_user: bool, separate: bool,
+    proxy: &SnapperProxy<'static>, config: &str, number: u32, by_user: bool, lvm: bool,
 ) -> zbus::Result<String> {
-    let folder = proxy.mount_snapshot(config, number, by_user).await?;
-    if separate && !std::fs::read("/proc/self/mountinfo").is_ok_and(|m| is_mounted(&m, folder.as_ref())) {
-        let _ = proxy.umount_snapshot(config, number, by_user).await;
-        return Err(zbus::Error::Failure(crate::i18n::tr("This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it.").into()));
+    let folder = from_wire(proxy.mount_snapshot(config, number, by_user).await?);
+    if lvm {
+        let mounts = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
+        if let Err(wrong) = check_mounted(&mounts, folder.as_ref(), number, logical_volume) {
+            let _ = proxy.umount_snapshot(config, number, by_user).await;
+            return Err(zbus::Error::Failure(match wrong {
+                Wrong::Unseen => explain("refused\0unseen"),
+                Wrong::Unknown => explain(&format!("refused\0unmounted\0{number}")),
+            }));
+        }
     }
     Ok(folder)
 }
 
+/// Where snapperd has (or would have) a snapshot.
+pub async fn mount_point(proxy: &SnapperProxy<'_>, config: &str, number: u32) -> zbus::Result<String> {
+    proxy.get_mount_point(config, number).await.map(from_wire)
+}
+
+/// The name of a logical volume, from the major:minor of what is mounted.
+fn logical_volume(device: &str) -> Option<String> {
+    Some(std::fs::read_to_string(format!("/sys/dev/block/{device}/dm/name")).ok()?.trim_end().to_owned())
+}
+
+#[derive(Debug, PartialEq)]
+enum Wrong {
+    /// Nothing is mounted there
+    Unseen,
+    /// It is not known to be the volume of the snapshot
+    Unknown,
+}
+
 /// `folder` is that of a snapshot. The subvolume may be reached through a link, which the list of
 /// mounts does not have; what is inside may not be readable by the user.
-fn is_mounted(mountinfo: &[u8], folder: &std::path::Path) -> bool {
-    let real = folder.ancestors().nth(3).and_then(|top| {
-        Some(top.canonicalize().ok()?.join(folder.strip_prefix(top).ok()?))
-    });
-    mountinfo.split(|b| *b == b'\n').filter_map(|line| line.split(|b| *b == b' ').nth(4)).map(mount_field)
-        .any(|target| target == folder || Some(&target) == real.as_ref())
+fn check_mounted(
+    mountinfo: &[u8], folder: &std::path::Path, number: u32, volume: impl Fn(&str) -> Option<String>,
+) -> Result<(), Wrong> {
+    let mounts: Vec<(&str, std::path::PathBuf)> = mountinfo.split(|b| *b == b'\n').filter_map(|line| {
+        let mut fields = line.split(|b| *b == b' ').skip(2);
+        Some((std::str::from_utf8(fields.next()?).ok()?, mount_field(fields.nth(1)?)))
+    }).collect();
+    let top = folder.ancestors().nth(3).ok_or(Wrong::Unknown)?;
+    let real = top.canonicalize().unwrap_or_else(|_| top.to_owned());
+    let folder = real.join(folder.strip_prefix(top).map_err(|_| Wrong::Unknown)?);
+    let (device, _) = mounts.iter().rev().find(|(_, target)| *target == folder).ok_or(Wrong::Unseen)?;
+    let (origin, _) = mounts.iter().filter(|(_, target)| real.starts_with(target))
+        .max_by_key(|(_, target)| target.as_os_str().len()).ok_or(Wrong::Unknown)?;
+    let name = volume(origin).map(|origin| format!("{origin}--snapshot{number}"));
+    if name.is_some() && name == volume(device) { Ok(()) } else { Err(Wrong::Unknown) }
 }
 
 fn btrfs_mounts(mountinfo: &[u8]) -> Vec<std::path::PathBuf> {
@@ -773,6 +858,26 @@ struct UndoCall {
     args: Vec<Vec<u8>>,
 }
 
+/// What is known of a finished restore.
+#[derive(Default)]
+pub struct Undone {
+    /// What snapper wrote to the error output
+    pub warnings: String,
+    /// Those it could not restore. It announces each one before trying, and ends well all the same.
+    pub failed: u32,
+}
+
+impl Undone {
+    fn add(&mut self, errors: &str) {
+        let failures = ["failed to create ", "failed to modify ", "failed to delete "];
+        self.failed += errors.lines().filter(|l| failures.iter().any(|f| l.starts_with(f))).count() as u32;
+        if !self.warnings.is_empty() && !errors.is_empty() {
+            self.warnings.push('\n');
+        }
+        self.warnings.push_str(errors);
+    }
+}
+
 /// Splits the paths into calls so as not to exceed the argument limit.
 ///
 /// With few paths everything goes in one call and snapper orders it itself. If they
@@ -841,7 +946,7 @@ pub async fn undo_change(
     n2: u32,
     items: &[UndoItem],
     mut on_progress: impl FnMut(&UndoProgress),
-) -> Result<String, UndoError> {
+) -> Result<Undone, UndoError> {
     let raw: Vec<(Vec<u8>, bool)> =
         items.iter().map(|i| (system_path(subvolume, &crate::changes::unescape(&i.path)), i.removes)).collect();
     let calls = plan_undo(raw);
@@ -850,14 +955,15 @@ pub async fn undo_change(
         progress.expected = items.len() as u32;
         progress.total = progress.expected;
     }
-    let mut out = String::new();
+    let mut out = Undone::default();
     // If something fails after a finished batch (or after processing some file),
     // the system has already partly changed
     let fail = |message: String, finished: usize, done: u32, warnings: &str| {
         let nothing_ran = finished == 0
             && done == 0
-            && (message == crate::privileged::AUTH_CANCELLED || message == crate::privileged::NOT_AUTHORIZED);
-        UndoError { message: crate::privileged::display_error(&message).into(), touched: !nothing_ran, warnings: warnings.to_string() }
+            && (message == crate::privileged::AUTH_CANCELLED || message == crate::privileged::NOT_AUTHORIZED
+                || message.starts_with(REFUSED));
+        UndoError { message: explain(&message), touched: !nothing_ran, warnings: warnings.to_string() }
     };
     for (finished_calls, call) in calls.into_iter().enumerate() {
         let (kind, argv) = undo_argv(config, n1, n2, call);
@@ -867,8 +973,8 @@ pub async fn undo_change(
             }
         }).await;
         match res {
-            Ok(warnings) => out.push_str(&warnings),
-            Err(e) => return Err(fail(e, finished_calls, progress.done, &out)),
+            Ok(warnings) => out.add(&warnings),
+            Err(e) => return Err(fail(e, finished_calls, progress.done, &out.warnings)),
         }
         progress.next_call();
     }
@@ -876,30 +982,25 @@ pub async fn undo_change(
 }
 
 /// `snapper rollback N` (only “root” on btrfs): creates a read-write
-/// snapshot of N and sets it as the boot subvolume. A reboot is
-/// needed. Returns snapper's output.
-/// `options`: what to put on the snapshots it creates, as `--option value`.
-pub async fn rollback(config: &str, number: u32, options: &[String], mut on_line: impl FnMut(&str)) -> Result<String, String> {
-    let mut args = ["snapper", "-c", config, "rollback"].map(String::from).to_vec();
+/// snapshot of N and sets it as the boot subvolume. A reboot is needed.
+/// `token`: the plan the user agreed to. `options`: what to put on the snapshots it creates.
+pub async fn rollback(
+    config: &str, number: u32, token: &str, options: &[String], mut on_line: impl FnMut(&str),
+) -> Result<(), String> {
+    let mut args = vec![config.to_owned(), number.to_string(), token.to_owned()];
     args.extend_from_slice(options);
-    args.push(number.to_string());
-    let mut out = String::new();
-    crate::privileged::run_as_admin_streaming(&args, |line| {
-        out.push_str(line);
-        out.push('\n');
-        on_line(line);
-    })
-    .await?;
-    Ok(out)
+    crate::admin::request("rollback", &args, |line| on_line(&String::from_utf8_lossy(line))).await
+        .map(|_| ()).map_err(|e| explain(&e))
 }
 
 /// How a subvolume can go back to a snapshot as a whole.
 #[derive(Debug, PartialEq)]
 pub enum RollbackPlan {
-    /// The system starts from Btrfs's default subvolume: `snapper rollback`.
-    Snapper,
-    /// It is found by its name: a copy of the snapshot takes its place. With what to warn of.
-    Swap { path: String, notes: Vec<String> },
+    /// The system starts from Btrfs's default subvolume: `snapper rollback`. With what to warn of,
+    /// and what identifies the plan: if it is another one when it is done, it has to be asked again.
+    Snapper { token: String, notes: Vec<String> },
+    /// It is found by its name: a copy of the snapshot takes its place.
+    Swap { path: String, token: String, notes: Vec<String> },
     /// Not without changing the system settings, and why.
     Refused(String),
 }
@@ -917,42 +1018,65 @@ pub async fn rollback_plan(config: &str, number: u32) -> Result<RollbackPlan, St
 fn parse_plan(lines: &[Vec<String>]) -> RollbackPlan {
     use crate::i18n::tr;
     let fields: Vec<Vec<&str>> = lines.iter().map(|l| l.iter().map(String::as_str).collect()).collect();
-    match fields.first().map(Vec::as_slice) {
-        Some(["snapper"]) => RollbackPlan::Snapper,
-        Some(["swap", path]) => RollbackPlan::Swap {
-            path: path.to_string(),
-            notes: fields[1..].iter().filter_map(|note| match note.as_slice() {
+    let notes = || {
+        fields[1..].iter().filter_map(|note| match note.as_slice() {
                 ["boot"] => Some(tr("/boot is not part of this snapshot and will not be rolled back.").to_string()),
                 ["kernel", version] => Some(crate::trf!("When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one.", version = version)),
+                ["unknown"] => Some(tr("It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly.").to_string()),
                 _ => None,
-            }).collect(),
-        },
-        Some(["refused", why, about @ ..]) => {
-            let list = about.join(", ");
-            RollbackPlan::Refused(match *why {
-                "fixed" => tr("The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings.").into(),
-                "pending" => tr("A previous rollback is waiting for a restart. Restart first.").into(),
-                "mounted" => crate::trf!("Something is mounted inside it: {list}", list = list),
-                "nested" => crate::trf!("These subvolumes inside it have no place in this snapshot: {list}", list = list),
-                "kernel" => tr("This snapshot does not have the modules of any kernel in /boot, so the system would not start properly.").into(),
-                _ => tr("This system is not set up to roll back to a snapshot.").into(),
-            })
+        }).collect()
+    };
+    match fields.first().map(Vec::as_slice) {
+        Some(["snapper", _, token]) => RollbackPlan::Snapper { token: token.to_string(), notes: notes() },
+        Some(["swap", path, token]) => RollbackPlan::Swap { path: path.to_string(), token: token.to_string(), notes: notes() },
+        Some(["refused", why, about @ ..]) => RollbackPlan::Refused(reason(why, about)),
+        _ => RollbackPlan::Refused(reason("", &[])),
+    }
+}
+
+/// How the helper starts an error that is a reason of its own, with its fields.
+const REFUSED: &str = "refused\0";
+
+/// An error of the helper, for the user.
+fn explain(error: &str) -> String {
+    match error.strip_prefix(REFUSED) {
+        Some(rest) => {
+            let fields: Vec<&str> = rest.split('\0').collect();
+            reason(fields[0], &fields[1..])
         }
-        _ => RollbackPlan::Refused(tr("This system is not set up to roll back to a snapshot.").into()),
+        None => crate::privileged::display_error(error).to_owned(),
+    }
+}
+
+fn reason(why: &str, about: &[&str]) -> String {
+    use crate::i18n::tr;
+    let list = about.join(", ");
+    match (why, about) {
+        ("changed", _) => tr("Something has changed since you were asked, so nothing has been done. Try again.").into(),
+        ("halfway", [n, path, detail @ ..]) => format!("{}\n\n{}", crate::trf!("The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking.", n = n, path = path), detail.join("\n")),
+        ("unseen", _) => tr("This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it.").into(),
+        ("unmounted", [n, ..]) => crate::trf!("Could not check that what is mounted is snapshot #{n}, so it is not used.", n = n),
+        ("fixed", _) => tr("The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings.").into(),
+        ("pending", _) => tr("A previous rollback is waiting for a restart. Restart first.").into(),
+        ("mounted", _) => crate::trf!("Something is mounted inside it: {list}", list = list),
+        ("nested", _) => crate::trf!("These subvolumes inside it have no place in this snapshot: {list}", list = list),
+        ("kernel", _) => tr("This snapshot does not have the modules of any kernel in /boot, so the system would not start properly.").into(),
+        _ => tr("This system is not set up to roll back to a snapshot.").into(),
     }
 }
 
 /// Puts a writable copy of the snapshot in the place of the subvolume. Returns the number of the
 /// snapshot with what was there, and whether the change can already be seen (or after restarting).
-pub async fn swap(config: &str, number: u32, options: &[String]) -> Result<(u32, bool), String> {
-    let mut args = vec![config.to_owned(), number.to_string()];
+pub async fn swap(config: &str, number: u32, token: &str, options: &[String]) -> Result<(u32, bool), String> {
+    let mut args = vec![config.to_owned(), number.to_string(), token.to_owned()];
     args.extend_from_slice(options);
     let mut out = None;
     crate::admin::request("swap", &args, |line| {
         let line = String::from_utf8_lossy(line);
         out = line.split_once('\0').and_then(|(n, when)| Some((n.parse().ok()?, when == "now")));
     })
-    .await?;
+    .await
+    .map_err(|e| explain(&e))?;
     out.ok_or_else(|| crate::i18n::tr("no output").into())
 }
 
@@ -990,17 +1114,44 @@ mod tests {
     }
 
     #[test]
-    fn a_snapshot_mounted_only_for_snapperd() {
+    fn only_the_snapshot_itself_counts_as_mounted() {
         let top = std::env::temp_dir().join(format!("checkpoints-mounted-{}", std::process::id()));
         std::fs::create_dir_all(top.join("my data")).unwrap();
         let top = top.canonicalize().unwrap();
         std::os::unix::fs::symlink("my data", top.join("link")).unwrap();
-        let line = |dir: &str| format!("31 1 253:5 / {}/{dir} ro - ext4 /dev/x ro\n", top.display());
-        let info = line("my\\040data") + &line("my\\040data/.snapshots/1/snapshot");
-        let seen = |dir: &str| is_mounted(info.as_bytes(), &top.join(dir));
-        let results = ["my data/.snapshots/1/snapshot", "link/.snapshots/1/snapshot", "my data/.snapshots/2/snapshot", "link/.snapshots/12/snapshot"].map(seen);
+        let line = |device: &str, dir: &str| format!("31 1 {device} / {}/{dir} ro - ext4 /dev/x ro\n", top.display());
+        let volume = |device: &str| Some(match device {
+            "253:4" => "vg-lv", "253:5" => "vg-lv--snapshot1", "253:6" => "vg-lv--snapshot12", _ => return None,
+        }.to_owned());
+        let seen = |device: &str, dir: &str, number| {
+            let info = line("253:4", "my\\040data") + &line(device, "my\\040data/.snapshots/1/snapshot");
+            check_mounted(info.as_bytes(), &top.join(dir), number, volume)
+        };
+        let ok = ["my data/.snapshots/1/snapshot", "link/.snapshots/1/snapshot"].map(|dir| seen("253:5", dir, 1));
+        // Nothing there
+        let unseen = ["my data/.snapshots/2/snapshot", "link/.snapshots/12/snapshot"].map(|dir| seen("253:5", dir, 2));
+        // Another volume, that of another snapshot, or no volume at all (a tmpfs)
+        let wrong = ["253:4", "253:6", "0:30"].map(|device| seen(device, "my data/.snapshots/1/snapshot", 1));
         std::fs::remove_dir_all(&top).unwrap();
-        assert_eq!(results, [true, true, false, false]);
+        assert_eq!(ok, [Ok(()), Ok(())]);
+        assert_eq!(unseen, [Err(Wrong::Unseen), Err(Wrong::Unseen)]);
+        assert_eq!(wrong, [Err(Wrong::Unknown), Err(Wrong::Unknown), Err(Wrong::Unknown)]);
+    }
+
+    /// As snapperd sends them: a mount point with accents and user data with a backslash.
+    #[test]
+    fn text_from_snapperd_and_back() {
+        use zbus::zvariant::{serialized::Context, to_bytes, LE};
+        let map = |k: &str, v: &str| HashMap::from([(k.to_owned(), v.to_owned())]);
+        let context = Context::new_dbus(LE, 0);
+        let data = to_bytes(context, &("home", r"/vol/caf\xc3\xa9", map("a", r"C:\\x"))).unwrap();
+        let config: Config = data.deserialize().unwrap().0;
+        assert_eq!(config.subvolume, "/vol/café");
+        assert_eq!(config.attrs, map("a", r"C:\x"));
+        assert_eq!(to_wire(&config.attrs), map("a", r"C:\\x"));
+        assert_eq!(from_wire(r"/vol/\xff".into()), r"/vol/\xff");
+        assert!(config.is_btrfs() && !config.is_lvm());
+        assert_eq!(crate::changes::join(&config.subvolume, r"/a\\b"), std::path::Path::new(r"/vol/café/a\b"));
     }
 
     #[test]
@@ -1023,13 +1174,19 @@ mod tests {
     #[test]
     fn plans_say_what_to_warn_of() {
         let plan = |lines: &[&[&str]]| parse_plan(&lines.iter().map(|l| l.iter().map(|f| f.to_string()).collect()).collect::<Vec<_>>());
-        assert_eq!(plan(&[&["snapper"]]), RollbackPlan::Snapper);
-        let RollbackPlan::Swap { path, notes } = plan(&[&["swap", "/"], &["boot"], &["kernel", "6.1"], &["other"]]) else { panic!() };
+        assert_eq!(plan(&[&["snapper", "/", "id"], &["unknown"]]), RollbackPlan::Snapper {
+            token: "id".into(),
+            notes: vec!["It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly.".into()],
+        });
+        let RollbackPlan::Swap { path, token: _, notes } = plan(&[&["swap", "/", "id"], &["boot"], &["kernel", "6.1"], &["other"]]) else { panic!() };
         assert_eq!((path.as_str(), notes.len(), notes[1].contains("6.1")), ("/", 2, true));
         assert!(matches!(plan(&[&["refused", "mounted", "/a", "/b"]]), RollbackPlan::Refused(why) if why.contains("/a, /b")));
         for unknown in [&[][..], &[&["refused", "new reason"][..]], &[&["swap"][..]]] {
             assert!(matches!(plan(unknown), RollbackPlan::Refused(_)));
         }
+        let halfway = explain("refused\0halfway\x007\0@.checkpoints-1\0first\nsecond");
+        assert!(halfway.contains("#7") && halfway.contains("“@.checkpoints-1”") && halfway.ends_with("first\nsecond"));
+        assert_eq!(explain("something else"), "something else");
     }
 
     #[test]
@@ -1068,6 +1225,19 @@ mod tests {
         assert_eq!(tree.node(tree.find("/usr/x").unwrap()).status, Some(1));
         assert!(parse_pipe("/etc/a 8\nbroken\n".as_bytes()).is_err());
         assert_eq!(parse_pipe("/a 1".as_bytes()).unwrap().total, 1);
+        // Two names that are not UTF-8 are still two
+        let tree = parse_pipe(&b"/note-\xff 1\n/note-\xfe 2\n/\xc3\xb1\\\\ 1\n"[..]).unwrap();
+        assert_eq!(tree.changed_under("/", None), [r"/note-\xfe", r"/note-\xff", r"/ñ\\"]);
+    }
+
+    /// Snapper announces each item before trying, and ends well although some could not be restored.
+    #[test]
+    fn items_that_could_not_be_restored() {
+        let mut undone = Undone::default();
+        undone.add("failed to modify /a\nsomething else");
+        undone.add("");
+        undone.add("failed to delete /b");
+        assert_eq!((undone.failed, undone.warnings.as_str()), (2, "failed to modify /a\nsomething else\nfailed to delete /b"));
     }
 
     fn p(s: &str, removes: bool) -> (Vec<u8>, bool) {
@@ -1080,7 +1250,8 @@ mod tests {
         ud.insert("important".to_string(), "yes".to_string());
         ud.insert("b".to_string(), "two".to_string());
         ud.insert("a".to_string(), "one=1".to_string());
-        assert_eq!(format_userdata(&ud).as_deref(), Some("a=one=1, b=two"));
+        assert_eq!(format_userdata(&ud).as_deref(), Some("a=one=1, b=two, important=yes"));
+        assert_eq!(editable_userdata(&ud).as_deref(), Some("a=one=1, b=two"));
         let back = parse_userdata("a=one=1, b=two").unwrap();
         assert_eq!(back.get("a").map(String::as_str), Some("one=1"));
         assert_eq!(back.len(), 2);

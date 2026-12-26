@@ -859,10 +859,6 @@ msgstr "Rejesha?"
 msgid "Restore…"
 msgstr "Rejesha…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Inarejesha kila kitu cha #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Inarejesha {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "Inahitaji GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Toleo hili la Snapper lina hitilafu na LVM: programu nyingine haziwezi kusoma nakala zake. Mwongozo wa mtumiaji unaeleza jinsi ya kuirekebisha."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Haikuwezekana kuthibitisha kama nakala hii ina moduli za kernel iliyo katika /boot. Bila hizo mfumo hautaanza vizuri."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Kitu kimebadilika tangu ulipoulizwa, kwa hivyo hakuna kilichofanywa. Jaribu tena."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Kurejesha nyuma kumeshindwa na hakukuweza kutenduliwa kikamilifu. Hakuna kilichofutwa: yaliyomo ya awali yanaweza kuwa kwenye nakala #{n} au kwenye sehemu ndogo “{path}”. Usifute chochote kati ya hivyo kabla ya kukagua."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Haikuwezekana kuthibitisha kuwa kilichopachikwa ni nakala #{n}, kwa hivyo haitumiki."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Havikurejeshwa: {failed} kati ya {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” imeisha na makosa"

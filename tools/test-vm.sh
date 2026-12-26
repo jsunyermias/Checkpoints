@@ -36,25 +36,36 @@ users:
       - $(cat key.pub)
 packages: [snapper, lvm2, xfsprogs, policycoreutils-python-utils]
 runcmd:
-  - pvcreate /dev/vdb
-  - vgcreate cptest /dev/vdb
-  - lvcreate --type thin-pool -L 1800M -n pool cptest
-  - lvcreate -V 2G -T cptest/pool -n ext
-  - lvcreate -V 2G -T cptest/pool -n xfs
-  - mkfs.ext4 -q /dev/cptest/ext
-  - mkfs.xfs -q /dev/cptest/xfs
-  - mkdir -p /srv/ext /srv/xfs
-  - echo '/dev/cptest/ext /srv/ext ext4 defaults 0 0' >> /etc/fstab
-  - echo '/dev/cptest/xfs /srv/xfs xfs defaults 0 0' >> /etc/fstab
-  - systemctl daemon-reload
-  - mount -a
-  - timedatectl set-timezone "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)"
-  - semanage fcontext -a -t snapperd_data_t "/srv/(ext|xfs)/\.snapshots(/.*)?"
-  - restorecon -R /srv/ext /srv/xfs
-  - touch /var/lib/checkpoints-test-ready
+  # Each entry runs on its own, whatever became of the previous one: in one script it stops
+  - |
+    set -e
+    pvcreate /dev/vdb
+    vgcreate cptest /dev/vdb
+    lvcreate --type thin-pool -L 1800M -n pool cptest
+    lvcreate -V 2G -T cptest/pool -n ext
+    lvcreate -V 2G -T cptest/pool -n xfs
+    mkfs.ext4 -q /dev/cptest/ext
+    mkfs.xfs -q /dev/cptest/xfs
+    mkdir -p /srv/ext /srv/xfs
+    echo '/dev/cptest/ext /srv/ext ext4 defaults 0 0' >> /etc/fstab
+    echo '/dev/cptest/xfs /srv/xfs xfs defaults 0 0' >> /etc/fstab
+    systemctl daemon-reload
+    mount -a
+    timedatectl set-timezone "$(timedatectl show -p Timezone --value 2>/dev/null || echo UTC)"
+    semanage fcontext -a -t snapperd_data_t "/srv/(ext|xfs)/\.snapshots(/.*)?"
+    restorecon -R /srv/ext /srv/xfs
+    touch /var/lib/checkpoints-test-ready
 EOF
     genisoimage -quiet -output seed.iso -volid cidata -joliet -rock seed/user-data seed/meta-data
     echo "Created in $VM_DIR"
+}
+
+# The mark stays after the first boot: what is used is checked each time
+ready() {
+    ssh_vm 'test -e /var/lib/checkpoints-test-ready && for v in ext:ext4 xfs:xfs; do
+        test "$(findmnt -no SOURCE,FSTYPE "/srv/${v%:*}" | tr -s " ")" = "/dev/mapper/cptest-${v%:*} ${v#*:}" || exit 1
+        test "$(sudo lvs --noheadings -o pool_lv "cptest/${v%:*}" | tr -d " ")" = pool || exit 1
+    done && command -v snapper >/dev/null' 2>/dev/null
 }
 
 start() {
@@ -70,7 +81,7 @@ start() {
     done
     echo -n "Waiting for first-boot setup"
     for _ in $(seq 300); do
-        ssh_vm test -e /var/lib/checkpoints-test-ready 2>/dev/null && { echo; echo Ready; return; }
+        ready && { echo; echo Ready; return; }
         echo -n .; sleep 2
     done
     echo; echo "Setup did not finish: see $VM_DIR/serial.log" >&2; exit 1

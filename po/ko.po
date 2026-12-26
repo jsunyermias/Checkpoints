@@ -852,10 +852,6 @@ msgstr "복원할까요?"
 msgid "Restore…"
 msgstr "복원…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "#{a} 전체 복원 중"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "{arg0} 복원 중"
@@ -1781,3 +1777,21 @@ msgstr "GNOME Shell {version}이(가) 필요합니다"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "이 버전의 Snapper에는 LVM 관련 버그가 있어 다른 프로그램이 스냅샷을 읽을 수 없습니다. 해결 방법은 사용자 안내서에 설명되어 있습니다."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "이 스냅샷에 /boot에 있는 커널의 모듈이 있는지 확인할 수 없습니다. 모듈이 없으면 시스템이 제대로 시작되지 않습니다."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "확인을 요청한 뒤에 변경된 내용이 있어 아무 작업도 하지 않았습니다. 다시 시도하세요."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "되돌리기에 실패했고 완전히 취소하지 못했습니다. 삭제된 것은 없습니다. 이전 내용은 스냅샷 #{n} 또는 하위 볼륨 “{path}”에 있을 수 있습니다. 확인하기 전에는 어느 것도 삭제하지 마세요."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "마운트된 것이 스냅샷 #{n}인지 확인할 수 없어 사용하지 않습니다."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "복원되지 않음: {done}개 중 {failed}개"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}”이(가) 오류와 함께 끝났습니다"

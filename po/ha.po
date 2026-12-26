@@ -859,10 +859,6 @@ msgstr "A maido?"
 msgid "Restore…"
 msgstr "Maido…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Ana maido da komai na #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Ana maido da {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "Yana buƙatar GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Wannan sigar Snapper tana da matsala da LVM: sauran shirye-shirye ba sa iya karanta hotunan lokacinta. Jagorar mai amfani ta bayyana yadda za a gyara ta."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "Ba a iya bincika ko wannan hoton lokaci yana da modules na kernel da ke /boot ba. Idan babu su tsarin ba zai tashi da kyau ba."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Wani abu ya canza tun da aka tambaye ka, don haka ba a yi komai ba. Sake gwadawa."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "Komawa baya ya gaza kuma ba a iya warware shi gaba ɗaya ba. Ba a goge komai ba: abubuwan da suka gabata na iya kasancewa a hoton lokaci #{n} ko a ƙaramin ɓangare “{path}”. Kada ka goge ko ɗaya kafin ka bincika."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "Ba a iya tabbatar da cewa abin da aka ɗora hoton lokaci #{n} ne ba, don haka ba a amfani da shi."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Ba a maido ba: {failed} cikin {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” ya ƙare da kurakurai"

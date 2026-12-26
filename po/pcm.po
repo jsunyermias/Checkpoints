@@ -859,10 +859,6 @@ msgstr "Make we restore?"
 msgid "Restore…"
 msgstr "Restore…"
 
-#: src/browser.rs:133
-msgid "Restoring all of #{a}"
-msgstr "Dey restore everything for #{a}"
-
 #: src/browser.rs:135
 msgid "Restoring {arg0}"
 msgstr "Dey restore {arg0}"
@@ -1799,3 +1795,21 @@ msgstr "E need GNOME Shell {version}"
 
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr "Dis Snapper version get bug wit LVM: oda programs no fit read im snapshots. Di user guide explain how to fix am."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "E no dey possible to check whether dis snapshot get the modules of the kernel wey dey /boot. Without dem the system no go start well."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Something don change since dem ask you, so nothing don happen. Try again."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "The rollback fail and e no fit undo everything. Nothing don delete: the former content fit dey inside snapshot #{n} or inside the subvolume “{path}”. No delete any of dem before you check."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "E no fit confirm say wetin dem mount na snapshot #{n}, so e no go use am."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "E no restore: {failed} out of {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "“{arg0}” finish with errors"
