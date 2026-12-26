@@ -7,7 +7,7 @@ Usage:
                                            release entry in the metainfo and the RPM changelog
 
 The version is in Cargo.toml, Cargo.lock, po/*.pot, data/*.metainfo.xml (newest release),
-packaging/*.spec and packaging/PKGBUILD.
+packaging/*.spec, packaging/PKGBUILD and extension/metadata.json.
 """
 import datetime
 import re
@@ -26,6 +26,7 @@ def files():
         "metainfo": (next(ROOT.glob("data/*.metainfo.xml")), r'(<release version=")([^"]+)(")'),
         "spec": (next(ROOT.glob("packaging/*.spec")), r'(?m)^(Version:\s+)(\S+)()'),
         "PKGBUILD": (ROOT / "packaging" / "PKGBUILD", r'(?m)^(pkgver=)(\S+)()'),
+        "extension": (ROOT / "extension" / "metadata.json", r'("version-name": ")([^"]+)(")'),
     }
 
 

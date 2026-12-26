@@ -29,7 +29,8 @@ printed by Cargo. Pass `CARGOFLAGS="--locked --offline"` to make.
 ## Packaging and releases
 
 1. Run `python3 tools/version.py set X.Y.Z` once for a new version. Review the
-   lockfile, gettext template, AppStream release entry, RPM changelog and PKGBUILD. Check with
+   lockfile, gettext template, AppStream release entry, RPM changelog, PKGBUILD and metadata of
+   the extension. Check with
    `python3 tools/version.py check X.Y.Z`.
 2. Build from a clean tree. Inspect a staged installation before installing it.
 
@@ -42,6 +43,8 @@ printed by Cargo. Pass `CARGOFLAGS="--locked --offline"` to make.
 
 3. Inspect the package artifacts from the branch workflow. Verify installation,
    launch, authentication, translations and removal in disposable systems.
+   Checkpoints Extension has its own `.deb`, which depends on the one of the application, and a zip.
+   There is no RPM or Arch package of it while it only supports GNOME 48, older than theirs.
    Fedora uses the spec in `packaging/`. Arch uses its PKGBUILD. The Debian build runs `packaging/build-deb.sh` on Ubuntu.
 4. After approval, a pushed `vX.Y.Z` tag runs the publishing job in
    `.github/workflows/packages.yml`. Confirm that all expected packages and

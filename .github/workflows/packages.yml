@@ -22,7 +22,7 @@ jobs:
     container: fedora:44
     steps:
       - name: Dependencies
-        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel desktop-file-utils appstream git
+        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel desktop-file-utils appstream git gjs
       - uses: actions/checkout@v4
       - name: Version
         run: |
@@ -125,9 +125,27 @@ jobs:
           name: arch
           path: dist/*.pkg.tar.zst
 
+  extension:
+    # For each user, on any distribution with a supported GNOME
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends make gettext python3
+          make extension
+          mkdir -p dist
+          cp build/*.shell-extension.zip "dist/checkpoints-extension-$(python3 -B tools/version.py).zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: dist/*.zip
+
   release:
     if: github.ref_type == 'tag'
-    needs: [rpm, deb, arch]
+    needs: [rpm, deb, arch, extension]
     runs-on: ubuntu-latest
     permissions:
       contents: write

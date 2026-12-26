@@ -3,7 +3,10 @@
 #   make check               run the tests and check the translations
 #   make install             install under PREFIX (default /usr/local)
 #   make uninstall
-#   make extension           package the GNOME Shell extension
+# Checkpoints Extension, for GNOME Shell, is installed separately and needs the application:
+#   make extension           package it, to be installed by each user
+#   make install-extension   install it under PREFIX, for every user
+#   make uninstall-extension
 # Packages: make PREFIX=/usr && make install PREFIX=/usr DESTDIR="$pkgdir"
 # PREFIX, LIBEXECDIR and LOCALEDIR are built into the program: give the same
 # values to make and to make install.
@@ -89,7 +92,8 @@ preview:
 
 .PHONY: preview
 
-# The GNOME Shell extension, as a package for `gnome-extensions install`
+# Checkpoints Extension, for GNOME Shell. Nothing of the application depends on it, and it does
+# not need the application to be built. As a package for `gnome-extensions install`
 UUID := checkpoints@jsunyermias.github.io
 EXTENSION := build/extension/$(UUID)
 
@@ -121,7 +125,17 @@ preview-extension: extension
 		XDG_DATA_DIRS="$(SHARE):$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
 		dbus-run-session -- gnome-shell --nested --wayland
 
-.PHONY: extension preview-extension
+# Not for a user: `make extension` and `gnome-extensions install` do that
+SYSTEM_EXTENSION = $(DESTDIR)$(DATADIR)/gnome-shell/extensions/$(UUID)
+
+install-extension:
+	@test -f $(EXTENSION)/metadata.json || { echo 'Run make extension first' >&2; exit 1; }
+	cd $(EXTENSION) && find . -type f -exec install -Dm644 {} $(SYSTEM_EXTENSION)/{} \;
+
+uninstall-extension:
+	rm -rf $(SYSTEM_EXTENSION)
+
+.PHONY: extension install-extension uninstall-extension preview-extension
 
 # Optional, once and as root after `make preview`: with these two files Polkit asks for the password
 # with the message of the application in the preview too. Again if the helper changes. They do not

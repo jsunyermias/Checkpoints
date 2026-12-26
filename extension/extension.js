@@ -38,10 +38,15 @@ function failed(error) {
 }
 
 /** Opens the application, in a snapshot if the installed version can. */
+/** The extension needs the application, which is installed separately. */
+function findApp() {
+    return Shell.AppSystem.get_default().lookup_app(APP);
+}
+
 function openApp(config = null, number = 0) {
-    const app = Shell.AppSystem.get_default().lookup_app(APP);
+    const app = findApp();
     if (!app) {
-        Main.notifyError(tr("Checkpoints"), APP);
+        Main.notifyError(tr("Checkpoints"), tr("Not installed"));
         return;
     }
     if (!config || !app.app_info.get_boolean("X-Checkpoints-Options")) {
@@ -182,7 +187,6 @@ class CheckpointsIndicator extends PanelMenu.Button {
         // The section is the scrolled view for the menu that contains it
         this._list.actor = this._scroll;
         this._scroll._delegate = this._list;
-        this._draw();
 
         const row = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false, style_class: "checkpoints-open-row"});
         const icon = new St.Icon({icon_name: "view-refresh-symbolic"});
@@ -206,9 +210,11 @@ class CheckpointsIndicator extends PanelMenu.Button {
             openApp();
         });
         row.add_child(open);
+        this._openButton = open;
         this.menu.addMenuItem(row);
         // Without a separator: the name of each subvolume already has its line
         this.menu.addMenuItem(this._list);
+        this._draw();
 
         // Nothing is asked to snapperd, which stops when idle, until the menu opens
         this.menu.connect("open-state-changed", (_, isOpen) => {
@@ -256,8 +262,9 @@ class CheckpointsIndicator extends PanelMenu.Button {
     async _load() {
         const generation = ++this._generation;
         let configs = [], problem = null;
+        this._missing = !findApp();
         try {
-            const all = await this._snapper.configs();
+            const all = this._missing ? [] : await this._snapper.configs();
             configs = all.filter(config => !config.hidden);
             this._allHidden = all.length > 0 && configs.length === 0;
             await Promise.all(configs.map(async config => {
@@ -282,7 +289,10 @@ class CheckpointsIndicator extends PanelMenu.Button {
         for (const item of this._list._getMenuItems())
             item.active = false;
         this._list.removeAll();
-        if (this._problem)
+        this._openButton.visible = !this._missing;
+        if (this._missing)
+            this._note(`${tr("Checkpoints")}\n${tr("Not installed")}`);
+        else if (this._problem)
             this._note(`${tr("Could not connect to snapperd")}\n${describe(this._problem)}`);
         else if (this._configs === null)
             this._note("…");

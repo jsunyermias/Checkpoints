@@ -1,16 +1,24 @@
 #!/bin/bash
-# Build the .deb package from this tree: make, make install into a staging
-# directory, then dpkg-deb with packaging/debian-control. Run from the top folder.
+# Build the .deb packages from this tree, the application and its extension: make, make install
+# into a staging directory, then dpkg-deb with packaging/debian-control*. Run from the top folder.
 set -euo pipefail
 version=$(python3 -B tools/version.py)
 arch=$(dpkg --print-architecture)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 make PREFIX=/usr LIBEXECDIR=/usr/libexec LOCALEDIR=/usr/share/locale
-make install PREFIX=/usr LIBEXECDIR=/usr/libexec LOCALEDIR=/usr/share/locale DESTDIR="$stage"
-install -Dm644 LICENSE "$stage/usr/share/doc/checkpoints/copyright"
-mkdir -p "$stage/DEBIAN"
-sed -e "s/@VERSION@/$version/" -e "s/@ARCH@/$arch/" packaging/debian-control > "$stage/DEBIAN/control"
-echo "Installed-Size: $(du -sk --exclude=DEBIAN "$stage" | cut -f1)" >> "$stage/DEBIAN/control"
+make install PREFIX=/usr LIBEXECDIR=/usr/libexec LOCALEDIR=/usr/share/locale DESTDIR="$stage/app"
+make extension
+make install-extension PREFIX=/usr DESTDIR="$stage/extension"
 mkdir -p dist
-dpkg-deb --root-owner-group --build "$stage" "dist/checkpoints_${version}_${arch}.deb"
+
+# package NAME FOLDER ARCHITECTURE CONTROL
+package() {
+    install -Dm644 LICENSE "$2/usr/share/doc/$1/copyright"
+    mkdir -p "$2/DEBIAN"
+    sed -e "s/@VERSION@/$version/" -e "s/@ARCH@/$3/" "$4" > "$2/DEBIAN/control"
+    echo "Installed-Size: $(du -sk --exclude=DEBIAN "$2" | cut -f1)" >> "$2/DEBIAN/control"
+    dpkg-deb --root-owner-group --build "$2" "dist/$1_${version}_$3.deb"
+}
+package checkpoints "$stage/app" "$arch" packaging/debian-control
+package checkpoints-extension "$stage/extension" all packaging/debian-control-extension
