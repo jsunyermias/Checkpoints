@@ -32,7 +32,7 @@ msgstr ""
 msgid " and "
 msgstr ""
 
-#: src/detail.rs:647
+#: src/detail.rs:649
 msgid "#{a} → current"
 msgstr ""
 
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Add snapshot"
 msgstr ""
 
-#: src/history.rs:21
+#: src/history.rs:26
 msgid "Added items"
 msgstr ""
 
@@ -140,7 +140,7 @@ msgstr ""
 msgid "Before rolling back to #{n}"
 msgstr ""
 
-#: src/detail.rs:600
+#: src/detail.rs:602
 msgid "Both versions are identical"
 msgstr ""
 
@@ -168,7 +168,7 @@ msgstr ""
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
 msgstr ""
 
-#: src/detail.rs:530 src/props.rs:110 src/props.rs:341
+#: src/detail.rs:532 src/props.rs:110 src/props.rs:341
 msgid "Cannot read the snapshots."
 msgstr ""
 
@@ -180,11 +180,11 @@ msgstr ""
 msgid "Changed"
 msgstr ""
 
-#: src/detail.rs:423 src/history.rs:131 src/history.rs:145 src/history.rs:538 src/history.rs:552 src/history.rs:585 src/history.rs:679 src/history.rs:695 src/history.rs:80 src/snapshots.rs:553
+#: src/detail.rs:425 src/history.rs:136 src/history.rs:150 src/history.rs:543 src/history.rs:557 src/history.rs:590 src/history.rs:684 src/history.rs:700 src/history.rs:85 src/snapshots.rs:553
 msgid "Changelog"
 msgstr ""
 
-#: src/history.rs:742
+#: src/history.rs:747
 msgid "Changelog saved"
 msgstr ""
 
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Compare in the background"
 msgstr ""
 
-#: src/detail.rs:295 src/detail.rs:362
+#: src/detail.rs:297 src/detail.rs:364
 msgid "Compare with"
 msgstr ""
 
@@ -268,7 +268,7 @@ msgid_plural "Compare {n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:650
+#: src/detail.rs:652
 msgid "Comparing snapshots…"
 msgstr ""
 
@@ -276,7 +276,7 @@ msgstr ""
 msgid "Comparing…"
 msgstr ""
 
-#: src/detail.rs:373 src/history.rs:527 src/history.rs:589 src/props.rs:383
+#: src/detail.rs:375 src/history.rs:532 src/history.rs:594 src/props.rs:383
 msgid "Comparison"
 msgstr ""
 
@@ -324,15 +324,15 @@ msgstr ""
 msgid "Copy of"
 msgstr ""
 
-#: src/browser.rs:382 src/detail.rs:180 src/dialogs.rs:402 src/multicompare.rs:1280 src/multicompare.rs:1342
+#: src/browser.rs:382 src/detail.rs:182 src/dialogs.rs:402 src/multicompare.rs:1280 src/multicompare.rs:1342
 msgid "Copy path"
 msgstr ""
 
-#: src/detail.rs:180 src/multicompare.rs:1342
+#: src/detail.rs:182 src/multicompare.rs:1342
 msgid "Copy paths"
 msgstr ""
 
-#: src/content.rs:246 src/detail.rs:717
+#: src/content.rs:246 src/detail.rs:719
 msgid "Could not compare"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Could not connect to snapperd"
 msgstr ""
 
-#: src/history.rs:585 src/history.rs:695
+#: src/history.rs:590 src/history.rs:700
 msgid "Could not load changes"
 msgstr ""
 
@@ -372,7 +372,7 @@ msgstr ""
 msgid "Could not read the snapshot"
 msgstr ""
 
-#: src/history.rs:731
+#: src/history.rs:736
 msgid "Could not save"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
 msgstr ""
 
-#: extension/create.js:155 src/detail.rs:1223 src/dialogs.rs:56 src/history.rs:514 src/multicompare.rs:1217 src/multicompare.rs:531 src/multicompare.rs:874 src/props.rs:113 src/props.rs:365
+#: extension/create.js:155 src/detail.rs:1225 src/dialogs.rs:56 src/history.rs:519 src/multicompare.rs:1217 src/multicompare.rs:531 src/multicompare.rs:874 src/props.rs:113 src/props.rs:365
 msgid "Current system"
 msgstr ""
 
@@ -440,7 +440,7 @@ msgstr ""
 msgid "Date (post)"
 msgstr ""
 
-#: src/history.rs:50
+#: src/history.rs:55
 msgid "Date unknown"
 msgstr ""
 
@@ -460,7 +460,7 @@ msgstr ""
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:111 src/detail.rs:442 src/multicompare.rs:1373
+#: extension/extension.js:111 src/detail.rs:444 src/multicompare.rs:1373
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -488,7 +488,7 @@ msgstr ""
 msgid "Deleted"
 msgstr ""
 
-#: src/history.rs:23
+#: src/history.rs:28
 msgid "Deleted items"
 msgstr ""
 
@@ -572,7 +572,7 @@ msgstr ""
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:110 src/browser.rs:381 src/detail.rs:427 src/multicompare.rs:1279 src/multicompare.rs:1363 src/snapshots.rs:568
+#: extension/extension.js:110 src/browser.rs:381 src/detail.rs:429 src/multicompare.rs:1279 src/multicompare.rs:1363 src/snapshots.rs:568
 msgid "Explore in Files"
 msgstr ""
 
@@ -604,7 +604,7 @@ msgstr ""
 msgid "Filesystem"
 msgstr ""
 
-#: src/history.rs:520
+#: src/history.rs:525
 msgid "Filter"
 msgstr ""
 
@@ -684,7 +684,7 @@ msgstr ""
 msgid "Include the other configurations on this filesystem"
 msgstr ""
 
-#: src/history.rs:525
+#: src/history.rs:530
 msgid "Information"
 msgstr ""
 
@@ -732,11 +732,11 @@ msgstr ""
 msgid "Link to"
 msgstr ""
 
-#: src/detail.rs:707
+#: src/detail.rs:709
 msgid "Loading folder…"
 msgstr ""
 
-#: src/history.rs:527 src/history.rs:679 src/multicompare.rs:976
+#: src/history.rs:532 src/history.rs:684 src/multicompare.rs:976
 msgid "Loading…"
 msgstr ""
 
@@ -772,11 +772,11 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-#: src/browser.rs:680 src/changes.rs:44 src/snapper.rs:86
+#: src/browser.rs:677 src/changes.rs:44 src/snapper.rs:86
 msgid "Modified"
 msgstr ""
 
-#: src/history.rs:22
+#: src/history.rs:27
 msgid "Modified items"
 msgstr ""
 
@@ -788,7 +788,7 @@ msgstr ""
 msgid "Monthly"
 msgstr ""
 
-#: src/detail.rs:323 src/dialogs.rs:405 src/multicompare.rs:529
+#: src/detail.rs:325 src/dialogs.rs:405 src/multicompare.rs:529
 msgid "More Options"
 msgstr ""
 
@@ -820,7 +820,7 @@ msgstr ""
 msgid "New snapshot from this one…"
 msgstr ""
 
-#: src/history.rs:374
+#: src/history.rs:379
 msgid "Next match"
 msgstr ""
 
@@ -828,11 +828,11 @@ msgstr ""
 msgid "Next: {next} · Last: {last}"
 msgstr ""
 
-#: src/detail.rs:599 src/history.rs:151 src/history.rs:592 src/history.rs:91 src/multicompare.rs:1029
+#: src/detail.rs:601 src/history.rs:156 src/history.rs:597 src/history.rs:96 src/multicompare.rs:1029
 msgid "No changes"
 msgstr ""
 
-#: src/detail.rs:608
+#: src/detail.rs:610
 msgid "No changes of this kind in this folder"
 msgstr ""
 
@@ -852,7 +852,7 @@ msgstr ""
 msgid "No description"
 msgstr ""
 
-#: src/history.rs:49
+#: src/history.rs:54
 msgid "No later than {date}"
 msgstr ""
 
@@ -864,7 +864,7 @@ msgstr ""
 msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
 msgstr ""
 
-#: src/detail.rs:569 src/detail.rs:604 src/history.rs:458
+#: src/detail.rs:571 src/detail.rs:606 src/history.rs:463
 msgid "No results"
 msgstr ""
 
@@ -892,7 +892,7 @@ msgstr ""
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
 msgstr ""
 
-#: src/detail.rs:604
+#: src/detail.rs:606
 msgid "Nothing to show"
 msgstr ""
 
@@ -940,7 +940,7 @@ msgstr ""
 msgid "Parent folder"
 msgstr ""
 
-#: src/detail.rs:290 src/multicompare.rs:579
+#: src/detail.rs:292 src/multicompare.rs:579
 msgid "Parent folder (Alt+↑)"
 msgstr ""
 
@@ -976,19 +976,19 @@ msgstr ""
 msgid "Press + to create the first one."
 msgstr ""
 
-#: src/history.rs:373
+#: src/history.rs:378
 msgid "Previous match"
 msgstr ""
 
-#: src/detail.rs:671
+#: src/detail.rs:673
 msgid "Processing changes ({n})…"
 msgstr ""
 
-#: src/browser.rs:374 src/detail.rs:392 src/dialogs.rs:391 src/dialogs.rs:401 src/multicompare.rs:1269 src/multicompare.rs:524 src/props.rs:133 src/props.rs:390 src/props.rs:398 src/settings.rs:1042 src/snapshots.rs:558
+#: src/browser.rs:374 src/detail.rs:394 src/dialogs.rs:391 src/dialogs.rs:401 src/multicompare.rs:1269 src/multicompare.rs:524 src/props.rs:133 src/props.rs:390 src/props.rs:398 src/settings.rs:1042 src/snapshots.rs:558
 msgid "Properties"
 msgstr ""
 
-#: src/detail.rs:426 src/multicompare.rs:1362
+#: src/detail.rs:428 src/multicompare.rs:1362
 msgid "Properties of this folder"
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "Restore everything inside…"
 msgstr ""
 
-#: src/detail.rs:435 src/multicompare.rs:1371
+#: src/detail.rs:437 src/multicompare.rs:1371
 msgid "Restore items shown…"
 msgstr ""
 
@@ -1046,7 +1046,7 @@ msgid_plural "Restore {n} items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:179 src/multicompare.rs:1341
+#: src/detail.rs:181 src/multicompare.rs:1341
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] ""
@@ -1088,7 +1088,7 @@ msgstr ""
 msgid "Running, but will not start at boot"
 msgstr ""
 
-#: src/history.rs:533 src/history.rs:536 src/history.rs:720
+#: src/history.rs:538 src/history.rs:541 src/history.rs:725
 msgid "Save changelog"
 msgstr ""
 
@@ -1096,15 +1096,15 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/detail.rs:336 src/history.rs:543 src/multicompare.rs:526
+#: src/detail.rs:338 src/history.rs:548 src/multicompare.rs:526
 msgid "Search (Ctrl+F)"
 msgstr ""
 
-#: src/detail.rs:311 src/history.rs:371
+#: src/detail.rs:313 src/history.rs:376
 msgid "Search changes"
 msgstr ""
 
-#: src/detail.rs:228 src/multicompare.rs:1070 src/snapshots.rs:196
+#: src/detail.rs:230 src/multicompare.rs:1070 src/snapshots.rs:196
 msgid "Select"
 msgstr ""
 
@@ -1112,11 +1112,11 @@ msgstr ""
 msgid "Select a snapshot to explore it"
 msgstr ""
 
-#: src/detail.rs:147 src/dialogs.rs:393 src/dialogs.rs:403 src/multicompare.rs:580 src/selection.rs:73 src/snapshots.rs:536
+#: src/detail.rs:149 src/dialogs.rs:393 src/dialogs.rs:403 src/multicompare.rs:580 src/selection.rs:73 src/snapshots.rs:536
 msgid "Select all"
 msgstr ""
 
-#: src/detail.rs:226 src/multicompare.rs:1068
+#: src/detail.rs:228 src/multicompare.rs:1068
 msgid "Select {arg0}"
 msgstr ""
 
@@ -1140,11 +1140,11 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: src/detail.rs:433 src/multicompare.rs:1369 src/sidebar.rs:168
+#: src/detail.rs:435 src/multicompare.rs:1369 src/sidebar.rs:168
 msgid "Show"
 msgstr ""
 
-#: src/history.rs:632
+#: src/history.rs:637
 msgid "Show by operation"
 msgstr ""
 
@@ -1152,19 +1152,19 @@ msgstr ""
 msgid "Show hidden subvolumes"
 msgstr ""
 
-#: src/history.rs:632
+#: src/history.rs:637
 msgid "Show in chronological order"
 msgstr ""
 
-#: src/detail.rs:432 src/multicompare.rs:1368
+#: src/detail.rs:434 src/multicompare.rs:1368
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:350 src/history.rs:280
+#: extension/extension.js:350 src/history.rs:285
 msgid "Show {arg0} more"
 msgstr ""
 
-#: src/detail.rs:570
+#: src/detail.rs:572
 msgid "Showing {n} of {f} results; refine the search"
 msgstr ""
 
@@ -1192,7 +1192,7 @@ msgstr ""
 msgid "Snapshot at boot"
 msgstr ""
 
-#: src/detail.rs:294 src/detail.rs:362 src/multicompare.rs:539
+#: src/detail.rs:296 src/detail.rs:364 src/multicompare.rs:539
 msgid "Snapshot to display"
 msgstr ""
 
@@ -1328,7 +1328,7 @@ msgstr ""
 msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
-#: src/browser.rs:226 src/detail.rs:1089
+#: src/browser.rs:226 src/detail.rs:1091
 msgid "There are no changes to restore here"
 msgstr ""
 
@@ -1388,7 +1388,7 @@ msgstr ""
 msgid "Timers"
 msgstr ""
 
-#: src/detail.rs:606
+#: src/detail.rs:608
 msgid "Try a different name or remove the filter"
 msgstr ""
 
@@ -1436,7 +1436,7 @@ msgstr ""
 msgid "Users and groups that can use this configuration without being root"
 msgstr ""
 
-#: src/browser.rs:300 src/browser.rs:75 src/detail.rs:1017 src/detail.rs:1044 src/detail.rs:784 src/history.rs:509
+#: src/browser.rs:300 src/browser.rs:75 src/detail.rs:1019 src/detail.rs:1046 src/detail.rs:786 src/history.rs:514
 msgid "Wait for the comparison to load"
 msgstr ""
 
@@ -1508,7 +1508,7 @@ msgstr ""
 msgid "_Stay here"
 msgstr ""
 
-#: src/browser.rs:614 src/browser.rs:617 src/detail.rs:439
+#: src/browser.rs:614 src/browser.rs:617 src/detail.rs:441
 msgid "_Undo all changes"
 msgstr ""
 
@@ -1548,7 +1548,7 @@ msgstr ""
 msgid "group"
 msgstr ""
 
-#: src/browser.rs:306 src/detail.rs:1092 src/detail.rs:133
+#: src/browser.rs:306 src/detail.rs:1094 src/detail.rs:135
 msgid "in {arg0}"
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgstr ""
 msgid "in {s}"
 msgstr ""
 
-#: src/detail.rs:1094
+#: src/detail.rs:1096
 msgid "matching “{arg0}”"
 msgstr ""
 
@@ -1588,7 +1588,7 @@ msgstr ""
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
-#: src/detail.rs:798
+#: src/detail.rs:800
 msgid "selected"
 msgstr ""
 
@@ -1700,7 +1700,7 @@ msgstr ""
 msgid "{label} will be permanently deleted."
 msgstr ""
 
-#: src/history.rs:281
+#: src/history.rs:286
 msgid "{left} of {arg0} remaining"
 msgstr ""
 
@@ -1714,7 +1714,7 @@ msgid_plural "{n} deleted items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:168 src/multicompare.rs:689
+#: src/detail.rs:170 src/multicompare.rs:689
 msgid "{n} item selected"
 msgid_plural "{n} items selected"
 msgstr[0] ""
@@ -1736,7 +1736,7 @@ msgstr[1] ""
 msgid "{n} operations in progress"
 msgstr ""
 
-#: src/detail.rs:571
+#: src/detail.rs:573
 msgid "{n} result"
 msgid_plural "{n} results"
 msgstr[0] ""
