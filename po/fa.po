@@ -428,10 +428,6 @@ msgstr "تصاویر لحظه‌ای اضافی را طبق محدودیت‌ه�
 msgid "Description"
 msgstr "شرح"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "لغو گزینش"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "افزاره"
@@ -654,10 +650,6 @@ msgstr "فقط تغییریافته‌ها"
 msgid "Monthly"
 msgstr "ماهانه"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "بیش‌تر"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "نام (مثلاً home)"
@@ -726,10 +718,6 @@ msgstr "بدون نتیجه"
 msgid "No snapshots"
 msgstr "بدون تصویر لحظه‌ای"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "چیزی گزیده نشده"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "مجاز نیست"
@@ -741,10 +729,6 @@ msgstr "نصب نشده"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "ذخیره نشد (مقدار نامعتبر): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "چیزی گزیده نشده"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "پاک‌سازی بر اساس تعداد"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "گشودن"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "گشودن در پرونده‌ها"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "گروه سهمیه"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "فقط خواندنی"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "بار کردن دوباره"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "گزینش"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "گزینش همه"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "گزینش همهٔ موارد نمایش‌داده‌شده"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "کاربران"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "کاربران و گروه‌هایی که می‌توانند بدون root بودن از این پیکربندی استفاده کنند"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "دیدن ویژگی‌ها"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "سهمیه‌های Btrfs پیکربندی شد"
 msgid "{size} used"
 msgstr "{size} استفاده‌شده"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "تطبیق پوشه‌ها ممکن نشد"
+
+msgid "Compare"
+msgstr "مقایسه"
+
+msgid "Edit"
+msgstr "ویرایش"
+
+msgid "Hide"
+msgstr "نهفتن"
+
+msgid "Show hidden subvolumes"
+msgstr "نمایش زیرجلدهای نهفته"
+
+msgid "All subvolumes are hidden"
+msgstr "همهٔ زیرجلدها نهفته‌اند"
+
+msgid "Select a snapshot to explore it"
+msgstr "برای کاوش یک تصویر لحظه‌ای برگزینید"
+
+msgid "Deselect all"
+msgstr "لغو گزینش همه"
+
+msgid "Copy paths"
+msgstr "رونوشت از مسیرها"
+
+msgid "Show by operation"
+msgstr "نمایش بر پایهٔ عملیات"
+
+msgid "Show in chronological order"
+msgstr "نمایش به ترتیب زمانی"
+
+msgid "Date unknown"
+msgstr "تاریخ نامعلوم"
+
+msgid "No later than {date}"
+msgstr "حداکثر تا {date}"
+
+msgid "Context menu"
+msgstr "فهرست زمینه"
+
+msgid "File explorer"
+msgstr "کاوشگر پرونده"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "مقایسهٔ {n} تصویر لحظه‌ای"
+msgstr[1] "مقایسهٔ {n} تصویر لحظه‌ای"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "حذف {n} تصویر لحظه‌ای…"
+msgstr[1] "حذف {n} تصویر لحظه‌ای…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "بازگردانی {n} مورد…"
+msgstr[1] "بازگردانی {n} مورد…"

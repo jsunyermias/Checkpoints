@@ -428,10 +428,6 @@ msgstr "ہر ترتیب دیاں حداں مطابق وادھو سنیپ شاٹ 
 msgid "Description"
 msgstr "تفصیل"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "چوݨ ہٹاؤ"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "آلہ"
@@ -654,10 +650,6 @@ msgstr "صرف بدلیاں"
 msgid "Monthly"
 msgstr "مہینہ وار"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "ہور"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "ناں (جویں home)"
@@ -726,10 +718,6 @@ msgstr "کوئی نتیجہ نہیں"
 msgid "No snapshots"
 msgstr "کوئی سنیپ شاٹ نہیں"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "کجھ نہیں چُݨیا"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "اختیار نہیں"
@@ -741,10 +729,6 @@ msgstr "انسٹال نہیں"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "نہیں سانبھیا (غلط قدر): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "کجھ نہیں چُݨیا"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "گنتی مطابق صفائی"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "کھولو"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "فائلز وچ کھولو"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "کوٹا ٹولی"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "صرف پڑھن لئی"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "دوبارہ لوڈ کرو"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "چُݨو"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "سارے چُݨو"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "وکھائے سارے چُݨو"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "یوزر"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "اوہ یوزر تے ٹولیاں جو root بنے بغیر ایہہ ترتیب ورت سکدے نیں"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "خصوصیات ویکھو"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs کوٹے سیٹ ہو گئے"
 msgid "{size} used"
 msgstr "{size} ورتی گئی"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "فولڈر میل نہیں کھا سکے"
+
+msgid "Compare"
+msgstr "موازنہ کرو"
+
+msgid "Edit"
+msgstr "سودھو"
+
+msgid "Hide"
+msgstr "لکاؤ"
+
+msgid "Show hidden subvolumes"
+msgstr "لکے ہوئے سب والیوم وکھاؤ"
+
+msgid "All subvolumes are hidden"
+msgstr "سارے سب والیوم لکے ہوئے نیں"
+
+msgid "Select a snapshot to explore it"
+msgstr "ویکھݨ لئی سنیپ شاٹ چُݨو"
+
+msgid "Deselect all"
+msgstr "ساری چوݨ ہٹاؤ"
+
+msgid "Copy paths"
+msgstr "راہواں دی نقل کرو"
+
+msgid "Show by operation"
+msgstr "کم دے حساب نال وکھاؤ"
+
+msgid "Show in chronological order"
+msgstr "ویلے دی ترتیب نال وکھاؤ"
+
+msgid "Date unknown"
+msgstr "تریخ دا پتہ نہیں"
+
+msgid "No later than {date}"
+msgstr "ودھ توں ودھ {date} تک"
+
+msgid "Context menu"
+msgstr "سیاق مینیو"
+
+msgid "File explorer"
+msgstr "فائل ایکسپلورر"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} سنیپ شاٹ دا موازنہ کرو"
+msgstr[1] "{n} سنیپ شاٹاں دا موازنہ کرو"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} سنیپ شاٹ مٹاؤ…"
+msgstr[1] "{n} سنیپ شاٹ مٹاؤ…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} چیز بحال کرو…"
+msgstr[1] "{n} چیزاں بحال کرو…"

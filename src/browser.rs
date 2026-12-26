@@ -7,7 +7,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::changes;
-use crate::props::push_props;
+use crate::props::open_props;
 use crate::settings;
 use crate::snapper::{self, SnapperProxy, Snapshot};
 use crate::window::{confirm_delete, numbers_label, Ui};
@@ -274,7 +274,11 @@ pub(crate) fn confirm_restore_then(
 
 /// Context menu of a file or folder (browser and changelog).
 /// `generation`: the comparison `e` comes from (the list or the changelog).
-pub(crate) fn attach_entry_menu(widget: &impl IsA<gtk::Widget>, ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, e: &changes::Entry, generation: u64) {
+/// `complete` gets the menu of the entry each time it opens, to add to it or replace it.
+pub(crate) fn attach_entry_menu(
+    widget: &impl IsA<gtk::Widget>, ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, e: &changes::Entry, generation: u64,
+    complete: impl Fn(gio::Menu) -> gio::Menu + 'static,
+) {
     let group = gio::SimpleActionGroup::new();
     let add = |name: &str, enabled: bool, f: Box<dyn Fn()>| {
         let a = gio::SimpleAction::new(name, None);
@@ -282,10 +286,10 @@ pub(crate) fn attach_entry_menu(widget: &impl IsA<gtk::Widget>, ui: &Rc<Ui>, st:
         a.connect_activate(move |_, _| f());
         group.add_action(&a);
     };
-    let changed = e.status.is_some() || e.counts.total() > 0;
+    let changed = e.changed();
     {
         let (ui, st, e) = (ui.clone(), st.clone(), e.clone());
-        add("props", true, Box::new(move || push_props(&ui, &st, &e.path, e.status, generation)));
+        add("props", true, Box::new(move || open_props(&ui, &st, &e.path, e.status, generation)));
     }
     {
         let (ui, st, e) = (ui.clone(), st.clone(), e.clone());
@@ -362,19 +366,25 @@ pub(crate) fn attach_entry_menu(widget: &impl IsA<gtk::Widget>, ui: &Rc<Ui>, st:
     }
     widget.insert_action_group("entry", Some(&group));
 
+    let is_dir = e.is_dir;
+    crate::window::attach_context_menu(widget, move || complete(entry_menu(is_dir, changed)));
+}
+
+fn entry_menu(is_dir: bool, changed: bool) -> gio::Menu {
+    use crate::i18n::tr;
     let menu = gio::Menu::new();
     let s1 = gio::Menu::new();
-    crate::menu::append(&s1, crate::i18n::tr("View properties"), "entry.props", "document-properties-symbolic");
-    crate::menu::append(&s1,
-        if e.is_dir { crate::i18n::tr("Restore everything inside…") } else { crate::i18n::tr("Restore…") },
-        "entry.restore", "edit-undo-symbolic",
-    );
+    crate::menu::append(&s1, tr("Properties"), "entry.props", "document-properties-symbolic");
+    if changed {
+        let label = if is_dir { tr("Restore everything inside…") } else { tr("Restore…") };
+        crate::menu::append(&s1, label, "entry.restore", "edit-undo-symbolic");
+    }
     menu.append_section(None, &s1);
     let s2 = gio::Menu::new();
-    crate::menu::append(&s2, crate::i18n::tr("Open in Files"), "entry.open", "folder-symbolic");
-    crate::menu::append(&s2, crate::i18n::tr("Copy path"), "entry.copy", "edit-copy-symbolic");
+    crate::menu::append(&s2, tr("Explore in Files"), "entry.open", "folder-symbolic");
+    crate::menu::append(&s2, tr("Copy path"), "entry.copy", "edit-copy-symbolic");
     menu.append_section(None, &s2);
-    crate::window::attach_context_menu(widget, &menu);
+    menu
 }
 
 /// How to open a path of a snapshot (see window::launch_in_snapshot).
@@ -412,7 +422,7 @@ pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: V
 }
 
 /// Runs `read` (in a thread) with the snapshots mounted only meanwhile.
-async fn with_snapshots<T: Send + 'static>(
+pub(crate) async fn with_snapshots<T: Send + 'static>(
     proxy: &SnapperProxy<'static>,
     cfg: &str,
     numbers: &[u32],

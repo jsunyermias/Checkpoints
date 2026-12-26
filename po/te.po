@@ -428,10 +428,6 @@ msgstr "ప్రతి ఆకృతీకరణ పరిమితుల ప్
 msgid "Description"
 msgstr "వివరణ"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "ఎంపికను తీసివేయి"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "పరికరం"
@@ -654,10 +650,6 @@ msgstr "మార్చినవి మాత్రమే"
 msgid "Monthly"
 msgstr "నెలవారీ"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "మరిన్ని"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "పేరు (ఉదా. home)"
@@ -726,10 +718,6 @@ msgstr "ఫలితాలు లేవు"
 msgid "No snapshots"
 msgstr "స్నాప్‌షాట్‌లు లేవు"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "ఏదీ ఎంచుకోలేదు"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "అధికారం లేదు"
@@ -741,10 +729,6 @@ msgstr "స్థాపించబడలేదు"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "భద్రపరచలేదు (చెల్లని విలువ): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "ఏమీ ఎంచుకోలేదు"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "సంఖ్య ప్రకారం శుభ్రపరచడం"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "తెరువు"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "ఫైల్స్‌లో తెరువు"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "కోటా సమూహం"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "చదవడానికి మాత్రమే"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "మళ్ళీ లోడ్ చేయి"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "ఎంచుకో"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "అన్నింటినీ ఎంచుకో"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "చూపిన అన్నింటినీ ఎంచుకో"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "వాడుకరులు"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "root కాకుండానే ఈ ఆకృతీకరణను ఉపయోగించగల వాడుకరులు మరియు సమూహాలు"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "లక్షణాలను చూడు"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs కోటాలు సెట్ అయ్యాయి"
 msgid "{size} used"
 msgstr "{size} వాడబడింది"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "ఫోల్డర్‌లను సరిపోల్చడం సాధ్యపడలేదు"
+
+msgid "Compare"
+msgstr "పోల్చు"
+
+msgid "Edit"
+msgstr "సవరించు"
+
+msgid "Hide"
+msgstr "దాచు"
+
+msgid "Show hidden subvolumes"
+msgstr "దాచిన ఉపవాల్యూమ్‌లను చూపు"
+
+msgid "All subvolumes are hidden"
+msgstr "అన్ని ఉపవాల్యూమ్‌లు దాచబడ్డాయి"
+
+msgid "Select a snapshot to explore it"
+msgstr "అన్వేషించడానికి స్నాప్‌షాట్‌ను ఎంచుకోండి"
+
+msgid "Deselect all"
+msgstr "మొత్తం ఎంపికను తీసివేయి"
+
+msgid "Copy paths"
+msgstr "పాత్‌లను నకలు చేయి"
+
+msgid "Show by operation"
+msgstr "చర్య ప్రకారం చూపు"
+
+msgid "Show in chronological order"
+msgstr "కాలక్రమంలో చూపు"
+
+msgid "Date unknown"
+msgstr "తేదీ తెలియదు"
+
+msgid "No later than {date}"
+msgstr "గరిష్ఠంగా {date} లోపు"
+
+msgid "Context menu"
+msgstr "సందర్భ మెనూ"
+
+msgid "File explorer"
+msgstr "ఫైల్ అన్వేషకం"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} స్నాప్‌షాట్‌ను పోల్చు"
+msgstr[1] "{n} స్నాప్‌షాట్‌లను పోల్చు"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} స్నాప్‌షాట్‌ను తొలగించు…"
+msgstr[1] "{n} స్నాప్‌షాట్‌లను తొలగించు…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} అంశాన్ని పునరుద్ధరించు…"
+msgstr[1] "{n} అంశాలను పునరుద్ధరించు…"

@@ -48,15 +48,24 @@ pub(crate) async fn explorer_properties(paths: [Option<std::path::PathBuf>; 2], 
     if matches!(old, Lookup::Denied) || matches!(new, Lookup::Denied) {
         return Err(crate::i18n::tr("Cannot read the snapshots.").to_owned());
     }
-    let title = crate::i18n::tr("Properties");
     let group = adw::PreferencesGroup::new();
     fill_props(&group, &old, &new, label, crate::i18n::tr("Current system"));
     let page = adw::PreferencesPage::new();
     page.add(&group);
+    Ok(props_dialog(&adw::HeaderBar::new(), &page))
+}
+
+/// The panel over the window that shows the properties of a file.
+fn props_dialog(header: &adw::HeaderBar, page: &adw::PreferencesPage) -> adw::Dialog {
     let view = adw::ToolbarView::new();
-    view.add_top_bar(&adw::HeaderBar::new());
-    view.set_content(Some(&page));
-    Ok(adw::Dialog::builder().title(title).content_width(460).content_height(520).child(&view).build())
+    view.add_top_bar(header);
+    view.set_content(Some(page));
+    adw::Dialog::builder()
+        .title(crate::i18n::tr("Properties"))
+        .content_width(460)
+        .content_height(560)
+        .child(&view)
+        .build()
 }
 
 fn parse_admin(out: &str) -> [Lookup; 2] {
@@ -224,7 +233,7 @@ fn fill_props(
 
 /// `generation`: the comparison the item comes from (the list or the
 /// changelog the user saw); restoring is only valid while it is still current.
-pub(crate) fn push_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option<u32>, generation: u64) {
+pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option<u32>, generation: u64) {
     let (paths, mounts) = {
         let s = st.borrow();
         let paths = [s.base_old.as_deref(), s.base_new.as_deref()].map(|base| base.map(|b| changes::join(b, path)));
@@ -291,7 +300,8 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
     fill_props(&props, &old, &new, &old_label, &new_label);
 
     let header = adw::HeaderBar::new();
-    header.set_title_widget(Some(&adw::WindowTitle::new(&basename, &shown)));
+    header.set_title_widget(Some(&adw::WindowTitle::new(crate::i18n::tr("Properties"), &basename)));
+    let dialog = props_dialog(&header, &page_content);
     if status.is_some() {
         let restore_btn = gtk::Button::builder()
             .icon_name("edit-undo-symbolic")
@@ -299,12 +309,14 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
             .build();
         header.pack_end(&restore_btn);
         let (ui, cfg, path, st) = (ui.clone(), cfg.clone(), path.to_string(), st.clone());
+        let panel = dialog.downgrade();
         restore_btn.connect_clicked(move |_| {
             // Same check as the other restores
             if let Err(msg) = st.borrow().can_restore(generation) {
                 return ui.toast(msg);
             }
             let (ui, cfg, path, on_restored, st) = (ui.clone(), cfg.clone(), path.clone(), on_restored.clone(), st.clone());
+            let panel = panel.clone();
             glib::spawn_future_local(async move {
                 let body = crate::trf!("The current system in the {arg0} will be modified: {arg1} {arg2}.", arg0 = crate::browser::volume_label(&ui, &cfg), arg1 = changes::display_marked(&path), arg2 = if b == 0 {
                         crate::trf!("will return to its state in #{a}", a = a)
@@ -327,7 +339,9 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                 // A single path: it goes in one call and snapper decides the order
                 let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, &[path], |_| false).await;
                 if result == crate::browser::Restored::Done {
-                    ui.content_nav.pop();
+                    if let Some(panel) = panel.upgrade() {
+                        panel.close();
+                    }
                 }
                 if result.touched()
                     && b == 0 {
@@ -339,10 +353,7 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
         });
     }
 
-    let view = adw::ToolbarView::new();
-    view.add_top_bar(&header);
-    view.set_content(Some(&page_content));
-    ui.content_nav.push(&adw::NavigationPage::new(&view, &basename));
+    dialog.present(Some(&ui.window));
 }
 
 #[cfg(test)]

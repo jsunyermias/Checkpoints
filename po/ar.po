@@ -452,10 +452,6 @@ msgstr "تحذف اللقطات الزائدة وفق حدود كل إعداد"
 msgid "Description"
 msgstr "الوصف"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "إلغاء التحديد"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "الجهاز"
@@ -678,10 +674,6 @@ msgstr "المعدّلة فقط"
 msgid "Monthly"
 msgstr "شهرية"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "المزيد"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "الاسم (مثل home)"
@@ -750,10 +742,6 @@ msgstr "لا توجد نتائج"
 msgid "No snapshots"
 msgstr "لا توجد لقطات"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "لم يُحدد شيء"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "غير مخوّل"
@@ -765,10 +753,6 @@ msgstr "غير مثبّت"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "لم يُحفظ (قيمة غير صالحة): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "لم يُحدد شيء"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -785,10 +769,6 @@ msgstr "التنظيف حسب العدد"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "افتح"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "فتح في الملفات"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -873,10 +853,6 @@ msgstr "مجموعة الحصص"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "قراءة فقط"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "إعادة التحميل"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -979,10 +955,6 @@ msgstr "اختر"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "اختر الكل"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "تحديد كل المعروض"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1205,10 +1177,6 @@ msgstr "المستخدمون"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "المستخدمون والمجموعات الذين يمكنهم استخدام هذا الإعداد دون صلاحيات root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "عرض الخصائص"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1613,9 +1581,6 @@ msgstr "تم إعداد حصص Btrfs"
 msgid "{size} used"
 msgstr "{size} مستخدمة"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1663,3 +1628,72 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "تعذّرت مطابقة المجلدات"
+
+msgid "Compare"
+msgstr "مقارنة"
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "Show hidden subvolumes"
+msgstr "إظهار وحدات التخزين الفرعية المخفية"
+
+msgid "All subvolumes are hidden"
+msgstr "جميع وحدات التخزين الفرعية مخفية"
+
+msgid "Select a snapshot to explore it"
+msgstr "اختر لقطة لاستكشافها"
+
+msgid "Deselect all"
+msgstr "إلغاء تحديد الكل"
+
+msgid "Copy paths"
+msgstr "نسخ المسارات"
+
+msgid "Show by operation"
+msgstr "العرض حسب العملية"
+
+msgid "Show in chronological order"
+msgstr "العرض حسب الترتيب الزمني"
+
+msgid "Date unknown"
+msgstr "التاريخ غير معروف"
+
+msgid "No later than {date}"
+msgstr "في موعد أقصاه {date}"
+
+msgid "Context menu"
+msgstr "قائمة السياق"
+
+msgid "File explorer"
+msgstr "مستكشف الملفات"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "مقارنة {n} لقطة"
+msgstr[1] "مقارنة {n} لقطة"
+msgstr[2] "مقارنة {n} لقطتين"
+msgstr[3] "مقارنة {n} لقطات"
+msgstr[4] "مقارنة {n} لقطة"
+msgstr[5] "مقارنة {n} لقطة"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "حذف {n} لقطة…"
+msgstr[1] "حذف {n} لقطة…"
+msgstr[2] "حذف {n} لقطتين…"
+msgstr[3] "حذف {n} لقطات…"
+msgstr[4] "حذف {n} لقطة…"
+msgstr[5] "حذف {n} لقطة…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "استعادة {n} عنصر…"
+msgstr[1] "استعادة {n} عنصر…"
+msgstr[2] "استعادة {n} عنصرين…"
+msgstr[3] "استعادة {n} عناصر…"
+msgstr[4] "استعادة {n} عنصرًا…"
+msgstr[5] "استعادة {n} عنصر…"

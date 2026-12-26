@@ -428,10 +428,6 @@ msgstr "Supprime les instantanés excédentaires selon les limites de chaque con
 msgid "Description"
 msgstr "Description"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Désélectionner"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Périphérique"
@@ -654,10 +650,6 @@ msgstr "Modifiés uniquement"
 msgid "Monthly"
 msgstr "Mensuels"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Plus"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Nom (p. ex. home)"
@@ -726,10 +718,6 @@ msgstr "Aucun résultat"
 msgid "No snapshots"
 msgstr "Aucun instantané"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Aucun sélectionné"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Non autorisé"
@@ -741,10 +729,6 @@ msgstr "Non installé"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Non enregistré (valeur non valide) : {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Aucune sélection"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Nettoyage par nombre"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Ouvrir"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Ouvrir dans Fichiers"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Groupe de quotas"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Lecture seule"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Recharger"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Sélectionner"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Tout sélectionner"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Sélectionner tout ce qui est affiché"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Utilisateurs"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Utilisateurs et groupes pouvant utiliser cette configuration sans être root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Voir les propriétés"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Quotas Btrfs configurés"
 msgid "{size} used"
 msgstr "{size} utilisés"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Impossible de faire correspondre les dossiers"
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Hide"
+msgstr "Masquer"
+
+msgid "Show hidden subvolumes"
+msgstr "Afficher les sous-volumes masqués"
+
+msgid "All subvolumes are hidden"
+msgstr "Tous les sous-volumes sont masqués"
+
+msgid "Select a snapshot to explore it"
+msgstr "Sélectionnez un instantané pour l’explorer"
+
+msgid "Deselect all"
+msgstr "Tout désélectionner"
+
+msgid "Copy paths"
+msgstr "Copier les chemins"
+
+msgid "Show by operation"
+msgstr "Afficher par opération"
+
+msgid "Show in chronological order"
+msgstr "Afficher par ordre chronologique"
+
+msgid "Date unknown"
+msgstr "Date inconnue"
+
+msgid "No later than {date}"
+msgstr "Au plus tard le {date}"
+
+msgid "Context menu"
+msgstr "Menu contextuel"
+
+msgid "File explorer"
+msgstr "Explorateur de fichiers"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Comparer {n} instantané"
+msgstr[1] "Comparer {n} instantanés"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Supprimer {n} instantané…"
+msgstr[1] "Supprimer {n} instantanés…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Restaurer {n} élément…"
+msgstr[1] "Restaurer {n} éléments…"

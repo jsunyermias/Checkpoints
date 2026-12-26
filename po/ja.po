@@ -422,10 +422,6 @@ msgstr "各設定の上限に従って超過分のスナップショットを削
 msgid "Description"
 msgstr "説明"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "選択を解除"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "デバイス"
@@ -648,10 +644,6 @@ msgstr "変更のみ"
 msgid "Monthly"
 msgstr "毎月"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "その他"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "名前 (例: home)"
@@ -720,10 +712,6 @@ msgstr "結果がありません"
 msgid "No snapshots"
 msgstr "スナップショットがありません"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "選択なし"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "権限がありません"
@@ -735,10 +723,6 @@ msgstr "インストールされていません"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "保存されていません (無効な値): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "何も選択されていません"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "個数による整理"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "開く"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "ファイルで開く"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "クォータグループ"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "読み取り専用"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "再読み込み"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "選択"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "すべて選択"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "表示中の項目をすべて選択"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "ユーザー"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "root にならずにこの設定を使用できるユーザーとグループ"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "プロパティを表示"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "Btrfs クォータを設定しました"
 msgid "{size} used"
 msgstr "{size} 使用"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "フォルダーを揃えられませんでした"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Hide"
+msgstr "隠す"
+
+msgid "Show hidden subvolumes"
+msgstr "隠したサブボリュームを表示"
+
+msgid "All subvolumes are hidden"
+msgstr "すべてのサブボリュームが隠されています"
+
+msgid "Select a snapshot to explore it"
+msgstr "表示するスナップショットを選択してください"
+
+msgid "Deselect all"
+msgstr "すべて選択解除"
+
+msgid "Copy paths"
+msgstr "パスをコピー"
+
+msgid "Show by operation"
+msgstr "操作別に表示"
+
+msgid "Show in chronological order"
+msgstr "時系列で表示"
+
+msgid "Date unknown"
+msgstr "日時不明"
+
+msgid "No later than {date}"
+msgstr "遅くとも {date}"
+
+msgid "Context menu"
+msgstr "コンテキストメニュー"
+
+msgid "File explorer"
+msgstr "ファイルエクスプローラー"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} 個のスナップショットを比較"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} 個のスナップショットを削除…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} 個の項目を復元…"

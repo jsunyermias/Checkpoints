@@ -428,10 +428,6 @@ msgstr "በእያንዳንዱ ውቅር ገደቦች መሠረት ትርፍ ቅ�
 msgid "Description"
 msgstr "መግለጫ"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "ምርጫ አንሳ"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "መሣሪያ"
@@ -654,10 +650,6 @@ msgstr "የተቀየሩት ብቻ"
 msgid "Monthly"
 msgstr "በየወሩ"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "ተጨማሪ"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "ስም (ለምሳሌ home)"
@@ -726,10 +718,6 @@ msgstr "ምንም ውጤቶች የሉም"
 msgid "No snapshots"
 msgstr "ምንም ቅጽበታዊ ቅጂዎች የሉም"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "ምንም አልተመረጠም"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "አልተፈቀደም"
@@ -741,10 +729,6 @@ msgstr "አልተጫነም"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "አልተቀመጠም (ልክ ያልሆነ እሴት)፦ {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "ምንም ነገር አልተመረጠም"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "በቁጥር ጽዳት"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "ክፈት"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "በፋይሎች ውስጥ ክፈት"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "የኮታ ቡድን"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "ለንባብ ብቻ"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "ዳግም ጫን"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "ምረጥ"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "ሁሉንም ምረጥ"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "የሚታዩትን ሁሉ ምረጥ"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "ተጠቃሚዎች"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "root ሳይሆኑ ይህን ውቅር መጠቀም የሚችሉ ተጠቃሚዎች እና ቡድኖች"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "ባሕሪያትን ተመልከት"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "የBtrfs ኮታዎች ተዋቅረዋል"
 msgid "{size} used"
 msgstr "{size} ጥቅም ላይ ውሏል"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "አቃፊዎችን ማዛመድ አልተቻለም"
+
+msgid "Compare"
+msgstr "አነጻጽር"
+
+msgid "Edit"
+msgstr "አርትዕ"
+
+msgid "Hide"
+msgstr "ደብቅ"
+
+msgid "Show hidden subvolumes"
+msgstr "የተደበቁ ንዑስ ክፍሎችን አሳይ"
+
+msgid "All subvolumes are hidden"
+msgstr "ሁሉም ንዑስ ክፍሎች ተደብቀዋል"
+
+msgid "Select a snapshot to explore it"
+msgstr "ለማሰስ ቅጽበታዊ ቅጂ ይምረጡ"
+
+msgid "Deselect all"
+msgstr "ሁሉንም ምርጫ አንሳ"
+
+msgid "Copy paths"
+msgstr "ዱካዎቹን ቅዳ"
+
+msgid "Show by operation"
+msgstr "በክወና ዓይነት አሳይ"
+
+msgid "Show in chronological order"
+msgstr "በጊዜ ቅደም ተከተል አሳይ"
+
+msgid "Date unknown"
+msgstr "ቀኑ አይታወቅም"
+
+msgid "No later than {date}"
+msgstr "ከ{date} ያልዘገየ"
+
+msgid "Context menu"
+msgstr "የአውድ ምናሌ"
+
+msgid "File explorer"
+msgstr "ፋይል አሳሽ"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ አነጻጽር"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎችን አነጻጽር"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} ቅጽበታዊ ቅጂ ሰርዝ…"
+msgstr[1] "{n} ቅጽበታዊ ቅጂዎችን ሰርዝ…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} ንጥል መልስ…"
+msgstr[1] "{n} ንጥሎችን መልስ…"

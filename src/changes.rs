@@ -371,6 +371,61 @@ pub struct Entry {
     pub show_parent: bool,
 }
 
+impl Entry {
+    /// It changed itself or, in a folder, something inside did.
+    pub fn changed(&self) -> bool {
+        self.status.is_some() || self.counts.total() > 0
+    }
+}
+
+/// When something changed, from what the files say of themselves.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum When {
+    /// Last change of its contents or attributes (seconds)
+    At(i64),
+    /// Nothing records a deletion, but it cannot be later than the last change
+    /// of the folder it was in (the closest one that still exists)
+    NoLaterThan(i64),
+    /// The version cannot be read
+    Unknown,
+}
+
+/// `entries` from the oldest change to the newest, and those without a date at
+/// the end. `new` is the mount point of the new version. Reads the disk.
+pub fn chronological(entries: Vec<Entry>, new: Option<&str>) -> Vec<(Entry, When)> {
+    use std::os::unix::fs::MetadataExt;
+    // (seconds, nanoseconds) and whether it is that of the entry itself
+    let read = |path: &str| -> Option<((i64, i64), bool)> {
+        let (base, mut path, mut own) = (new?, path, true);
+        loop {
+            match std::fs::symlink_metadata(join(base, path)) {
+                Ok(m) => return Some(((m.ctime(), m.ctime_nsec()), own)),
+                Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory) => {
+                    path = path.rsplit_once('/').map(|(parent, _)| parent).filter(|_| !path.is_empty())?;
+                    own = false;
+                }
+                Err(_) => return None,
+            }
+        }
+    };
+    let mut dated: Vec<_> = entries.into_iter().map(|e| (read(&e.path), e)).collect();
+    dated.sort_by(|(x, a), (y, b)| {
+        let key = |t: &Option<((i64, i64), bool)>| t.map(|(t, _)| t);
+        (x.is_none(), key(x), &a.path).cmp(&(y.is_none(), key(y), &b.path))
+    });
+    dated
+        .into_iter()
+        .map(|(time, e)| {
+            let when = match time {
+                Some(((s, _), true)) => When::At(s),
+                Some(((s, _), false)) => When::NoLaterThan(s),
+                None => When::Unknown,
+            };
+            (e, when)
+        })
+        .collect()
+}
+
 // One query per version for type, link and size.
 fn read_metadata(entries: &mut [Entry], bases: &Bases) {
     for entry in entries.iter_mut().filter(|e| !e.is_dir) {
@@ -591,6 +646,34 @@ mod tests {
         assert_eq!((rows[1].size_old, rows[1].size_new), (Some(1), Some(3)));
         assert!(rows[2].is_link);
         assert_eq!(rows[2].size_new, None);
+    }
+
+    #[test]
+    fn changes_in_the_order_they_were_made() {
+        let root = std::env::temp_dir().join(format!("checkpoints-when-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("dir")).unwrap();
+        let pause = || std::thread::sleep(std::time::Duration::from_millis(20));
+        for name in ["z-first", "a-second"] {
+            std::fs::write(root.join(name), "").unwrap();
+            pause();
+        }
+        // Something was deleted in here last of all
+        std::fs::write(root.join("dir/gone"), "").unwrap();
+        std::fs::remove_file(root.join("dir/gone")).unwrap();
+        let tree = Tree::build(&[
+            fc("/a-second", CREATED), fc("/z-first", 8), fc("/dir/gone", DELETED), fc("/dir/old/deep", DELETED),
+        ]);
+        let list = chronological(all_changes(&tree, None), root.to_str());
+        let paths: Vec<_> = list.iter().map(|(e, _)| e.path.as_str()).collect();
+        assert_eq!(paths, ["/z-first", "/a-second", "/dir/gone", "/dir/old/deep"]);
+        assert!(matches!(list[0].1, When::At(_)));
+        assert!(matches!(list[2].1, When::NoLaterThan(_)));
+        // The folder it was in is gone too: that of the closest one left
+        assert_eq!(list[2].1, list[3].1);
+        std::fs::remove_dir_all(&root).unwrap();
+        let list = chronological(all_changes(&tree, None), None);
+        assert!(list.iter().all(|(_, when)| *when == When::Unknown));
+        assert_eq!(list[0].0.path, "/a-second");
     }
 
     #[test]

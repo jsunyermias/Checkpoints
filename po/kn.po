@@ -428,10 +428,6 @@ msgstr "ಪ್ರತಿ ಸಂರಚನೆಯ ಮಿತಿಗಳ ಪ್ರಕಾ
 msgid "Description"
 msgstr "ವಿವರಣೆ"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "ಆಯ್ಕೆಯನ್ನು ತೆಗೆ"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "ಸಾಧನ"
@@ -654,10 +650,6 @@ msgstr "ಮಾರ್ಪಡಿಸಿದವು ಮಾತ್ರ"
 msgid "Monthly"
 msgstr "ಮಾಸಿಕ"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "ಇನ್ನಷ್ಟು"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "ಹೆಸರು (ಉದಾ. home)"
@@ -726,10 +718,6 @@ msgstr "ಫಲಿತಾಂಶಗಳಿಲ್ಲ"
 msgid "No snapshots"
 msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳಿಲ್ಲ"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "ಯಾವುದನ್ನೂ ಆರಿಸಿಲ್ಲ"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "ಅಧಿಕೃತವಲ್ಲ"
@@ -741,10 +729,6 @@ msgstr "ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "ಉಳಿಸಲಾಗಿಲ್ಲ (ಅಮಾನ್ಯ ಮೌಲ್ಯ): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "ಏನನ್ನೂ ಆರಿಸಿಲ್ಲ"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "ಸಂಖ್ಯೆಯ ಪ್ರಕಾರ ಸ್ವಚ್ಛಗೊಳಿ�
 #: src/window.rs:1309
 msgid "Open"
 msgstr "ತೆರೆ"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "ಕಡತಗಳಲ್ಲಿ ತೆರೆ"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "ಕೋಟಾ ಗುಂಪು"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "ಓದಲು ಮಾತ್ರ"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "ಮತ್ತೆ ಲೋಡ್ ಮಾಡು"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "ಆರಿಸು"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "ಎಲ್ಲವನ್ನೂ ಆರಿಸು"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "ತೋರಿಸಿರುವ ಎಲ್ಲವನ್ನೂ ಆರಿಸು"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "ಬಳಕೆದಾರರು"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "root ಆಗದೆ ಈ ಸಂರಚನೆಯನ್ನು ಬಳಸಬಹುದಾದ ಬಳಕೆದಾರರು ಮತ್ತು ಗುಂಪುಗಳು"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "ಗುಣಗಳನ್ನು ನೋಡು"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs ಕೋಟಾಗಳನ್ನು ಹೊಂದಿಸಲಾಗಿದ�
 msgid "{size} used"
 msgstr "{size} ಬಳಸಲಾಗಿದೆ"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಹೊಂದಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
+
+msgid "Compare"
+msgstr "ಹೋಲಿಸು"
+
+msgid "Edit"
+msgstr "ಸಂಪಾದಿಸು"
+
+msgid "Hide"
+msgstr "ಅಡಗಿಸು"
+
+msgid "Show hidden subvolumes"
+msgstr "ಅಡಗಿಸಿದ ಉಪವಾಲ್ಯೂಮ್‌ಗಳನ್ನು ತೋರಿಸು"
+
+msgid "All subvolumes are hidden"
+msgstr "ಎಲ್ಲಾ ಉಪವಾಲ್ಯೂಮ್‌ಗಳನ್ನು ಅಡಗಿಸಲಾಗಿದೆ"
+
+msgid "Select a snapshot to explore it"
+msgstr "ವೀಕ್ಷಿಸಲು ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಆರಿಸಿ"
+
+msgid "Deselect all"
+msgstr "ಎಲ್ಲಾ ಆಯ್ಕೆಯನ್ನು ತೆಗೆ"
+
+msgid "Copy paths"
+msgstr "ಮಾರ್ಗಗಳನ್ನು ನಕಲಿಸು"
+
+msgid "Show by operation"
+msgstr "ಕಾರ್ಯಾಚರಣೆಯ ಪ್ರಕಾರ ತೋರಿಸು"
+
+msgid "Show in chronological order"
+msgstr "ಕಾಲಾನುಕ್ರಮದಲ್ಲಿ ತೋರಿಸು"
+
+msgid "Date unknown"
+msgstr "ದಿನಾಂಕ ತಿಳಿದಿಲ್ಲ"
+
+msgid "No later than {date}"
+msgstr "ತಡವೆಂದರೆ {date}"
+
+msgid "Context menu"
+msgstr "ಸಂದರ್ಭ ಮೆನು"
+
+msgid "File explorer"
+msgstr "ಕಡತ ಅನ್ವೇಷಕ"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಹೋಲಿಸು"
+msgstr[1] "{n} ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಹೋಲಿಸು"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಅಳಿಸು…"
+msgstr[1] "{n} ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಅಳಿಸು…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} ಅಂಶವನ್ನು ಮರುಸ್ಥಾಪಿಸು…"
+msgstr[1] "{n} ಅಂಶಗಳನ್ನು ಮರುಸ್ಥಾಪಿಸು…"

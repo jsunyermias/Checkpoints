@@ -428,10 +428,6 @@ msgstr "Ó ń pa àwọn ẹ̀dà ìṣẹ́jú kan àṣẹ́kù rẹ́ gẹ́g
 msgid "Description"
 msgstr "Àpèjúwe"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Yọ àṣàyàn kúrò"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Ẹ̀rọ"
@@ -654,10 +650,6 @@ msgstr "Àwọn tí a ṣàtúnṣe nìkan"
 msgid "Monthly"
 msgstr "Lóṣooṣù"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Síwájú sí i"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Orúkọ (fún àpẹẹrẹ home)"
@@ -726,10 +718,6 @@ msgstr "Kò sí àbájáde"
 msgid "No snapshots"
 msgstr "Kò sí ẹ̀dà ìṣẹ́jú kan"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "A kò yan ọ̀kankan"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Kò ní àṣẹ"
@@ -741,10 +729,6 @@ msgstr "A kò fi sórí ẹ̀rọ"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "A kò fi pamọ́ (iye tí kò bófin mu): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "A kò yan nǹkankan"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Ìmọ́tótó gẹ́gẹ́ bí iye"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Ṣí i"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Ṣí i nínú Àwọn fáìlì"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Ẹgbẹ́ ìpín"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Kíkà nìkan"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Tún gbé wọlé"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Yan"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Yan gbogbo rẹ̀"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Yan gbogbo èyí tí a ń fihàn"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Àwọn olùlò"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Àwọn olùlò àti ẹgbẹ́ tí ó lè lo ètò yìí láìjẹ́ root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Wo àwọn àbùdá"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "A ti ṣètò ìpín Btrfs"
 msgid "{size} used"
 msgstr "{size} ti lò"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Kò ṣeé mú àwọn fódà bá ara wọn mu"
+
+msgid "Compare"
+msgstr "Ṣe àfiwé"
+
+msgid "Edit"
+msgstr "Ṣàtúnṣe"
+
+msgid "Hide"
+msgstr "Fi pamọ́"
+
+msgid "Show hidden subvolumes"
+msgstr "Fi àwọn ìpín-kékeré tí a fi pamọ́ hàn"
+
+msgid "All subvolumes are hidden"
+msgstr "Gbogbo ìpín-kékeré ni a ti fi pamọ́"
+
+msgid "Select a snapshot to explore it"
+msgstr "Yan ẹ̀dà ìṣẹ́jú kan láti ṣàwárí rẹ̀"
+
+msgid "Deselect all"
+msgstr "Yọ gbogbo àṣàyàn kúrò"
+
+msgid "Copy paths"
+msgstr "Ṣe ẹ̀dà àwọn ipa ọ̀nà"
+
+msgid "Show by operation"
+msgstr "Fi hàn gẹ́gẹ́ bí iṣẹ́"
+
+msgid "Show in chronological order"
+msgstr "Fi hàn ní ìtòlẹ́sẹẹsẹ àkókò"
+
+msgid "Date unknown"
+msgstr "A kò mọ ọjọ́ náà"
+
+msgid "No later than {date}"
+msgstr "Kò pẹ́ ju {date} lọ"
+
+msgid "Context menu"
+msgstr "Àkójọ àyíká"
+
+msgid "File explorer"
+msgstr "Aṣàwárí fáìlì"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Ṣe àfiwé ẹ̀dà ìṣẹ́jú kan {n}"
+msgstr[1] "Ṣe àfiwé àwọn ẹ̀dà ìṣẹ́jú kan {n}"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Pa ẹ̀dà ìṣẹ́jú kan {n} rẹ́…"
+msgstr[1] "Pa àwọn ẹ̀dà ìṣẹ́jú kan {n} rẹ́…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Dá ohun {n} padà…"
+msgstr[1] "Dá àwọn ohun {n} padà…"

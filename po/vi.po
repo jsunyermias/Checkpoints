@@ -422,10 +422,6 @@ msgstr "Xóa các bản chụp nhanh dư thừa theo giới hạn của từng c
 msgid "Description"
 msgstr "Mô tả"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Bỏ chọn"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Thiết bị"
@@ -648,10 +644,6 @@ msgstr "Chỉ mục đã sửa đổi"
 msgid "Monthly"
 msgstr "Hằng tháng"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Thêm"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Tên (vd. home)"
@@ -720,10 +712,6 @@ msgstr "Không có kết quả"
 msgid "No snapshots"
 msgstr "Không có bản chụp nhanh"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Chưa chọn mục nào"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Không được phép"
@@ -735,10 +723,6 @@ msgstr "Chưa cài đặt"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Chưa lưu (giá trị không hợp lệ): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Chưa chọn gì"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "Dọn dẹp theo số lượng"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Mở"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Mở trong Tập tin"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "Nhóm hạn ngạch"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Chỉ đọc"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Tải lại"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "Chọn"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Chọn tất cả"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Chọn tất cả mục đang hiển thị"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "Người dùng"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Người dùng và nhóm có thể dùng cấu hình này mà không cần là root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Xem thuộc tính"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "Đã thiết lập hạn ngạch Btrfs"
 msgid "{size} used"
 msgstr "Đã dùng {size}"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Không thể khớp các thư mục"
+
+msgid "Compare"
+msgstr "So sánh"
+
+msgid "Edit"
+msgstr "Chỉnh sửa"
+
+msgid "Hide"
+msgstr "Ẩn"
+
+msgid "Show hidden subvolumes"
+msgstr "Hiện các ổ đĩa con bị ẩn"
+
+msgid "All subvolumes are hidden"
+msgstr "Tất cả ổ đĩa con đều bị ẩn"
+
+msgid "Select a snapshot to explore it"
+msgstr "Chọn một bản chụp nhanh để khám phá"
+
+msgid "Deselect all"
+msgstr "Bỏ chọn tất cả"
+
+msgid "Copy paths"
+msgstr "Sao chép các đường dẫn"
+
+msgid "Show by operation"
+msgstr "Hiện theo thao tác"
+
+msgid "Show in chronological order"
+msgstr "Hiện theo thứ tự thời gian"
+
+msgid "Date unknown"
+msgstr "Không rõ ngày"
+
+msgid "No later than {date}"
+msgstr "Không muộn hơn {date}"
+
+msgid "Context menu"
+msgstr "Trình đơn ngữ cảnh"
+
+msgid "File explorer"
+msgstr "Trình duyệt tập tin"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "So sánh {n} bản chụp nhanh"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Xóa {n} bản chụp nhanh…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Khôi phục {n} mục…"

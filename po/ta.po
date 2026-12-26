@@ -428,10 +428,6 @@ msgstr "ஒவ்வொரு உள்ளமைவின் வரம்பு�
 msgid "Description"
 msgstr "விளக்கம்"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "தேர்வை நீக்கு"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "சாதனம்"
@@ -654,10 +650,6 @@ msgstr "மாற்றப்பட்டவை மட்டும்"
 msgid "Monthly"
 msgstr "மாதாந்திரம்"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "மேலும்"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "பெயர் (எ.கா. home)"
@@ -726,10 +718,6 @@ msgstr "முடிவுகள் இல்லை"
 msgid "No snapshots"
 msgstr "நிலைநகல்கள் இல்லை"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "அங்கீகரிக்கப்படவில்லை"
@@ -741,10 +729,6 @@ msgstr "நிறுவப்படவில்லை"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "சேமிக்கப்படவில்லை (செல்லாத மதிப்பு): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "எண்ணிக்கையின்படி தூய்மைப�
 #: src/window.rs:1309
 msgid "Open"
 msgstr "திற"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "கோப்புகளில் திற"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "ஒதுக்கீட்டுக் குழு"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "படிக்க மட்டும்"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "மீண்டும் ஏற்று"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "தேர்ந்தெடு"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "அனைத்தையும் தேர்ந்தெடு"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "காட்டப்படும் அனைத்தையும் தேர்ந்தெடு"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "பயனர்கள்"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "root ஆகாமலேயே இந்த உள்ளமைவைப் பயன்படுத்தக்கூடிய பயனர்களும் குழுக்களும்"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "பண்புகளைக் காண்"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs ஒதுக்கீடுகள் அமைக்கப்ப�
 msgid "{size} used"
 msgstr "{size} பயன்பாட்டில்"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "கோப்புறைகளைப் பொருத்த முடியவில்லை"
+
+msgid "Compare"
+msgstr "ஒப்பிடு"
+
+msgid "Edit"
+msgstr "திருத்து"
+
+msgid "Hide"
+msgstr "மறை"
+
+msgid "Show hidden subvolumes"
+msgstr "மறைக்கப்பட்ட துணைத்தொகுதிகளைக் காட்டு"
+
+msgid "All subvolumes are hidden"
+msgstr "எல்லா துணைத்தொகுதிகளும் மறைக்கப்பட்டுள்ளன"
+
+msgid "Select a snapshot to explore it"
+msgstr "ஆராய ஒரு நிலைநகலைத் தேர்ந்தெடுக்கவும்"
+
+msgid "Deselect all"
+msgstr "அனைத்துத் தேர்வையும் நீக்கு"
+
+msgid "Copy paths"
+msgstr "பாதைகளை நகலெடு"
+
+msgid "Show by operation"
+msgstr "செயல்பாட்டின்படி காட்டு"
+
+msgid "Show in chronological order"
+msgstr "கால வரிசையில் காட்டு"
+
+msgid "Date unknown"
+msgstr "தேதி தெரியவில்லை"
+
+msgid "No later than {date}"
+msgstr "{date}-க்குள்"
+
+msgid "Context menu"
+msgstr "சூழல் பட்டி"
+
+msgid "File explorer"
+msgstr "கோப்பு உலாவி"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} நிலைநகலை ஒப்பிடு"
+msgstr[1] "{n} நிலைநகல்களை ஒப்பிடு"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} நிலைநகலை அழி…"
+msgstr[1] "{n} நிலைநகல்களை அழி…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} உருப்படியை மீட்டமை…"
+msgstr[1] "{n} உருப்படிகளை மீட்டமை…"

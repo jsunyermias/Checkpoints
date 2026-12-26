@@ -85,7 +85,7 @@ pub(super) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<s
 
 pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>, generation: u64) {
     ui.snap_list.remove_all();
-    ui.checks.borrow_mut().clear();
+    ui.list_rows.borrow_mut().clear();
     let started = std::time::Instant::now();
     ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
     let entries = group(snaps);
@@ -100,7 +100,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
             *v = fresh[n].clone();
         }
     }
-    update_selection_bar(ui);
+    update_selection(ui);
 
     if entries.is_empty() {
         ui.show_status(
@@ -108,16 +108,15 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
             crate::i18n::tr("No snapshots"),
             crate::i18n::tr("Press + to create the first one."),
         );
+        ui.first_btn.set_visible(true);
         return;
     }
 
     let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
     let mounted = subvolume.map(|s| mounted_snapshots(&s)).unwrap_or_default();
-    let context_menu = snapshot_context_menu();
     // Rows to add the used space to, as `snapper list` does with quotas
     let mut used_rows = Vec::new();
 
-    ui.sel_all.set_sensitive(false);
     let mut batch = std::time::Instant::now();
     for (index, (pre, post)) in entries.into_iter().enumerate() {
         if index > 0 && (index == 12 || batch.elapsed().as_millis() >= 8) {
@@ -148,7 +147,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
             std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).filter(|n| mounted.contains(n)).collect();
         row.insert_action_group("snap", Some(&snapshot_actions(ui, cfg, &pre, &post, &mounted_here)));
         // Cleanup selector, then unmount (if mounted), then the arrow
-        row.add_suffix(&cleanup_button(&pre, &post, &ui.split));
+        row.add_suffix(&cleanup_button(&pre, &post, ui));
         if !mounted_here.is_empty() {
             row.add_suffix(&gtk::Button::builder()
                 .icon_name("media-eject-symbolic")
@@ -159,16 +158,25 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                 .build());
         }
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        attach_context_menu(&row, &context_menu);
+        {
+            let (weak, number, pair) = (Rc::downgrade(ui), pre.number, post.is_some() || pre.cleanup == "empty-pre-post");
+            attach_context_menu(&row, move || {
+                let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
+                let selected = ui.selected.borrow();
+                // On one of several selected snapshots, the menu is for all of them
+                if selected.len() > 1 && selected.contains_key(&number) {
+                    let pairs = selected.values().any(|(_, post)| post.is_some());
+                    snapshot_context_menu(selected.len(), true, pairs)
+                } else {
+                    snapshot_context_menu(selected.len(), false, pair)
+                }
+            });
+        }
 
         // Selection circle, always on the left of the row
-        let check = gtk::CheckButton::builder()
-            .valign(gtk::Align::Center)
-            .tooltip_text(crate::i18n::tr("Select"))
-            .css_classes(["selection-mode"])
-            .active(ui.selected.borrow().contains_key(&pre.number))
-            .build();
-        check.update_property(&[gtk::accessible::Property::Label(&crate::trf!("Select {arg0} {arg1}", arg0 = numbers_label(&pre, &post), arg1 = title_of(&pre, &post)))]);
+        let check = crate::selection::circle(&crate::trf!("Select {arg0} {arg1}", arg0 = numbers_label(&pre, &post), arg1 = title_of(&pre, &post)));
+        check.set_tooltip_text(Some(crate::i18n::tr("Select")));
+        check.set_active(ui.selected.borrow().contains_key(&pre.number));
         row.add_prefix(&check);
         {
             let (ui, pre, post) = (ui.clone(), pre.clone(), post.clone());
@@ -180,10 +188,12 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                 } else {
                     ui.selected.borrow_mut().remove(&pre.number);
                 }
-                update_selection_bar(&ui);
+                update_selection(&ui);
             });
         }
-        ui.checks.borrow_mut().push((pre.number, check.clone()));
+        let list_row = ListRow { number: pre.number, post: post.as_ref().map(|p| p.number), check, row: row.clone() };
+        list_row.mark(ui.open_snapshot.get());
+        ui.list_rows.borrow_mut().push(list_row);
 
         {
             let (ui, cfg) = (ui.clone(), cfg.to_string());
@@ -197,7 +207,6 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
         }
     }
     glib::g_debug!("snapper-gtk", "Full list: {:?}", started.elapsed());
-    ui.sel_all.set_sensitive(true);
     ui.stack.set_visible_child_name("list");
     show_used_space(ui, cfg, used_rows, generation).await;
 }
@@ -230,17 +239,12 @@ pub(super) async fn show_used_space(ui: &Rc<Ui>, cfg: &str, rows: Vec<(Vec<u32>,
     }
 }
 
-pub(super) fn update_selection_bar(ui: &Rc<Ui>) {
+pub(super) fn update_selection(ui: &Rc<Ui>) {
     let n = ui.selected.borrow().len();
-    ui.sel_label.set_text(&match n {
-        0 => crate::i18n::tr("None selected").to_string(),
-        n => crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n),
-    });
-    ui.sel_delete.set_sensitive(n > 0);
-    ui.sel_multicompare.set_sensitive(n > 0);
-    ui.sel_cleanup.set_sensitive(n > 0);
-    // The action bar appears as soon as something is selected
-    ui.snap_view.set_reveal_bottom_bars(n > 0);
+    ui.sel_count.set_visible(n > 0);
+    if n > 0 {
+        ui.sel_count.set_text(&crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n));
+    }
 }
 
 /// With the sidebar and the content side by side, clicking the open
@@ -263,6 +267,8 @@ pub(super) fn place_ops_indicator(ui: &Rc<Ui>) {
     } else {
         (&ui.window_overlay, &ui.sidebar_overlay)
     };
+    // Over the whole window it leaves the left corner to the selection counters
+    w.set_halign(if ui.split.is_collapsed() { gtk::Align::End } else { gtk::Align::Fill });
     if w.parent().as_ref() == Some(from.upcast_ref()) {
         from.remove_overlay(w);
         to.add_overlay(w);
@@ -272,13 +278,89 @@ pub(super) fn place_ops_indicator(ui: &Rc<Ui>) {
 pub(super) fn clear_selection(ui: &Rc<Ui>) {
     ui.selected.borrow_mut().clear();
     ui.selected_cfg.replace(None);
-    for (_, c) in ui.checks.borrow().iter() {
-        c.set_active(false);
+    for r in ui.list_rows.borrow().iter() {
+        r.check.set_active(false);
     }
-    update_selection_bar(ui);
+    update_selection(ui);
 }
 
-/// Changes the cleanup algorithm of the selected snapshots.
+/// Also what is still being added to the list.
+pub(super) fn select_all(ui: &Rc<Ui>) {
+    let Some(cfg) = ui.current_config() else { return };
+    let rows = match ui.listed_snapshots.borrow().as_ref() {
+        // Right after changing configuration, the list is still that of the previous one
+        Some((name, rows)) if *name == cfg && ui.snap_list.first_child().is_some() => group(rows.clone()),
+        _ => return,
+    };
+    ui.selected_cfg.replace(Some(cfg));
+    ui.selected.replace(rows.into_iter().map(|(pre, post)| (pre.number, (pre, post))).collect());
+    for r in ui.list_rows.borrow().iter() {
+        r.check.set_active(true);
+    }
+    update_selection(ui);
+}
+
+/// The `sel` actions, the menu of the empty space of the list and its keys.
+pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk::ScrolledWindow) {
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, f: fn(&Rc<Ui>)| {
+        let a = gio::SimpleAction::new(name, None);
+        let weak = Rc::downgrade(ui);
+        a.connect_activate(move |_, _| {
+            if let Some(ui) = weak.upgrade() { f(&ui) }
+        });
+        group.add_action(&a);
+    };
+    add("all", select_all);
+    add("none", clear_selection);
+    add("compare", multicompare_selected);
+    add("delete", delete_selected);
+    let cleanup = gio::SimpleAction::new("cleanup", Some(glib::VariantTy::STRING));
+    let weak = Rc::downgrade(ui);
+    cleanup.connect_activate(move |_, value| {
+        if let (Some(ui), Some(value)) = (weak.upgrade(), value.and_then(|v| v.get::<String>())) {
+            cleanup_selected(&ui, value);
+        }
+    });
+    group.add_action(&cleanup);
+    view.insert_action_group("sel", Some(&group));
+
+    let weak = Rc::downgrade(ui);
+    attach_context_menu(list, move || {
+        let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
+        let selected = ui.selected.borrow();
+        if selected.is_empty() {
+            let menu = gio::Menu::new();
+            menu.append_section(None, &select_items("sel", 0));
+            return menu;
+        }
+        snapshot_context_menu(selected.len(), true, selected.values().any(|(_, post)| post.is_some()))
+    });
+
+    let weak = Rc::downgrade(ui);
+    let keys = page_keys(move |key, mods| {
+        use gtk::gdk::{Key, ModifierType};
+        let Some(ui) = weak.upgrade() else { return false };
+        let (ctrl, shift, alt) = (
+            mods.contains(ModifierType::CONTROL_MASK),
+            mods.contains(ModifierType::SHIFT_MASK),
+            mods.contains(ModifierType::ALT_MASK),
+        );
+        match key {
+            Key::a | Key::A if ctrl && shift => clear_selection(&ui),
+            Key::a if ctrl => select_all(&ui),
+            // Both ask for confirmation
+            Key::Delete if !ui.selected.borrow().is_empty() => delete_selected(&ui),
+            Key::Delete if activate_on_focus(&ui.window, "snap.delete") => (),
+            Key::Return if alt && activate_on_focus(&ui.window, "snap.edit") => (),
+            _ => return false,
+        }
+        true
+    });
+    view.add_controller(keys);
+}
+
+/// Opens the selected snapshots side by side.
 pub(super) fn multicompare_selected(ui: &Rc<Ui>) {
     let Some(cfg) = ui.selected_cfg.borrow().clone() else { return };
     if ui.current_config().as_deref() != Some(cfg.as_str()) {
@@ -290,6 +372,7 @@ pub(super) fn multicompare_selected(ui: &Rc<Ui>) {
     crate::multicompare::open(ui, &cfg, numbers);
 }
 
+/// Changes the cleanup algorithm of the selected snapshots.
 pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
     if ui.current_config().as_deref() != Some(cfg.as_str()) {
@@ -383,36 +466,67 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
     });
 }
 
-pub(super) fn snapshot_context_menu() -> gio::Menu {
+/// Select or deselect everything, for the context menus (`PREFIX.all`, `PREFIX.none`).
+pub(crate) fn select_items(prefix: &str, selected: usize) -> gio::Menu {
+    use crate::i18n::tr;
+    let section = gio::Menu::new();
+    crate::menu::append(&section, tr("Select all"), &format!("{prefix}.all"), "edit-select-all-symbolic");
+    if selected > 0 {
+        crate::menu::append(&section, tr("Deselect all"), &format!("{prefix}.none"), "edit-clear-all-symbolic");
+    }
+    section
+}
+
+/// Menu of a snapshot or, with `all`, of the `selected` ones together.
+/// `pairs`: whether there is a pre/post pair among them.
+pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> gio::Menu {
     use crate::i18n::tr;
     let menu = gio::Menu::new();
     let actions = gio::Menu::new();
-    crate::menu::append(&actions, tr("Open"), "snap.open", "document-open-symbolic");
-    crate::menu::append(&actions, tr("Multi-Comparison"), "snap.multicompare", "view-dual-symbolic");
-    crate::menu::append(&actions, tr("Properties"), "snap.edit", "document-properties-symbolic");
-    crate::menu::append(&actions, tr("Delete"), "snap.delete", "user-trash-symbolic");
+    if all {
+        let n = selected;
+        crate::menu::append(&actions, &crate::trnf!("Compare {n} snapshot", "Compare {n} snapshots", n, n = n), "sel.compare", "view-dual-symbolic");
+        crate::menu::append(&actions, &crate::trnf!("Delete {n} snapshot…", "Delete {n} snapshots…", n, n = n), "sel.delete", "user-trash-symbolic");
+    } else {
+        crate::menu::append(&actions, tr("Compare"), "snap.multicompare", "view-dual-symbolic");
+        crate::menu::append(&actions, tr("Properties"), "snap.edit", "document-properties-symbolic");
+        crate::menu::append(&actions, tr("Delete"), "snap.delete", "user-trash-symbolic");
+    }
     menu.append_section(None, &actions);
-    let explore = gio::Menu::new();
-    crate::menu::append(&explore, tr("Explore in Files"), "snap.explore", "folder-symbolic");
-    menu.append_section(None, &explore);
+    let cleanup = gio::Menu::new();
+    cleanup.append_submenu(Some(tr("Cleanup")), &cleanup_options(if all { "sel.cleanup" } else { "snap.cleanup" }, pairs));
+    menu.append_section(None, &cleanup);
+    if !all {
+        let explore = gio::Menu::new();
+        crate::menu::append(&explore, tr("Explore in Files"), "snap.explore", "folder-symbolic");
+        menu.append_section(None, &explore);
+    }
+    menu.append_section(None, &select_items("sel", selected));
     menu
 }
 
-pub(super) fn cleanup_options(include_pair: bool) -> gio::Menu {
+pub(super) fn cleanup_options(action: &str, include_pair: bool) -> gio::Menu {
     let section = gio::Menu::new();
     for (value, _, label, _) in snapper::CLEANUP_ALGORITHMS {
         if *value == "empty-pre-post" && !include_pair {
             continue;
         }
-        let item = gio::MenuItem::new(Some(crate::i18n::tr(label)), None);
-        item.set_action_and_target_value(Some("snap.cleanup"), Some(&value.to_variant()));
+        let label = crate::i18n::tr(label);
+        // Among several snapshots, it only applies to the pairs
+        let label = if *value == "empty-pre-post" && action == "sel.cleanup" {
+            crate::trf!("{label} (pairs only)", label = label)
+        } else {
+            label.to_string()
+        };
+        let item = gio::MenuItem::new(Some(&label), None);
+        item.set_action_and_target_value(Some(action), Some(&value.to_variant()));
         section.append_item(&item);
     }
     section
 }
 
 pub(super) fn cleanup_menu(pre: &Snapshot, post: &Option<Snapshot>) -> gio::Menu {
-    let options = cleanup_options(post.is_some() || pre.cleanup == "empty-pre-post");
+    let options = cleanup_options("snap.cleanup", post.is_some() || pre.cleanup == "empty-pre-post");
     let menu = gio::Menu::new();
     menu.append_section(Some(crate::i18n::tr("Automatic cleanup")), &options);
     menu
@@ -420,13 +534,28 @@ pub(super) fn cleanup_menu(pre: &Snapshot, post: &Option<Snapshot>) -> gio::Menu
 
 /// Button with the snapshot's cleanup algorithm and a menu to change it.
 /// Uses the `snap.*` actions inserted in the row.
-/// `compact`: icon only (narrow window), so the row fits.
-pub(super) fn cleanup_button(pre: &Snapshot, post: &Option<Snapshot>, split: &adw::NavigationSplitView) -> gtk::MenuButton {
+/// Icon only where the list is narrow, so the row fits.
+pub(super) fn cleanup_button(pre: &Snapshot, post: &Option<Snapshot>, ui: &Ui) -> gtk::MenuButton {
     let (short, long, icon) = snapper::cleanup_info(&pre.cleanup);
     let child = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     let label = gtk::Label::new(Some(short));
-    split.bind_property("collapsed", &label, "visible")
-        .invert_boolean().sync_create().build();
+    // A narrow window, or the list in the middle column
+    let (split, columns) = (ui.split.downgrade(), ui.columns.downgrade());
+    let update = glib::clone!(#[weak] label, move || {
+        let (Some(split), Some(columns)) = (split.upgrade(), columns.upgrade()) else { return };
+        label.set_visible(!split.is_collapsed() && columns.is_collapsed());
+    });
+    update();
+    let ids: Vec<_> = [&ui.split, &ui.columns]
+        .map(|s| (s.downgrade(), s.connect_collapsed_notify(glib::clone!(#[strong] update, move |_| update()))))
+        .into();
+    // The split views outlive the rows
+    let ids = RefCell::new(ids);
+    label.connect_destroy(move |_| {
+        for (split, id) in ids.take() {
+            if let Some(split) = split.upgrade() { split.disconnect(id) }
+        }
+    });
     child.append(&gtk::Image::from_icon_name(icon));
     child.append(&label);
     gtk::MenuButton::builder()
@@ -438,7 +567,7 @@ pub(super) fn cleanup_button(pre: &Snapshot, post: &Option<Snapshot>, split: &ad
         .build()
 }
 
-/// Actions of a snapshot in the list: open, edit, cleanup, explore, delete.
+/// Actions of a snapshot in the list: compare, edit, cleanup, explore, delete.
 pub(super) fn snapshot_actions(
     ui: &Rc<Ui>,
     cfg: &str,
@@ -452,10 +581,6 @@ pub(super) fn snapshot_actions(
         a.connect_activate(move |_, _| f());
         group.add_action(&a);
     };
-    {
-        let (ui, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
-        add("open", Box::new(move || push_detail(&ui, &cfg, &pre, &post)));
-    }
     {
         let (ui, cfg) = (ui.clone(), cfg.to_owned());
         let numbers: Vec<_> = std::iter::once(pre.number).chain(post.iter().map(|snapshot| snapshot.number)).collect();

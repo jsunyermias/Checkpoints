@@ -15,22 +15,25 @@ struct View {
     crumbs_scroll: gtk::ScrolledWindow,
     address: gtk::Entry,
     edit: gtk::ToggleButton,
+    menu: gtk::MenuButton,
     source: gtk::DropDown,
     compare: gtk::DropDown,
+    /// Names of the two versions, on the button that opens the selectors
+    versions: [gtk::Label; 2],
     search_entry: gtk::SearchEntry,
     search_bar: gtk::SearchBar,
-    view: adw::ToolbarView,
     page: adw::NavigationPage,
 }
 
-/// The selection bar at the bottom.
-struct SelectionBar {
-    bar: gtk::ActionBar,
-    restore: gtk::Button,
-    clear: gtk::Button,
-    all: gtk::Button,
-    /// The view, once built: the bar is revealed when something is selected
-    view: Rc<RefCell<Option<adw::ToolbarView>>>,
+/// What is selected in the list, which may be in several folders.
+struct Selection {
+    /// Selects or deselects everything shown
+    all: gtk::CheckButton,
+    count: gtk::Label,
+    /// The circles of the rows on screen
+    rows: Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>>,
+    /// The circles are being set to what is selected, not the other way round
+    updating: Rc<std::cell::Cell<bool>>,
     update: Rc<dyn Fn()>,
 }
 
@@ -40,7 +43,7 @@ pub(crate) fn push_detail(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<
 
 pub(crate) enum ExplorerAction {
     Show,
-    Filter(&'static str),
+    Filter(String),
     Action(&'static str),
     Restore(Vec<String>),
 }
@@ -88,13 +91,12 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         on_restored: None,
     }));
 
-    let sel = selection_bar(&st);
+    let sel = selection(&st);
     let v = build_view(ui, &st, &sel, pre, post);
-    let refresh = painter(ui, &st, &v);
+    let refresh = painter(ui, &st, &v, &sel.update);
     let recompare = comparer(&st, &proxy, &v, &refresh, &sel.update, subvolume, separate_mounts);
     st.borrow_mut().on_restored = Some(Rc::downgrade(&recompare));
-    *sel.view.borrow_mut() = Some(v.view.clone());
-    connect_selection(ui, &st, &sel, &refresh);
+    connect_selection(ui, &st, &sel, &v);
     connect_navigation(ui, &st, &v, &refresh);
     let mut snapshots = ui.listed_snapshots.borrow().as_ref()
         .filter(|(name, _)| name == cfg)
@@ -138,66 +140,61 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         });
     }
 
-    // Keep the details visible if the sidebar collapses.
-    ui.split.set_show_content(true);
-    ui.content_nav.push(&v.page);
+    ui.open_detail(&v.page, pre.number);
     recompare();
-    comparison_selectors(&st, &v, &recompare, &snapshots);
+    comparison_selectors(ui, &st, &v, &recompare, &snapshots);
 }
 
-/// The selection bar, created first because the list updates it.
-fn selection_bar(st: &Rc<RefCell<Browser>>) -> SelectionBar {
-    let sel_label = gtk::Label::builder()
-        .label(crate::i18n::tr("Nothing selected"))
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .xalign(0.0)
-        .build();
-    let sel_restore = gtk::Button::builder()
-        .label(crate::i18n::tr("Restore…"))
-        .sensitive(false)
-        .css_classes(["destructive-action"])
-        .build();
-    let sel_clear = gtk::Button::builder()
-        .icon_name("edit-clear-all-symbolic")
-        .tooltip_text(crate::i18n::tr("Deselect"))
-        .build();
-    let sel_all = gtk::Button::builder()
-        .icon_name("edit-select-all-symbolic")
-        .tooltip_text(crate::i18n::tr("Select everything shown"))
-        .build();
-    let sel_bar = gtk::ActionBar::new();
-    // [count] … [select all] [deselect] [restore]
-    sel_bar.pack_start(&sel_label);
-    sel_bar.pack_end(&sel_restore);
-    sel_bar.pack_end(&sel_clear);
-    sel_bar.pack_end(&sel_all);
-    // The view is created further down; the bar is shown as soon as there is a selection.
-    let sel_view: Rc<RefCell<Option<adw::ToolbarView>>> = Rc::default();
-    let update_sel: Rc<dyn Fn()> = {
-        let (st, sel_label, sel_restore, sel_view) = (st.clone(), sel_label.clone(), sel_restore.clone(), sel_view.clone());
+/// The selection, created first because the list updates it.
+fn selection(st: &Rc<RefCell<Browser>>) -> Selection {
+    let all = crate::selection::circle(crate::i18n::tr("Select all"));
+    let count = crate::selection::counter();
+    let rows: Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>> = Rc::default();
+    let updating = Rc::new(std::cell::Cell::new(false));
+    let update: Rc<dyn Fn()> = {
+        let (st, all, count, rows, updating) = (st.clone(), all.clone(), count.clone(), rows.clone(), updating.clone());
         Rc::new(move || {
-            let n = st.borrow().selected.len();
-            if let Some(v) = sel_view.borrow().as_ref() {
-                v.set_reveal_bottom_bars(n > 0);
-            }
-            sel_label.set_text(&match n {
-                0 => crate::i18n::tr("Nothing selected").to_string(),
-                n => crate::trnf!("{n} item selected", "{n} items selected", n, n = n),
+            let s = st.borrow();
+            let selectable = s.entries.iter().filter(|e| e.changed()).count();
+            let here = s.entries.iter().filter(|e| s.selected.contains(&e.path)).count();
+            let n = s.selected.len();
+            updating.set(true);
+            crate::selection::show_all_state(&all, crate::selection::all_state(here, selectable, n));
+            rows.borrow_mut().retain(|(check, path)| {
+                let Some(check) = check.upgrade() else { return false };
+                check.set_active(s.selected.contains(path));
+                true
             });
-            sel_restore.set_sensitive(n > 0);
+            updating.set(false);
+            count.set_visible(n > 0);
+            if n > 0 {
+                count.set_text(&crate::trnf!("{n} item selected", "{n} items selected", n, n = n));
+            }
         })
     };
-    SelectionBar { bar: sel_bar, restore: sel_restore, clear: sel_clear, all: sel_all, view: sel_view, update: update_sel }
+    Selection { all, count, rows, updating, update }
+}
+
+/// Menu for the selected items (in this folder or in others).
+fn selection_menu(n: usize) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let actions = gio::Menu::new();
+    crate::menu::append(&actions, &crate::trnf!("Restore {n} item…", "Restore {n} items…", n, n = n), "sel.restore", "edit-undo-symbolic");
+    crate::menu::append(&actions, if n == 1 { crate::i18n::tr("Copy path") } else { crate::i18n::tr("Copy paths") }, "sel.copy", "edit-copy-symbolic");
+    menu.append_section(None, &actions);
+    menu.append_section(None, &crate::window::select_items("sel", n));
+    menu
 }
 
 /// The page: list, path bar, search, header and menu.
-fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &Snapshot, post: &Option<Snapshot>) -> View {
+fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Snapshot, post: &Option<Snapshot>) -> View {
     let update_sel = sel.update.clone();
     // ── List ──
     let model = gtk::StringList::new(&[]);
     let factory = gtk::SignalListItemFactory::new();
     {
         let (st, ui, update_sel) = (st.clone(), ui.clone(), update_sel.clone());
+        let (rows, updating) = (sel.rows.clone(), sel.updating.clone());
         factory.connect_bind(move |_, obj| {
             let Some(item) = obj.downcast_ref::<gtk::ListItem>() else { return };
             let Some(idx) = item
@@ -211,27 +208,34 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
             if let Some(e) = s.entries.get(idx) {
                 let w = entry_widget(e);
                 let generation = st.borrow().listed_for;
-                attach_entry_menu(&w, &ui, &st, e, generation);
+                {
+                    let (weak, path) = (Rc::downgrade(&st), e.path.clone());
+                    attach_entry_menu(&w, &ui, &st, e, generation, move |menu| {
+                        let Some(st) = weak.upgrade() else { return menu };
+                        let s = st.borrow();
+                        // On one of several selected items, the menu is for all of them
+                        if s.selected.len() > 1 && s.selected.contains(&path) {
+                            return selection_menu(s.selected.len());
+                        }
+                        if !s.selected.is_empty() || s.entries.iter().any(changes::Entry::changed) {
+                            menu.append_section(None, &crate::window::select_items("sel", s.selected.len()));
+                        }
+                        menu
+                    });
+                }
                 // Selection circle for items with changes (their own or inside).
                 // Unchanged items get a disabled one, so every row keeps the
                 // same indentation and they still stand apart.
-                if e.status.is_none() && e.counts.total() == 0 {
-                    let check = gtk::CheckButton::builder()
-                        .valign(gtk::Align::Center)
-                        .css_classes(["selection-mode"])
-                        .sensitive(false)
-                        .build();
-                    w.prepend(&check);
-                } else {
-                    let check = gtk::CheckButton::builder()
-                        .valign(gtk::Align::Center)
-                        .tooltip_text(crate::i18n::tr("Select"))
-                        .css_classes(["selection-mode"])
-                        .active(s.selected.contains(&e.path))
-                        .build();
-                    check.update_property(&[gtk::accessible::Property::Label(&crate::trf!("Select {arg0}", arg0 = changes::display_marked(&e.path)))]);
-                    let (st, update_sel, path) = (st.clone(), update_sel.clone(), e.path.clone());
+                let check = crate::selection::circle(&crate::trf!("Select {arg0}", arg0 = changes::display_marked(&e.path)));
+                if e.changed() {
+                    check.set_tooltip_text(Some(crate::i18n::tr("Select")));
+                    check.set_active(s.selected.contains(&e.path));
+                    rows.borrow_mut().push((check.downgrade(), e.path.clone()));
+                    let (st, update_sel, path, updating) = (st.clone(), update_sel.clone(), e.path.clone(), updating.clone());
                     check.connect_toggled(move |c| {
+                        if updating.get() {
+                            return;
+                        }
                         if c.is_active() {
                             st.borrow_mut().selected.insert(path.clone());
                         } else {
@@ -239,8 +243,13 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
                         }
                         update_sel();
                     });
-                    w.prepend(&check);
+                } else {
+                    check.set_sensitive(false);
                 }
+                // The circle has its own margins
+                w.set_margin_start(0);
+                w.set_spacing(6);
+                w.prepend(&check);
                 item.set_child(Some(&w));
             }
         });
@@ -249,7 +258,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .model(&gtk::NoSelection::new(Some(model.clone())))
         .factory(&factory)
         .single_click_activate(true)
-        .css_classes(["navigation-sidebar"])
+        .css_classes(["navigation-sidebar", "explorer-list"])
         .build();
 
     let spinner = gtk::Spinner::builder()
@@ -294,6 +303,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .margin_top(6)
         .margin_bottom(6)
         .build();
+    pathbar.append(&sel.all);
     pathbar.append(&up_btn);
     pathbar.append(&crumbs_scroll);
     let (address, edit) = crate::breadcrumbs::editor();
@@ -313,9 +323,16 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
     // ── Header ──
     let menu_btn = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
-        .tooltip_text(crate::i18n::tr("More"))
-        .popover(&crate::menu::popover(&detail_menu()))
+        .tooltip_text(crate::i18n::tr("More Options"))
         .build();
+    {
+        // Made each time it opens: some options are only for the root
+        let weak = Rc::downgrade(st);
+        menu_btn.set_create_popup_func(move |button| {
+            let root = weak.upgrade().is_some_and(|st| st.borrow().path == "/" && st.borrow().query.is_empty());
+            button.set_popover(Some(&crate::menu::popover(&detail_menu(root))));
+        });
+    }
     let search_btn = gtk::ToggleButton::builder()
         .icon_name("system-search-symbolic")
         .tooltip_text(crate::i18n::tr("Search (Ctrl+F)"))
@@ -326,19 +343,39 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
         .build();
 
     let header = adw::HeaderBar::new();
-    let versions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    versions.set_direction(gtk::TextDirection::Ltr);
-    let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
-    widths.add_widget(&source);
-    widths.add_widget(&compare);
-    versions.append(&source);
-    versions.append(&gtk::Image::from_icon_name("go-next-symbolic"));
-    versions.append(&compare);
+    // Both selectors are behind one button, which says what is being compared
+    let name = || gtk::Label::builder().ellipsize(gtk::pango::EllipsizeMode::End).width_chars(4).max_width_chars(24).build();
+    let names = [name(), name()];
+    let pair = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    pair.set_direction(gtk::TextDirection::Ltr);
+    pair.append(&names[0]);
+    pair.append(&gtk::Image::from_icon_name("go-next-symbolic"));
+    pair.append(&names[1]);
+    let selectors = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(6)
+        .margin_top(6)
+        .margin_bottom(6)
+        .margin_start(6)
+        .margin_end(6)
+        .width_request(280)
+        .build();
+    for (selector, label) in [(&source, crate::i18n::tr("Snapshot to display")), (&compare, crate::i18n::tr("Compare with"))] {
+        selectors.append(&gtk::Label::builder().label(label).xalign(0.0).css_classes(["caption-heading", "dim-label"]).build());
+        selectors.append(selector);
+    }
+    let versions = gtk::MenuButton::builder()
+        .child(&pair)
+        .always_show_arrow(true)
+        .tooltip_text(crate::i18n::tr("Comparison"))
+        .popover(&gtk::Popover::builder().child(&selectors).build())
+        .css_classes(["flat"])
+        .build();
     header.set_title_widget(Some(&versions));
-    let nav = ui.content_nav.downgrade();
+    let weak = Rc::downgrade(ui);
     crate::window::back_button(&header, move || {
-        if let Some(nav) = nav.upgrade() {
-            nav.pop();
+        if let Some(ui) = weak.upgrade() {
+            ui.close_detail();
         }
     });
     let props_btn = gtk::Button::builder()
@@ -354,32 +391,34 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, pre: &
     view.add_top_bar(&header);
     view.add_top_bar(&search_bar);
     view.add_top_bar(&pathbar);
-    view.add_bottom_bar(&sel.bar);
-    view.set_reveal_bottom_bars(false);
-    view.set_content(Some(&stack));
+    let overlay = gtk::Overlay::new();
+    overlay.set_child(Some(&stack));
+    overlay.add_overlay(&sel.count);
+    view.set_content(Some(&overlay));
     let page = adw::NavigationPage::new(&view, &numbers_label(pre, post));
+    // Escape goes back to the list through its own column (see Ui::close_detail)
+    page.set_can_pop(false);
     search_bar.set_key_capture_widget(Some(&page));
     View {
-        model, list, stack, status, stage, up_btn, crumbs, crumbs_scroll, address, edit, source, compare,
-        search_entry, search_bar, view, page,
+        model, list, stack, status, stage, up_btn, crumbs, crumbs_scroll, address, edit, menu: menu_btn, source, compare,
+        versions: names, search_entry, search_bar, page,
     }
 }
 
-/// The ⋮ menu of the page.
-fn detail_menu() -> gio::Menu {
+/// The ⋮ menu of the page. `root`: the folder shown is that of the snapshot.
+fn detail_menu(root: bool) -> gio::Menu {
     let menu = gio::Menu::new();
     let s1 = gio::Menu::new();
     let s0 = gio::Menu::new();
     crate::menu::append(&s0, crate::i18n::tr("Changelog"), "detail.history", "view-list-bullet-symbolic");
     menu.append_section(None, &s0);
-    crate::menu::append(&s1, crate::i18n::tr("Properties of this folder"), "detail.folder-props", "document-properties-symbolic");
-    crate::menu::append(&s1, crate::i18n::tr("Explore in Files"), "detail.open", "folder-symbolic");
-    menu.append_section(None, &s1);
+    if root {
+        crate::menu::append(&s1, crate::i18n::tr("Properties of this folder"), "detail.folder-props", "document-properties-symbolic");
+        crate::menu::append(&s1, crate::i18n::tr("Explore in Files"), "detail.open", "folder-symbolic");
+        menu.append_section(None, &s1);
+    }
     let s2 = gio::Menu::new();
-    s2.append(Some(crate::i18n::tr("All changes")), Some("detail.filter::all"));
-    s2.append(Some(crate::i18n::tr("New only")), Some("detail.filter::created"));
-    s2.append(Some(crate::i18n::tr("Modified only")), Some("detail.filter::modified"));
-    s2.append(Some(crate::i18n::tr("Deleted only")), Some("detail.filter::deleted"));
+    crate::menu::append_filters(&s2, "detail.filter");
     s2.append(Some(crate::i18n::tr("Show unchanged files")), Some("detail.show-unchanged"));
     menu.append_section(Some(crate::i18n::tr("Show")), &s2);
     let s4 = gio::Menu::new();
@@ -393,7 +432,7 @@ fn detail_menu() -> gio::Menu {
 /// Paints the current folder (or the search results). The listing (disk
 /// reads included) is computed on another thread; here the result is only
 /// applied if it is still the latest request.
-fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
+fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, update_sel: &Rc<dyn Fn()>) -> Rc<dyn Fn()> {
     let (model, stack, status, crumbs, crumbs_scroll, up_btn) =
         (&v.model, &v.stack, &v.status, &v.crumbs, &v.crumbs_scroll, &v.up_btn);
     {
@@ -407,6 +446,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
             up_btn.clone(),
             ui.clone(),
         );
+        let update_sel = update_sel.clone();
         let weak_refresh: WeakRefresh = Rc::default();
         let f: Rc<dyn Fn()> = {
             let weak_refresh = weak_refresh.clone();
@@ -441,6 +481,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
                     ui.clone(),
                     weak_refresh.clone(),
                 );
+                let update_sel = update_sel.clone();
                 glib::spawn_future_local(async move {
                     let started = std::time::Instant::now();
                     let searching = !query.is_empty();
@@ -468,6 +509,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
                                     s.shown_generation = generation;
                                     s.listed_for = comparison;
                                     drop(s);
+                                    update_sel();
                                     model.splice(0, model.n_items(), &[] as &[&str]);
                                     status.set_icon_name(Some("dialog-error-symbolic"));
                                     status.set_title(crate::i18n::tr("Cannot read the snapshots.").trim_end_matches('.'));
@@ -493,6 +535,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View) -> Rc<dyn Fn()> {
                     s.listed_for = comparison;
                     let n = s.entries.len();
                     drop(s);
+                    update_sel();
 
                     let ids: Vec<String> = (0..n).map(|i| i.to_string()).collect();
                     let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
@@ -666,39 +709,61 @@ fn comparer(
     }
 }
 
-/// Select everything shown, deselect, and restore the selection.
-fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar, refresh: &Rc<dyn Fn()>) {
-    let (sel_all, sel_clear, sel_restore, update_sel) = (&sel.all, &sel.clear, &sel.restore, &sel.update);
-    {
+/// The circle that selects everything and the `sel` actions of the menus.
+fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, v: &View) {
+    let select_all = {
         // Everything visible now (the current folder or the results) that has changes
-        let (st, refresh, update_sel) = (st.clone(), refresh.clone(), update_sel.clone());
-        sel_all.connect_clicked(move |_| {
+        let (st, update) = (st.clone(), sel.update.clone());
+        move || {
             {
                 let mut s = st.borrow_mut();
-                let paths: Vec<String> = s
-                    .entries
-                    .iter()
-                    .filter(|e| e.status.is_some() || e.counts.total() > 0)
-                    .map(|e| e.path.clone())
-                    .collect();
+                let paths: Vec<String> = s.entries.iter().filter(|e| e.changed()).map(|e| e.path.clone()).collect();
                 s.selected.extend(paths);
             }
-            update_sel();
-            refresh();
-        });
-    }
-    {
-        let (st, refresh, update_sel) = (st.clone(), refresh.clone(), update_sel.clone());
-        sel_clear.connect_clicked(move |_| {
+            update();
+        }
+    };
+    let clear = {
+        let (st, update) = (st.clone(), sel.update.clone());
+        move || {
             st.borrow_mut().selected.clear();
-            update_sel();
-            refresh();
+            update();
+        }
+    };
+    {
+        let (st, updating, select_all, clear) = (st.clone(), sel.updating.clone(), select_all.clone(), clear.clone());
+        sel.all.connect_toggled(move |_| {
+            if updating.get() {
+                return;
+            }
+            let pending = {
+                let s = st.borrow();
+                s.entries.iter().any(|e| e.changed() && !s.selected.contains(&e.path))
+            };
+            if pending { select_all() } else { clear() }
         });
     }
+
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, f: Box<dyn Fn()>| {
+        let a = gio::SimpleAction::new(name, None);
+        a.connect_activate(move |_, _| f());
+        group.add_action(&a);
+    };
+    add("all", Box::new(select_all));
+    add("none", Box::new(clear.clone()));
     {
-        let (ui, st, refresh, update_sel) = (ui.clone(), st.clone(), refresh.clone(), update_sel.clone());
-        sel_restore.connect_clicked(move |_| {
-            let (paths, n) = {
+        let (ui, st) = (ui.clone(), st.clone());
+        add("copy", Box::new(move || {
+            let paths: Vec<String> = st.borrow().selected.iter().map(|p| changes::display(p)).collect();
+            ui.window.clipboard().set_text(&paths.join("\n"));
+        }));
+    }
+    {
+        let (ui, st) = (ui.clone(), st.clone());
+        let clear: Rc<dyn Fn()> = Rc::new(clear);
+        add("restore", Box::new(move || {
+            let paths = {
                 let s = st.borrow();
                 let Some(tree) = s.tree.as_ref() else {
                     return ui.toast(crate::i18n::tr("Wait for the comparison to load"));
@@ -713,20 +778,43 @@ fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &SelectionBar,
                         }
                     }
                 }
-                (all.into_iter().collect::<Vec<_>>(), s.selected.len())
+                all.into_iter().collect::<Vec<_>>()
             };
-            let _ = n;
             let scope = crate::i18n::tr("selected").to_string();
-            let (st2, refresh, update_sel) = (st.clone(), refresh.clone(), update_sel.clone());
-            let clear: Rc<dyn Fn()> = Rc::new(move || {
-                st2.borrow_mut().selected.clear();
-                update_sel();
-                refresh();
-            });
             let generation = st.borrow().listed_for;
-            confirm_restore_then(&ui, &st, generation, paths, scope, Some(clear));
-        });
+            confirm_restore_then(&ui, &st, generation, paths, scope, Some(clear.clone()));
+        }));
     }
+    v.page.insert_action_group("sel", Some(&group));
+
+    // The empty space of the list, and an empty folder
+    let weak = Rc::downgrade(st);
+    crate::window::attach_context_menu(&v.stack, move || {
+        let Some(st) = weak.upgrade() else { return gio::Menu::new() };
+        let s = st.borrow();
+        if !s.selected.is_empty() {
+            selection_menu(s.selected.len())
+        } else if s.entries.iter().any(changes::Entry::changed) {
+            crate::window::select_items("sel", 0)
+        } else {
+            gio::Menu::new()
+        }
+    });
+
+    let (page, window) = (v.page.downgrade(), ui.window.downgrade());
+    let keys = crate::window::page_keys(move |key, mods| {
+        use gtk::gdk::{Key, ModifierType};
+        let (Some(page), Some(window)) = (page.upgrade(), window.upgrade()) else { return false };
+        let (ctrl, shift) = (mods.contains(ModifierType::CONTROL_MASK), mods.contains(ModifierType::SHIFT_MASK));
+        match key {
+            Key::a | Key::A if ctrl && shift => page.activate_action("sel.none", None).is_ok(),
+            Key::a if ctrl => page.activate_action("sel.all", None).is_ok(),
+            Key::c if ctrl => crate::window::activate_on_focus(&window, "entry.copy"),
+            Key::Return if mods.contains(ModifierType::ALT_MASK) => crate::window::activate_on_focus(&window, "entry.props"),
+            _ => false,
+        }
+    });
+    v.page.add_controller(keys);
 }
 
 /// Opening entries, going up, the keyboard shortcuts and the search.
@@ -808,7 +896,7 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
                     return;
                 }
                 let generation = st.borrow().listed_for;
-                push_props(&ui, &st, &e.path, e.status, generation);
+                open_props(&ui, &st, &e.path, e.status, generation);
             } else if let Some((cfg, b)) = st.borrow().separate.then(|| (st.borrow().cfg.clone(), st.borrow().b)).filter(|(_, b)| *b != 0) {
                 // LVM: snapper's user mount, like Explore in Files
                 crate::window::launch_in_snapshot(&ui, &cfg, b, &e.path, Launch::Open);
@@ -852,6 +940,14 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
             gtk::ShortcutTrigger::parse_string("<Alt>Up"),
             Some(gtk::CallbackAction::new(move |_, _| {
                 go_up();
+                glib::Propagation::Stop
+            })),
+        ));
+        let menu = v.menu.clone();
+        shortcuts.add_shortcut(gtk::Shortcut::new(
+            gtk::ShortcutTrigger::parse_string("<Alt>m"),
+            Some(gtk::CallbackAction::new(move |_, _| {
+                menu.popup();
                 glib::Propagation::Stop
             })),
         ));
@@ -912,7 +1008,7 @@ fn detail_actions(
                     .as_ref()
                     .and_then(|t| t.find(&path).and_then(|i| t.node(i).status));
                 let generation = st.borrow().listed_for;
-                push_props(&ui, &st, &path, status, generation);
+                open_props(&ui, &st, &path, status, generation);
             }),
         );
     }
@@ -1066,15 +1162,18 @@ fn ordered_versions(left: u32, right: u32) -> Option<(u32, u32)> {
     Some(if right != 0 && right < left { (right, left) } else { (left, right) })
 }
 
-fn comparison_selectors(st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn Fn()>, snapshots: &[Snapshot]) {
+fn comparison_selectors(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn Fn()>, snapshots: &[Snapshot]) {
     let labels: Vec<_> = snapshots.iter().map(comparison_label).collect();
     let mut names: Vec<_> = labels.iter().map(String::as_str).collect();
     v.source.set_model(Some(&gtk::StringList::new(&names)));
     names.insert(0, crate::i18n::tr("Current system"));
     v.compare.set_model(Some(&gtk::StringList::new(&names)));
     let ids: Vec<_> = std::iter::once(0).chain(snapshots.iter().map(|s| s.number)).collect();
+    // Only the name: the button has a single line
+    let titles: Vec<String> = names.iter().map(|n| n.lines().next().unwrap_or("").to_string()).collect();
     let left = v.source.downgrade();
     let right = v.compare.downgrade();
+    let shown = v.versions.clone().map(|l| l.downgrade());
     let select = {
         let ids = ids.clone();
         let (left, right) = (left.clone(), right.clone());
@@ -1084,11 +1183,17 @@ fn comparison_selectors(st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn 
             if let (Some(i), Some(j)) = (index(a), index(b)) {
                 left.set_selected(i - 1);
                 right.set_selected(j);
+                for (label, index) in shown.iter().zip([i, j]) {
+                    if let Some(label) = label.upgrade() {
+                        label.set_label(&titles[index as usize]);
+                    }
+                }
             }
         }
     };
     select(st.borrow().a, st.borrow().b);
     let (st, recompare) = (st.clone(), recompare.clone());
+    let weak_ui = Rc::downgrade(ui);
     let updating = Rc::new(std::cell::Cell::new(false));
     let changed = move |_: &gtk::DropDown| {
         if updating.get() { return; }
@@ -1103,6 +1208,9 @@ fn comparison_selectors(st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn 
             let mut s = st.borrow_mut();
             (s.a, s.b) = pair;
             drop(s);
+            if let Some(ui) = weak_ui.upgrade() {
+                ui.mark_open(Some(pair.0));
+            }
             recompare();
         }
     };

@@ -41,25 +41,31 @@ bus), like the `snapper` command, so it does not need to run as root.
   `restorecon -R /srv/data`. `tools/test-vm.sh` builds a small VM with LVM thin volumes
   for testing.
 - **Multiple selection** with a circle on the left of each snapshot, file or folder.
-  As soon as something is selected, a bar appears at the bottom with select all and
-  deselect; in the list, also cleanup and delete (a single snapper call); in the
-  browser, restore (a folder contributes everything that changed inside it). The selection
+  How many are selected shows in the bottom-left corner. In the browser, the circle beside
+  the parent folder button selects or deselects everything shown. The selection
   is kept when changing folders or searching.
-- **Context menu** (right click or long press): on a snapshot, open, properties,
-  delete and explore in Files;
-  on a file or folder, view properties, restore, open in Files and copy the path.
+- **Context menu** (right click, long press, or the Menu key): on a snapshot, compare,
+  properties, delete, cleanup and explore in Files; on a file or folder, properties, restore,
+  explore in Files and copy the path. On one of several selected items, or in the empty space
+  of the list, it acts on all of them: compare, delete (a single snapper call) and cleanup for
+  snapshots; restore (a folder contributes everything that changed inside it) and copy for files.
+- **Compare** opens up to four snapshots side by side. One refresh button updates them all.
 - Each row shows its **cleanup algorithm** and a menu to change it: keep
   (no automatic cleanup), by number, timeline or unchanged pre/post pair.
 - **Changes browser** in the style of Back In Time: folder tree with breadcrumbs,
   each entry marked as new, modified or deleted, and folders with the
   count of what changed inside. Alt+↑ goes up one folder.
-- **Compare** the snapshot with the current system or with any other snapshot.
+- Compare the snapshot with the current system or with any other snapshot. The button in the
+  header says which two versions are shown and opens their selectors.
 - Unchanged files are shown by default. They can be hidden from the snapshot's menu.
 - **Filter** (new / modified / deleted).
 - **Search** the changes (Ctrl+F) by path.
-- **Changelog** groups the paths into added, modified and deleted.
-  **Save changelog** exports all pages of the active filter as text. The list
-  uses the already loaded comparison and does not include file contents.
+- **Changelog** groups the paths into added, modified and deleted, or shows them in
+  chronological order. **Save changelog** exports all pages of the active filter as text, in the
+  order shown. The groups use the already loaded comparison and do not include file contents.
+  The dates are read from the new version when that order is chosen: the last change of the
+  contents or attributes of each item (`ctime`). Nothing records when something was deleted, so
+  the date of the closest folder that still exists is given as the latest possible one.
 - **Properties** of each file or folder in both versions: type, size, permissions,
   owner, group, date and link target, with the changes highlighted.
 - **Restore** an item, the current folder or the search results (`snapper undochange`),
@@ -75,7 +81,7 @@ bus), like the `snapper` command, so it does not need to run as root.
 - **Operations indicator** at the foot of the sidebar (without overflowing it; with the
   window collapsed, at the foot of the window): progress ring and title; clicking it expands
   the details and warnings of each operation.
-- Open the snapshot in Files at the current folder.
+- Explore the snapshot in Files, from its root folder.
 
 **Configuration** (the settings button at the left of the header bar, or Ctrl+,)
 - Timeline snapshots: enable, clean up and limits per hour/day/week/month/quarter/year.
@@ -85,7 +91,9 @@ bus), like the `snapper` command, so it does not need to run as root.
   snapshot row shows the space only it uses (both, for a pre/post pair), like the
   “Used Space” column of `snapper list`.
 - Access (`ALLOW_USERS`, `ALLOW_GROUPS`, `SYNC_ACL`) and advanced options.
-- Create and delete configurations (main menu).
+- Create configurations (main menu). Edit, hide or delete them from their context menu in the
+  sidebar. “Show hidden subvolumes” in the main menu shows the hidden ones, dimmed. Hiding only
+  affects this list (`~/.config/snapper-gtk/sidebar.ini`): their snapshots and routines go on.
 - All changes are applied together when the dialog closes.
 
 **Automatic routines** (main menu)
@@ -94,10 +102,13 @@ bus), like the `snapper` command, so it does not need to run as root.
 - Which configurations get timeline snapshots.
 
 **General**
-- Adaptive layout (the sidebar collapses below 600 sp) and remembered window size.
+- Adaptive layout and remembered window size: the sidebar collapses below 600 sp and, from
+  1300 sp, subvolumes, snapshots and the changes browser are shown side by side.
 - Updates itself from snapperd signals.
-- Shortcuts: Ctrl+N new, F5/Ctrl+R reload (the list already updates itself from snapper
-  notifications), Ctrl+, settings, Ctrl+? shortcuts, Ctrl+W/Ctrl+Q close.
+- Shortcuts: Ctrl+N new, F5/Ctrl+R refresh (the list already updates itself from snapper
+  notifications), Ctrl+, settings, Ctrl+? shortcuts, Ctrl+W/Ctrl+Q close, Ctrl+A and
+  Ctrl+Shift+A select and deselect all, Alt+Enter properties, Delete, Ctrl+C copy path,
+  Alt+M more options, F10 main menu and Menu/Shift+F10 context menu.
 - F5 reads the configurations again: if they are the same, it updates the panel (snapshots,
   permissions, timeline) and the list of the open one without losing the selection; if they
   were created or deleted elsewhere, it rebuilds the panel.
@@ -173,6 +184,8 @@ permission on the corresponding folders.
 - `src/browser.rs`: comparison state and folder operations.
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
 - `src/props.rs`: properties of a file in both versions.
+- `src/selection.rs`: selection circles and counter shared by the lists.
+- `src/multicompare.rs`: the Compare window.
 - `src/ops.rs`: indicator of operations in progress.
 - `src/history.rs`: changelog and path export.
 - `src/i18n.rs`: external gettext catalogs and the language menu.

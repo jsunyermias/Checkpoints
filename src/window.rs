@@ -35,19 +35,26 @@ pub struct Ui {
     pub(crate) split: adw::NavigationSplitView,
     config_list: gtk::ListBox,
     pub(crate) content_nav: adw::NavigationView,
-    pub(crate) snap_page: adw::NavigationPage,
+    /// The snapshot list and what is open from it: two columns when there is room
+    pub(crate) columns: adw::NavigationSplitView,
+    /// Root of `content_nav`, shown while no snapshot is open
+    empty_page: adw::NavigationPage,
+    /// The page being closed is only making way for another snapshot
+    pub(crate) replacing_detail: Cell<bool>,
+    /// Snapshot whose changes are open, to mark its row
+    open_snapshot: Cell<Option<u32>>,
+    snap_page: adw::NavigationPage,
     snap_list: gtk::ListBox,
     stack: gtk::Stack,
     status: adw::StatusPage,
+    /// Under the status text: try again, or create the first snapshot
+    retry_btn: gtk::Button,
+    first_btn: gtk::Button,
     new_btn: gtk::Button,
     settings_action: gio::SimpleAction,
 
     // ── Multiple snapshot selection ──
-    snap_view: adw::ToolbarView,
-    sel_label: gtk::Label,
-    sel_delete: gtk::Button,
-    sel_multicompare: gtk::Button,
-    sel_cleanup: gtk::MenuButton,
+    sel_count: gtk::Label,
     /// Key: snapshot number (the “pre” in pairs)
     selected: RefCell<std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)>>,
     /// Configuration the selection belongs to (the numbers are only valid there)
@@ -63,8 +70,10 @@ pub struct Ui {
     row_refresh_pending: RefCell<std::collections::HashSet<String>>,
     /// Pending reload (to group consecutive snapperd signals)
     reload_pending: Cell<bool>,
-    sel_all: gtk::Button,
-    checks: RefCell<Vec<(u32, gtk::CheckButton)>>,
+    list_rows: RefCell<Vec<ListRow>>,
+    /// Configurations hidden from the sidebar, and whether they are shown anyway
+    hidden_configs: RefCell<std::collections::BTreeSet<String>>,
+    show_hidden: Cell<bool>,
 
     proxy: RefCell<Option<SnapperProxy<'static>>>,
     pub(crate) configs: RefCell<Vec<Config>>,
@@ -89,17 +98,14 @@ impl Ui {
         self.status.set_icon_name(Some(icon));
         self.status.set_title(title);
         self.status.set_description(Some(&glib::markup_escape_text(description)));
-        if let Some(retry) = self.status.child() {
-            retry.set_visible(false);
-        }
+        self.retry_btn.set_visible(false);
+        self.first_btn.set_visible(false);
         self.stack.set_visible_child_name("status");
     }
 
     fn show_error(&self, title: &str, e: &zbus::Error) {
         self.show_status("dialog-error-symbolic", title, &snapper::describe_error(e));
-        if let Some(retry) = self.status.child() {
-            retry.set_visible(true);
-        }
+        self.retry_btn.set_visible(true);
     }
 
     pub(crate) fn proxy(&self) -> Option<SnapperProxy<'static>> {
@@ -108,6 +114,65 @@ impl Ui {
 
     pub(crate) fn current_config(&self) -> Option<String> {
         self.config.borrow().clone()
+    }
+
+    /// Shows the changes of a snapshot, in place of the ones that were open.
+    pub(crate) fn open_detail(&self, page: &adw::NavigationPage, number: u32) {
+        // Keep the details visible if the sidebar collapses.
+        self.split.set_show_content(true);
+        self.replacing_detail.set(true);
+        self.drop_detail();
+        self.replacing_detail.set(false);
+        // With the list beside it there is nothing to slide over
+        self.content_nav.set_animate_transitions(false);
+        self.content_nav.push(page);
+        self.content_nav.set_animate_transitions(true);
+        self.columns.set_show_content(true);
+        self.mark_open(Some(number));
+    }
+
+    fn drop_detail(&self) {
+        self.content_nav.set_animate_transitions(false);
+        self.content_nav.pop_to_page(&self.empty_page);
+        self.content_nav.set_animate_transitions(true);
+        self.mark_open(None);
+    }
+
+    /// Back to the snapshot list.
+    pub(crate) fn close_detail(&self) {
+        // In a single column the page goes away once the list has slid over it
+        // (see `connect_show_content_notify`)
+        let slides = self.columns.is_collapsed() && self.columns.shows_content();
+        self.columns.set_show_content(false);
+        if !slides {
+            self.drop_detail();
+        }
+    }
+
+    /// Marks the row of the open snapshot (`number` may be either one of a pair).
+    pub(crate) fn mark_open(&self, number: Option<u32>) {
+        self.open_snapshot.set(number);
+        for r in self.list_rows.borrow().iter() {
+            r.mark(number);
+        }
+    }
+}
+
+/// A row of the snapshot list.
+struct ListRow {
+    number: u32,
+    post: Option<u32>,
+    check: gtk::CheckButton,
+    row: adw::ActionRow,
+}
+
+impl ListRow {
+    fn mark(&self, open: Option<u32>) {
+        if open.is_some_and(|n| n == self.number || Some(n) == self.post) {
+            self.row.add_css_class("open-snapshot");
+        } else {
+            self.row.remove_css_class("open-snapshot");
+        }
     }
 }
 
@@ -162,6 +227,7 @@ pub fn build(app: &adw::Application) {
     // Only what does not depend on the open configuration: its actions are in
     // the ⋮ menu of the snapshot list, whose header shows its name
     let about_section = gio::Menu::new();
+    crate::menu::append_switch(&about_section, crate::i18n::tr("Show hidden subvolumes"), "win.show-hidden", "view-reveal-symbolic");
     about_section.append_submenu(Some(crate::i18n::tr("Appearance")), &crate::appearance::menu());
     about_section.append_submenu(Some(crate::i18n::tr("Language")), &crate::i18n::language_menu());
     about_section.append(Some(crate::i18n::tr("Keyboard shortcuts")), Some("win.shortcuts"));
@@ -274,7 +340,18 @@ pub fn build(app: &adw::Application) {
         .halign(gtk::Align::Center)
         .css_classes(["pill"])
         .build();
-    status.set_child(Some(&retry));
+    let first_btn = gtk::Button::builder()
+        .icon_name("list-add-symbolic")
+        .tooltip_text(crate::i18n::tr("New snapshot"))
+        .action_name("win.new-snapshot")
+        .halign(gtk::Align::Center)
+        .css_classes(["pill", "suggested-action"])
+        .visible(false)
+        .build();
+    let status_buttons = gtk::Box::new(gtk::Orientation::Vertical, 6);
+    status_buttons.append(&retry);
+    status_buttons.append(&first_btn);
+    status.set_child(Some(&status_buttons));
 
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
@@ -283,64 +360,39 @@ pub fn build(app: &adw::Application) {
     stack.add_named(&status, Some("status"));
     stack.add_named(&list_page, Some("list"));
 
-    // Bottom bar of the selection mode
-    // Compact so that it fits in narrow windows (the bar counts towards the
-    // minimum window width even when hidden).
-    let sel_label = gtk::Label::builder()
-        .label(crate::i18n::tr("None selected"))
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .xalign(0.0)
-        .build();
-    let sel_all = gtk::Button::builder()
-        .icon_name("edit-select-all-symbolic")
-        .tooltip_text(crate::i18n::tr("Select all"))
-        .build();
-    let sel_delete = gtk::Button::builder()
-        .label(crate::i18n::tr("Delete"))
-        .sensitive(false)
-        .css_classes(["destructive-action"])
-        .build();
-    let cleanup_menu = gio::Menu::new();
-    let cleanup_section = gio::Menu::new();
-    for (value, _, label, _) in snapper::CLEANUP_ALGORITHMS {
-        let label = crate::i18n::tr(label);
-        let label = if *value == "empty-pre-post" { crate::trf!("{label} (pairs only)", label = label) } else { label.to_string() };
-        let item = gio::MenuItem::new(Some(&label), None);
-        item.set_action_and_target_value(Some("sel.cleanup"), Some(&value.to_variant()));
-        cleanup_section.append_item(&item);
-    }
-    cleanup_menu.append_section(Some(crate::i18n::tr("Automatic cleanup")), &cleanup_section);
-    let sel_cleanup = gtk::MenuButton::builder()
-        .label(crate::i18n::tr("Cleanup"))
-        .menu_model(&cleanup_menu)
-        .direction(gtk::ArrowType::Up)
-        .sensitive(false)
-        .build();
+    let sel_count = crate::selection::counter();
 
-    let sel_clear = gtk::Button::builder()
-        .icon_name("edit-clear-all-symbolic")
-        .tooltip_text(crate::i18n::tr("Deselect"))
-        .build();
-    let sel_multicompare = gtk::Button::with_label(crate::i18n::tr("Multi-Comparison"));
-    let sel_bar = gtk::ActionBar::new();
-    // [count] … [select all] [deselect] [cleanup] [delete]
-    sel_bar.pack_start(&sel_label);
-    sel_bar.pack_end(&sel_delete);
-    sel_bar.pack_end(&sel_cleanup);
-    sel_bar.pack_end(&sel_multicompare);
-    sel_bar.pack_end(&sel_clear);
-    sel_bar.pack_end(&sel_all);
-
+    let snap_overlay = gtk::Overlay::new();
+    snap_overlay.set_child(Some(&stack));
+    snap_overlay.add_overlay(&sel_count);
     let snap_view = adw::ToolbarView::new();
     snap_view.add_top_bar(&header);
-    snap_view.add_bottom_bar(&sel_bar);
-    snap_view.set_reveal_bottom_bars(false);
-    snap_view.set_content(Some(&stack));
+    snap_view.set_content(Some(&snap_overlay));
     let snap_page = adw::NavigationPage::new(&snap_view, crate::i18n::tr("Snapshots"));
 
+    // ── Content: the open snapshot ──────────────────────────────────
+    let empty_view = adw::ToolbarView::new();
+    empty_view.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
+    empty_view.set_content(Some(
+        &adw::StatusPage::builder()
+            .icon_name("folder-symbolic")
+            .title(crate::i18n::tr("Select a snapshot to explore it"))
+            .css_classes(["compact"])
+            .build(),
+    ));
+    let empty_page = adw::NavigationPage::new(&empty_view, crate::app_name());
     let content_nav = adw::NavigationView::new();
-    content_nav.add(&snap_page);
-    let content_page = adw::NavigationPage::new(&content_nav, crate::i18n::tr("Snapshots"));
+    content_nav.add(&empty_page);
+    let detail_page = adw::NavigationPage::new(&content_nav, crate::app_name());
+    let columns = adw::NavigationSplitView::builder()
+        .collapsed(true)
+        .min_sidebar_width(360.0)
+        .max_sidebar_width(480.0)
+        .sidebar_width_fraction(0.36)
+        .sidebar(&snap_page)
+        .content(&detail_page)
+        .build();
+    let content_page = adw::NavigationPage::new(&columns, crate::i18n::tr("Snapshots"));
 
     let split = adw::NavigationSplitView::new();
     let weak_split = split.downgrade();
@@ -382,7 +434,16 @@ pub fn build(app: &adw::Application) {
     ));
     bp.add_setter(&split, "collapsed", Some(&true.to_value()));
     window.add_breakpoint(bp);
+    // Subvolumes, snapshots and explorer side by side
+    let wide = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MinWidth,
+        1300.0,
+        adw::LengthUnit::Sp,
+    ));
+    wide.add_setter(&columns, "collapsed", Some(&false.to_value()));
+    window.add_breakpoint(wide);
 
+    let (hidden, show_hidden) = load_hidden();
     let ui = Rc::new(Ui {
         window,
         ops,
@@ -392,17 +453,19 @@ pub fn build(app: &adw::Application) {
         split,
         config_list,
         content_nav,
+        columns,
+        empty_page,
+        replacing_detail: Cell::new(false),
+        open_snapshot: Cell::new(None),
         snap_page,
         snap_list,
         stack,
         status,
+        retry_btn: retry,
+        first_btn,
         new_btn,
         settings_action,
-        snap_view,
-        sel_label,
-        sel_delete,
-        sel_multicompare,
-        sel_cleanup,
+        sel_count,
         selected: RefCell::default(),
         selected_cfg: RefCell::default(),
         listed_snapshots: RefCell::default(),
@@ -411,8 +474,9 @@ pub fn build(app: &adw::Application) {
         config_access: RefCell::default(),
         row_refresh_pending: RefCell::default(),
         reload_pending: Cell::new(false),
-        sel_all: sel_all.clone(),
-        checks: RefCell::default(),
+        list_rows: RefCell::default(),
+        hidden_configs: RefCell::new(hidden),
+        show_hidden: Cell::new(show_hidden),
         proxy: RefCell::new(None),
         configs: RefCell::new(Vec::new()),
         config: RefCell::new(None),
@@ -423,14 +487,21 @@ pub fn build(app: &adw::Application) {
     // ── Widget signals ──────────────────────────────────────────────
     {
         let ui2 = ui.clone();
+        let last = glib::WeakRef::<gtk::ListBoxRow>::new();
         ui.config_list.connect_row_selected(move |_, row| {
             mark_current(&ui2);
             let Some(row) = row else { return };
+            let same_row = last.upgrade().as_ref() == Some(row);
+            last.set(Some(row));
             let name = ui2
                 .configs
                 .borrow()
                 .get(row.index() as usize)
                 .map(|c| c.name.clone());
+            // Resizing the window selects the open row again: nothing to reload
+            if same_row && name == ui2.current_config() {
+                return;
+            }
             if let Some(name) = name {
                 ui2.snap_page.set_title(&name);
                 ui2.config.replace(Some(name));
@@ -440,9 +511,9 @@ pub fn build(app: &adw::Application) {
                 // nothing from it can be selected (or deleted) with the new one active.
                 clear_selection(&ui2);
                 ui2.snap_list.remove_all();
-                ui2.checks.borrow_mut().clear();
+                ui2.list_rows.borrow_mut().clear();
                 ui2.show_loading();
-                ui2.content_nav.pop_to_page(&ui2.snap_page);
+                ui2.close_detail();
                 reload(&ui2);
             }
         });
@@ -462,12 +533,23 @@ pub fn build(app: &adw::Application) {
         ui.window.add_action(&ui.settings_action);
     }
     add_actions(&ui);
+    selection_actions(&ui, &snap_view, &list_scroller);
     {
         let weak = Rc::downgrade(&ui);
-        ui.sel_multicompare.connect_clicked(move |_| {
-            if let Some(ui) = weak.upgrade() { multicompare_selected(&ui); }
+        ui.columns.connect_show_content_notify(move |columns| {
+            if columns.shows_content() || !columns.is_collapsed() {
+                return;
+            }
+            let weak = weak.clone();
+            // Longer than the transition, during which the page is still seen
+            glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
+                if let Some(ui) = weak.upgrade().filter(|ui| !ui.columns.shows_content()) {
+                    ui.drop_detail();
+                }
+            });
         });
     }
+    ui.window.add_controller(context_menu_keys());
     // Resizing does not need to query Snapper again.
     {
         let ui2 = ui.clone();
@@ -476,35 +558,6 @@ pub fn build(app: &adw::Application) {
             mark_current(&ui2);
         });
     }
-    {
-        let ui2 = ui.clone();
-        sel_clear.connect_clicked(move |_| clear_selection(&ui2));
-    }
-    {
-        let ui2 = ui.clone();
-        sel_all.connect_clicked(move |_| {
-            for (_, c) in ui2.checks.borrow().iter() {
-                c.set_active(true);
-            }
-        });
-    }
-    {
-        let ui2 = ui.clone();
-        ui.sel_delete.connect_clicked(move |_| delete_selected(&ui2));
-    }
-    {
-        let group = gio::SimpleActionGroup::new();
-        let action = gio::SimpleAction::new("cleanup", Some(glib::VariantTy::STRING));
-        let ui2 = ui.clone();
-        action.connect_activate(move |_, value| {
-            if let Some(value) = value.and_then(|v| v.get::<String>()) {
-                cleanup_selected(&ui2, value);
-            }
-        });
-        group.add_action(&action);
-        ui.sel_cleanup.insert_action_group("sel", Some(&group));
-    }
-
     restore_window_state(&ui.window);
     {
         let ui2 = ui.clone();
@@ -593,35 +646,28 @@ pub(crate) fn load_configs(ui: &Rc<Ui>, select: Option<String>) {
         ui.sidebar_rows.borrow_mut().clear();
         for c in &configs {
             let row = SidebarRow::new(c);
+            sidebar_menu(&ui, &row.row, &c.name);
             ui.config_list.append(&row.row);
             ui.sidebar_rows.borrow_mut().insert(c.name.clone(), row);
             show_busy(&ui, &c.name);
         }
 
         if configs.is_empty() {
-            ui.config.replace(None);
-            // Whatever snapshots were being read have nowhere to go,
-            // and neither has the selection (nor its action bar)
-            next_generation(&ui.generation);
-            clear_selection(&ui);
-            ui.new_btn.set_sensitive(false);
-            ui.settings_action.set_enabled(false);
-            ui.snap_list.remove_all();
-            ui.snap_page.set_title(crate::app_name());
-            ui.content_nav.pop_to_page(&ui.snap_page);
+            close_configuration(&ui);
             ui.show_status(
                 "drive-harddisk-symbolic",
                 crate::i18n::tr("No configurations"),
                 crate::i18n::tr("Create one from the main menu → “New configuration…”"),
             );
         } else {
-            let idx = select
-                .and_then(|n| configs.iter().position(|c| c.name == n))
-                .unwrap_or(0);
-            ui.config_list
-                .select_row(ui.config_list.row_at_index(idx as i32).as_ref());
+            // A configuration created later with the same name is not hidden
+            if forget_missing(&mut ui.hidden_configs.borrow_mut(), &configs) {
+                save_hidden(&ui);
+            }
+            apply_hidden(&ui, select);
+            let current = ui.current_config();
             for c in &configs {
-                if c.name != configs[idx].name {
+                if Some(&c.name) != current.as_ref() {
                     refresh_sidebar_row(&ui, &c.name);
                 }
             }
@@ -776,12 +822,19 @@ pub(crate) fn reload_all(ui: &Rc<Ui>) {
     });
 }
 
-/// Context menu on right click (or long press on touch screens).
-/// Menu actions are looked up from `widget` upwards.
-pub(crate) fn attach_context_menu(widget: &impl IsA<gtk::Widget>, menu: &gio::Menu) {
+/// Context menu on right click, long press on touch screens or the Menu key.
+/// Menu actions are looked up from `widget` upwards. `build` makes the menu
+/// each time it opens, for what is selected then; if it is empty nothing opens.
+pub(crate) fn attach_context_menu(widget: &impl IsA<gtk::Widget>, build: impl Fn() -> gio::Menu + 'static) {
     let show = {
-        let (widget, menu) = (widget.clone().upcast::<gtk::Widget>(), menu.clone());
+        let widget = widget.clone().upcast::<gtk::Widget>().downgrade();
+        let build = Rc::new(build);
         move |x: f64, y: f64| {
+            let Some(widget) = widget.upgrade() else { return };
+            let menu = build();
+            if menu.n_items() == 0 {
+                return;
+            }
             let popover = crate::menu::popover(&menu);
             popover.set_parent(&widget);
             popover.set_has_arrow(false);
@@ -804,11 +857,65 @@ pub(crate) fn attach_context_menu(widget: &impl IsA<gtk::Widget>, menu: &gio::Me
     }
     widget.add_controller(click);
     let long = gtk::GestureLongPress::builder().touch_only(true).build();
-    long.connect_pressed(move |g, x, y| {
-        g.set_state(gtk::EventSequenceState::Claimed);
-        show(x, y);
-    });
+    {
+        let show = show.clone();
+        long.connect_pressed(move |g, x, y| {
+            g.set_state(gtk::EventSequenceState::Claimed);
+            show(x, y);
+        });
+    }
     widget.add_controller(long);
+    let group = gio::SimpleActionGroup::new();
+    let open = gio::SimpleAction::new("open", None);
+    let weak = widget.clone().upcast::<gtk::Widget>().downgrade();
+    open.connect_activate(move |_, _| {
+        if let Some(w) = weak.upgrade() {
+            show(24.0, f64::from(w.height().min(48)) / 2.0);
+        }
+    });
+    group.add_action(&open);
+    widget.insert_action_group("context", Some(&group));
+}
+
+/// Activates `action` for the row that has the keyboard focus. In a list view
+/// the focus is on GTK's own row, which contains the widget with the actions.
+pub(crate) fn activate_on_focus(window: &impl IsA<gtk::Root>, action: &str) -> bool {
+    let Some(focus) = window.as_ref().focus() else { return false };
+    // From the inside out: a row before the list that contains it
+    focus.first_child().is_some_and(|child| child.activate_action(action, None).is_ok())
+        || focus.activate_action(action, None).is_ok()
+}
+
+/// Keys for the whole of a page. GTK's lists have their own Ctrl+A, so these go
+/// first, except while typing in a text field.
+pub(crate) fn page_keys(
+    handle: impl Fn(gtk::gdk::Key, gtk::gdk::ModifierType) -> bool + 'static,
+) -> gtk::EventControllerKey {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed(move |keys, key, _, mods| {
+        let typing = keys.widget().and_then(|w| w.root()).and_then(|r| r.focus()).is_some_and(|w| w.is::<gtk::Text>());
+        if !typing && handle(key, mods) { glib::Propagation::Stop } else { glib::Propagation::Proceed }
+    });
+    keys
+}
+
+/// The Menu key (or Shift+F10) opens the context menu of the focused row.
+pub(crate) fn context_menu_keys() -> gtk::EventControllerKey {
+    let keys = gtk::EventControllerKey::new();
+    keys.connect_key_pressed(|keys, key, _, mods| {
+        let shift = mods.contains(gtk::gdk::ModifierType::SHIFT_MASK);
+        if key != gtk::gdk::Key::Menu && !(key == gtk::gdk::Key::F10 && shift) {
+            return glib::Propagation::Proceed;
+        }
+        let root = keys.widget().and_then(|w| w.root());
+        if root.is_some_and(|root| activate_on_focus(&root, "context.open")) {
+            glib::Propagation::Stop
+        } else {
+            glib::Propagation::Proceed
+        }
+    });
+    keys
 }
 
 pub(crate) fn info_row(title: &str, value: &str) -> adw::ActionRow {
@@ -876,6 +983,18 @@ fn add_actions(ui: &Rc<Ui>) {
     }
 
     action("shortcuts", shortcuts_dialog);
+    {
+        let a = gio::SimpleAction::new_stateful("show-hidden", None, &ui.show_hidden.get().to_variant());
+        let ui2 = ui.clone();
+        a.connect_activate(move |a, _| {
+            let on = !ui2.show_hidden.get();
+            ui2.show_hidden.set(on);
+            a.set_state(&on.to_variant());
+            save_hidden(&ui2);
+            apply_hidden(&ui2, None);
+        });
+        ui.window.add_action(&a);
+    }
 }
 
 #[cfg(test)]
@@ -893,22 +1012,51 @@ mod tests {
 
     #[test]
     fn snapshot_menu_order() {
-        let menu = snapshot_context_menu();
-        assert_eq!(menu.n_items(), 2);
+        let menu = snapshot_context_menu(0, false, false);
+        assert_eq!(menu.n_items(), 4);
         let section = |i| menu.item_link(i, "section").unwrap();
         let values = |model: gio::MenuModel, attr: &str| {
             (0..model.n_items()).map(|i| {
                 model.item_attribute_value(i, attr, None).unwrap().get::<String>().unwrap()
             }).collect::<Vec<_>>()
         };
-        assert_eq!(values(section(0), "action"), ["snap.open", "snap.multicompare", "snap.edit", "snap.delete"]);
-        for (i, action) in [(1, "snap.multicompare"), (2, "snap.edit"), (3, "snap.delete")] {
+        assert_eq!(values(section(0), "action"), ["snap.multicompare", "snap.edit", "snap.delete"]);
+        for (i, action) in [(0, "snap.multicompare"), (1, "snap.edit"), (2, "snap.delete")] {
             let slot = section(0).item_attribute_value(i, "custom", None).unwrap();
             assert_eq!(slot.str(), Some(action));
         }
-        assert_eq!(values(section(1), "action"), ["snap.explore"]);
-        assert_eq!(values(section(1), "custom"), ["snap.explore"]);
-        assert_eq!(cleanup_options(true).n_items(), 4);
+        assert_eq!(values(section(2), "action"), ["snap.explore"]);
+        assert_eq!(values(section(2), "custom"), ["snap.explore"]);
+        assert_eq!(values(section(3), "action"), ["sel.all"]);
+        assert_eq!(cleanup_options("snap.cleanup", true).n_items(), 4);
+        assert_eq!(cleanup_options("snap.cleanup", false).n_items(), 3);
+
+        // On a row outside the selection, its own actions
+        let menu = snapshot_context_menu(3, false, true);
+        assert_eq!(values(menu.item_link(0, "section").unwrap(), "action")[2], "snap.delete");
+        assert_eq!(values(menu.item_link(3, "section").unwrap(), "action"), ["sel.all", "sel.none"]);
+        // On several selected snapshots, what can be done with all of them
+        let menu = snapshot_context_menu(3, true, true);
+        assert_eq!(menu.n_items(), 3);
+        assert_eq!(values(menu.item_link(0, "section").unwrap(), "action"), ["sel.compare", "sel.delete"]);
+        assert!(values(menu.item_link(0, "section").unwrap(), "label").iter().all(|l| l.contains('3')));
+    }
+
+    #[test]
+    fn hidden_configurations() {
+        let c = |n: &str| Config { name: n.into(), subvolume: "/".into(), attrs: Default::default() };
+        let configs = [c("root"), c("home"), c("srv")];
+        let mut hidden = std::collections::BTreeSet::from(["root".to_string(), "gone".to_string()]);
+        assert!(forget_missing(&mut hidden, &configs));
+        assert!(!forget_missing(&mut hidden, &configs));
+        assert_eq!(hidden.iter().collect::<Vec<_>>(), ["root"]);
+        // The first one that is shown, unless the one asked for is
+        assert_eq!(visible_choice(&configs, &hidden, false, None), Some(1));
+        assert_eq!(visible_choice(&configs, &hidden, false, Some("srv")), Some(2));
+        assert_eq!(visible_choice(&configs, &hidden, false, Some("root")), Some(1));
+        assert_eq!(visible_choice(&configs, &hidden, true, Some("root")), Some(0));
+        hidden.extend(["home".to_string(), "srv".to_string()]);
+        assert_eq!(visible_choice(&configs, &hidden, false, None), None);
     }
 
     #[test]

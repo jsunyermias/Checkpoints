@@ -35,6 +35,145 @@ pub(super) fn save_window_state(window: &adw::ApplicationWindow) {
     let _ = kf.save_to_file(path);
 }
 
+// ── Hidden configurations (~/.config/snapper-gtk/sidebar.ini) ──
+
+fn hidden_file() -> std::path::PathBuf {
+    state_file().with_file_name("sidebar.ini")
+}
+
+/// The hidden configurations and whether to show them anyway.
+pub(super) fn load_hidden() -> (std::collections::BTreeSet<String>, bool) {
+    let kf = glib::KeyFile::new();
+    if kf.load_from_file(hidden_file(), glib::KeyFileFlags::NONE).is_err() {
+        return Default::default();
+    }
+    let names = kf.keys("hidden").map(|keys| {
+        keys.iter().filter_map(|k| kf.string("hidden", k.as_str()).ok()).map(String::from).collect()
+    }).unwrap_or_default();
+    (names, kf.boolean("sidebar", "show-hidden").unwrap_or(false))
+}
+
+pub(super) fn save_hidden(ui: &Ui) {
+    let kf = glib::KeyFile::new();
+    for (i, name) in ui.hidden_configs.borrow().iter().enumerate() {
+        kf.set_string("hidden", &i.to_string(), name);
+    }
+    kf.set_boolean("sidebar", "show-hidden", ui.show_hidden.get());
+    let path = hidden_file();
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    if let Err(e) = kf.save_to_file(path) {
+        ui.toast(&crate::trf!("Could not save settings: {e}", e = e));
+    }
+}
+
+/// Drops the names that no longer exist; says whether there were any.
+pub(super) fn forget_missing(hidden: &mut std::collections::BTreeSet<String>, configs: &[Config]) -> bool {
+    let before = hidden.len();
+    hidden.retain(|n| configs.iter().any(|c| c.name == *n));
+    hidden.len() != before
+}
+
+/// The configuration to open: `wanted` if it is shown or else the first shown.
+pub(super) fn visible_choice(
+    configs: &[Config], hidden: &std::collections::BTreeSet<String>, show_hidden: bool, wanted: Option<&str>,
+) -> Option<usize> {
+    let shown = |c: &Config| show_hidden || !hidden.contains(&c.name);
+    configs.iter().position(|c| Some(c.name.as_str()) == wanted && shown(c)).or_else(|| configs.iter().position(shown))
+}
+
+/// Shows or hides the rows and leaves one of those shown open: `select`,
+/// the current one or the first.
+pub(super) fn apply_hidden(ui: &Rc<Ui>, select: Option<String>) {
+    let show = ui.show_hidden.get();
+    for (name, r) in ui.sidebar_rows.borrow().iter() {
+        let hidden = ui.hidden_configs.borrow().contains(name);
+        r.row.set_visible(show || !hidden);
+        r.row.set_opacity(if hidden { 0.6 } else { 1.0 });
+    }
+    let wanted = select.or_else(|| ui.current_config());
+    let choice = visible_choice(&ui.configs.borrow(), &ui.hidden_configs.borrow(), show, wanted.as_deref());
+    let row = choice.and_then(|i| ui.config_list.row_at_index(i as i32));
+    if row.is_some() {
+        ui.config_list.select_row(row.as_ref());
+    } else if !ui.configs.borrow().is_empty() {
+        close_configuration(ui);
+        ui.show_status(
+            "view-conceal-symbolic",
+            crate::i18n::tr("All subvolumes are hidden"),
+            crate::i18n::tr("Show hidden subvolumes"),
+        );
+    }
+}
+
+/// Nothing open: neither the list, nor what was being read, nor the selection.
+pub(super) fn close_configuration(ui: &Rc<Ui>) {
+    ui.config_list.unselect_all();
+    ui.config.replace(None);
+    next_generation(&ui.generation);
+    clear_selection(ui);
+    ui.new_btn.set_sensitive(false);
+    ui.settings_action.set_enabled(false);
+    ui.snap_list.remove_all();
+    ui.list_rows.borrow_mut().clear();
+    ui.snap_page.set_title(crate::app_name());
+    ui.close_detail();
+}
+
+/// Context menu of a configuration: edit, hide (or show again) and delete.
+pub(super) fn sidebar_menu(ui: &Rc<Ui>, row: &gtk::ListBoxRow, cfg: &str) {
+    let group = gio::SimpleActionGroup::new();
+    let add = |name: &str, f: fn(&Rc<Ui>, &str)| {
+        let a = gio::SimpleAction::new(name, None);
+        let (weak, cfg) = (Rc::downgrade(ui), cfg.to_string());
+        a.connect_activate(move |_, _| {
+            if let Some(ui) = weak.upgrade() { f(&ui, &cfg) }
+        });
+        group.add_action(&a);
+    };
+    // The settings are those of the open configuration
+    add("edit", |ui, cfg| {
+        apply_hidden(ui, Some(cfg.to_string()));
+        if ui.current_config().as_deref() == Some(cfg) {
+            protected_dialog(ui, settings::config_dialog);
+        }
+    });
+    add("hide", |ui, cfg| {
+        {
+            let mut hidden = ui.hidden_configs.borrow_mut();
+            if !hidden.remove(cfg) {
+                hidden.insert(cfg.to_string());
+            }
+        }
+        save_hidden(ui);
+        apply_hidden(ui, None);
+    });
+    add("delete", |ui, cfg| {
+        let (ui, cfg) = (ui.clone(), cfg.to_string());
+        glib::spawn_future_local(async move {
+            if let Some(Err(e)) = settings::confirm_delete_config(&ui, &ui.window, &cfg).await {
+                ui.toast(&e);
+            }
+        });
+    });
+    row.insert_action_group("config", Some(&group));
+    let (weak, cfg) = (Rc::downgrade(ui), cfg.to_string());
+    attach_context_menu(row, move || {
+        use crate::i18n::tr;
+        let menu = gio::Menu::new();
+        let Some(ui) = weak.upgrade() else { return menu };
+        crate::menu::append(&menu, tr("Edit"), "config.edit", "document-edit-symbolic");
+        if ui.hidden_configs.borrow().contains(&cfg) {
+            crate::menu::append(&menu, tr("Show"), "config.hide", "view-reveal-symbolic");
+        } else {
+            crate::menu::append(&menu, tr("Hide"), "config.hide", "view-conceal-symbolic");
+        }
+        crate::menu::append(&menu, tr("Delete"), "config.delete", "user-trash-symbolic");
+        menu
+    });
+}
+
 /// Keep the mount path and summary independent when the sidebar is narrow.
 pub(crate) struct SidebarRow {
     pub(super) row: gtk::ListBoxRow,
