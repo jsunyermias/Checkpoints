@@ -1763,3 +1763,18 @@ msgstr "Pulihkan ke folder lain…"
 
 msgid "Search snapshots"
 msgstr "Cari rekam jepret"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Ambil, jelajahi, buka, dan hapus rekam jepret dari bilah atas GNOME."
+
+msgid "Install"
+msgstr "Pasang"
+
+msgid "Installed"
+msgstr "Terpasang"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Terpasang. Keluar lalu masuk lagi untuk mulai menggunakannya."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Memerlukan GNOME Shell {version}"

@@ -238,7 +238,10 @@ permission on the corresponding folders.
 - `src/systemd.rs`: snapper timers (those shipped with the package) through systemd's D-Bus.
 - `src/privileged.rs`: running commands and reading progress.
 - `src/admin.rs` and `src/admin_helper.py`: shared administrator session.
-- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing of the
+- `src/companion.rs`: the extension in About. The binary has its files, so that it can install the
+  one of its version in `~/.local/share/gnome-shell/extensions`, only when asked, and turn it on in
+  the settings of the user. It leaves alone the one that a package installed.
+- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of the
   application depends on it, and without the application it only says so. `snapper.js` talks to snapperd, `extension.js`
   is the menu, `dialogs.js` asks before changing anything and `create.js` is the form of a
   new snapshot, which has to offer the same as `src/dialogs.rs`. It uses the permissions of

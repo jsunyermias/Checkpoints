@@ -1781,3 +1781,18 @@ msgstr "Dá a padà sí fódà mìíràn…"
 
 msgid "Search snapshots"
 msgstr "Wá àwọn ẹ̀dà ìṣẹ́jú kan"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Ya, ṣàwárí, ṣí kí o sì pa àwọn ẹ̀dà ìṣẹ́jú kan rẹ́ láti ọ̀pá òkè GNOME."
+
+msgid "Install"
+msgstr "Fi sórí ẹ̀rọ"
+
+msgid "Installed"
+msgstr "Ó ti wà lórí ẹ̀rọ"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Ó ti wà lórí ẹ̀rọ. Jáde kí o sì tún wọlé láti bẹ̀rẹ̀ sí lò ó."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Ó nílò GNOME Shell {version}"

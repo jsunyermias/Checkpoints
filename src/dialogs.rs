@@ -440,5 +440,22 @@ pub(super) fn about(ui: &Rc<Ui>) {
     dialog.add_link(&crate::trf!("{name} documentation", name = "Btrfs"), "https://btrfs.readthedocs.io/");
     // The manual page of the project, which leads to those of each command
     dialog.add_link(&crate::trf!("{name} documentation", name = "LVM"), "https://man7.org/linux/man-pages/man8/lvm.8.html");
+    dialog.add_link("Checkpoints Extension", &format!("{REPOSITORY}#checkpoints-extension"));
+    // AdwAboutDialog has no place for this: under the first rows of its main page. If another
+    // version is built differently, the link above remains.
+    if let Some(rows) = dialog.child().and_then(|child| first_group(&child)) {
+        if let Some(page) = rows.parent().and_downcast::<gtk::Box>() {
+            let group = adw::PreferencesGroup::new();
+            group.add(&crate::companion::row());
+            page.insert_child_after(&group, Some(&rows));
+        }
+    }
     dialog.present(Some(&ui.window));
+}
+
+fn first_group(widget: &gtk::Widget) -> Option<gtk::Widget> {
+    if widget.is::<adw::PreferencesGroup>() {
+        return Some(widget.clone());
+    }
+    std::iter::successors(widget.first_child(), |child| child.next_sibling()).find_map(|child| first_group(&child))
 }

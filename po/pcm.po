@@ -1781,3 +1781,18 @@ msgstr "Restore go another folder…"
 
 msgid "Search snapshots"
 msgstr "Search snapshots"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Take, explore, open and delete snapshots from di top bar of GNOME."
+
+msgid "Install"
+msgstr "Install"
+
+msgid "Installed"
+msgstr "E don install"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "E don install. Log out and log in again make you start to use am."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "E need GNOME Shell {version}"

@@ -1781,3 +1781,18 @@ msgstr "Rejesha kwenye folda nyingine…"
 
 msgid "Search snapshots"
 msgstr "Tafuta nakala"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Chukua, chunguza, fungua na ufute nakala kutoka upau wa juu wa GNOME."
+
+msgid "Install"
+msgstr "Sakinisha"
+
+msgid "Installed"
+msgstr "Imesakinishwa"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Imesakinishwa. Ondoka kisha uingie tena ili uanze kuitumia."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Inahitaji GNOME Shell {version}"

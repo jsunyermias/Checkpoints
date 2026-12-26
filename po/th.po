@@ -1763,3 +1763,18 @@ msgstr "กู้คืนไปยังโฟลเดอร์อื่น…
 
 msgid "Search snapshots"
 msgstr "ค้นหาสแนปช็อต"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "สร้าง สำรวจ เปิด และลบสแนปช็อตจากแถบด้านบนของ GNOME"
+
+msgid "Install"
+msgstr "ติดตั้ง"
+
+msgid "Installed"
+msgstr "ติดตั้งแล้ว"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "ติดตั้งแล้ว ออกจากระบบแล้วเข้าใหม่เพื่อเริ่มใช้งาน"
+
+msgid "It needs GNOME Shell {version}"
+msgstr "ต้องใช้ GNOME Shell {version}"

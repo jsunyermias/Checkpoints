@@ -1781,3 +1781,18 @@ msgstr "Maido zuwa wani babban fayil…"
 
 msgid "Search snapshots"
 msgstr "Nemi kwafin lokaci"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Ɗauki kwafin lokaci, bincika su, buɗe su kuma share su daga sandar sama ta GNOME."
+
+msgid "Install"
+msgstr "Shigar"
+
+msgid "Installed"
+msgstr "An shigar"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "An shigar. Fita sannan ka sake shiga don fara amfani da shi."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Yana buƙatar GNOME Shell {version}"

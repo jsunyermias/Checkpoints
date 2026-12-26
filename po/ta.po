@@ -1781,3 +1781,18 @@ msgstr "வேறொரு கோப்புறையில் மீட்ட�
 
 msgid "Search snapshots"
 msgstr "நிலைநகல்களைத் தேடு"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME இன் மேல் பட்டியிலிருந்து நிலைநகல்களை எடுக்கவும், ஆராயவும், திறக்கவும், நீக்கவும்."
+
+msgid "Install"
+msgstr "நிறுவு"
+
+msgid "Installed"
+msgstr "நிறுவப்பட்டது"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "நிறுவப்பட்டது. பயன்படுத்தத் தொடங்க வெளியேறி மீண்டும் உள்நுழையவும்."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version} தேவை"

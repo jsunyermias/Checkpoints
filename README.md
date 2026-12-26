@@ -68,6 +68,8 @@ snapshots and runs the cleanups that are turned on, and it opens any of them in 
 The two are installed separately. Checkpoints does not need the extension; the extension
 needs Checkpoints, of the same version or newer.
 
+- From Checkpoints, in **About Checkpoints**: its button installs it for the user, without
+  a password or downloads, and it starts working in the next session.
 - Debian and derivatives with GNOME 48: the `checkpoints-extension` package.
 - Any distribution with GNOME 48, for one user, with the `checkpoints-extension` zip of the
   release or the one that `make extension` leaves in `build/`:

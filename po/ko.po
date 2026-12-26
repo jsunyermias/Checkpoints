@@ -1763,3 +1763,18 @@ msgstr "다른 폴더에 복원…"
 
 msgid "Search snapshots"
 msgstr "스냅샷 검색"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "GNOME 상단 표시줄에서 스냅샷을 만들고, 탐색하고, 열고, 삭제합니다."
+
+msgid "Install"
+msgstr "설치"
+
+msgid "Installed"
+msgstr "설치됨"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "설치되었습니다. 사용하려면 로그아웃한 후 다시 로그인하세요."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "GNOME Shell {version}이(가) 필요합니다"

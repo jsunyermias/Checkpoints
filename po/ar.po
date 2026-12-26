@@ -1853,3 +1853,18 @@ msgstr "استعادة إلى مجلد آخر…"
 
 msgid "Search snapshots"
 msgstr "البحث في اللقطات"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "التقط اللقطات واستكشفها وافتحها واحذفها من الشريط العلوي في GNOME."
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Installed"
+msgstr "مثبّت"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "مثبّت. سجّل الخروج ثم الدخول مجددًا لبدء استخدامه."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "يتطلب GNOME Shell {version}"

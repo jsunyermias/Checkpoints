@@ -1,0 +1,241 @@
+//! Checkpoints Extension, in About: what it is, and installing it for this user.
+//! The files are those of this version, so nothing is downloaded and both understand each other.
+//! Nothing else here depends on the extension, which has its own packages too.
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::{fs, io};
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+use crate::i18n::tr;
+
+const UUID: &str = "checkpoints@jsunyermias.github.io";
+const METADATA: &str = include_str!("../extension/metadata.json");
+const FILES: [(&str, &[u8]); 9] = [
+    ("metadata.json", METADATA.as_bytes()),
+    ("extension.js", include_bytes!("../extension/extension.js")),
+    ("create.js", include_bytes!("../extension/create.js")),
+    ("dialogs.js", include_bytes!("../extension/dialogs.js")),
+    ("snapper.js", include_bytes!("../extension/snapper.js")),
+    ("stylesheet.css", include_bytes!("../extension/stylesheet.css")),
+    ("stylesheet-light.css", include_bytes!("../extension/stylesheet-light.css")),
+    ("icons/checkpoints-symbolic.svg", include_bytes!("../extension/icons/checkpoints-symbolic.svg")),
+    ("LICENSE", include_bytes!("../LICENSE")),
+];
+
+/// The text after a key of the metadata, up to the end of its line.
+fn field<'a>(metadata: &'a str, key: &str) -> Option<&'a str> {
+    let rest = metadata.split_once(&format!("\"{key}\""))?.1;
+    Some(rest.trim_start().strip_prefix(':')?.lines().next()?.trim().trim_end_matches(','))
+}
+
+fn version(metadata: &str) -> Option<&str> {
+    field(metadata, "version-name").map(|v| v.trim_matches('"'))
+}
+
+/// The versions of GNOME Shell it works with.
+fn supported() -> impl Iterator<Item = &'static str> {
+    field(METADATA, "shell-version").unwrap_or_default().split(|c: char| !c.is_ascii_digit()).filter(|v| !v.is_empty())
+}
+
+fn folder(data: &Path) -> PathBuf {
+    data.join("gnome-shell/extensions").join(UUID)
+}
+
+/// Whether there is nothing to install: this version for the user or, if they have none, any for
+/// the whole system, which its package updates.
+fn installed(user: &Path, system: &[PathBuf]) -> bool {
+    let read = |data: &Path| fs::read_to_string(folder(data).join("metadata.json")).ok();
+    match read(user) {
+        Some(metadata) => version(&metadata) == version(METADATA),
+        None => system.iter().any(|data| read(data).is_some()),
+    }
+}
+
+fn remove(path: &Path) -> io::Result<()> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_dir() => fs::remove_dir_all(path),
+        Ok(_) => fs::remove_file(path),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+
+/// Everything is written aside first: what was installed is only replaced by something complete.
+fn install(data: &Path, catalogs: &[PathBuf]) -> io::Result<()> {
+    let target = folder(data);
+    let new = target.with_extension("new");
+    remove(&new)?;
+    let write = || {
+        for (name, contents) in FILES {
+            let path = new.join(name);
+            fs::create_dir_all(path.parent().unwrap_or(&new))?;
+            fs::write(path, contents)?;
+        }
+        // <locale>/LC_MESSAGES/<domain>.mo, wherever they are
+        for catalog in catalogs {
+            let start = catalog.ancestors().nth(3).unwrap_or(catalog);
+            let path = new.join("locale").join(catalog.strip_prefix(start).unwrap_or(catalog));
+            fs::create_dir_all(path.parent().unwrap_or(&new))?;
+            fs::write(path, fs::read(catalog)?)?;
+        }
+        remove(&target)?;
+        fs::rename(&new, &target)
+    };
+    let result = write();
+    if result.is_err() {
+        let _ = remove(&new);
+    }
+    result
+}
+
+/// Turns it on in the settings of the user, for the next session.
+fn enable() {
+    let schema = gio::SettingsSchemaSource::default().and_then(|s| s.lookup("org.gnome.shell", true));
+    if !schema.is_some_and(|s| s.has_key("enabled-extensions") && s.has_key("disabled-extensions")) {
+        return;
+    }
+    let settings = gio::Settings::new("org.gnome.shell");
+    let list = |key: &str| settings.strv(key).iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    let mut enabled = list("enabled-extensions");
+    if !enabled.iter().any(|e| e == UUID) {
+        enabled.push(UUID.into());
+        let _ = settings.set_strv("enabled-extensions", enabled);
+    }
+    let mut disabled = list("disabled-extensions");
+    if disabled.iter().any(|e| e == UUID) {
+        disabled.retain(|e| e != UUID);
+        let _ = settings.set_strv("disabled-extensions", disabled);
+    }
+    gio::Settings::sync();
+}
+
+async fn shell(interface: &str, method: &str, arguments: glib::Variant) -> Option<glib::Variant> {
+    let bus = gio::bus_get_future(gio::BusType::Session).await.ok()?;
+    bus.call_future(Some("org.gnome.Shell"), "/org/gnome/Shell", interface, method, Some(&arguments), None,
+        gio::DBusCallFlags::NO_AUTO_START, 3000).await.ok()
+}
+
+/// The version of GNOME Shell of this session, if it is the one running.
+async fn shell_version() -> Option<String> {
+    let answer = shell("org.freedesktop.DBus.Properties", "Get", ("org.gnome.Shell", "ShellVersion").to_variant()).await?;
+    answer.child_value(0).as_variant()?.get()
+}
+
+/// The version of the extension that GNOME Shell read when the session started.
+async fn loaded() -> Option<String> {
+    let answer = shell("org.gnome.Shell.Extensions", "GetExtensionInfo", (UUID,).to_variant()).await?;
+    let (info,) = answer.get::<(HashMap<String, glib::Variant>,)>()?;
+    info.get("version-name")?.get()
+}
+
+async fn show_state(row: &adw::ActionRow, button: &gtk::Button) {
+    let works = shell_version().await.is_some_and(|v| supported().any(|s| v.split('.').next() == Some(s)));
+    let there = installed(&glib::user_data_dir(), &glib::system_data_dirs());
+    let state = if !works {
+        crate::trf!("It needs GNOME Shell {version}", version = supported().collect::<Vec<_>>().join(", "))
+    } else if !there {
+        String::new()
+    } else if loaded().await.is_none_or(|v| installed_for_user() && Some(v.as_str()) != version(METADATA)) {
+        tr("Installed. Log out and back in to start using it.").into()
+    } else {
+        tr("Installed").into()
+    };
+    let what = tr("Take, explore, open and delete snapshots from the top bar of GNOME.");
+    row.set_subtitle(&if state.is_empty() { what.to_owned() } else { format!("{what}\n\n{state}") });
+    button.set_visible(works && !there);
+}
+
+fn installed_for_user() -> bool {
+    folder(&glib::user_data_dir()).exists()
+}
+
+/// The row for About. Its state is read in the background.
+pub(crate) fn row() -> adw::ActionRow {
+    let row = adw::ActionRow::builder()
+        .title("Checkpoints Extension")
+        .subtitle(tr("Take, explore, open and delete snapshots from the top bar of GNOME."))
+        .use_markup(false)
+        .build();
+    let button = gtk::Button::builder().label(tr("Install")).valign(gtk::Align::Center).visible(false).build();
+    row.add_suffix(&button);
+    let weak = row.downgrade();
+    button.connect_clicked(move |button| {
+        let (weak, button) = (weak.clone(), button.clone());
+        button.set_sensitive(false);
+        glib::spawn_future_local(async move {
+            let (data, catalogs) = (glib::user_data_dir(), crate::i18n::catalogs());
+            let result = gio::spawn_blocking(move || install(&data, &catalogs)).await
+                .unwrap_or_else(|_| Err(io::ErrorKind::Other.into()));
+            button.set_sensitive(true);
+            let Some(row) = weak.upgrade() else { return };
+            match result {
+                Ok(()) => {
+                    enable();
+                    show_state(&row, &button).await;
+                }
+                Err(e) => row.set_subtitle(&e.to_string()),
+            }
+        });
+    });
+    let shown = row.clone();
+    glib::spawn_future_local(async move { show_state(&shown, &button).await });
+    row
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn has_every_file_of_the_extension() {
+        fn walk(folder: &Path, root: &Path, found: &mut Vec<String>) {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() { walk(&path, root, found) } else { found.push(path.strip_prefix(root).unwrap().to_str().unwrap().into()) }
+            }
+        }
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("extension");
+        let mut found = vec!["LICENSE".to_owned()];
+        walk(&root, &root, &mut found);
+        found.sort();
+        let mut own = FILES.map(|(name, _)| name.to_owned());
+        own.sort();
+        assert_eq!(own.as_slice(), found);
+        assert_eq!(version(METADATA), Some(env!("CARGO_PKG_VERSION")));
+        assert_eq!(supported().collect::<Vec<_>>(), ["48"]);
+    }
+
+    #[test]
+    fn installs_and_replaces() {
+        let root = std::env::temp_dir().join(format!("checkpoints-companion-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (user, system) = (root.join("user"), [root.join("system")]);
+        fs::create_dir_all(&root).unwrap();
+        let catalog = root.join("share/es/LC_MESSAGES/snapper-gtk.mo");
+        fs::create_dir_all(catalog.parent().unwrap()).unwrap();
+        fs::write(&catalog, "catalog").unwrap();
+        assert!(!installed(&user, &system));
+
+        // The one of the system is left to its package
+        fs::create_dir_all(folder(&system[0])).unwrap();
+        fs::write(folder(&system[0]).join("metadata.json"), r#"{"version-name": "0.0.1"}"#).unwrap();
+        assert!(installed(&user, &system));
+
+        // An older one of the user is replaced, with nothing left of it
+        fs::create_dir_all(folder(&user)).unwrap();
+        fs::write(folder(&user).join("metadata.json"), "{\n  \"version-name\": \"0.0.1\",\n}").unwrap();
+        fs::write(folder(&user).join("old.js"), "").unwrap();
+        assert!(!installed(&user, &system));
+        // Unless the new one cannot be complete
+        assert!(install(&user, &[root.join("share/fr/LC_MESSAGES/snapper-gtk.mo")]).is_err());
+        assert!(folder(&user).join("old.js").exists());
+        install(&user, &[catalog]).unwrap();
+        assert!(installed(&user, &system) && !folder(&user).join("old.js").exists());
+        assert_eq!(fs::read(folder(&user).join("locale/es/LC_MESSAGES/snapper-gtk.mo")).unwrap(), b"catalog");
+        assert!(folder(&user).join("icons/checkpoints-symbolic.svg").exists());
+        assert_eq!(fs::read_dir(user.join("gnome-shell/extensions")).unwrap().count(), 1);
+        fs::remove_dir_all(&root).unwrap();
+    }
+}

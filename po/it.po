@@ -1781,3 +1781,18 @@ msgstr "Ripristina in un’altra cartella…"
 
 msgid "Search snapshots"
 msgstr "Cerca istantanee"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Crea, esplora, apri ed elimina istantanee dalla barra superiore di GNOME."
+
+msgid "Install"
+msgstr "Installa"
+
+msgid "Installed"
+msgstr "Installata"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Installata. Termina la sessione e accedi di nuovo per iniziare a usarla."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Richiede GNOME Shell {version}"
