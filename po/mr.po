@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} वापरले"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "फोल्डर जुळवा"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "स्नॅपशॉट जोडा"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "एक्सप्लोरर काढा"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "जास्तीत जास्त चार स्नॅपशॉट निवडा"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "निवडलेला एकही स्नॅपशॉट उपलब्ध नाही"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "दाखवायचा स्नॅपशॉट"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "आणखी पर्याय"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "मूळ फोल्डर"
 
 msgid "Search"
-msgstr "Search"
+msgstr "शोधा"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "ताजे करा"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "रिकामा फोल्डर"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "हा फोल्डर या स्नॅपशॉटमध्ये नाही"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "फोल्डर उघडता आला नाही: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "स्नॅपशॉट वाचता आला नाही"
 
 msgid "Could not match folders"
 msgstr "फोल्डर जुळवता आले नाहीत"
@@ -1654,7 +1654,7 @@ msgid "Free up space"
 msgstr "जागा मोकळी करा"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "या फाइल सिस्टमवरील इतर कॉन्फिगरेशन समाविष्ट करा"
+msgstr "या फाइल सिस्टमवरील इतर संरचना समाविष्ट करा"
 
 msgid "It runs as your user and without a terminal"
 msgstr "तो तुमच्या वापरकर्त्याने आणि टर्मिनलशिवाय चालतो"
@@ -1708,13 +1708,13 @@ msgid "Next match"
 msgstr "पुढील जुळणी"
 
 msgid "Subvolumes without configuration"
-msgstr "कॉन्फिगरेशन नसलेले उपखंड"
+msgstr "संरचना नसलेले उपखंड"
 
 msgid "Use the existing subvolume?"
 msgstr "विद्यमान उपखंड वापरायचा?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "“{path}” हा आधीच माउंट केलेला रिकामा उपखंड आहे. Snapper ला कॉन्फिगरेशन तयार करता यावे म्हणून तो क्षणभर अनमाउंट करून पुन्हा माउंट केला जाईल. स्नॅपशॉट त्यात जतन होतील."
+msgstr "“{path}” हा आधीच माउंट केलेला रिकामा उपखंड आहे. Snapper ला संरचना तयार करता यावी म्हणून तो क्षणभर अनमाउंट करून पुन्हा माउंट केला जाईल. स्नॅपशॉट त्यात जतन होतील."
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” आधीच अस्तित्वात आहे आणि Snapper ला ते स्वतः तयार करावे लागते. त्यातील मजकूर नको असल्यास नाव बदला किंवा हटवा आणि पुन्हा प्रयत्न करा."
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "पुन्हा सुरू करताना बूट मेनूमध्ये कर्नल {version} निवडा: या स्नॅपशॉटमध्ये सर्वात नव्या कर्नलची मॉड्यूल्स नाहीत."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "प्रणाली हे त्याच्या सबव्हॉल्यूमच्या नावाने (subvol=…) माउंट करत नाही, त्यामुळे पुन्हा सुरू केल्यानंतर पुन्हा सध्याचीच आवृत्ती वापरली जाईल. Checkpoints प्रणालीच्या सेटिंग्ज बदलत नाही."
+msgstr "प्रणाली हे त्याच्या उपखंडाच्या नावाने (subvol=…) माउंट करत नाही, त्यामुळे पुन्हा सुरू केल्यानंतर पुन्हा सध्याचीच आवृत्ती वापरली जाईल. तपासणी बिंदू प्रणालीच्या सेटिंग्ज बदलत नाही."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "आधीचे रोलबॅक पुन्हा सुरू होण्याची वाट पाहत आहे. आधी पुन्हा सुरू करा."
@@ -1753,13 +1753,13 @@ msgid "Something is mounted inside it: {list}"
 msgstr "यात काहीतरी माउंट केलेले आहे: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "यातील या सबव्हॉल्यूमना या स्नॅपशॉटमध्ये जागा नाही: {list}"
+msgstr "यातील या उपखंडांना या स्नॅपशॉटमध्ये जागा नाही: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr "या स्नॅपशॉटमध्ये /boot मधील कोणत्याही कर्नलची मॉड्यूल्स नाहीत, त्यामुळे प्रणाली नीट सुरू होणार नाही."
 
 msgid "Entire subvolume"
-msgstr "संपूर्ण सबव्हॉल्यूम"
+msgstr "संपूर्ण उपखंड"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr "स्नॅपशॉटची प्रत त्याची जागा घेते, आणि आता जे आहे ते नव्या स्नॅपशॉटमध्ये ठेवले जाते. वापरात असल्यास बदल पुन्हा सुरू केल्यानंतर दिसेल."

@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "{size} kanggo"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Padhakake folder"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Tambah snapshot"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Busak panjlajah"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Pilih nganti patang snapshot"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Ora ana snapshot pilihan sing kasedhiya"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Snapshot sing ditampilake"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Pilihan liyane"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Folder induk"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Golèk"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Anyari"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Folder kosong"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Folder iki ora ana ing snapshot iki"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Ora bisa mbukak folder: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Ora bisa maca snapshot"
 
 msgid "Could not match folders"
 msgstr "Ora bisa nyelarasake folder"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Nalika miwiti manèh, pilih kernel {version} ing menu boot: snapshot iki ora nduwé modul kernel sing paling anyar."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Sistem ora masang nganggo jeneng subvolumé (subvol=…), mula sawisé diwiwiti manèh bakal nganggo vèrsi saiki manèh. Checkpoints ora ngowahi setelan sistem."
+msgstr "Sistem ora masang nganggo jeneng subvolumé (subvol=…), mula sawisé diwiwiti manèh bakal nganggo vèrsi saiki manèh. Titik Pamriksan ora ngowahi setelan sistem."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Pambalikan sadurungé ngentèni diwiwiti manèh. Wiwiti manèh dhisik."

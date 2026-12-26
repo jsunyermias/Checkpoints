@@ -10,7 +10,8 @@ For a regression, add a test that would have failed before the change.
 
 ## Checks
 
-Run from the repository root with the dependencies in README.md.
+Run from the repository root with the dependencies in README.md. The tests of the
+extension need `gjs`, and are skipped without it.
 
 ```sh
 python3 -B tools/version.py check
@@ -26,10 +27,20 @@ versioned folder. It leaves the working tree unchanged. For an offline build,
 use `cargo vendor --locked` with a prepared cache and the source configuration
 printed by Cargo. Pass `CARGOFLAGS="--locked --offline"` to make.
 
+## Documentation
+
+Update it in the same change as the behavior:
+
+- `docs/GUIDE.md`: how to use it and common problems. For those who use the application.
+- `docs/DETAILS.md`: what each part does, its limits and the source files.
+- `docs/ARCHITECTURE.md` and `SECURITY.md`: processes, the helper and its operations.
+- `docs/SCREENSHOTS.md`: in English, with sample data, never with real names or paths.
+- `TRANSLATIONS.md`: after changing a text, update every catalog.
+
 ## Packaging and releases
 
 1. Run `python3 tools/version.py set X.Y.Z` once for a new version. Review the
-   lockfile, gettext template, AppStream release entry, RPM changelog, PKGBUILD and metadata of
+   lockfile, gettext template, AppStream release entry (describe the changes in it), RPM changelog, PKGBUILD and metadata of
    the extension. Check with
    `python3 tools/version.py check X.Y.Z`.
 2. Build from a clean tree. Inspect a staged installation before installing it.
@@ -45,7 +56,9 @@ printed by Cargo. Pass `CARGOFLAGS="--locked --offline"` to make.
    launch, authentication, translations and removal in disposable systems.
    Checkpoints Extension has its own `.deb`, which depends on the one of the application, and a zip.
    There is no RPM or Arch package of it while it only supports GNOME 48, older than theirs.
-   Fedora uses the spec in `packaging/`. Arch uses its PKGBUILD. The Debian build runs `packaging/build-deb.sh` on Ubuntu.
+   Fedora uses the spec in `packaging/`. Arch uses its PKGBUILD. The Debian build runs
+   `packaging/build-deb.sh` on Ubuntu 24.04. When the Fedora of the workflow changes, update the
+   README and the guide.
 4. After approval, a pushed `vX.Y.Z` tag runs the publishing job in
    `.github/workflows/packages.yml`. Confirm that all expected packages and
    the source archive appear in the release.

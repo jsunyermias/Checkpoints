@@ -1486,46 +1486,46 @@ msgid "{size} used"
 msgstr "ใช้ไป {size}"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "ทำให้โฟลเดอร์ตรงกัน"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "เพิ่มสแนปช็อต"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "นำตัวสำรวจออก"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "เลือกสแนปช็อตได้สูงสุดสี่รายการ"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "ไม่มีสแนปช็อตที่เลือกไว้พร้อมใช้งาน"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "สแนปช็อตที่จะแสดง"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "ตัวเลือกเพิ่มเติม"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "โฟลเดอร์แม่"
 
 msgid "Search"
-msgstr "Search"
+msgstr "ค้นหา"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "รีเฟรช"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "โฟลเดอร์ว่าง"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "ไม่มีโฟลเดอร์นี้ในสแนปช็อตนี้"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "เปิดโฟลเดอร์ไม่ได้: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "อ่านสแนปช็อตไม่ได้"
 
 msgid "Could not match folders"
 msgstr "ไม่สามารถจับคู่โฟลเดอร์ได้"
@@ -1726,7 +1726,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "เมื่อเริ่มระบบใหม่ ให้เลือกเคอร์เนล {version} ในเมนูบูต: สแนปช็อตนี้ไม่มีโมดูลของเคอร์เนลใหม่ที่สุด"
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "ระบบไม่ได้เมานต์ด้วยชื่อโวลุมย่อย (subvol=…) ดังนั้นหลังเริ่มระบบใหม่จะใช้รุ่นปัจจุบันอีกครั้ง Checkpoints ไม่เปลี่ยนการตั้งค่าของระบบ"
+msgstr "ระบบไม่ได้เมานต์ด้วยชื่อโวลุมย่อย (subvol=…) ดังนั้นหลังเริ่มระบบใหม่จะใช้รุ่นปัจจุบันอีกครั้ง จุดตรวจสอบไม่เปลี่ยนการตั้งค่าของระบบ"
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "การย้อนกลับครั้งก่อนกำลังรอการเริ่มระบบใหม่ โปรดเริ่มระบบใหม่ก่อน"

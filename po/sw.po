@@ -1489,7 +1489,7 @@ msgid "Btrfs quotas"
 msgstr "Viwango vya Btrfs"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "Havijawekwa: vikomo vya nafasi havitumiki na nafasi inayotumiwa na kila picha haijulikani"
+msgstr "Havijawekwa: vikomo vya nafasi havitumiki na nafasi inayotumiwa na kila nakala haijulikani"
 
 msgid "Set up"
 msgstr "Weka"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} imetumika"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Linganisha folda"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Ongeza nakala"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Ondoa kichunguzi"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Chagua hadi nakala nne"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Hakuna nakala iliyochaguliwa inayopatikana"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Nakala ya kuonyesha"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Chaguo zaidi"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Folda mzazi"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Tafuta"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Onyesha upya"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Folda tupu"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Folda hii haipo katika nakala hii"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Haikuweza kufungua folda: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Haikuweza kusoma nakala"
 
 msgid "Could not match folders"
 msgstr "Imeshindikana kulinganisha folda"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Unapowasha upya, chagua kernel {version} katika menyu ya kuwasha: nakala hii haina moduli za kernel mpya zaidi."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Mfumo hauipachiki kwa jina la sehemu ndogo yake (subvol=…), hivyo baada ya kuwasha upya ungetumia tena toleo la sasa. Checkpoints haibadilishi mipangilio ya mfumo."
+msgstr "Mfumo hauipachiki kwa jina la sehemu ndogo yake (subvol=…), hivyo baada ya kuwasha upya ungetumia tena toleo la sasa. Vituo vya ukaguzi haibadilishi mipangilio ya mfumo."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Urejeshaji uliopita unasubiri kuwashwa upya. Washa upya kwanza."

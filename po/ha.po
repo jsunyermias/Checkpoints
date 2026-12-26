@@ -973,7 +973,7 @@ msgstr "An sabunta hoton lokaci"
 
 #: src/window.rs:1774 src/window.rs:203 src/window.rs:301 src/window.rs:305
 msgid "Snapshots"
-msgstr "Kwafin lokaci"
+msgstr "Hotunan lokaci"
 
 #: src/browser.rs:88
 msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "An yi amfani da {size}"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Daidaita manyan fayiloli"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Ƙara hoton lokaci"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Cire mai bincike"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Zaɓi har zuwa hotunan lokaci huɗu"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Babu ɗaya daga cikin hotunan lokaci da aka zaɓa da ake samu"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Hoton lokaci da za a nuna"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Ƙarin zaɓuɓɓuka"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Babban fayil na sama"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Nema"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Sabunta"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Babban fayil mara komai"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Babu wannan babban fayil a wannan hoton lokaci"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Ba a iya buɗe babban fayil ba: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Ba a iya karanta hoton lokaci ba"
 
 msgid "Could not match folders"
 msgstr "An kasa daidaita manyan fayiloli"
@@ -1666,7 +1666,7 @@ msgid "Set as default"
 msgstr "Saita a matsayin na asali"
 
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
-msgstr "Za a share kwafin lokaci da suka wuce iyakokin saituna har sai an sami isasshen sarari. Ba za a iya mayar da wannan ba."
+msgstr "Za a goge hotunan lokaci da suka wuce iyakokin saituna har sai an sami isasshen sarari. Ba za a iya soke wannan ba."
 
 msgid "Stop"
 msgstr "Tsaya"
@@ -1714,7 +1714,7 @@ msgid "Use the existing subvolume?"
 msgstr "A yi amfani da ƙaramin ɓangaren da ke akwai?"
 
 msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
-msgstr "“{path}” ƙaramin ɓangare ne mara komai wanda aka riga aka hawa. Za a sauke shi na ɗan lokaci domin Snapper ya ƙirƙiri saitin, sannan a sake hawa shi. Za a adana kwafin lokaci a cikinsa."
+msgstr "“{path}” ƙaramin ɓangare ne mara komai wanda aka riga aka hawa. Za a sauke shi na ɗan lokaci domin Snapper ya ƙirƙiri saitin, sannan a sake hawa shi. Za a adana hotunan lokaci a cikinsa."
 
 msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
 msgstr "“{path}” yana nan tuni, kuma Snapper ne ke buƙatar ƙirƙirarsa. Idan ba ka buƙatar abin da ke ciki, sake masa suna ko share shi sannan ka sake gwadawa."
@@ -1723,7 +1723,7 @@ msgid "{path} cannot be rolled back"
 msgstr "Ba za a iya mayar da {path} baya ba"
 
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
-msgstr "Za a adana abin da ke cikin {path} yanzu a sabon hoto, kuma kwafin #{n} da ake iya rubutawa zai maye gurbinsa. Ba a canja saitunan farawa ko fstab ba."
+msgstr "Za a adana abin da ke cikin {path} yanzu a sabon hoton lokaci, kuma kwafin #{n} da ake iya rubutawa zai maye gurbinsa. Ba a canja saitunan farawa ko fstab ba."
 
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
 msgstr "Idan ana amfani da {path}, canjin zai fara aiki bayan sake kunnawa. Sake kunnawa da wuri: abin da aka rubuta a ciki kafin nan zai kasance a sabon hoton."
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Lokacin sake kunnawa, zaɓi kernel {version} a menu na farawa: wannan hoton ba shi da modules na sabon kernel."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Tsarin ba ya ɗora shi da sunan ƙaramin juzu'insa (subvol=…), don haka bayan sake kunnawa zai sake amfani da sigar yanzu. Checkpoints ba ya canja saitunan tsarin."
+msgstr "Tsarin ba ya ɗora shi da sunan ƙaramin ɓangarensa (subvol=…), don haka bayan sake kunnawa zai sake amfani da sigar yanzu. Wuraren dubawa ba ya canja saitunan tsarin."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Komawa ta baya tana jiran sake kunnawa. Sake kunnawa tukuna."
@@ -1753,16 +1753,16 @@ msgid "Something is mounted inside it: {list}"
 msgstr "An ɗora wani abu a cikinsa: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "Waɗannan ƙananan juzu'in da ke cikinsa ba su da wuri a wannan hoton: {list}"
+msgstr "Waɗannan ƙananan ɓangarorin da ke cikinsa ba su da wuri a wannan hoton lokaci: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr "Wannan hoton ba shi da modules na kowane kernel da ke /boot, don haka tsarin ba zai fara da kyau ba."
 
 msgid "Entire subvolume"
-msgstr "Dukan ƙaramin juzu'i"
+msgstr "Dukan ƙaramin ɓangare"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
-msgstr "Kwafin hoton zai maye gurbinsa, kuma abin da ke ciki yanzu za a adana shi a sabon hoto. Idan ana amfani da shi, za a ga canjin bayan sake kunnawa."
+msgstr "Kwafin hoton lokaci zai maye gurbinsa, kuma abin da ke ciki yanzu za a adana shi a sabon hoton lokaci. Idan ana amfani da shi, za a ga canjin bayan sake kunnawa."
 
 msgid "File by file"
 msgstr "Fayil bayan fayil"
@@ -1780,10 +1780,10 @@ msgid "Restore to another folder…"
 msgstr "Maido zuwa wani babban fayil…"
 
 msgid "Search snapshots"
-msgstr "Nemi kwafin lokaci"
+msgstr "Nemi hotunan lokaci"
 
 msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
-msgstr "Ɗauki kwafin lokaci, bincika su, buɗe su kuma share su daga sandar sama ta GNOME."
+msgstr "Ɗauki hotunan lokaci, bincika su, buɗe su kuma share su daga sandar sama ta GNOME."
 
 msgid "Install"
 msgstr "Shigar"

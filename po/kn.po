@@ -145,7 +145,7 @@ msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಅನ್ನು ಪ್ರವೇ�
 
 #: src/changes.rs:423
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
-msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನ ವಿಷಯವನ್ನು ಓದಲು ಆಗುವುದಿಲ್ಲ: “.snapshots ಕಡತಕೋಶಕ್ಕೆ ಪ್ರವೇಶ ನೀಡು” (SYNC_ACL) ಸಕ್ರಿಯಗೊಳಿಸಿ"
+msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನ ವಿಷಯವನ್ನು ಓದಲು ಆಗುವುದಿಲ್ಲ: “.snapshots ಫೋಲ್ಡರ್‌ಗೆ ಪ್ರವೇಶ ನೀಡು” (SYNC_ACL) ಸಕ್ರಿಯಗೊಳಿಸಿ"
 
 #: src/props.rs:226
 msgid "Cannot read the snapshots."
@@ -492,7 +492,7 @@ msgstr "ಶೋಧಕ"
 
 #: src/props.rs:73
 msgid "Folder"
-msgstr "ಕಡತಕೋಶ"
+msgstr "ಫೋಲ್ಡರ್"
 
 #: src/appearance.rs:16
 msgid "Follow system"
@@ -508,7 +508,7 @@ msgstr "ಸಾಮಾನ್ಯ"
 
 #: src/settings.rs:90
 msgid "Grant access to the .snapshots folder"
-msgstr ".snapshots ಕಡತಕೋಶಕ್ಕೆ ಪ್ರವೇಶ ನೀಡು"
+msgstr ".snapshots ಫೋಲ್ಡರ್‌ಗೆ ಪ್ರವೇಶ ನೀಡು"
 
 #: src/window.rs:1792
 msgid "Graphical interface for Snapper"
@@ -584,7 +584,7 @@ msgstr "ಇದಕ್ಕೆ ಕೊಂಡಿ"
 
 #: src/browser.rs:1175
 msgid "Loading folder…"
-msgstr "ಕಡತಕೋಶವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…"
+msgstr "ಫೋಲ್ಡರ್ ಅನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…"
 
 #: src/history.rs:93
 msgid "Loading…"
@@ -668,7 +668,7 @@ msgstr "ಯಾವುದೇ ಬದಲಾವಣೆಗಳಿಲ್ಲ"
 
 #: src/browser.rs:1088
 msgid "No changes of this kind in this folder"
-msgstr "ಈ ಕಡತಕೋಶದಲ್ಲಿ ಈ ಬಗೆಯ ಬದಲಾವಣೆಗಳಿಲ್ಲ"
+msgstr "ಈ ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಈ ಬಗೆಯ ಬದಲಾವಣೆಗಳಿಲ್ಲ"
 
 #: src/props.rs:254
 msgid "No changes to this item"
@@ -759,7 +759,7 @@ msgstr "ಮಾಲಿಕ"
 
 #: src/browser.rs:822
 msgid "Parent folder (Alt+↑)"
-msgstr "ಮೂಲ ಕಡತಕೋಶ (Alt+↑)"
+msgstr "ಮೂಲ ಫೋಲ್ಡರ್ (Alt+↑)"
 
 #: src/props.rs:249
 msgid "Path"
@@ -803,7 +803,7 @@ msgstr "ಗುಣಗಳು"
 
 #: src/browser.rs:878
 msgid "Properties of this folder"
-msgstr "ಈ ಕಡತಕೋಶದ ಗುಣಗಳು"
+msgstr "ಈ ಫೋಲ್ಡರ್‌ನ ಗುಣಗಳು"
 
 #: src/settings.rs:53
 msgid "Quarterly"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} ಬಳಸಲಾಗಿದೆ"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಹೊಂದಿಸು"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಸೇರಿಸು"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "ಅನ್ವೇಷಕವನ್ನು ತೆಗೆ"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "ನಾಲ್ಕು ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳವರೆಗೆ ಆರಿಸಿ"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "ಆಯ್ಕೆ ಮಾಡಿದ ಯಾವುದೇ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಲಭ್ಯವಿಲ್ಲ"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "ತೋರಿಸಬೇಕಾದ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "ಇನ್ನಷ್ಟು ಆಯ್ಕೆಗಳು"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "ಮೂಲ ಫೋಲ್ಡರ್"
 
 msgid "Search"
-msgstr "Search"
+msgstr "ಹುಡುಕು"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "ಪುನಶ್ಚೇತನಗೊಳಿಸು"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "ಖಾಲಿ ಫೋಲ್ಡರ್"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "ಈ ಫೋಲ್ಡರ್ ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಇಲ್ಲ"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "ಫೋಲ್ಡರ್ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಓದಲು ಆಗಲಿಲ್ಲ"
 
 msgid "Could not match folders"
 msgstr "ಫೋಲ್ಡರ್‌ಗಳನ್ನು ಹೊಂದಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "ಮರುಪ್ರಾರಂಭಿಸುವಾಗ ಬೂಟ್ ಮೆನುವಿನಲ್ಲಿ ಕರ್ನಲ್ {version} ಆಯ್ಕೆಮಾಡಿ: ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಅತಿ ಹೊಸ ಕರ್ನಲ್‌ನ ಮಾಡ್ಯೂಲ್‌ಗಳಿಲ್ಲ."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "ವ್ಯವಸ್ಥೆಯು ಇದನ್ನು ಉಪಸಂಪುಟದ ಹೆಸರಿನಿಂದ (subvol=…) ಮೌಂಟ್ ಮಾಡುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಮರುಪ್ರಾರಂಭದ ನಂತರ ಮತ್ತೆ ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಯನ್ನೇ ಬಳಸುತ್ತದೆ. Checkpoints ವ್ಯವಸ್ಥೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ."
+msgstr "ವ್ಯವಸ್ಥೆಯು ಇದನ್ನು ಉಪವಾಲ್ಯೂಮ್‌ನ ಹೆಸರಿನಿಂದ (subvol=…) ಮೌಂಟ್ ಮಾಡುವುದಿಲ್ಲ, ಆದ್ದರಿಂದ ಮರುಪ್ರಾರಂಭದ ನಂತರ ಮತ್ತೆ ಪ್ರಸ್ತುತ ಆವೃತ್ತಿಯನ್ನೇ ಬಳಸುತ್ತದೆ. ಪರಿಶೀಲನಾ ಬಿಂದುಗಳು ವ್ಯವಸ್ಥೆಯ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "ಹಿಂದಿನ ರೋಲ್‌ಬ್ಯಾಕ್ ಮರುಪ್ರಾರಂಭಕ್ಕಾಗಿ ಕಾಯುತ್ತಿದೆ. ಮೊದಲು ಮರುಪ್ರಾರಂಭಿಸಿ."
@@ -1753,13 +1753,13 @@ msgid "Something is mounted inside it: {list}"
 msgstr "ಇದರೊಳಗೆ ಏನೋ ಮೌಂಟ್ ಆಗಿದೆ: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "ಇದರೊಳಗಿನ ಈ ಉಪಸಂಪುಟಗಳಿಗೆ ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಸ್ಥಳವಿಲ್ಲ: {list}"
+msgstr "ಇದರೊಳಗಿನ ಈ ಉಪವಾಲ್ಯೂಮ್‌ಗಳಿಗೆ ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಸ್ಥಳವಿಲ್ಲ: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr "ಈ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ /boot ನ ಯಾವುದೇ ಕರ್ನಲ್‌ನ ಮಾಡ್ಯೂಲ್‌ಗಳಿಲ್ಲ, ಆದ್ದರಿಂದ ವ್ಯವಸ್ಥೆ ಸರಿಯಾಗಿ ಪ್ರಾರಂಭವಾಗುವುದಿಲ್ಲ."
 
 msgid "Entire subvolume"
-msgstr "ಸಂಪೂರ್ಣ ಉಪಸಂಪುಟ"
+msgstr "ಸಂಪೂರ್ಣ ಉಪವಾಲ್ಯೂಮ್"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನ ಪ್ರತಿ ಅದರ ಸ್ಥಾನವನ್ನು ಪಡೆಯುತ್ತದೆ, ಈಗಿರುವುದನ್ನು ಹೊಸ ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ನಲ್ಲಿ ಇಡಲಾಗುತ್ತದೆ. ಬಳಕೆಯಲ್ಲಿದ್ದರೆ, ಬದಲಾವಣೆ ಮರುಪ್ರಾರಂಭದ ನಂತರ ಕಾಣಿಸುತ್ತದೆ."

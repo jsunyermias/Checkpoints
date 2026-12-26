@@ -145,7 +145,7 @@ msgstr "دسترسی به تصویر لحظه‌ای ممکن نیست"
 
 #: src/changes.rs:423
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
-msgstr "محتوای تصویر لحظه‌ای خواندنی نیست: «اعطای دسترسی به شاخهٔ .snapshots» ‏(SYNC_ACL) را فعال کنید"
+msgstr "محتوای تصویر لحظه‌ای خواندنی نیست: «اعطای دسترسی به پوشهٔ .snapshots» ‏(SYNC_ACL) را فعال کنید"
 
 #: src/props.rs:226
 msgid "Cannot read the snapshots."
@@ -492,7 +492,7 @@ msgstr "پالایش"
 
 #: src/props.rs:73
 msgid "Folder"
-msgstr "شاخه‌"
+msgstr "پوشه"
 
 #: src/appearance.rs:16
 msgid "Follow system"
@@ -508,7 +508,7 @@ msgstr "عمومی"
 
 #: src/settings.rs:90
 msgid "Grant access to the .snapshots folder"
-msgstr "اعطای دسترسی به شاخهٔ .snapshots"
+msgstr "اعطای دسترسی به پوشهٔ .snapshots"
 
 #: src/window.rs:1792
 msgid "Graphical interface for Snapper"
@@ -584,7 +584,7 @@ msgstr "پیوند به"
 
 #: src/browser.rs:1175
 msgid "Loading folder…"
-msgstr "در حال بار کردن شاخه…"
+msgstr "در حال بار کردن پوشه…"
 
 #: src/history.rs:93
 msgid "Loading…"
@@ -668,7 +668,7 @@ msgstr "بدون تغییر"
 
 #: src/browser.rs:1088
 msgid "No changes of this kind in this folder"
-msgstr "تغییری از این نوع در این شاخه نیست"
+msgstr "تغییری از این نوع در این پوشه نیست"
 
 #: src/props.rs:254
 msgid "No changes to this item"
@@ -759,7 +759,7 @@ msgstr "مالک"
 
 #: src/browser.rs:822
 msgid "Parent folder (Alt+↑)"
-msgstr "شاخهٔ والد (Alt+↑)"
+msgstr "پوشهٔ والد (Alt+↑)"
 
 #: src/props.rs:249
 msgid "Path"
@@ -803,7 +803,7 @@ msgstr "ویژگی‌ها"
 
 #: src/browser.rs:878
 msgid "Properties of this folder"
-msgstr "ویژگی‌های این شاخه"
+msgstr "ویژگی‌های این پوشه"
 
 #: src/settings.rs:53
 msgid "Quarterly"
@@ -1489,7 +1489,7 @@ msgid "Btrfs quotas"
 msgstr "سهمیه‌های Btrfs"
 
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
-msgstr "پیکربندی نشده: محدودیت‌های فضا اعمال نمی‌شوند و فضای مصرفی هر اسنپ‌شات معلوم نیست"
+msgstr "پیکربندی نشده: محدودیت‌های فضا اعمال نمی‌شوند و فضای مصرفی هر تصویر لحظه‌ای معلوم نیست"
 
 msgid "Set up"
 msgstr "پیکربندی"
@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} استفاده‌شده"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "یکسان‌سازی پوشه‌ها"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "افزودن تصویر لحظه‌ای"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "برداشتن کاوشگر"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "حداکثر چهار تصویر لحظه‌ای برگزینید"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "هیچ‌یک از تصاویر لحظه‌ای برگزیده در دسترس نیست"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "تصویر لحظه‌ای برای نمایش"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "گزینه‌های بیشتر"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "پوشهٔ والد"
 
 msgid "Search"
-msgstr "Search"
+msgstr "جست‌وجو"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "نوسازی"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "پوشهٔ خالی"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "این پوشه در این تصویر لحظه‌ای وجود ندارد"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "گشودن پوشه ممکن نشد: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "خواندن تصویر لحظه‌ای ممکن نشد"
 
 msgid "Could not match folders"
 msgstr "تطبیق پوشه‌ها ممکن نشد"
@@ -1606,7 +1606,7 @@ msgid "Hide subvolumes again"
 msgstr "نهفتن دوبارهٔ زیرجلدها"
 
 msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
-msgstr "تصویرهای لحظه‌ای را مرور کنید، بسازید و حذف کنید، آن‌ها را با هم یا با سامانهٔ کنونی مقایسه کنید و پرونده‌های تکی یا یک تصویر لحظه‌ای کامل را بازگردانید."
+msgstr "تصویرهای لحظه‌ای را مرور کنید، بسازید و حذف کنید، آن‌ها را با هم یا با سیستمٔ کنونی مقایسه کنید و پرونده‌های تکی یا یک تصویر لحظه‌ای کامل را بازگردانید."
 
 msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
 msgstr "همچنین تنظیمات هر زیرجلد و کارهایی را که خودکار تصویر لحظه‌ای می‌سازند و پاک‌سازی می‌کنند مدیریت می‌کند."
@@ -1654,7 +1654,7 @@ msgid "Free up space"
 msgstr "آزاد کردن فضا"
 
 msgid "Include the other configurations on this filesystem"
-msgstr "شامل پیکربندی‌های دیگر این سامانهٔ پرونده"
+msgstr "شامل پیکربندی‌های دیگر این سیستمٔ پرونده"
 
 msgid "It runs as your user and without a terminal"
 msgstr "با کاربر شما و بدون پایانه اجرا می‌شود"
@@ -1723,28 +1723,28 @@ msgid "{path} cannot be rolled back"
 msgstr "{path} را نمی‌توان بازگرداند"
 
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
-msgstr "محتوای کنونی {path} در یک نماگرفت تازه ذخیره می‌شود و رونوشتی نوشتنی از #{n} جای آن را می‌گیرد. تنظیمات راه‌اندازی و fstab تغییر نمی‌کنند."
+msgstr "محتوای کنونی {path} در یک تصویر لحظه‌ای تازه ذخیره می‌شود و رونوشتی نوشتنی از #{n} جای آن را می‌گیرد. تنظیمات راه‌اندازی و fstab تغییر نمی‌کنند."
 
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
-msgstr "اگر {path} در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره اعمال می‌شود. زود راه‌اندازی دوباره کنید: آنچه تا آن زمان در آن نوشته شود در نماگرفت تازه می‌ماند."
+msgstr "اگر {path} در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره اعمال می‌شود. زود راه‌اندازی دوباره کنید: آنچه تا آن زمان در آن نوشته شود در تصویر لحظه‌ای تازه می‌ماند."
 
 msgid "Before rolling back to #{n}"
 msgstr "پیش از بازگشت به #{n}"
 
 msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
-msgstr "{path} اکنون همان‌گونه است که در #{n} بود. محتوای پیشین در نماگرفت #{m} است."
+msgstr "{path} اکنون همان‌گونه است که در #{n} بود. محتوای پیشین در تصویر لحظه‌ای #{m} است."
 
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
-msgstr "{path} پس از راه‌اندازی دوباره همان‌گونه خواهد بود که در #{n} بود. آنچه تا آن زمان در آن نوشته شود در نماگرفت #{m} می‌ماند."
+msgstr "{path} پس از راه‌اندازی دوباره همان‌گونه خواهد بود که در #{n} بود. آنچه تا آن زمان در آن نوشته شود در تصویر لحظه‌ای #{m} می‌ماند."
 
 msgid "/boot is not part of this snapshot and will not be rolled back."
-msgstr "/boot بخشی از این نماگرفت نیست و بازگردانده نمی‌شود."
+msgstr "/boot بخشی از این تصویر لحظه‌ای نیست و بازگردانده نمی‌شود."
 
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
-msgstr "هنگام راه‌اندازی دوباره، هستهٔ {version} را در فهرست راه‌اندازی برگزینید: این نماگرفت ماژول‌های تازه‌ترین هسته را ندارد."
+msgstr "هنگام راه‌اندازی دوباره، هستهٔ {version} را در فهرست راه‌اندازی برگزینید: این تصویر لحظه‌ای ماژول‌های تازه‌ترین هسته را ندارد."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "سامانه آن را با نام زیرحجمش (subvol=…) سوار نمی‌کند، پس از راه‌اندازی دوباره باز هم از نسخهٔ کنونی استفاده می‌کند. Checkpoints تنظیمات سامانه را تغییر نمی‌دهد."
+msgstr "سیستم آن را با نام زیرجلدش (subvol=…) سوار نمی‌کند، پس از راه‌اندازی دوباره باز هم از نسخهٔ کنونی استفاده می‌کند. نقاط وارسی تنظیمات سیستم را تغییر نمی‌دهد."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "بازگشت پیشین در انتظار راه‌اندازی دوباره است. نخست دوباره راه‌اندازی کنید."
@@ -1753,16 +1753,16 @@ msgid "Something is mounted inside it: {list}"
 msgstr "چیزی درون آن سوار شده است: {list}"
 
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
-msgstr "این زیرحجم‌های درون آن در این نماگرفت جایی ندارند: {list}"
+msgstr "این زیرجلدهای درون آن در این تصویر لحظه‌ای جایی ندارند: {list}"
 
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
-msgstr "این نماگرفت ماژول‌های هیچ هسته‌ای در /boot را ندارد، پس سامانه درست راه‌اندازی نمی‌شود."
+msgstr "این تصویر لحظه‌ای ماژول‌های هیچ هسته‌ای در /boot را ندارد، پس سیستم درست راه‌اندازی نمی‌شود."
 
 msgid "Entire subvolume"
-msgstr "کل زیرحجم"
+msgstr "کل زیرجلد"
 
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
-msgstr "رونوشتی از نماگرفت جای آن را می‌گیرد و آنچه اکنون هست در نماگرفتی تازه نگه داشته می‌شود. اگر در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره دیده می‌شود."
+msgstr "رونوشتی از تصویر لحظه‌ای جای آن را می‌گیرد و آنچه اکنون هست در تصویر لحظه‌ای تازه‌ای نگه داشته می‌شود. اگر در حال استفاده باشد، تغییر پس از راه‌اندازی دوباره دیده می‌شود."
 
 msgid "File by file"
 msgstr "پرونده به پرونده"

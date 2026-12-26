@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} பயன்பாட்டில்"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "கோப்புறைகளைப் பொருத்து"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "நிலைநகலைச் சேர்"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "உலாவியை அகற்று"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "நான்கு நிலைநகல்கள் வரை தேர்ந்தெடுக்கவும்"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "தேர்ந்தெடுத்த நிலைநகல்கள் எதுவும் கிடைக்கவில்லை"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "காட்ட வேண்டிய நிலைநகல்"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "மேலும் விருப்பங்கள்"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "மேல்நிலைக் கோப்புறை"
 
 msgid "Search"
-msgstr "Search"
+msgstr "தேடு"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "புதுப்பி"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "காலி கோப்புறை"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "இந்தக் கோப்புறை இந்த நிலைநகலில் இல்லை"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "கோப்புறையைத் திறக்க முடியவில்லை: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "நிலைநகலைப் படிக்க முடியவில்லை"
 
 msgid "Could not match folders"
 msgstr "கோப்புறைகளைப் பொருத்த முடியவில்லை"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "மறுதொடக்கத்தின்போது துவக்கப் பட்டியலில் கெர்னல் {version} ஐத் தேர்ந்தெடுக்கவும்: இந்த நிலைநகலில் மிகப் புதிய கெர்னலின் தொகுதிகள் இல்லை."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "கணினி இதைத் துணைத்தொகுதியின் பெயரால் (subvol=…) ஏற்றுவதில்லை; எனவே மறுதொடக்கத்திற்குப் பிறகு மீண்டும் தற்போதைய பதிப்பையே பயன்படுத்தும். Checkpoints கணினி அமைப்புகளை மாற்றாது."
+msgstr "கணினி இதைத் துணைத்தொகுதியின் பெயரால் (subvol=…) ஏற்றுவதில்லை; எனவே மறுதொடக்கத்திற்குப் பிறகு மீண்டும் தற்போதைய பதிப்பையே பயன்படுத்தும். சோதனைப் புள்ளிகள் கணினி அமைப்புகளை மாற்றாது."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "முந்தைய மீட்டெடுப்பு மறுதொடக்கத்திற்காகக் காத்திருக்கிறது. முதலில் மறுதொடக்கம் செய்யவும்."

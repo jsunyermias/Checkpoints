@@ -1501,46 +1501,46 @@ msgid "{size} used"
 msgstr "{size} ti lò"
 
 msgid "Match Folder"
-msgstr "Match Folder"
+msgstr "Mú àwọn fódà bára mu"
 
 msgid "Add snapshot"
-msgstr "Add snapshot"
+msgstr "Fi ẹ̀dà ìṣẹ́jú kan kún un"
 
 msgid "Remove explorer"
-msgstr "Remove explorer"
+msgstr "Yọ aṣàwárí kúrò"
 
 msgid "Choose up to four snapshots"
-msgstr "Choose up to four snapshots"
+msgstr "Yan tó ẹ̀dà ìṣẹ́jú kan mẹ́rin"
 
 msgid "No selected snapshots are available"
-msgstr "No selected snapshots are available"
+msgstr "Kò sí ọ̀kankan nínú àwọn ẹ̀dà ìṣẹ́jú kan tí a yàn tó wà"
 
 msgid "Snapshot to display"
-msgstr "Snapshot to display"
+msgstr "Ẹ̀dà ìṣẹ́jú kan láti fihàn"
 
 msgid "More Options"
-msgstr "More Options"
+msgstr "Àwọn àṣàyàn mìíràn"
 
 msgid "Parent folder"
-msgstr "Parent folder"
+msgstr "Fódà òbí"
 
 msgid "Search"
-msgstr "Search"
+msgstr "Wá"
 
 msgid "Refresh"
-msgstr "Refresh"
+msgstr "Sọ di tuntun"
 
 msgid "Empty folder"
-msgstr "Empty folder"
+msgstr "Fódà òfìfo"
 
 msgid "This folder does not exist in this snapshot"
-msgstr "This folder does not exist in this snapshot"
+msgstr "Fódà yìí kò sí nínú ẹ̀dà ìṣẹ́jú kan yìí"
 
 msgid "Could not open folder: {error}"
-msgstr "Could not open folder: {error}"
+msgstr "Kò ṣeé ṣí fódà: {error}"
 
 msgid "Could not read the snapshot"
-msgstr "Could not read the snapshot"
+msgstr "Kò ṣeé ka ẹ̀dà ìṣẹ́jú kan náà"
 
 msgid "Could not match folders"
 msgstr "Kò ṣeé mú àwọn fódà bá ara wọn mu"
@@ -1693,7 +1693,7 @@ msgid "This snapshot is read-only: the system may not start properly from it."
 msgstr "Ẹ̀dà ìṣẹ́jú kan yìí jẹ́ fún kíkà nìkan: ètò náà lè má bẹ̀rẹ̀ dáadáa láti inú rẹ̀."
 
 msgid "This system is not set up to roll back to a snapshot."
-msgstr "A kò ṣètò ètò yìí láti padà sí ẹ̀dà ìṣẹ́jú kan."
+msgstr "A kò ṣètò ètò ẹ̀rọ yìí láti padà sí ẹ̀dà ìṣẹ́jú kan."
 
 msgid "{free} free of {size}"
 msgstr "{free} ṣófo nínú {size}"
@@ -1744,7 +1744,7 @@ msgid "When restarting, choose the kernel {version} in the boot menu: this snaps
 msgstr "Nígbà tí o bá ń tún bẹ̀rẹ̀, yan kernel {version} nínú àkójọ ìbẹ̀rẹ̀: ẹ̀dà yìí kò ní àwọn module ti kernel tuntun jùlọ."
 
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
-msgstr "Ètò náà kì í gbé e wọlé pẹ̀lú orúkọ ìpín-kékeré rẹ̀ (subvol=…), nítorí náà yóò tún lo ẹ̀yà ìsinsìnyí lẹ́yìn àtúnbẹ̀rẹ̀. Checkpoints kì í yí àwọn ètò ẹ̀rọ padà."
+msgstr "Ètò náà kì í gbé e wọlé pẹ̀lú orúkọ ìpín-kékeré rẹ̀ (subvol=…), nítorí náà yóò tún lo ẹ̀yà ìsinsìnyí lẹ́yìn àtúnbẹ̀rẹ̀. Àwọn ibi àyẹ̀wò kì í yí àwọn ètò ẹ̀rọ padà."
 
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr "Ìdápadà kan tẹ́lẹ̀ ń dúró de àtúnbẹ̀rẹ̀. Kọ́kọ́ tún bẹ̀rẹ̀."

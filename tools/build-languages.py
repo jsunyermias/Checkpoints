@@ -11,7 +11,12 @@ import runpy
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
+
+
+# Terms of Snapper that most languages keep
+SHARED = {"Pre", "Post", "Pre/Post"}
 
 
 def variables(text):
@@ -34,6 +39,7 @@ def compile_app(folder):
     titles = {n.get("{http://www.w3.org/XML/1998/namespace}lang", "en"): n.text
               for n in metadata.findall("name")}
     catalogs = {}
+    english = Counter()
     for po in sorted(folder.glob("po/*.po")):
         code = po.stem
         subprocess.run(["msgcmp", "--no-fuzzy-matching", po, folder / "po" / f"{app}.pot"],
@@ -50,10 +56,14 @@ def compile_app(folder):
                 forms = {catalog.ngettext(key, plural, n) for n in range(202)}
             else:
                 forms = {catalog.pgettext(context, key) if context else catalog.gettext(key)}
+            english[key] += forms == {key}
             for form in forms:
                 if variables(form) != variables(key):
                     raise ValueError(f"{po}: wrong placeholders in {form!r}")
         catalogs[code] = data
+    copied = [k for k, n in english.items() if n > len(catalogs) / 2 and k not in SHARED]
+    if copied:
+        raise ValueError(f"{app}: still in English in most languages: {copied}")
     if set(catalogs) != titles.keys() - {"en"}:
         raise ValueError(f"{app}: the languages do not match the metadata")
     policy = ET.parse(next(folder.glob("data/*.policy.in"))).find("action")
