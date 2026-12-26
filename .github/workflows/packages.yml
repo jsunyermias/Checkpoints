@@ -102,11 +102,12 @@ jobs:
         run: |
           packaging/build-deb.sh
           dpkg-deb --fsys-tarfile dist/${PKG}_*.deb | tar -t | sed -n 's|^\./|/|p' | packaging/check-files.sh /usr/libexec
+          # Not installed below: it needs a newer GNOME Shell than that of this system
+          dpkg-deb --fsys-tarfile dist/$PKG-extension_*.deb | tar -t | grep -Fx ./usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io/metadata.json
       - name: Install and remove
         run: |
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/*.deb
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/${PKG}_*.deb
           snapper-gtk --help
-          test -f /usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io/metadata.json
           apt-get remove -y $PKG
           test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
