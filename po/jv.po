@@ -422,10 +422,6 @@ msgstr "Mbusak snapshot sing kakehan miturut wates saben konfigurasi"
 msgid "Description"
 msgstr "Katrangan"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Batal milih"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Piranti"
@@ -648,10 +644,6 @@ msgstr "Mung sing diowahi"
 msgid "Monthly"
 msgstr "Saben sasi"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Liyane"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Jeneng (contoné home)"
@@ -720,10 +712,6 @@ msgstr "Ora ana asil"
 msgid "No snapshots"
 msgstr "Ora ana snapshot"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Ora ana sing dipilih"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Ora diidinake"
@@ -735,10 +723,6 @@ msgstr "Durung dipasang"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Ora disimpen (nilai ora sah): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Ora ana sing dipilih"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "Reresik miturut cacah"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Bukak"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Bukak ing Berkas"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "Grup kuota"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Mung bisa diwaca"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Emot maneh"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "Pilih"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Pilih kabeh"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Pilih kabeh sing ditampilake"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "Panganggo"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Panganggo lan grup sing bisa nganggo konfigurasi iki tanpa dadi root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Deleng properti"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "Kuota Btrfs wis disetel"
 msgid "{size} used"
 msgstr "{size} kanggo"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Ora bisa nyelarasake folder"
+
+msgid "Compare"
+msgstr "Bandhingake"
+
+msgid "Edit"
+msgstr "Sunting"
+
+msgid "Hide"
+msgstr "Dhelikake"
+
+msgid "Show hidden subvolumes"
+msgstr "Tampilake subvolume sing didhelikake"
+
+msgid "All subvolumes are hidden"
+msgstr "Kabeh subvolume didhelikake"
+
+msgid "Select a snapshot to explore it"
+msgstr "Pilih snapshot kanggo dijlajahi"
+
+msgid "Deselect all"
+msgstr "Batal milih kabeh"
+
+msgid "Copy paths"
+msgstr "Salin kabeh path"
+
+msgid "Show by operation"
+msgstr "Tampilake miturut operasi"
+
+msgid "Show in chronological order"
+msgstr "Tampilake miturut urutan wektu"
+
+msgid "Date unknown"
+msgstr "Tanggal ora dingerteni"
+
+msgid "No later than {date}"
+msgstr "Paling telat {date}"
+
+msgid "Context menu"
+msgstr "Menu konteks"
+
+msgid "File explorer"
+msgstr "Penjelajah berkas"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Bandhingake {n} snapshot"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Busak {n} snapshot…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Balekake {n} item…"

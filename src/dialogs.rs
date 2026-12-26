@@ -144,7 +144,7 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
             Ok(msg) => {
                 ui.toast(&msg);
-                ui.content_nav.pop_to_page(&ui.snap_page);
+                ui.close_detail();
                 reload(&ui);
             }
             Err(e) => ui.toast(&e),
@@ -202,17 +202,35 @@ pub(super) fn shortcuts_dialog(ui: &Rc<Ui>) {
         let group = adw::PreferencesGroup::builder().title(title).build();
         for &(name, keys) in shortcuts {
             let row = adw::ActionRow::builder().title(name).use_markup(false).build();
-            row.add_suffix(&gtk::ShortcutLabel::new(keys));
+            let keys = gtk::ShortcutLabel::new(keys);
+            keys.set_valign(gtk::Align::Center);
+            row.add_suffix(&keys);
             group.add(&row);
         }
         page.add(&group);
     };
     add_group(tr("Snapshots"), &[
         (tr("New snapshot"), "<Control>n"),
-        (tr("Reload"), "F5 <Control>r"),
+        (tr("Refresh"), "F5 <Control>r"),
+        (tr("Properties"), "<Alt>Return"),
+        (tr("Delete"), "Delete"),
+        (tr("Select all"), "<Control>a"),
+        (tr("Deselect all"), "<Control><Shift>a"),
         (tr("Configuration settings"), "<Control>comma"),
     ]);
+    add_group(tr("File explorer"), &[
+        (tr("Search"), "<Control>f"),
+        (tr("Path"), "<Control>l"),
+        (tr("Parent folder"), "<Alt>Up"),
+        (tr("Properties"), "<Alt>Return"),
+        (tr("Copy path"), "<Control>c"),
+        (tr("Select all"), "<Control>a"),
+        (tr("Deselect all"), "<Control><Shift>a"),
+        (tr("More Options"), "<Alt>m"),
+    ]);
     add_group(tr("General"), &[
+        (tr("Main menu"), "F10"),
+        (tr("Context menu"), "Menu <Shift>F10"),
         (tr("Keyboard shortcuts"), "<Control>question"),
         (tr("Close"), "<Control>w <Control>q"),
     ]);

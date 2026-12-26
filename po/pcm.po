@@ -428,10 +428,6 @@ msgstr "E dey delete extra snapshots based on di limits of each setup"
 msgid "Description"
 msgstr "Description"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Comot selection"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Device"
@@ -654,10 +650,6 @@ msgstr "Only wetin change"
 msgid "Monthly"
 msgstr "Every month"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "More"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Name (like home)"
@@ -726,10 +718,6 @@ msgstr "No result"
 msgid "No snapshots"
 msgstr "No snapshot dey"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "You never select any"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "E no get authorization"
@@ -741,10 +729,6 @@ msgstr "E no dey installed"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "E no save (bad value): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "You never select anything"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Cleanup by number"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Open"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Open for Files"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Quota group"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Read-only"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Load again"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Select"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Select all"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Select everything wey dey show"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Users"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Users and groups wey fit use dis setup without root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "See properties"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs quota don set"
 msgid "{size} used"
 msgstr "{size} don use"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "No fit match di folders"
+
+msgid "Compare"
+msgstr "Compare am"
+
+msgid "Edit"
+msgstr "Edit am"
+
+msgid "Hide"
+msgstr "Hide am"
+
+msgid "Show hidden subvolumes"
+msgstr "Show subvolumes wey dem hide"
+
+msgid "All subvolumes are hidden"
+msgstr "All subvolumes don hide"
+
+msgid "Select a snapshot to explore it"
+msgstr "Select one snapshot make you explore am"
+
+msgid "Deselect all"
+msgstr "Comot all selection"
+
+msgid "Copy paths"
+msgstr "Copy all the paths"
+
+msgid "Show by operation"
+msgstr "Show am by operation"
+
+msgid "Show in chronological order"
+msgstr "Show am as time take waka"
+
+msgid "Date unknown"
+msgstr "We no sabi the date"
+
+msgid "No later than {date}"
+msgstr "E no pass {date}"
+
+msgid "Context menu"
+msgstr "Context menu"
+
+msgid "File explorer"
+msgstr "File explorer"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Compare {n} snapshot"
+msgstr[1] "Compare {n} snapshots"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Delete {n} snapshot…"
+msgstr[1] "Delete {n} snapshots…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Restore {n} item…"
+msgstr[1] "Restore {n} items…"

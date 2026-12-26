@@ -11,6 +11,7 @@ mod i18n;
 mod privileged;
 mod props;
 mod related;
+mod selection;
 mod settings;
 mod snapper;
 mod systemd;

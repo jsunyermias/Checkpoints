@@ -422,10 +422,6 @@ msgstr "ลบสแนปช็อตส่วนเกินตามขีด
 msgid "Description"
 msgstr "คำอธิบาย"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "ยกเลิกการเลือก"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "อุปกรณ์"
@@ -648,10 +644,6 @@ msgstr "เฉพาะที่แก้ไข"
 msgid "Monthly"
 msgstr "รายเดือน"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "เพิ่มเติม"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "ชื่อ (เช่น home)"
@@ -720,10 +712,6 @@ msgstr "ไม่มีผลลัพธ์"
 msgid "No snapshots"
 msgstr "ไม่มีสแนปช็อต"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "ไม่ได้เลือก"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "ไม่ได้รับอนุญาต"
@@ -735,10 +723,6 @@ msgstr "ไม่ได้ติดตั้ง"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "ไม่ได้บันทึก (ค่าไม่ถูกต้อง): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "ไม่ได้เลือกรายการใด"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "การล้างตามจำนวน"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "เปิด"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "เปิดใน “ไฟล์”"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "กลุ่มโควตา"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "อ่านอย่างเดียว"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "โหลดใหม่"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "เลือก"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "เลือกทั้งหมด"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "เลือกทุกรายการที่แสดง"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "ผู้ใช้"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "ผู้ใช้และกลุ่มที่ใช้การกำหนดค่านี้ได้โดยไม่ต้องเป็น root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "ดูคุณสมบัติ"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "ตั้งค่าโควตา Btrfs แล้ว"
 msgid "{size} used"
 msgstr "ใช้ไป {size}"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "ไม่สามารถจับคู่โฟลเดอร์ได้"
+
+msgid "Compare"
+msgstr "เปรียบเทียบ"
+
+msgid "Edit"
+msgstr "แก้ไข"
+
+msgid "Hide"
+msgstr "ซ่อน"
+
+msgid "Show hidden subvolumes"
+msgstr "แสดงโวลุมย่อยที่ซ่อนอยู่"
+
+msgid "All subvolumes are hidden"
+msgstr "โวลุมย่อยทั้งหมดถูกซ่อนอยู่"
+
+msgid "Select a snapshot to explore it"
+msgstr "เลือกสแนปช็อตเพื่อสำรวจ"
+
+msgid "Deselect all"
+msgstr "ยกเลิกการเลือกทั้งหมด"
+
+msgid "Copy paths"
+msgstr "คัดลอกพาธ"
+
+msgid "Show by operation"
+msgstr "แสดงตามการดำเนินการ"
+
+msgid "Show in chronological order"
+msgstr "แสดงตามลำดับเวลา"
+
+msgid "Date unknown"
+msgstr "ไม่ทราบวันที่"
+
+msgid "No later than {date}"
+msgstr "ไม่เกิน {date}"
+
+msgid "Context menu"
+msgstr "เมนูบริบท"
+
+msgid "File explorer"
+msgstr "ตัวสำรวจไฟล์"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "เปรียบเทียบสแนปช็อต {n} รายการ"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "ลบสแนปช็อต {n} รายการ…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "กู้คืน {n} รายการ…"

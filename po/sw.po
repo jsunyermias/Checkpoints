@@ -428,10 +428,6 @@ msgstr "Hufuta nakala za ziada kulingana na mipaka ya kila usanidi"
 msgid "Description"
 msgstr "Maelezo"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Ondoa uteuzi"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Kifaa"
@@ -654,10 +650,6 @@ msgstr "Vilivyorekebishwa pekee"
 msgid "Monthly"
 msgstr "Kila mwezi"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Zaidi"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Jina (k.m. home)"
@@ -726,10 +718,6 @@ msgstr "Hakuna matokeo"
 msgid "No snapshots"
 msgstr "Hakuna nakala"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Hakuna kilichoteuliwa"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Hajaidhinishwa"
@@ -741,10 +729,6 @@ msgstr "Haijasakinishwa"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Haijahifadhiwa (thamani batili): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Hakuna kilichoteuliwa"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Usafishaji kwa idadi"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Fungua"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Fungua katika Faili"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Kikundi cha mgao"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Kusoma pekee"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Pakia upya"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Teua"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Teua vyote"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Teua vyote vinavyoonyeshwa"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Watumiaji"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Watumiaji na vikundi vinavyoweza kutumia usanidi huu bila kuwa root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Tazama sifa"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Viwango vya Btrfs vimewekwa"
 msgid "{size} used"
 msgstr "{size} imetumika"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Imeshindikana kulinganisha folda"
+
+msgid "Compare"
+msgstr "Linganisha"
+
+msgid "Edit"
+msgstr "Hariri"
+
+msgid "Hide"
+msgstr "Ficha"
+
+msgid "Show hidden subvolumes"
+msgstr "Onyesha sehemu ndogo zilizofichwa"
+
+msgid "All subvolumes are hidden"
+msgstr "Sehemu ndogo zote zimefichwa"
+
+msgid "Select a snapshot to explore it"
+msgstr "Teua nakala ili kuichunguza"
+
+msgid "Deselect all"
+msgstr "Ondoa uteuzi wote"
+
+msgid "Copy paths"
+msgstr "Nakili njia zote"
+
+msgid "Show by operation"
+msgstr "Onyesha kwa operesheni"
+
+msgid "Show in chronological order"
+msgstr "Onyesha kwa mpangilio wa wakati"
+
+msgid "Date unknown"
+msgstr "Tarehe haijulikani"
+
+msgid "No later than {date}"
+msgstr "Si baada ya {date}"
+
+msgid "Context menu"
+msgstr "Menyu ya muktadha"
+
+msgid "File explorer"
+msgstr "Kichunguzi cha faili"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Linganisha nakala {n}"
+msgstr[1] "Linganisha nakala {n}"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Futa nakala {n}…"
+msgstr[1] "Futa nakala {n}…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Rejesha kipengee {n}…"
+msgstr[1] "Rejesha vipengee {n}…"

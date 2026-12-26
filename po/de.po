@@ -428,10 +428,6 @@ msgstr "Löscht überzählige Schnappschüsse gemäß den Grenzwerten jeder Konf
 msgid "Description"
 msgstr "Beschreibung"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Auswahl aufheben"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Gerät"
@@ -654,10 +650,6 @@ msgstr "Nur geänderte"
 msgid "Monthly"
 msgstr "Monatlich"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Mehr"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Name (z. B. home)"
@@ -726,10 +718,6 @@ msgstr "Keine Ergebnisse"
 msgid "No snapshots"
 msgstr "Keine Schnappschüsse"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Keine ausgewählt"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Nicht berechtigt"
@@ -741,10 +729,6 @@ msgstr "Nicht installiert"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Nicht gespeichert (ungültiger Wert): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Nichts ausgewählt"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Aufräumen nach Anzahl"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Öffnen"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "In Dateien öffnen"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Kontingentgruppe"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Schreibgeschützt"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Neu laden"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Auswählen"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Alles auswählen"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Alles Angezeigte auswählen"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Benutzer"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Benutzer und Gruppen, die diese Konfiguration ohne Root-Rechte verwenden können"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Eigenschaften anzeigen"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs-Quotas eingerichtet"
 msgid "{size} used"
 msgstr "{size} belegt"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Ordner konnten nicht angeglichen werden"
+
+msgid "Compare"
+msgstr "Vergleichen"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Show hidden subvolumes"
+msgstr "Ausgeblendete Subvolumes anzeigen"
+
+msgid "All subvolumes are hidden"
+msgstr "Alle Subvolumes sind ausgeblendet"
+
+msgid "Select a snapshot to explore it"
+msgstr "Schnappschuss zum Erkunden auswählen"
+
+msgid "Deselect all"
+msgstr "Gesamte Auswahl aufheben"
+
+msgid "Copy paths"
+msgstr "Pfade kopieren"
+
+msgid "Show by operation"
+msgstr "Nach Vorgang anzeigen"
+
+msgid "Show in chronological order"
+msgstr "In zeitlicher Reihenfolge anzeigen"
+
+msgid "Date unknown"
+msgstr "Datum unbekannt"
+
+msgid "No later than {date}"
+msgstr "Spätestens {date}"
+
+msgid "Context menu"
+msgstr "Kontextmenü"
+
+msgid "File explorer"
+msgstr "Dateiexplorer"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} Schnappschuss vergleichen"
+msgstr[1] "{n} Schnappschüsse vergleichen"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} Schnappschuss löschen…"
+msgstr[1] "{n} Schnappschüsse löschen…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} Element wiederherstellen…"
+msgstr[1] "{n} Elemente wiederherstellen…"

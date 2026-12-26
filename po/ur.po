@@ -428,10 +428,6 @@ msgstr "ہر ترتیب کی حدود کے مطابق زائد اسنیپ شاٹ
 msgid "Description"
 msgstr "تفصیل"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "انتخاب ختم کریں"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "ڈیوائس"
@@ -654,10 +650,6 @@ msgstr "صرف ترمیم شدہ"
 msgid "Monthly"
 msgstr "ماہانہ"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "مزید"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "نام (مثلاً home)"
@@ -726,10 +718,6 @@ msgstr "کوئی نتیجہ نہیں"
 msgid "No snapshots"
 msgstr "کوئی اسنیپ شاٹ نہیں"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "کوئی منتخب نہیں"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "مجاز نہیں"
@@ -741,10 +729,6 @@ msgstr "نصب نہیں ہے"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "محفوظ نہیں ہوا (غلط قدر): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "کچھ منتخب نہیں"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "تعداد کے لحاظ سے صفائی"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "کھولیں"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "فائلز میں کھولیں"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "کوٹا گروپ"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "صرف پڑھنے کے لیے"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "دوبارہ لوڈ کریں"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "منتخب کریں"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "سب منتخب کریں"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "دکھائے گئے سب منتخب کریں"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "صارفین"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "وہ صارفین اور گروپس جو root بنے بغیر یہ ترتیب استعمال کر سکتے ہیں"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "خصوصیات دیکھیں"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs کوٹے سیٹ ہو گئے"
 msgid "{size} used"
 msgstr "{size} استعمال شدہ"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "فولڈرز کو ملایا نہیں جا سکا"
+
+msgid "Compare"
+msgstr "موازنہ کریں"
+
+msgid "Edit"
+msgstr "ترمیم کریں"
+
+msgid "Hide"
+msgstr "چھپائیں"
+
+msgid "Show hidden subvolumes"
+msgstr "چھپے ہوئے ذیلی والیوم دکھائیں"
+
+msgid "All subvolumes are hidden"
+msgstr "تمام ذیلی والیوم چھپے ہوئے ہیں"
+
+msgid "Select a snapshot to explore it"
+msgstr "دیکھنے کے لیے اسنیپ شاٹ منتخب کریں"
+
+msgid "Deselect all"
+msgstr "تمام انتخاب ختم کریں"
+
+msgid "Copy paths"
+msgstr "راستے نقل کریں"
+
+msgid "Show by operation"
+msgstr "عمل کے لحاظ سے دکھائیں"
+
+msgid "Show in chronological order"
+msgstr "زمانی ترتیب سے دکھائیں"
+
+msgid "Date unknown"
+msgstr "تاریخ نامعلوم"
+
+msgid "No later than {date}"
+msgstr "زیادہ سے زیادہ {date} تک"
+
+msgid "Context menu"
+msgstr "سیاقی مینو"
+
+msgid "File explorer"
+msgstr "فائل ایکسپلورر"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} اسنیپ شاٹ کا موازنہ کریں"
+msgstr[1] "{n} اسنیپ شاٹس کا موازنہ کریں"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} اسنیپ شاٹ حذف کریں…"
+msgstr[1] "{n} اسنیپ شاٹس حذف کریں…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} آئٹم بحال کریں…"
+msgstr[1] "{n} آئٹمز بحال کریں…"

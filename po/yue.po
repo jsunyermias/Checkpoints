@@ -422,10 +422,6 @@ msgstr "按各設定檔的限制刪除多餘的快照"
 msgid "Description"
 msgstr "說明"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "取消選取"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "裝置"
@@ -648,10 +644,6 @@ msgstr "只顯示已修改"
 msgid "Monthly"
 msgstr "每月"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "更多"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "名稱 (例如 home)"
@@ -720,10 +712,6 @@ msgstr "沒有結果"
 msgid "No snapshots"
 msgstr "沒有快照"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "未選取任何項目"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "未獲授權"
@@ -735,10 +723,6 @@ msgstr "未安裝"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "未儲存 (無效的值)：{arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "未選取任何項目"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "按數量清理"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "開啟"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "在「檔案」中開啟"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "配額群組"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "唯讀"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "重新載入"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "選擇"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "全部選取"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "選取所有顯示的項目"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "使用者"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "無需 root 權限即可使用此設定檔的使用者及群組"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "檢視屬性"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "已設定 Btrfs 配額"
 msgid "{size} used"
 msgstr "用咗 {size}"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "無法配對資料夾"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Edit"
+msgstr "編輯"
+
+msgid "Hide"
+msgstr "隱藏"
+
+msgid "Show hidden subvolumes"
+msgstr "顯示隱藏咗嘅子儲存卷"
+
+msgid "All subvolumes are hidden"
+msgstr "所有子儲存卷都隱藏咗"
+
+msgid "Select a snapshot to explore it"
+msgstr "揀一個快照嚟瀏覽"
+
+msgid "Deselect all"
+msgstr "取消全部選取"
+
+msgid "Copy paths"
+msgstr "複製路徑"
+
+msgid "Show by operation"
+msgstr "按操作顯示"
+
+msgid "Show in chronological order"
+msgstr "按時間順序顯示"
+
+msgid "Date unknown"
+msgstr "日期不明"
+
+msgid "No later than {date}"
+msgstr "最遲 {date}"
+
+msgid "Context menu"
+msgstr "內容功能表"
+
+msgid "File explorer"
+msgstr "檔案瀏覽器"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "比較 {n} 個快照"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "刪除 {n} 個快照…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "還原 {n} 個項目…"

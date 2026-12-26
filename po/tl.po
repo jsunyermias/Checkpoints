@@ -428,10 +428,6 @@ msgstr "Binubura ang mga sobrang snapshot ayon sa mga limitasyon ng bawat pagsas
 msgid "Description"
 msgstr "Paglalarawan"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Alisin sa pagkakapili"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Aparato"
@@ -654,10 +650,6 @@ msgstr "Mga nabago lang"
 msgid "Monthly"
 msgstr "Buwan-buwan"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Higit pa"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Pangalan (hal. home)"
@@ -726,10 +718,6 @@ msgstr "Walang resulta"
 msgid "No snapshots"
 msgstr "Walang snapshot"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Walang napili"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Walang awtorisasyon"
@@ -741,10 +729,6 @@ msgstr "Hindi naka-install"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Hindi na-save (di-wastong halaga): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Walang napili"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Paglilinis ayon sa bilang"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Buksan"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Buksan sa Files"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Grupo ng quota"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Read-only"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "I-reload"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Piliin"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Piliin lahat"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Piliin ang lahat ng ipinapakita"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Mga user"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Mga user at grupong maaaring gumamit ng pagsasaayos na ito nang hindi root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Tingnan ang mga katangian"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Naka-set up na ang mga quota ng Btrfs"
 msgid "{size} used"
 msgstr "{size} ang nagamit"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Hindi maitugma ang mga folder"
+
+msgid "Compare"
+msgstr "Ihambing"
+
+msgid "Edit"
+msgstr "I-edit"
+
+msgid "Hide"
+msgstr "Itago"
+
+msgid "Show hidden subvolumes"
+msgstr "Ipakita ang mga nakatagong subvolume"
+
+msgid "All subvolumes are hidden"
+msgstr "Nakatago ang lahat ng subvolume"
+
+msgid "Select a snapshot to explore it"
+msgstr "Pumili ng snapshot na titingnan"
+
+msgid "Deselect all"
+msgstr "Alisin ang lahat ng pagkakapili"
+
+msgid "Copy paths"
+msgstr "Kopyahin ang mga path"
+
+msgid "Show by operation"
+msgstr "Ipakita ayon sa operasyon"
+
+msgid "Show in chronological order"
+msgstr "Ipakita ayon sa pagkakasunod ng panahon"
+
+msgid "Date unknown"
+msgstr "Hindi alam ang petsa"
+
+msgid "No later than {date}"
+msgstr "Hindi lalampas sa {date}"
+
+msgid "Context menu"
+msgstr "Menu ng konteksto"
+
+msgid "File explorer"
+msgstr "Explorer ng file"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Ihambing ang {n} snapshot"
+msgstr[1] "Ihambing ang {n} na snapshot"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Burahin ang {n} snapshot…"
+msgstr[1] "Burahin ang {n} na snapshot…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "I-restore ang {n} item…"
+msgstr[1] "I-restore ang {n} na item…"

@@ -23,6 +23,10 @@ const CSS: &str = "
 }
 .op-indicator > button:hover { background-image: image(alpha(currentColor, .06)); }
 .op-row { padding: 6px 0; }
+/* The snapshot whose changes are open beside the list */
+list.boxed-list > row.open-snapshot { background-color: alpha(currentColor, .08); }
+/* Keys in the shortcuts list, slimmer than the GTK ones */
+shortcut > .keycap { min-height: 16px; padding: 0 6px; }
 ";
 
 #[derive(Clone, PartialEq)]
@@ -67,7 +71,7 @@ pub struct Handle {
 impl Ops {
     pub fn new() -> Rc<Self> {
         let provider = gtk::CssProvider::new();
-        provider.load_from_string(&format!("{CSS}{}", crate::menu::CSS));
+        provider.load_from_string(&format!("{CSS}{}{}", crate::menu::CSS, crate::selection::CSS));
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::style_context_add_provider_for_display(
                 &display,

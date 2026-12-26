@@ -428,10 +428,6 @@ msgstr "প্রতিটি কনফিগারেশনের সীমা 
 msgid "Description"
 msgstr "বর্ণনা"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "নির্বাচন বাতিল"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "ডিভাইস"
@@ -654,10 +650,6 @@ msgstr "শুধু পরিবর্তিত"
 msgid "Monthly"
 msgstr "মাসিক"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "আরও"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "নাম (যেমন home)"
@@ -726,10 +718,6 @@ msgstr "কোনো ফলাফল নেই"
 msgid "No snapshots"
 msgstr "কোনো স্ন্যাপশট নেই"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "কিছু নির্বাচিত নয়"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "অনুমোদিত নয়"
@@ -741,10 +729,6 @@ msgstr "ইনস্টল করা নেই"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "সংরক্ষিত হয়নি (অবৈধ মান): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "কিছুই নির্বাচিত নয়"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "সংখ্যা অনুযায়ী পরিষ্কার"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "খুলুন"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "ফাইলস-এ খুলুন"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "কোটা গ্রুপ"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "শুধু পড়ার জন্য"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "আবার লোড করুন"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "নির্বাচন করুন"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "সব নির্বাচন করুন"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "দেখানো সবকিছু নির্বাচন করুন"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "ব্যবহারকারী"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "যেসব ব্যবহারকারী ও গ্রুপ root না হয়েও এই কনফিগারেশন ব্যবহার করতে পারে"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "বৈশিষ্ট্য দেখুন"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs কোটা সেট আপ হয়েছে"
 msgid "{size} used"
 msgstr "{size} ব্যবহৃত"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "ফোল্ডারগুলো মেলানো যায়নি"
+
+msgid "Compare"
+msgstr "তুলনা করুন"
+
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+msgid "Hide"
+msgstr "লুকান"
+
+msgid "Show hidden subvolumes"
+msgstr "লুকানো সাবভলিউম দেখান"
+
+msgid "All subvolumes are hidden"
+msgstr "সব সাবভলিউম লুকানো আছে"
+
+msgid "Select a snapshot to explore it"
+msgstr "দেখার জন্য একটি স্ন্যাপশট নির্বাচন করুন"
+
+msgid "Deselect all"
+msgstr "সব নির্বাচন বাতিল"
+
+msgid "Copy paths"
+msgstr "পাথগুলো কপি করুন"
+
+msgid "Show by operation"
+msgstr "কাজ অনুযায়ী দেখান"
+
+msgid "Show in chronological order"
+msgstr "কালানুক্রমে দেখান"
+
+msgid "Date unknown"
+msgstr "তারিখ অজানা"
+
+msgid "No later than {date}"
+msgstr "{date}-এর মধ্যে"
+
+msgid "Context menu"
+msgstr "প্রসঙ্গ মেনু"
+
+msgid "File explorer"
+msgstr "ফাইল এক্সপ্লোরার"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n}টি স্ন্যাপশট তুলনা করুন"
+msgstr[1] "{n}টি স্ন্যাপশট তুলনা করুন"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n}টি স্ন্যাপশট মুছুন…"
+msgstr[1] "{n}টি স্ন্যাপশট মুছুন…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n}টি আইটেম পুনরুদ্ধার করুন…"
+msgstr[1] "{n}টি আইটেম পুনরুদ্ধার করুন…"

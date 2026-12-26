@@ -422,10 +422,6 @@ msgstr "Menghapus kelebihan rekam jepret menurut batas tiap konfigurasi"
 msgid "Description"
 msgstr "Deskripsi"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Batalkan pilihan"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Perangkat"
@@ -648,10 +644,6 @@ msgstr "Hanya yang diubah"
 msgid "Monthly"
 msgstr "Bulanan"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Lainnya"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Nama (mis. home)"
@@ -720,10 +712,6 @@ msgstr "Tidak ada hasil"
 msgid "No snapshots"
 msgstr "Tidak ada rekam jepret"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Tidak ada yang dipilih"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Tidak diizinkan"
@@ -735,10 +723,6 @@ msgstr "Tidak terpasang"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Tidak disimpan (nilai tidak valid): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Tidak ada yang dipilih"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -755,10 +739,6 @@ msgstr "Pembersihan berdasarkan jumlah"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Buka"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Buka di Berkas"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -843,10 +823,6 @@ msgstr "Grup kuota"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Hanya baca"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Muat ulang"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -944,10 +920,6 @@ msgstr "Pilih"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Pilih semua"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Pilih semua yang ditampilkan"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1170,10 +1142,6 @@ msgstr "Pengguna"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Pengguna dan grup yang dapat menggunakan konfigurasi ini tanpa menjadi root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Lihat properti"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1538,9 +1506,6 @@ msgstr "Kuota Btrfs sudah disiapkan"
 msgid "{size} used"
 msgstr "{size} terpakai"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1588,3 +1553,57 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Tidak dapat menyamakan folder"
+
+msgid "Compare"
+msgstr "Bandingkan"
+
+msgid "Edit"
+msgstr "Sunting"
+
+msgid "Hide"
+msgstr "Sembunyikan"
+
+msgid "Show hidden subvolumes"
+msgstr "Tampilkan subvolume tersembunyi"
+
+msgid "All subvolumes are hidden"
+msgstr "Semua subvolume tersembunyi"
+
+msgid "Select a snapshot to explore it"
+msgstr "Pilih rekam jepret untuk dijelajahi"
+
+msgid "Deselect all"
+msgstr "Batalkan semua pilihan"
+
+msgid "Copy paths"
+msgstr "Salin jalur"
+
+msgid "Show by operation"
+msgstr "Tampilkan menurut operasi"
+
+msgid "Show in chronological order"
+msgstr "Tampilkan menurut urutan waktu"
+
+msgid "Date unknown"
+msgstr "Tanggal tidak diketahui"
+
+msgid "No later than {date}"
+msgstr "Paling lambat {date}"
+
+msgid "Context menu"
+msgstr "Menu konteks"
+
+msgid "File explorer"
+msgstr "Penjelajah berkas"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Bandingkan {n} rekam jepret"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Hapus {n} rekam jepret…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Pulihkan {n} item…"

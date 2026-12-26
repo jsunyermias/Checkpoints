@@ -241,6 +241,31 @@ fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> 
     row
 }
 
+/// Asks and deletes `cfg` with all its snapshots. `None` if it was not started.
+pub async fn confirm_delete_config(ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, cfg: &str) -> Option<Result<(), String>> {
+    let proxy = ui.proxy()?;
+    let confirm = adw::AlertDialog::new(
+        Some(&crate::trf!("Delete “{cfg}”?", cfg = cfg)),
+        Some(crate::i18n::tr("The configuration and all its snapshots will be deleted. This cannot be undone.")),
+    );
+    confirm.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
+    confirm.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
+    confirm.set_default_response(Some("cancel"));
+    confirm.set_close_response("cancel");
+    if confirm.choose_future(Some(parent)).await != "delete" {
+        return None;
+    }
+    // Not while another operation is running on that configuration
+    let lock = window::lock_config(ui, cfg)?;
+    let res = snapper::delete_config(&proxy, cfg).await;
+    drop(lock);
+    if res.is_ok() {
+        ui.toast(&crate::trf!("Configuration “{cfg}” deleted", cfg = cfg));
+        window::load_configs(ui, None);
+    }
+    Some(res)
+}
+
 /// Settings of the selected configuration.
 pub fn config_dialog(ui: &Rc<Ui>) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.current_config()) else { return };
@@ -316,35 +341,17 @@ pub fn config_dialog(ui: &Rc<Ui>) {
         dialog.add(&page);
 
         {
-            let (ui, dialog2, cfg, proxy, pending) =
-                (ui.clone(), dialog.clone(), cfg.clone(), proxy.clone(), pending.clone());
+            let (ui, dialog2, cfg, pending) = (ui.clone(), dialog.clone(), cfg.clone(), pending.clone());
             delete_btn.connect_clicked(move |_| {
-                let (ui, dialog, cfg, proxy, pending) =
-                    (ui.clone(), dialog2.clone(), cfg.clone(), proxy.clone(), pending.clone());
+                let (ui, dialog, cfg, pending) = (ui.clone(), dialog2.clone(), cfg.clone(), pending.clone());
                 glib::spawn_future_local(async move {
-                    let confirm = adw::AlertDialog::new(
-                        Some(&crate::trf!("Delete “{cfg}”?", cfg = cfg)),
-                        Some(crate::i18n::tr("The configuration and all its snapshots will be deleted. This cannot be undone.")),
-                    );
-                    confirm.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
-                    confirm.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
-                    confirm.set_default_response(Some("cancel"));
-                    confirm.set_close_response("cancel");
-                    if confirm.choose_future(Some(&dialog)).await != "delete" {
-                        return;
-                    }
-                    // Not while another operation is running on that configuration
-                    let Some(lock) = window::lock_config(&ui, &cfg) else { return };
-                    let res = snapper::delete_config(&proxy, &cfg).await;
-                    drop(lock);
-                    match res {
-                        Ok(()) => {
+                    match confirm_delete_config(&ui, &dialog, &cfg).await {
+                        Some(Ok(())) => {
                             pending.borrow_mut().clear();
                             dialog.close();
-                            ui.toast(&crate::trf!("Configuration “{cfg}” deleted", cfg = cfg));
-                            window::load_configs(&ui, None);
                         }
-                        Err(e) => dialog.add_toast(adw::Toast::new(&e)),
+                        Some(Err(e)) => dialog.add_toast(adw::Toast::new(&e)),
+                        None => (),
                     }
                 });
             });
@@ -767,17 +774,19 @@ pub(crate) fn snapshot_properties_dialog_for(
 ) {
     let Some(proxy) = ui.proxy() else { return };
 
-    let info = adw::PreferencesGroup::new();
-    info.add(&window::info_row(crate::i18n::tr("Number"), &window::numbers_label(pre, post)));
-    info.add(&window::info_row(crate::i18n::tr("Date"), &window::fmt_date(pre.date)));
+    // One list, like that of a new snapshot: first what cannot be changed
+    let fields = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    let info = |title: &str, value: &str| fields.append(&window::info_row(title, value));
+    info(crate::i18n::tr("Number"), &window::numbers_label(pre, post));
+    info(crate::i18n::tr("Date"), &window::fmt_date(pre.date));
     if let Some(p) = post {
-        info.add(&window::info_row(crate::i18n::tr("Date (post)"), &window::fmt_date(p.date)));
+        info(crate::i18n::tr("Date (post)"), &window::fmt_date(p.date));
     }
-    info.add(&window::info_row(crate::i18n::tr("User"), &window::fmt_user(pre.user)));
-    info.add(&window::info_row(
-        crate::i18n::tr("Type"),
-        if post.is_some() { snapper::pair_label() } else { pre.kind_label() },
-    ));
+    info(crate::i18n::tr("User"), &window::fmt_user(pre.user));
+    info(crate::i18n::tr("Type"), if post.is_some() { snapper::pair_label() } else { pre.kind_label() });
 
     let desc = adw::EntryRow::builder()
         .title(crate::i18n::tr("Description"))
@@ -815,7 +824,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         let mut entries: Vec<_> = pre.userdata.iter().filter(|(k, _)| *k != "important").collect();
         entries.sort();
         for (k, v) in entries {
-            info.add(&window::info_row(k, v));
+            info(k, v);
         }
     }
     // Read-only: snapperd is queried; if it does not support it, the row is hidden
@@ -824,12 +833,15 @@ pub(crate) fn snapshot_properties_dialog_for(
         .subtitle(crate::i18n::tr("Disable to allow modifications to the snapshot"))
         .sensitive(false)
         .build();
-    let fields = adw::PreferencesGroup::new();
-    fields.add(&desc);
-    fields.add(&cleanup);
-    fields.add(&important);
-    fields.add(&userdata);
-    fields.add(&read_only);
+    for w in [
+        desc.upcast_ref::<gtk::Widget>(),
+        cleanup.upcast_ref(),
+        important.upcast_ref(),
+        userdata.upcast_ref(),
+        read_only.upcast_ref(),
+    ] {
+        fields.append(w);
+    }
     let was_read_only = Rc::new(Cell::new(None::<bool>));
     {
         let (proxy, cfg, number, read_only, was) = (proxy.clone(), cfg.to_string(), pre.number, read_only.clone(), was_read_only.clone());
@@ -845,42 +857,23 @@ pub(crate) fn snapshot_properties_dialog_for(
         });
     }
 
-    let page = adw::PreferencesPage::new();
-    page.add(&info);
-    page.add(&fields);
-    let cancel = gtk::Button::with_mnemonic(crate::i18n::tr("_Cancel"));
-    let save = gtk::Button::builder()
-        .use_underline(true)
-        .label(crate::i18n::tr("_Save"))
-        .css_classes(["suggested-action"])
-        .build();
-    let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
-    header.pack_start(&cancel);
-    header.pack_end(&save);
-    let view = adw::ToolbarView::new();
-    view.add_top_bar(&header);
-    view.set_content(Some(&page));
-    let dialog = adw::Dialog::builder()
-        .title(crate::i18n::tr("Properties"))
-        .content_width(460)
-        .content_height(620)
-        .child(&view)
-        .default_widget(&save)
-        .build();
+    let dialog = adw::AlertDialog::new(Some(crate::i18n::tr("Properties")), None);
+    dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("save", crate::i18n::tr("_Save"))]);
+    dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("save"));
+    dialog.set_close_response("cancel");
+    dialog.set_extra_child(Some(&fields));
     {
-        let d = dialog.clone();
-        cancel.connect_clicked(move |_| {
-            d.close();
+        let d = dialog.downgrade();
+        userdata.connect_changed(move |r| {
+            if let Some(d) = d.upgrade() {
+                d.set_response_enabled("save", snapper::parse_userdata(&r.text()).is_ok());
+            }
         });
-    }
-    {
-        let s = save.clone();
-        userdata.connect_changed(move |r| s.set_sensitive(snapper::parse_userdata(&r.text()).is_ok()));
     }
 
     let (ui2, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
-    let d = dialog.clone();
-    save.connect_clicked(move |_| {
+    dialog.connect_response(Some("save"), move |_, _| {
         let ui = ui2.clone();
         // If the field was not touched, the data stays as is (without
         // going through the text, which would trim spaces at the ends)
@@ -903,7 +896,6 @@ pub(crate) fn snapshot_properties_dialog_for(
             userdata: edited_ud,
         };
         let ro_change = was_read_only.get().filter(|was| *was != read_only.is_active()).map(|_| read_only.is_active());
-        d.close();
         // Nothing changed: just close, staying where the user was
         if edit.is_empty() && ro_change.is_none() {
             return;
@@ -930,7 +922,7 @@ pub(crate) fn snapshot_properties_dialog_for(
             }
             ui.toast(crate::i18n::tr("Snapshot updated"));
             // The open snapshot page shows the old data: back to the updated list
-            ui.content_nav.pop_to_page(&ui.snap_page);
+            ui.close_detail();
             window::reload(&ui);
         });
     });

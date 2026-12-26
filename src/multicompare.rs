@@ -26,8 +26,11 @@ struct Panel {
     list: gtk::ListBox,
     status: gtk::Label,
     entries: RefCell<Vec<(PathBuf, gtk::CheckButton)>>,
-    selection: gtk::Box,
+    /// Selects or deselects everything shown
+    all: gtk::CheckButton,
     count: gtk::Label,
+    /// The circles are being set all at once
+    updating: Cell<bool>,
     path: RefCell<PathBuf>,
     ready: Cell<bool>,
     generation: Cell<u64>,
@@ -46,6 +49,8 @@ struct Comparison {
     snapshots: Vec<Snapshot>,
     panels: RefCell<Vec<Rc<Panel>>>,
     active: RefCell<std::rc::Weak<Panel>>,
+    /// The focus is being moved with the keyboard, not by GTK on its own
+    keyboard: Rc<Cell<bool>>,
 }
 
 pub(crate) fn open(ui: &Rc<Ui>, config: &str, selected: Vec<u32>) {
@@ -183,7 +188,11 @@ pub(crate) fn install_style(display: &gtk::gdk::Display) {
         button.compare-maximize:hover { background-color: alpha(currentColor, 0.18); }
         button.compare-maximize:active { background-color: alpha(currentColor, 0.25); }
         .multicomparison-panel list.explorer-files { background: transparent; }
-        list.explorer-files > row { border-radius: 7px; padding: 4px 6px; }
+        list.explorer-files > row { border-radius: 7px; }
+        list.explorer-files > row:dir(ltr) { padding: 4px 6px 4px 0; }
+        list.explorer-files > row:dir(rtl) { padding: 4px 0 4px 6px; }
+        list.explorer-files > row > box.header:dir(ltr) { margin-left: 0; }
+        list.explorer-files > row > box.header:dir(rtl) { margin-right: 0; }
     "#,
     );
     gtk::style_context_add_provider_for_display(
@@ -280,7 +289,7 @@ fn show(
     else {
         return;
     };
-    let title = tr("Multi-Comparison");
+    let title = tr("Compare");
     let window = adw::Window::builder()
         .title(title)
         .transient_for(&ui.window)
@@ -296,6 +305,9 @@ fn show(
     let align = gtk::Button::with_label(tr("Match Folder"));
     header.pack_start(&add);
     header.pack_start(&align);
+    // Next to the window buttons, for all the explorers
+    let refresh = icon("view-refresh-symbolic", tr("Refresh"));
+    header.pack_end(&refresh);
     let grid = gtk::Grid::builder()
         .column_homogeneous(true)
         .row_homogeneous(true)
@@ -326,7 +338,15 @@ fn show(
         snapshots,
         panels: RefCell::default(),
         active: RefCell::default(),
+        keyboard: Rc::default(),
     });
+    let weak = Rc::downgrade(&comparison);
+    refresh.connect_clicked(move |_| {
+        if let Some(state) = weak.upgrade() {
+            refresh_all(&state);
+        }
+    });
+    window.add_controller(crate::window::context_menu_keys());
     let shortcuts = gtk::EventControllerKey::new();
     shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
     let weak = Rc::downgrade(&comparison);
@@ -334,8 +354,23 @@ fn show(
         let Some(state) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
+        use gtk::gdk::Key;
+        if matches!(key, Key::Tab | Key::ISO_Left_Tab | Key::Up | Key::Down | Key::Left | Key::Right) {
+            state.keyboard.set(true);
+            let keyboard = state.keyboard.clone();
+            glib::idle_add_local_once(move || keyboard.set(false));
+        }
+        if key == Key::F5 || (key == Key::r && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK)) {
+            refresh_all(&state);
+            return glib::Propagation::Stop;
+        }
         let active = state.active.borrow().upgrade();
         if let Some(panel) = active {
+            if key == Key::f && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                panel.search.set_visible(true);
+                panel.search.grab_focus();
+                return glib::Propagation::Stop;
+            }
             if key == gtk::gdk::Key::l && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
                 panel.edit.set_active(true);
                 panel.address.grab_focus();
@@ -357,6 +392,25 @@ fn show(
         glib::Propagation::Proceed
     });
     window.add_controller(shortcuts);
+    let weak = Rc::downgrade(&comparison);
+    let keys = crate::window::page_keys(move |key, mods| {
+        use gtk::gdk::{Key, ModifierType};
+        let Some(state) = weak.upgrade() else { return false };
+        let (Some(panel), Some(window)) = (state.active.borrow().upgrade(), state.window.upgrade()) else {
+            return false;
+        };
+        let (ctrl, shift) = (mods.contains(ModifierType::CONTROL_MASK), mods.contains(ModifierType::SHIFT_MASK));
+        match key {
+            Key::a | Key::A if ctrl && shift => select_shown(&panel, false),
+            Key::a if ctrl => select_shown(&panel, true),
+            Key::c if ctrl && crate::window::activate_on_focus(&window, "entry.copy") => (),
+            Key::Return if mods.contains(ModifierType::ALT_MASK)
+                && crate::window::activate_on_focus(&window, "entry.props") => (),
+            _ => return false,
+        }
+        true
+    });
+    window.add_controller(keys);
     let state = comparison.clone();
     add.connect_clicked(move |_| {
         if state.panels.borrow().len() >= MAX_PANELS {
@@ -397,6 +451,14 @@ fn show(
     }
     window.unmaximize();
     window.present();
+}
+
+/// Reads the folder of every explorer again.
+fn refresh_all(state: &Rc<Comparison>) {
+    for panel in state.panels.borrow().iter() {
+        let path = panel.path.borrow().clone();
+        load(state, panel, path);
+    }
 }
 
 fn activate(state: &Comparison, panel: &Rc<Panel>) {
@@ -455,7 +517,7 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
     remove.add_css_class("remove-explorer");
     let properties = icon("document-properties-symbolic", tr("Properties"));
     properties.set_sensitive(index != 0);
-    let search_button = icon("system-search-symbolic", tr("Search"));
+    let search_button = icon("system-search-symbolic", tr("Search (Ctrl+F)"));
     let menu = gtk::MenuButton::builder()
         .icon_name("view-more-symbolic")
         .tooltip_text(tr("More Options"))
@@ -508,11 +570,14 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
     right.append(&menu);
     controls.set_end_widget(Some(&right));
 
-    let up = icon("go-up-symbolic", tr("Parent folder"));
+    let up = icon("go-up-symbolic", tr("Parent folder (Alt+↑)"));
+    let all = crate::selection::circle(tr("Select all"));
+    all.set_sensitive(false);
     let crumbs = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     let scroll_path = crate::breadcrumbs::scroller(&crumbs);
     let (address, edit) = crate::breadcrumbs::editor();
     let path_bar = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+    path_bar.append(&all);
     path_bar.append(&up);
     path_bar.append(&scroll_path);
     path_bar.append(&address);
@@ -538,16 +603,11 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
     content.append(&path_bar);
     content.append(&search);
     content.append(&status);
-    content.append(&scroll);
-    let selection = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-    selection.set_visible(false);
-    let count = gtk::Label::builder()
-        .hexpand(true)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .build();
-    selection.append(&count);
-    content.append(&selection);
+    let count = crate::selection::counter();
+    let overlay = gtk::Overlay::new();
+    overlay.set_child(Some(&scroll));
+    overlay.add_overlay(&count);
+    content.append(&overlay);
     let frame = gtk::Frame::builder()
         .css_classes(["multicomparison-panel"])
         .hexpand(true)
@@ -566,8 +626,9 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         search,
         list,
         status,
-        selection,
+        all,
         count,
+        updating: Cell::new(false),
         entries: RefCell::default(),
         path: RefCell::default(),
         ready: Cell::new(false),
@@ -595,44 +656,49 @@ fn selected_paths(panel: &Panel, all: bool) -> Vec<String> {
         .collect()
 }
 
-fn connect_selection(state: &Rc<Comparison>, panel: &Rc<Panel>) {
-    for (name, label, all) in [
-        (
-            "edit-select-all-symbolic",
-            tr("Select everything shown"),
-            true,
-        ),
-        ("edit-clear-all-symbolic", tr("Deselect"), false),
-    ] {
-        let button = icon(name, label);
-        let target = Rc::downgrade(panel);
-        button.connect_clicked(move |_| {
-            let Some(panel) = target.upgrade() else {
-                return;
-            };
-            for (i, (_, check)) in panel.entries.borrow().iter().enumerate() {
-                check.set_active(
-                    all && panel
-                        .list
-                        .row_at_index(i as i32)
-                        .is_some_and(|row| row.is_child_visible()),
-                );
-            }
-        });
-        panel.selection.append(&button);
+/// Selects or deselects what is shown (the search may leave rows out).
+fn select_shown(panel: &Panel, active: bool) {
+    panel.updating.set(true);
+    for (i, (_, check)) in panel.entries.borrow().iter().enumerate() {
+        check.set_active(active && panel.list.row_at_index(i as i32).is_some_and(|row| row.is_child_visible()));
     }
-    let restore = gtk::Button::with_label(tr("Restore…"));
-    restore.add_css_class("destructive-action");
+    panel.updating.set(false);
+    update_selection(panel);
+}
+
+/// The counter and the circle that selects everything.
+fn update_selection(panel: &Panel) {
+    let (n, shown) = (selected_paths(panel, false).len(), selected_paths(panel, true).len());
+    panel.updating.set(true);
+    crate::selection::show_all_state(&panel.all, crate::selection::all_state(n, shown, n));
+    panel.updating.set(false);
+    panel.count.set_visible(n > 0);
+    if n > 0 {
+        panel.count.set_label(&crate::trnf!("{n} item selected", "{n} items selected", n, n = n));
+    }
+}
+
+fn connect_selection(state: &Rc<Comparison>, panel: &Rc<Panel>) {
+    let target = Rc::downgrade(panel);
+    panel.all.connect_toggled(move |_| {
+        let Some(panel) = target.upgrade().filter(|p| !p.updating.get()) else {
+            return;
+        };
+        let pending = selected_paths(&panel, false).len() < selected_paths(&panel, true).len();
+        select_shown(&panel, pending);
+    });
+    // The empty space of the list
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-    restore.connect_clicked(move |_| {
-        if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-            let paths = selected_paths(&panel, false);
-            if !paths.is_empty() {
-                detail(&state, &panel, ExplorerAction::Restore(paths));
-            }
+    let Some(area) = panel.list.ancestor(gtk::ScrolledWindow::static_type()) else { return };
+    crate::window::attach_context_menu(&area, move || {
+        let menu = gio::Menu::new();
+        let (Some(_), Some(panel)) = (weak.upgrade(), target.upgrade()) else { return menu };
+        match selected_paths(&panel, false).len() {
+            0 if panel.entries.borrow().is_empty() => menu,
+            0 => crate::window::select_items("explorer", 0),
+            n => selection_menu(n),
         }
     });
-    panel.selection.append(&restore);
 }
 
 fn connect_panel(
@@ -642,7 +708,8 @@ fn connect_panel(
     search_button: &gtk::Button,
     menu: &gtk::MenuButton,
 ) {
-    let gesture = gtk::GestureClick::new();
+    // Any button: the context menu is also that of the explorer clicked
+    let gesture = gtk::GestureClick::builder().button(0).build();
     gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     gesture.connect_pressed(move |_, _, _, _| {
@@ -655,8 +722,12 @@ fn connect_panel(
     let focus = gtk::EventControllerFocus::new();
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     focus.connect_enter(move |_| {
+        // GTK also moves the focus when the widget that had it goes away
+        // (opening a folder, closing a menu): that does not change explorer
         if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-            activate(&state, &panel);
+            if state.keyboard.get() {
+                activate(&state, &panel);
+            }
         }
     });
     panel.frame.add_controller(focus);
@@ -722,12 +793,13 @@ fn connect_panel(
     let target = Rc::downgrade(panel);
     panel.search.connect_search_changed(move |_| {
         if let Some(panel) = target.upgrade() {
-            for (_, check) in panel.entries.borrow().iter() {
-                check.set_active(false);
-            }
+            select_shown(&panel, false);
         }
         if let Some(list) = list.upgrade() {
             list.invalidate_filter();
+        }
+        if let Some(panel) = target.upgrade() {
+            update_selection(&panel);
         }
     });
     let entry = panel.search.downgrade();
@@ -768,28 +840,17 @@ fn connect_panel(
         );
     });
 
-    let items = gio::Menu::new();
-    items.append(Some(tr("Refresh")), Some("explorer.refresh"));
-    items.append(Some(tr("Go to Snapshot Root")), Some("explorer.root"));
-    let actions = gio::SimpleActionGroup::new();
-    for (name, root) in [("refresh", false), ("root", true)] {
-        let action = gio::SimpleAction::new(name, None);
-        let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-        action.connect_activate(move |_, _| {
-            if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-                let path = if root {
-                    PathBuf::new()
-                } else {
-                    panel.path.borrow().clone()
-                };
-                load(&state, &panel, path);
-            }
-        });
-        actions.add_action(&action);
-    }
-    extra_actions(state, panel, &items, &actions);
-    menu.insert_action_group("explorer", Some(&actions));
-    menu.set_menu_model(Some(&items));
+    // On the whole explorer: the menus of its rows use them too
+    let actions = extra_actions(state, panel);
+    panel.frame.insert_action_group("explorer", Some(&actions));
+    // Made each time it opens: some options are only for the root
+    let target = Rc::downgrade(panel);
+    menu.set_create_popup_func(move |button| {
+        if let Some(panel) = target.upgrade() {
+            let root = panel.path.borrow().as_os_str().is_empty();
+            button.set_popover(Some(&crate::menu::popover(&explorer_menu(root))));
+        }
+    });
 }
 
 fn load(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf) {
@@ -838,8 +899,17 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
     let adj = panel.scroll_path.hadjustment();
     adj.set_value(adj.upper());
     panel.up.set_sensitive(!path.as_os_str().is_empty());
-    panel.selection.set_visible(false);
     panel.entries.borrow_mut().clear();
+    update_selection(panel);
+    // The focus stays in this explorer: it goes back to the list once it is filled
+    let window = state.window.upgrade();
+    let focused = window.as_ref().and_then(gtk::prelude::GtkWindowExt::focus)
+        .is_some_and(|w| w.is_ancestor(&panel.frame));
+    if focused {
+        if let Some(window) = &window {
+            gtk::prelude::GtkWindowExt::set_focus(window, gtk::Widget::NONE);
+        }
+    }
     panel.list.remove_all();
     panel.ready.set(false);
     update_align(state, panel);
@@ -900,40 +970,25 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                             }
                         });
                     }
+                    let check = crate::selection::circle(&crate::trf!("Select {arg0}", arg0 = display));
                     if number != 0 {
-                        let check = gtk::CheckButton::builder()
-                            .valign(gtk::Align::Center)
-                            .css_classes(["selection-mode"])
-                            .tooltip_text(tr("Select"))
-                            .build();
-                        check.update_property(&[gtk::accessible::Property::Label(&crate::trf!(
-                            "Select {arg0}",
-                            arg0 = display
-                        ))]);
+                        check.set_tooltip_text(Some(tr("Select")));
                         let target = Rc::downgrade(&panel);
                         check.connect_toggled(move |_| {
-                            if let Some(panel) = target.upgrade() {
-                                let n = panel
-                                    .entries
-                                    .borrow()
-                                    .iter()
-                                    .filter(|(_, c)| c.is_active())
-                                    .count();
-                                panel.count.set_label(&crate::trnf!(
-                                    "{n} item selected",
-                                    "{n} items selected",
-                                    n,
-                                    n = n
-                                ));
-                                panel.selection.set_visible(n > 0);
+                            if let Some(panel) = target.upgrade().filter(|p| !p.updating.get()) {
+                                update_selection(&panel);
                             }
                         });
-                        row.add_prefix(&check);
-                        panel.entries.borrow_mut().push((path.join(&name), check));
+                        panel.entries.borrow_mut().push((path.join(&name), check.clone()));
+                    } else {
+                        // Nothing to restore in the current system
+                        check.set_sensitive(false);
                     }
+                    row.add_prefix(&check);
                     entry_menu(&state, &panel, &row, number, path.join(&name), directory);
                     panel.list.append(&row);
                 }
+                update_selection(&panel);
             }
             Err(error) => {
                 panel.status.add_css_class("error");
@@ -944,6 +999,14 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                 };
                 panel.status.set_label(&message);
             }
+        }
+        // Unless the user has moved it meanwhile
+        let free = state.window.upgrade().is_some_and(|w| gtk::prelude::GtkWindowExt::focus(&w).is_none());
+        if focused && free {
+            match panel.list.row_at_index(0) {
+                Some(row) => row.grab_focus(),
+                None => panel.edit.grab_focus(),
+            };
         }
     });
 }
@@ -1017,10 +1080,12 @@ fn detail(state: &Rc<Comparison>, panel: &Panel, action: ExplorerAction) {
             nav.disconnect(id);
         }
         if let (Some(window), Some(state)) = (weak_window.upgrade(), weak.upgrade()) {
-            for panel in state.panels.borrow().iter() {
-                let path = panel.path.borrow().clone();
-                load(&state, panel, path);
+            // Another snapshot was opened instead of coming back
+            if state.ui.upgrade().is_some_and(|ui| ui.replacing_detail.get()) {
+                window.destroy();
+                return;
             }
+            refresh_all(&state);
             window.present();
         }
     })));
@@ -1093,14 +1158,10 @@ fn entry_menu(
     path: PathBuf,
     directory: bool,
 ) {
-    let menu = gio::Menu::new();
     let group = gio::SimpleActionGroup::new();
+    let mut options = Vec::new();
     for (name, label, icon) in [
-        (
-            "props",
-            tr("View properties"),
-            "document-properties-symbolic",
-        ),
+        ("props", tr("Properties"), "document-properties-symbolic"),
         (
             "restore",
             if directory {
@@ -1110,13 +1171,13 @@ fn entry_menu(
             },
             "edit-undo-symbolic",
         ),
-        ("open", tr("Open in Files"), "folder-symbolic"),
+        ("open", tr("Explore in Files"), "folder-symbolic"),
         ("copy", tr("Copy path"), "edit-copy-symbolic"),
     ] {
         if number == 0 && name == "restore" {
             continue;
         }
-        crate::menu::append(&menu, label, &format!("entry.{name}"), icon);
+        options.push((name, label, icon));
         let action = gio::SimpleAction::new(name, None);
         let (weak, target, path) = (Rc::downgrade(state), Rc::downgrade(panel), path.clone());
         let generation = panel.generation.get();
@@ -1144,35 +1205,85 @@ fn entry_menu(
         group.add_action(&action);
     }
     row.insert_action_group("entry", Some(&group));
-    crate::window::attach_context_menu(row, &menu);
+    let target = Rc::downgrade(panel);
+    crate::window::attach_context_menu(row, move || {
+        let menu = gio::Menu::new();
+        let Some(panel) = target.upgrade() else { return menu };
+        let entries = panel.entries.borrow();
+        let n = entries.iter().filter(|(_, c)| c.is_active()).count();
+        // On one of several selected items, the menu is for all of them
+        if n > 1 && entries.iter().any(|(p, c)| *p == path && c.is_active()) {
+            return selection_menu(n);
+        }
+        let (item, files) = (gio::Menu::new(), gio::Menu::new());
+        for (name, label, icon) in &options {
+            let section = if matches!(*name, "open" | "copy") { &files } else { &item };
+            crate::menu::append(section, label, &format!("entry.{name}"), icon);
+        }
+        menu.append_section(None, &item);
+        menu.append_section(None, &files);
+        if !entries.is_empty() {
+            menu.append_section(None, &crate::window::select_items("explorer", n));
+        }
+        menu
+    });
 }
 
-fn extra_actions(
-    state: &Rc<Comparison>,
-    panel: &Rc<Panel>,
-    menu: &gio::Menu,
-    actions: &gio::SimpleActionGroup,
-) {
-    let folder = gio::Menu::new();
+/// Menu for the items selected in an explorer.
+fn selection_menu(n: usize) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let actions = gio::Menu::new();
+    crate::menu::append(&actions, &crate::trnf!("Restore {n} item…", "Restore {n} items…", n, n = n), "explorer.restore-selected", "edit-undo-symbolic");
+    let copy = if n == 1 { tr("Copy path") } else { tr("Copy paths") };
+    crate::menu::append(&actions, copy, "explorer.copy-selected", "edit-copy-symbolic");
+    menu.append_section(None, &actions);
+    menu.append_section(None, &crate::window::select_items("explorer", n));
+    menu
+}
+
+/// The ⋮ menu, like that of the main window. `root`: the folder shown is
+/// that of the snapshot.
+fn explorer_menu(root: bool) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let section = |items: &[(&str, &str, &str)]| {
+        let section = gio::Menu::new();
+        for (name, label, icon) in items {
+            crate::menu::append(&section, label, &format!("explorer.{name}"), icon);
+        }
+        section
+    };
+    menu.append_section(None, &section(&[
+        ("root", tr("Go to Snapshot Root"), "drive-harddisk-symbolic"),
+        ("compare", tr("Compare with"), "view-dual-symbolic"),
+        ("history", tr("Changelog"), "view-list-bullet-symbolic"),
+    ]));
+    if root {
+        menu.append_section(None, &section(&[
+            ("folder-props", tr("Properties of this folder"), "document-properties-symbolic"),
+            ("open", tr("Explore in Files"), "folder-symbolic"),
+        ]));
+    }
     let changes = gio::Menu::new();
-    let restore = gio::Menu::new();
-    for (name, label, section) in [
-        ("folder-props", tr("Properties of this folder"), &folder),
-        ("open", tr("Explore in Files"), &folder),
-        ("compare", tr("Compare with"), &changes),
-        ("history", tr("Changelog"), &changes),
-        ("all", tr("All changes"), &changes),
-        ("created", tr("New only"), &changes),
-        ("modified", tr("Modified only"), &changes),
-        ("deleted", tr("Deleted only"), &changes),
-        ("show-unchanged", tr("Show unchanged files"), &changes),
-        ("restore", tr("Restore items shown…"), &restore),
-        ("restore-all", tr("Restore the entire snapshot…"), &restore),
-        ("delete", tr("Delete snapshot…"), &restore),
+    crate::menu::append_filters(&changes, "explorer.filter");
+    changes.append(Some(tr("Show unchanged files")), Some("explorer.show-unchanged"));
+    menu.append_section(Some(tr("Show")), &changes);
+    menu.append_section(None, &section(&[
+        ("restore", tr("Restore items shown…"), "edit-undo-symbolic"),
+        ("restore-all", tr("Restore the entire snapshot…"), "edit-undo-symbolic"),
+        ("delete", tr("Delete snapshot…"), "user-trash-symbolic"),
+    ]));
+    menu
+}
+
+fn extra_actions(state: &Rc<Comparison>, panel: &Rc<Panel>) -> gio::SimpleActionGroup {
+    let actions = gio::SimpleActionGroup::new();
+    for name in [
+        "root", "folder-props", "open", "compare", "history", "filter", "show-unchanged", "restore", "restore-all",
+        "delete", "all", "none", "restore-selected", "copy-selected",
     ] {
-        section.append(Some(label), Some(&format!("explorer.{name}")));
-        let action = gio::SimpleAction::new(name, None);
-        if !matches!(name, "folder-props" | "open") {
+        let action = gio::SimpleAction::new(name, (name == "filter").then_some(glib::VariantTy::STRING));
+        // The others compare a snapshot, or need one
+        if !matches!(name, "root" | "folder-props" | "open") {
             action.set_enabled(panel.selector.selected() != 0);
             let weak = action.downgrade();
             panel.selector.connect_selected_notify(move |s| {
@@ -1182,21 +1293,29 @@ fn extra_actions(
             });
         }
         let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-        action.connect_activate(move |_, _| {
+        action.connect_activate(move |_, value| {
             let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
                 return;
             };
             let number = selected_snapshot(&state, &panel).map_or(0, |s| s.number);
             let path = panel.path.borrow().clone();
             match name {
+                "root" => load(&state, &panel, PathBuf::new()),
                 "folder-props" => properties_for(&state, &panel, number, path),
                 "open" => open_file(&state, &panel, number, &path, false),
                 "compare" | "show-unchanged" => detail(&state, &panel, ExplorerAction::Show),
-                "all" | "created" | "modified" | "deleted" => {
-                    detail(&state, &panel, ExplorerAction::Filter(name))
+                "filter" => {
+                    let id = value.and_then(|v| v.str()).unwrap_or("all").to_owned();
+                    detail(&state, &panel, ExplorerAction::Filter(id))
                 }
-                "restore" => {
-                    let paths = selected_paths(&panel, true);
+                "all" => select_shown(&panel, true),
+                "none" => select_shown(&panel, false),
+                "copy-selected" => {
+                    let paths: Vec<_> = selected_paths(&panel, false).iter().map(|p| crate::changes::display(p)).collect();
+                    panel.frame.clipboard().set_text(&paths.join("\n"));
+                }
+                "restore" | "restore-selected" => {
+                    let paths = selected_paths(&panel, name == "restore");
                     if !paths.is_empty() {
                         detail(&state, &panel, ExplorerAction::Restore(paths));
                     }
@@ -1206,9 +1325,7 @@ fn extra_actions(
         });
         actions.add_action(&action);
     }
-    menu.append_section(None, &folder);
-    menu.append_section(Some(tr("Show")), &changes);
-    menu.append_section(None, &restore);
+    actions
 }
 
 fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, containing: bool) {

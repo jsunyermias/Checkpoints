@@ -21,13 +21,88 @@ popover.menu button.menuitem label,
 popover.menu label.title.separator {
     font-weight: normal;
 }
+/* The kinds of change: four buttons that share one row */
+popover.menu box.menu-filters { margin: 2px 6px; }
+popover.menu box.menu-filters button { min-height: 32px; padding: 0; margin: 0; }
+popover.menu togglebutton.menuitem:checked:not(:hover),
+popover.menu button.menuitem.toggle:checked:not(:hover) { background: none; }
 ";
+
+/// Rows built here instead of by GTK: kept in the model by their `custom` name.
+const FILTERS: &str = "filters";
 
 pub fn append(section: &gio::Menu, label: &str, action: &str, icon: &str) {
     let item = gio::MenuItem::new(Some(label), Some(action));
     item.set_attribute_value("custom", Some(&action.to_variant()));
     item.set_attribute_value("symbolic-icon", Some(&icon.to_variant()));
     section.append_item(&item);
+}
+
+/// One row with the kinds of change as icons: `ACTION` with all, created,
+/// modified or deleted as its target.
+pub fn append_filters(section: &gio::Menu, action: &str) {
+    let item = gio::MenuItem::new(None, None);
+    item.set_attribute_value("custom", Some(&FILTERS.to_variant()));
+    item.set_attribute_value("filter-action", Some(&action.to_variant()));
+    section.append_item(&item);
+}
+
+/// A switch whose icon only shows while it is on.
+pub fn append_switch(section: &gio::Menu, label: &str, action: &str, icon: &str) {
+    let item = gio::MenuItem::new(Some(label), Some(action));
+    item.set_attribute_value("custom", Some(&action.to_variant()));
+    item.set_attribute_value("switch-icon", Some(&icon.to_variant()));
+    section.append_item(&item);
+}
+
+fn filter_row(menu: &gtk::PopoverMenu, action: &str) -> gtk::Box {
+    use crate::i18n::tr;
+    let row = gtk::Box::builder().homogeneous(true).spacing(2).hexpand(true).css_classes(["menu-filters"]).build();
+    for (id, label, icon, class) in [
+        ("all", tr("All changes"), "view-list-symbolic", None),
+        ("created", tr("New only"), "list-add-symbolic", Some("success")),
+        ("modified", tr("Modified only"), "document-edit-symbolic", Some("warning")),
+        ("deleted", tr("Deleted only"), "list-remove-symbolic", Some("error")),
+    ] {
+        let image = gtk::Image::from_icon_name(icon);
+        if let Some(class) = class {
+            image.add_css_class(class);
+        }
+        // With a stateful action, the button shows the filter in use
+        let button = gtk::ToggleButton::builder()
+            .child(&image)
+            .tooltip_text(label)
+            .css_classes(["flat"])
+            .build();
+        button.set_action_target_value(Some(&id.to_variant()));
+        button.set_action_name(Some(action));
+        button.update_property(&[gtk::accessible::Property::Label(label)]);
+        button.connect_clicked(glib::clone!(#[weak] menu, move |_| menu.popdown()));
+        row.append(&button);
+    }
+    row
+}
+
+fn switch_row(menu: &gtk::PopoverMenu, label: &str, action: &str, icon: &str) -> gtk::ToggleButton {
+    let image = gtk::Image::from_icon_name(icon);
+    image.set_pixel_size(16);
+    image.set_opacity(0.0);
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    content.append(&image);
+    content.append(&gtk::Label::new(Some(label)));
+    let button = gtk::ToggleButton::builder()
+        .child(&content)
+        .action_name(action)
+        .css_classes(["flat", "menuitem"])
+        .hexpand(true)
+        .build();
+    button.update_property(&[gtk::accessible::Property::Label(label)]);
+    button.bind_property("active", &image, "opacity")
+        .transform_to(|_, on: bool| Some(if on { 1.0f64 } else { 0.0 }))
+        .sync_create()
+        .build();
+    button.connect_clicked(glib::clone!(#[weak] menu, move |_| menu.popdown()));
+    button
 }
 
 pub fn popover(model: &gio::Menu) -> gtk::PopoverMenu {
@@ -47,6 +122,16 @@ fn add_icons(menu: &gtk::PopoverMenu, model: &gio::MenuModel) {
                 .item_attribute_value(index, name, None)?
                 .get::<String>()
         };
+        if let Some(action) = attr("filter-action") {
+            menu.add_css_class("snap-actions");
+            menu.add_child(&filter_row(menu, &action), FILTERS);
+            continue;
+        }
+        if let (Some(action), Some(label), Some(icon)) = (attr("custom"), attr("label"), attr("switch-icon")) {
+            menu.add_css_class("snap-actions");
+            menu.add_child(&switch_row(menu, &label, &action, &icon), &action);
+            continue;
+        }
         let (Some(action), Some(label), Some(icon)) =
             (attr("custom"), attr("label"), attr("symbolic-icon"))
         else {
@@ -55,10 +140,10 @@ fn add_icons(menu: &gtk::PopoverMenu, model: &gio::MenuModel) {
         menu.add_css_class("snap-actions");
         let image = gtk::Image::from_icon_name(&icon);
         image.set_pixel_size(16);
-        if matches!(action.as_str(), "snap.delete" | "detail.delete") {
+        if action.ends_with(".delete") {
             image.add_css_class("error");
         }
-        if action == "detail.restore-all" {
+        if action.ends_with(".restore-all") {
             image.add_css_class("warning");
         }
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 8);

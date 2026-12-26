@@ -428,10 +428,6 @@ msgstr "Yana goge ƙarin hotunan lokaci bisa ga iyakokin kowane tsari"
 msgid "Description"
 msgstr "Bayani"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Cire zaɓi"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Na’ura"
@@ -654,10 +650,6 @@ msgstr "Waɗanda aka gyara kawai"
 msgid "Monthly"
 msgstr "Kowane wata"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Ƙari"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Suna (misali home)"
@@ -726,10 +718,6 @@ msgstr "Babu sakamako"
 msgid "No snapshots"
 msgstr "Babu hotunan lokaci"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Ba a zaɓi komai ba"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Ba a ba da izini ba"
@@ -741,10 +729,6 @@ msgstr "Ba a shigar ba"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Ba a ajiye ba (ƙima mara inganci): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Ba a zaɓi komai ba"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Tsaftacewa bisa ga adadi"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Buɗe"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Buɗe a Fayiloli"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Ƙungiyar kaso"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Karantawa kawai"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Sake lodawa"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Zaɓa"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Zaɓi duka"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Zaɓi duk waɗanda ake nunawa"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Masu amfani"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Masu amfani da ƙungiyoyin da za su iya amfani da wannan tsari ba tare da zama root ba"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Duba kaddarori"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "An saita kason Btrfs"
 msgid "{size} used"
 msgstr "An yi amfani da {size}"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "An kasa daidaita manyan fayiloli"
+
+msgid "Compare"
+msgstr "Kwatanta"
+
+msgid "Edit"
+msgstr "Gyara"
+
+msgid "Hide"
+msgstr "Ɓoye"
+
+msgid "Show hidden subvolumes"
+msgstr "Nuna ƙananan ɓangarori da aka ɓoye"
+
+msgid "All subvolumes are hidden"
+msgstr "An ɓoye dukkan ƙananan ɓangarori"
+
+msgid "Select a snapshot to explore it"
+msgstr "Zaɓi hoton lokaci don bincika shi"
+
+msgid "Deselect all"
+msgstr "Cire duk zaɓi"
+
+msgid "Copy paths"
+msgstr "Kwafi hanyoyi"
+
+msgid "Show by operation"
+msgstr "Nuna bisa ga aiki"
+
+msgid "Show in chronological order"
+msgstr "Nuna bisa ga jerin lokaci"
+
+msgid "Date unknown"
+msgstr "Ba a san kwanan wata ba"
+
+msgid "No later than {date}"
+msgstr "Bai wuce {date} ba"
+
+msgid "Context menu"
+msgstr "Menu na mahallin"
+
+msgid "File explorer"
+msgstr "Mai binciken fayiloli"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Kwatanta hoton lokaci {n}"
+msgstr[1] "Kwatanta hotunan lokaci {n}"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Goge hoton lokaci {n}…"
+msgstr[1] "Goge hotunan lokaci {n}…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Maido da abu {n}…"
+msgstr[1] "Maido da abubuwa {n}…"

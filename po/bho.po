@@ -428,10 +428,6 @@ msgstr "हर विन्यास के सीमा के हिसाब 
 msgid "Description"
 msgstr "विवरण"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "चुनाव हटाईं"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "उपकरण"
@@ -654,10 +650,6 @@ msgstr "खाली बदलल"
 msgid "Monthly"
 msgstr "महीनावार"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "अउरी"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "नाम (जइसे home)"
@@ -726,10 +718,6 @@ msgstr "कवनो नतीजा नइखे"
 msgid "No snapshots"
 msgstr "कवनो स्नैपशॉट नइखे"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "कुछ चुनल नइखे"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "अधिकार नइखे"
@@ -741,10 +729,6 @@ msgstr "इंस्टॉल नइखे"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "ना सहेजाइल (गलत मान): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "कुछुओ चुनल नइखे"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "गिनती के हिसाब से सफाई"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "खोलीं"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "फाइल्स में खोलीं"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "कोटा समूह"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "खाली पढ़े खातिर"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "फेर से लोड करीं"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "चुनीं"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "सब चुनीं"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "देखावल सब चुनीं"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "यूजर"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "ऊ यूजर आ समूह जे root बनले बिना ई विन्यास इस्तेमाल कर सकेलें"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "गुण देखीं"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs कोटा सेट हो गइल"
 msgid "{size} used"
 msgstr "{size} इस्तेमाल"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "फोल्डर सभ के मिलान ना हो सकल"
+
+msgid "Compare"
+msgstr "तुलना करीं"
+
+msgid "Edit"
+msgstr "संपादन करीं"
+
+msgid "Hide"
+msgstr "छिपाईं"
+
+msgid "Show hidden subvolumes"
+msgstr "छिपल सबवॉल्यूम देखाईं"
+
+msgid "All subvolumes are hidden"
+msgstr "सब सबवॉल्यूम छिपल बा"
+
+msgid "Select a snapshot to explore it"
+msgstr "देखे खातिर एगो स्नैपशॉट चुनीं"
+
+msgid "Deselect all"
+msgstr "सब चुनाव हटाईं"
+
+msgid "Copy paths"
+msgstr "सब पाथ कॉपी करीं"
+
+msgid "Show by operation"
+msgstr "काम के हिसाब से देखाईं"
+
+msgid "Show in chronological order"
+msgstr "समय के क्रम में देखाईं"
+
+msgid "Date unknown"
+msgstr "तारीख मालूम नइखे"
+
+msgid "No later than {date}"
+msgstr "{date} तक"
+
+msgid "Context menu"
+msgstr "संदर्भ मेनू"
+
+msgid "File explorer"
+msgstr "फाइल एक्सप्लोरर"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} स्नैपशॉट के तुलना करीं"
+msgstr[1] "{n} स्नैपशॉट के तुलना करीं"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} स्नैपशॉट मेटाईं…"
+msgstr[1] "{n} स्नैपशॉट मेटाईं…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} चीज बहाल करीं…"
+msgstr[1] "{n} चीज बहाल करीं…"

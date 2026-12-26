@@ -434,10 +434,6 @@ msgstr "Удаляет лишние снимки согласно огранич
 msgid "Description"
 msgstr "Описание"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Снять выделение"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Устройство"
@@ -660,10 +656,6 @@ msgstr "Только изменённые"
 msgid "Monthly"
 msgstr "Ежемесячные"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Ещё"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Имя (например, home)"
@@ -732,10 +724,6 @@ msgstr "Нет результатов"
 msgid "No snapshots"
 msgstr "Нет снимков"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Ничего не выбрано"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Нет разрешения"
@@ -747,10 +735,6 @@ msgstr "Не установлено"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Не сохранено (недопустимое значение): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Ничего не выбрано"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -767,10 +751,6 @@ msgstr "Очистка по количеству"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Открыть"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Открыть в Файлах"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -855,10 +835,6 @@ msgstr "Группа квот"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Только чтение"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Перезагрузить"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -958,10 +934,6 @@ msgstr "Выбрать"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Выделить всё"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Выделить всё показанное"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1184,10 +1156,6 @@ msgstr "Пользователи"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Пользователи и группы, которые могут использовать эту конфигурацию без прав root"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Просмотреть свойства"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1568,9 +1536,6 @@ msgstr "Квоты Btrfs настроены"
 msgid "{size} used"
 msgstr "Занято: {size}"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1618,3 +1583,63 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Не удалось сопоставить папки"
+
+msgid "Compare"
+msgstr "Сравнить"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid "Show hidden subvolumes"
+msgstr "Показывать скрытые подтома"
+
+msgid "All subvolumes are hidden"
+msgstr "Все подтома скрыты"
+
+msgid "Select a snapshot to explore it"
+msgstr "Выберите снимок для просмотра"
+
+msgid "Deselect all"
+msgstr "Снять всё выделение"
+
+msgid "Copy paths"
+msgstr "Копировать пути"
+
+msgid "Show by operation"
+msgstr "Показать по операциям"
+
+msgid "Show in chronological order"
+msgstr "Показать в хронологическом порядке"
+
+msgid "Date unknown"
+msgstr "Дата неизвестна"
+
+msgid "No later than {date}"
+msgstr "Не позднее {date}"
+
+msgid "Context menu"
+msgstr "Контекстное меню"
+
+msgid "File explorer"
+msgstr "Проводник файлов"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Сравнить {n} снимок"
+msgstr[1] "Сравнить {n} снимка"
+msgstr[2] "Сравнить {n} снимков"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Удалить {n} снимок…"
+msgstr[1] "Удалить {n} снимка…"
+msgstr[2] "Удалить {n} снимков…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Восстановить {n} объект…"
+msgstr[1] "Восстановить {n} объекта…"
+msgstr[2] "Восстановить {n} объектов…"

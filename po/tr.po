@@ -428,10 +428,6 @@ msgstr "Her yapılandırmanın sınırlarına göre fazla anlık görüntüleri 
 msgid "Description"
 msgstr "Açıklama"
 
-#: src/browser.rs:705 src/window.rs:286
-msgid "Deselect"
-msgstr "Seçimi kaldır"
-
 #: src/props.rs:78
 msgid "Device"
 msgstr "Aygıt"
@@ -654,10 +650,6 @@ msgstr "Yalnızca değiştirilenler"
 msgid "Monthly"
 msgstr "Aylık"
 
-#: src/browser.rs:896
-msgid "More"
-msgstr "Daha fazla"
-
 #: src/settings.rs:594
 msgid "Name (e.g. home)"
 msgstr "Ad (ör. home)"
@@ -726,10 +718,6 @@ msgstr "Sonuç yok"
 msgid "No snapshots"
 msgstr "Anlık görüntü yok"
 
-#: src/window.rs:1180 src/window.rs:254
-msgid "None selected"
-msgstr "Seçili yok"
-
 #: src/privileged.rs:16
 msgid "Not authorized"
 msgstr "Yetkili değil"
@@ -741,10 +729,6 @@ msgstr "Kurulu değil"
 #: src/settings.rs:316
 msgid "Not saved (invalid value): {arg0}"
 msgstr "Kaydedilmedi (geçersiz değer): {arg0}"
-
-#: src/browser.rs:694 src/browser.rs:727
-msgid "Nothing selected"
-msgstr "Hiçbir şey seçilmedi"
 
 #: src/browser.rs:1084
 msgid "Nothing to show"
@@ -761,10 +745,6 @@ msgstr "Sayıya göre temizlik"
 #: src/window.rs:1309
 msgid "Open"
 msgstr "Aç"
-
-#: src/browser.rs:352
-msgid "Open in Files"
-msgstr "Dosyalar’da aç"
 
 #: src/window.rs:1682
 msgid "Operation cancelled"
@@ -849,10 +829,6 @@ msgstr "Kota grubu"
 #: src/settings.rs:772 src/window.rs:1574
 msgid "Read-only"
 msgstr "Salt Okunur"
-
-#: src/window.rs:1776
-msgid "Reload"
-msgstr "Yeniden yükle"
 
 #: src/settings.rs:90
 msgid "Required to explore and view differences"
@@ -951,10 +927,6 @@ msgstr "Seç"
 #: src/window.rs:260
 msgid "Select all"
 msgstr "Tümünü Seç"
-
-#: src/browser.rs:709
-msgid "Select everything shown"
-msgstr "Gösterilenlerin tümünü seç"
 
 #: src/browser.rs:770
 msgid "Select {arg0}"
@@ -1177,10 +1149,6 @@ msgstr "Kullanıcılar"
 #: src/settings.rs:86
 msgid "Users and groups that can use this configuration without being root"
 msgstr "Root olmadan bu yapılandırmayı kullanabilen kullanıcılar ve gruplar"
-
-#: src/browser.rs:345
-msgid "View properties"
-msgstr "Özellikleri görüntüle"
 
 #: src/browser.rs:1229 src/browser.rs:1346 src/browser.rs:287 src/browser.rs:68
 #: src/history.rs:75
@@ -1553,9 +1521,6 @@ msgstr "Btrfs kotaları kuruldu"
 msgid "{size} used"
 msgstr "{size} kullanılıyor"
 
-msgid "Multi-Comparison"
-msgstr "Multi-Comparison"
-
 msgid "Match Folder"
 msgstr "Match Folder"
 
@@ -1603,3 +1568,60 @@ msgstr "Could not read the snapshot"
 
 msgid "Could not match folders"
 msgstr "Klasörler eşleştirilemedi"
+
+msgid "Compare"
+msgstr "Karşılaştır"
+
+msgid "Edit"
+msgstr "Düzenle"
+
+msgid "Hide"
+msgstr "Gizle"
+
+msgid "Show hidden subvolumes"
+msgstr "Gizli alt birimleri göster"
+
+msgid "All subvolumes are hidden"
+msgstr "Tüm alt birimler gizli"
+
+msgid "Select a snapshot to explore it"
+msgstr "İncelemek için bir anlık görüntü seçin"
+
+msgid "Deselect all"
+msgstr "Tüm seçimi kaldır"
+
+msgid "Copy paths"
+msgstr "Yolları kopyala"
+
+msgid "Show by operation"
+msgstr "İşleme göre göster"
+
+msgid "Show in chronological order"
+msgstr "Zaman sırasına göre göster"
+
+msgid "Date unknown"
+msgstr "Tarih bilinmiyor"
+
+msgid "No later than {date}"
+msgstr "En geç {date}"
+
+msgid "Context menu"
+msgstr "Bağlam menüsü"
+
+msgid "File explorer"
+msgstr "Dosya gezgini"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "{n} anlık görüntüyü karşılaştır"
+msgstr[1] "{n} anlık görüntüyü karşılaştır"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "{n} anlık görüntüyü sil…"
+msgstr[1] "{n} anlık görüntüyü sil…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "{n} ögeyi geri yükle…"
+msgstr[1] "{n} ögeyi geri yükle…"
