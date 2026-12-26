@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-These screenshots show the application in English with sample data. Select an image to open it at full size.
+These screenshots show the application in English with sample data, alternating between the light and dark appearance. Select an image to open it at full size.
 
 - [Snapshots](#snapshots)
 - [Selection and cleanup](#selection-and-cleanup)
@@ -51,6 +51,10 @@ These screenshots show the application in English with sample data. Select an im
 
 [![Select multiple snapshots](screenshots/selection.png)](screenshots/selection.png)
 
+### Actions for two selected snapshots
+
+[![Actions for two selected snapshots](screenshots/context-two.png)](screenshots/context-two.png)
+
 ### Change cleanup for the selection
 
 [![Change cleanup for the selection](screenshots/batch.png)](screenshots/batch.png)
@@ -73,9 +77,9 @@ These screenshots show the application in English with sample data. Select an im
 
 [![Compare a snapshot with the current system](screenshots/browser.png)](screenshots/browser.png)
 
-### Choose a comparison by date and time
+### Choose the two versions to compare
 
-[![Choose a comparison by date and time](screenshots/compare.png)](screenshots/compare.png)
+[![Choose the two versions to compare](screenshots/compare.png)](screenshots/compare.png)
 
 ### Compare the two snapshots of a pair
 
@@ -84,6 +88,10 @@ These screenshots show the application in English with sample data. Select an im
 ### Comparison actions and filters
 
 [![Comparison actions and filters](screenshots/more.png)](screenshots/more.png)
+
+### Compare several snapshots side by side
+
+[![Compare several snapshots side by side](screenshots/compare-window.png)](screenshots/compare-window.png)
 
 ### Changed files in a folder
 
@@ -117,6 +125,10 @@ These screenshots show the application in English with sample data. Select an im
 
 [![Compare permissions and timestamps](screenshots/file-properties.png)](screenshots/file-properties.png)
 
+### See how much of a file changed, and where
+
+[![See how much of a file changed, and where](screenshots/contents.png)](screenshots/contents.png)
+
 ### Change counts by category
 
 [![Change counts by category](screenshots/changelog.png)](screenshots/changelog.png)
@@ -124,6 +136,10 @@ These screenshots show the application in English with sample data. Select an im
 ### Paths grouped by change type
 
 [![Paths grouped by change type](screenshots/change-paths.png)](screenshots/change-paths.png)
+
+### Search the changelog
+
+[![Search the changelog](screenshots/changelog-search.png)](screenshots/changelog-search.png)
 
 ## Restore
 
@@ -143,9 +159,17 @@ These screenshots show the application in English with sample data. Select an im
 
 [![Review all displayed changes](screenshots/restore-shown.png)](screenshots/restore-shown.png)
 
-### Choose a full restore method
+### Choose how to roll back
 
-[![Choose a full restore method](screenshots/restore-all.png)](screenshots/restore-all.png)
+[![Choose how to roll back](screenshots/rollback.png)](screenshots/rollback.png)
+
+### Roll back the entire subvolume
+
+[![Roll back the entire subvolume](screenshots/rollback-subvolume.png)](screenshots/rollback-subvolume.png)
+
+### Roll back file by file
+
+[![Roll back file by file](screenshots/restore-all.png)](screenshots/restore-all.png)
 
 ## Configurations and scheduling
 
@@ -186,10 +210,6 @@ These screenshots show the application in English with sample data. Select an im
 ### Appearance choices
 
 [![Appearance choices](screenshots/appearance.png)](screenshots/appearance.png)
-
-### Dark mode
-
-[![Dark mode](screenshots/dark.png)](screenshots/dark.png)
 
 ### Language selection
 

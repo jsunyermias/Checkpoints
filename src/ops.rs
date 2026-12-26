@@ -71,7 +71,7 @@ pub struct Handle {
 impl Ops {
     pub fn new() -> Rc<Self> {
         let provider = gtk::CssProvider::new();
-        provider.load_from_string(&format!("{CSS}{}{}", crate::menu::CSS, crate::selection::CSS));
+        provider.load_from_string(&format!("{CSS}{}{}{}", crate::menu::CSS, crate::selection::CSS, crate::content::CSS));
         if let Some(display) = gtk::gdk::Display::default() {
             gtk::style_context_add_provider_for_display(
                 &display,

@@ -86,7 +86,9 @@ bus), like the `snapper` command, so it does not need to run as root.
 - **Properties** of each file or folder in both versions: type, size, permissions,
   owner, group, date, link target and extended attributes (`snapper xadiff`), with the
   changes highlighted. For files with other contents, of any type, a bar shows how much
-  changed and where, in blocks of 4 KiB. Files over 64 MiB are only compared on request,
+  changed and where, in blocks of 4 KiB, with a ruler of positions in the file. Moving the
+  pointer over it (or a finger) magnifies that part and tells which one it is; a pinch or
+  Ctrl+wheel changes the magnification. Files over 64 MiB are only compared on request,
   and it can be stopped. On Btrfs, what both versions share on disk is not read.
 - **Restore** an item, the current folder or the search results (`snapper undochange`),
   with progress taken from snapper's verbose output (`-v`) and any warnings it gives.
@@ -229,6 +231,7 @@ permission on the corresponding folders.
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
 - `src/props.rs`: properties of a file in both versions.
 - `src/content.rs`: how much of a file changed, and where.
+- `src/filemap.rs`: the bar that shows it, with its ruler and magnifier.
 - `src/selection.rs`: selection circles and counter shared by the lists.
 - `src/multicompare.rs`: the Compare window.
 - `src/ops.rs`: indicator of operations in progress.
