@@ -75,6 +75,11 @@ pub struct Ui {
     /// Pending reload (to group consecutive snapperd signals)
     reload_pending: Cell<bool>,
     list_rows: RefCell<Vec<ListRow>>,
+    /// Shows only the snapshots with this text in their description
+    search_bar: gtk::SearchBar,
+    search_entry: gtk::SearchEntry,
+    /// Takes the place of the list when the search finds nothing
+    not_found: adw::StatusPage,
     /// Configurations hidden from the sidebar, and whether they are shown anyway
     hidden_configs: RefCell<std::collections::BTreeSet<String>>,
     show_hidden: Cell<bool>,
@@ -342,6 +347,14 @@ pub fn build(app: &adw::Application) {
     // The same height as the path bar of the explorer, which may be beside it
     list_page.append(&clamp(heading_row.upcast_ref(), 6, 6));
     list_page.append(&list_scroller);
+    let not_found = adw::StatusPage::builder()
+        .icon_name("system-search-symbolic")
+        .title(crate::i18n::tr("No results"))
+        .vexpand(true)
+        .visible(false)
+        .build();
+    not_found.bind_property("visible", &list_scroller, "visible").invert_boolean().build();
+    list_page.append(&not_found);
 
     let spinner = gtk::Spinner::builder()
         .spinning(true)
@@ -385,8 +398,24 @@ pub fn build(app: &adw::Application) {
     let snap_overlay = gtk::Overlay::new();
     snap_overlay.set_child(Some(&stack));
     snap_overlay.add_overlay(&sel_count);
+    let search_entry = gtk::SearchEntry::builder()
+        .placeholder_text(crate::i18n::tr("Search snapshots"))
+        .hexpand(true)
+        .build();
+    let search_bar = gtk::SearchBar::builder()
+        .child(&adw::Clamp::builder().maximum_size(500).child(&search_entry).build())
+        .build();
+    search_bar.connect_entry(&search_entry);
+    let search_btn = gtk::ToggleButton::builder()
+        .icon_name("system-search-symbolic")
+        .tooltip_text(crate::i18n::tr("Search (Ctrl+F)"))
+        .build();
+    search_btn.bind_property("active", &search_bar, "search-mode-enabled").bidirectional().build();
+    settings_action.bind_property("enabled", &search_btn, "sensitive").sync_create().build();
+    header.pack_end(&search_btn);
     let snap_view = adw::ToolbarView::new();
     snap_view.add_top_bar(&header);
+    snap_view.add_top_bar(&search_bar);
     snap_view.set_content(Some(&snap_overlay));
     let snap_page = adw::NavigationPage::new(&snap_view, crate::i18n::tr("Snapshots"));
 
@@ -495,6 +524,9 @@ pub fn build(app: &adw::Application) {
         row_refresh_pending: RefCell::default(),
         reload_pending: Cell::new(false),
         list_rows: RefCell::default(),
+        search_bar,
+        search_entry,
+        not_found,
         hidden_configs: RefCell::new(hidden),
         show_hidden: Cell::new(show_hidden),
         hidden_menu: about_section,
@@ -534,6 +566,7 @@ pub fn build(app: &adw::Application) {
                 // The list of the previous configuration disappears right away: that way
                 // nothing from it can be selected (or deleted) with the new one active.
                 clear_selection(&ui2);
+                ui2.search_bar.set_search_mode(false);
                 ui2.snap_list.remove_all();
                 ui2.list_rows.borrow_mut().clear();
                 ui2.show_loading();
@@ -558,6 +591,8 @@ pub fn build(app: &adw::Application) {
     }
     add_actions(&ui);
     selection_actions(&ui, &snap_view, &list_scroller);
+    snapshot_search(&ui);
+    ui.search_bar.set_key_capture_widget(Some(&ui.snap_page));
     {
         let weak = Rc::downgrade(&ui);
         ui.columns.connect_show_content_notify(move |columns| {

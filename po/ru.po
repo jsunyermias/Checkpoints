@@ -1793,3 +1793,9 @@ msgstr "Настройки btrfs"
 
 msgid "Cloning settings"
 msgstr "Настройки клонирования"
+
+msgid "Restore to another folder…"
+msgstr "Восстановить в другую папку…"
+
+msgid "Search snapshots"
+msgstr "Поиск снимков"

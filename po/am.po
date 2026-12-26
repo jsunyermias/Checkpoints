@@ -1775,3 +1775,9 @@ msgstr "የbtrfs ቅንብሮች"
 
 msgid "Cloning settings"
 msgstr "የክሎን ቅንብሮች"
+
+msgid "Restore to another folder…"
+msgstr "ወደ ሌላ አቃፊ መልስ…"
+
+msgid "Search snapshots"
+msgstr "ቅጽበታዊ ቅጂዎችን ፈልግ"

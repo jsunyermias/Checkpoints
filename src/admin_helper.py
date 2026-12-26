@@ -104,6 +104,31 @@ def regular(path):
         os.close(file)
 
 
+def fetch(path):
+    """An item of a snapshot, to be copied by the application: kind, permissions and date, and then
+    the contents of a file or the target of a link."""
+    if not any(path.startswith(r) and re.match(rb"\.snapshots/[0-9]+/snapshot(/|$)", path[len(r):]) for r in roots):
+        raise ValueError("Not in a snapshot")
+    with pinned(path) as (fd, name):
+        info = os.stat(name, dir_fd=fd, follow_symlinks=False)
+        link = os.readlink(name, dir_fd=fd) if stat.S_ISLNK(info.st_mode) else None
+    kind = {stat.S_IFDIR: b"d", stat.S_IFREG: b"f", stat.S_IFLNK: b"l"}.get(stat.S_IFMT(info.st_mode))
+    if not kind:
+        raise ValueError("Only files, folders and links are copied")
+    header = b"%s %o %d" % (kind, stat.S_IMODE(info.st_mode), info.st_mtime_ns // 1000000000)
+    if kind != b"f":
+        yield header
+    if link is not None:
+        yield link
+    if kind == b"f":
+        with regular(path) as file:
+            yield header
+            offset = 0
+            while chunk := os.pread(file, 1 << 16, offset):
+                yield chunk
+                offset += len(chunk)
+
+
 def filesystem(file):
     info = bytearray(1024)
     fcntl.ioctl(file, BTRFS_FS_INFO, info)
@@ -750,6 +775,10 @@ def serve():
                 result, detail = 0, b""
             elif op == b"blocks" and len(args) == 3:
                 print("OUT " + changed_blocks(args[0], args[1], int(args[2])).hex())
+                result, detail = 0, b""
+            elif op == b"fetch" and len(args) == 1:
+                for entry in fetch(args[0]):
+                    print("OUT " + entry.hex())
                 result, detail = 0, b""
             elif op == b"directory" and len(args) == 1:
                 for entry in directory(args[0]):

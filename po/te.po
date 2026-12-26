@@ -1775,3 +1775,9 @@ msgstr "btrfs సెట్టింగ్‌లు"
 
 msgid "Cloning settings"
 msgstr "క్లోనింగ్ సెట్టింగ్‌లు"
+
+msgid "Restore to another folder…"
+msgstr "మరో ఫోల్డర్‌కు పునరుద్ధరించు…"
+
+msgid "Search snapshots"
+msgstr "స్నాప్‌షాట్‌లను వెతుకు"

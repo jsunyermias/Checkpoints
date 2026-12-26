@@ -1757,3 +1757,9 @@ msgstr "btrfs 설정"
 
 msgid "Cloning settings"
 msgstr "복제 설정"
+
+msgid "Restore to another folder…"
+msgstr "다른 폴더에 복원…"
+
+msgid "Search snapshots"
+msgstr "스냅샷 검색"

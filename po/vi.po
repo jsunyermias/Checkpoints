@@ -1757,3 +1757,9 @@ msgstr "Thiết lập btrfs"
 
 msgid "Cloning settings"
 msgstr "Thiết lập nhân bản"
+
+msgid "Restore to another folder…"
+msgstr "Khôi phục vào thư mục khác…"
+
+msgid "Search snapshots"
+msgstr "Tìm bản chụp nhanh"

@@ -26,6 +26,29 @@ class Operations(unittest.TestCase):
                     with self.assertRaises((ValueError, OSError)):
                         list(directory(os.fsencode(path)))
 
+    def test_fetch_only_reads_snapshots(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            fetch = helper["fetch"]
+            snapshot = Path(root, ".snapshots/3/snapshot")
+            (snapshot / "dir").mkdir(parents=True)
+            (snapshot / "file").write_bytes(b"x" * 70000)
+            os.chmod(snapshot / "file", 0o640)
+            os.utime(snapshot / "file", (1000, 1000))
+            (snapshot / "link").symlink_to("/etc/shadow")
+            os.mkfifo(snapshot / "pipe")
+            Path(root, "current").write_bytes(b"x")
+            get = lambda path: list(fetch(os.fsencode(path)))
+            with patch.dict(fetch.__globals__, roots=(os.fsencode(root) + b"/",)):
+                header, *data = get(snapshot / "file")
+                self.assertEqual((header, b"".join(data)), (b"f 640 1000", b"x" * 70000))
+                self.assertEqual(get(snapshot / "link")[1:], [b"/etc/shadow"])
+                self.assertEqual(len(get(snapshot / "dir")), 1)
+                for path in (f"{root}/current", f"{root}/.snapshots/3/info.xml", f"{snapshot}/link/x", f"{snapshot}/pipe",
+                             f"{snapshot}/../../../current", "/etc/shadow", f"/other{snapshot}/file", f"{snapshot}/none"):
+                    with self.assertRaises((ValueError, OSError)):
+                        get(path)
+
     def test_changed_blocks(self):
         import struct
         import tempfile

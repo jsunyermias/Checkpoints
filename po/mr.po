@@ -1775,3 +1775,9 @@ msgstr "btrfs सेटिंग्ज"
 
 msgid "Cloning settings"
 msgstr "क्लोनिंग सेटिंग्ज"
+
+msgid "Restore to another folder…"
+msgstr "दुसऱ्या फोल्डरमध्ये पुनर्संचयित करा…"
+
+msgid "Search snapshots"
+msgstr "स्नॅपशॉट शोधा"

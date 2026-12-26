@@ -1775,3 +1775,9 @@ msgstr "btrfs ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
 
 msgid "Cloning settings"
 msgstr "ಕ್ಲೋನಿಂಗ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು"
+
+msgid "Restore to another folder…"
+msgstr "ಬೇರೆ ಫೋಲ್ಡರ್‌ಗೆ ಮರುಸ್ಥಾಪಿಸು…"
+
+msgid "Search snapshots"
+msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್‌ಗಳನ್ನು ಹುಡುಕು"

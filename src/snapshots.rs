@@ -226,6 +226,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     }
     glib::g_debug!("snapper-gtk", "Full list: {:?}", started.elapsed());
     ui.stack.set_visible_child_name("list");
+    update_not_found(ui);
     if let (Some(config), Some(proxy)) = (config, ui.proxy()) {
         let boot = snapper::boot(&proxy, &config).await;
         if ui.generation.get() != generation {
@@ -329,7 +330,56 @@ pub(super) fn clear_selection(ui: &Rc<Ui>) {
     update_selection(ui);
 }
 
-/// Also what is still being added to the list.
+/// Whether the description of a snapshot has the text that is being searched.
+fn found(query: &str, title: &str) -> bool {
+    title.to_lowercase().contains(&query.trim().to_lowercase())
+}
+
+/// Leaves in the list only what is being searched, while it is typed.
+pub(super) fn snapshot_search(ui: &Rc<Ui>) {
+    let entry = ui.search_entry.clone();
+    ui.snap_list.set_filter_func(move |row| {
+        row.downcast_ref::<adw::ActionRow>().is_none_or(|row| found(&entry.text(), &row.title()))
+    });
+    let weak = Rc::downgrade(ui);
+    ui.search_entry.connect_changed(move |_| {
+        if let Some(ui) = weak.upgrade() {
+            ui.snap_list.invalidate_filter();
+            update_not_found(&ui);
+        }
+    });
+
+    // Also from the sidebar; the open snapshot has its own search
+    let shortcuts = gtk::ShortcutController::new();
+    let weak = Rc::downgrade(ui);
+    shortcuts.add_shortcut(gtk::Shortcut::new(
+        gtk::ShortcutTrigger::parse_string("<Control>f"),
+        Some(gtk::CallbackAction::new(move |_, _| match weak.upgrade() {
+            Some(ui) if ui.open_snapshot.get().is_none() => {
+                start_search(&ui);
+                glib::Propagation::Stop
+            }
+            _ => glib::Propagation::Proceed,
+        })),
+    ));
+    shortcuts.set_scope(gtk::ShortcutScope::Managed);
+    ui.snap_page.add_controller(shortcuts);
+}
+
+fn update_not_found(ui: &Ui) {
+    let query = ui.search_entry.text();
+    ui.not_found.set_visible(!query.is_empty() && !ui.list_rows.borrow().iter().any(|r| found(&query, &r.row.title())));
+}
+
+fn start_search(ui: &Ui) {
+    if ui.current_config().is_some() {
+        ui.search_bar.set_search_mode(true);
+        ui.search_entry.grab_focus();
+        ui.search_entry.select_region(0, -1);
+    }
+}
+
+/// Also what is still being added to the list. While searching, only what is found.
 pub(super) fn select_all(ui: &Rc<Ui>) {
     let Some(cfg) = ui.current_config() else { return };
     let rows = match ui.listed_snapshots.borrow().as_ref() {
@@ -338,8 +388,11 @@ pub(super) fn select_all(ui: &Rc<Ui>) {
         _ => return,
     };
     ui.selected_cfg.replace(Some(cfg));
-    ui.selected.replace(rows.into_iter().map(|(pre, post)| (pre.number, (pre, post))).collect());
-    for r in ui.list_rows.borrow().iter() {
+    let query = ui.search_entry.text();
+    ui.selected.borrow_mut().extend(rows.into_iter()
+        .filter(|(pre, post)| found(&query, &title_of(pre, post)))
+        .map(|(pre, post)| (pre.number, (pre, post))));
+    for r in ui.list_rows.borrow().iter().filter(|r| found(&query, &r.row.title())) {
         r.check.set_active(true);
     }
     update_selection(ui);
@@ -397,6 +450,7 @@ pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk
         match key {
             Key::a | Key::A if ctrl && shift => clear_selection(&ui),
             Key::a if ctrl => select_all(&ui),
+            Key::f if ctrl => start_search(&ui),
             // Both ask for confirmation
             Key::Delete if !ui.selected.borrow().is_empty() => delete_selected(&ui),
             Key::Delete if activate_on_focus(&ui.window, "snap.delete") => (),

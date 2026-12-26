@@ -1757,3 +1757,9 @@ msgstr "Pengaturan btrfs"
 
 msgid "Cloning settings"
 msgstr "Pengaturan kloning"
+
+msgid "Restore to another folder…"
+msgstr "Pulihkan ke folder lain…"
+
+msgid "Search snapshots"
+msgstr "Cari rekam jepret"

@@ -1757,3 +1757,9 @@ msgstr "btrfs の設定"
 
 msgid "Cloning settings"
 msgstr "クローンの設定"
+
+msgid "Restore to another folder…"
+msgstr "別のフォルダーに復元…"
+
+msgid "Search snapshots"
+msgstr "スナップショットを検索"

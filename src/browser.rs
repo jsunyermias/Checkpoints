@@ -214,13 +214,13 @@ pub(crate) fn confirm_restore_then(
     scope: String,
     on_done: Option<Rc<dyn Fn()>>,
 ) {
-    let (cfg, a, b, on_restored, tree) = {
+    let (cfg, a, b, on_restored, tree, base, separate) = {
         let s = st.borrow();
         if let Err(msg) = s.can_restore(generation) {
             return ui.toast(msg);
         }
         let Some(tree) = s.tree() else { return };
-        (s.cfg.clone(), s.a, s.b, s.on_restored.clone(), tree)
+        (s.cfg.clone(), s.a, s.b, s.on_restored.clone(), tree, s.base_old.clone(), s.separate)
     };
     if paths.is_empty() {
         return ui.toast(crate::i18n::tr("There are no changes to restore here"));
@@ -238,21 +238,28 @@ pub(crate) fn confirm_restore_then(
             Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = writable_note(&ui, &cfg, a, b).await)),
         );
         dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), Some(paths.clone())).await));
-        dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("restore", crate::i18n::tr("_Restore"))]);
+        dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("elsewhere", crate::i18n::tr("Restore to another folder…")), ("restore", crate::i18n::tr("_Restore"))]);
+        // What the restore will delete: whatever did not exist in #a
+        let removes = move |p: &str| {
+            tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0)
+        };
+        let existing: Vec<String> = paths.iter().filter(|p| !removes(p)).cloned().collect();
+        dialog.set_response_enabled("elsewhere", base.is_some() && !existing.is_empty());
         dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
-        if dialog.choose_future(Some(&ui.window)).await != "restore" {
-            return;
+        match (dialog.choose_future(Some(&ui.window)).await.as_str(), base) {
+            ("restore", _) => {}
+            ("elsewhere", Some(base)) => {
+                let source = crate::elsewhere::Source { config: cfg, number: a, base, separate };
+                return crate::elsewhere::restore(&ui, source, existing).await;
+            }
+            _ => return,
         }
         // The comparison may have changed while the dialog was open
         if let Err(msg) = st.borrow().can_restore(generation) {
             return ui.toast(msg);
         }
-        // What the restore will delete: whatever did not exist in #a
-        let removes = move |p: &str| {
-            tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0)
-        };
         let result = restore_with_progress(&ui, &cfg, a, b, &paths, removes).await;
         if result == Restored::Done {
             if let Some(f) = on_done {

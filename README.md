@@ -18,6 +18,8 @@ introduce a separate snapshot engine or store additional Snapper data.
   export a grouped changelog of paths without file contents.
 - Restore selected changes, undo all changes or roll back any Btrfs subvolume,
   in the way the system mounts it. Restores are revalidated against the displayed comparison.
+- Restore a copy to another folder without touching the current system.
+- Search the snapshots by their description.
 - Manage configuration settings, permissions and existing Snapper timers.
 - Adaptive window layout, keyboard shortcuts, and operation progress.
 

@@ -1775,3 +1775,9 @@ msgstr "Paramètres btrfs"
 
 msgid "Cloning settings"
 msgstr "Paramètres de clonage"
+
+msgid "Restore to another folder…"
+msgstr "Restaurer dans un autre dossier…"
+
+msgid "Search snapshots"
+msgstr "Rechercher des instantanés"
