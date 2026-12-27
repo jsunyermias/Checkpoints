@@ -160,7 +160,7 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   created or deleted elsewhere, it rebuilds the panel.
 - When saving a snapshot's properties, or changing its cleanup (one or several), only what was
   changed is saved; the rest is read again right before, in case it changed elsewhere. There is
-  only one modification at a time per configuration, so that two never read the same data and
+  only one modification at a time per configuration in Checkpoints, so that two of its own never read the same data and
   overwrite each other.
 - When enabling or disabling a routine, the app waits for systemd to finish (it queues the
   command) and checks the result (enabled and running, or disabled and stopped); the switch and

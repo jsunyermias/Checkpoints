@@ -5,10 +5,13 @@ import os
 from pathlib import Path
 import runpy
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
 helper = runpy.run_path(str(Path(__file__).resolve().parents[1] / "src/admin_helper.py"))
+# No test may reach the snapperd of this computer
+helper["swap"].__globals__["socket"] = None
 
 
 class Operations(unittest.TestCase):
@@ -122,8 +125,7 @@ class Operations(unittest.TestCase):
             "snapper -c root modify --default 7",
             "snapper -c home cleanup --free-space 20GiB all",
             "snapper -c home cleanup --path /home --free-space 20GiB number",
-            "snapper -c home set-config COMPRESSION=gzip BACKGROUND_COMPARISON=no",
-            "snapper -c home set-config TIMELINE_CREATE=yes", "snapper -v -c home undochange 4..0 /home/a",
+            "snapper -v -c home undochange 4..0 /home/a",
             "systemctl disable --now snapper-boot.timer",
             "systemctl start --no-block snapper-timeline.service",
         ]:
@@ -139,7 +141,7 @@ class Operations(unittest.TestCase):
             "snapper -c root modify --default --default", "snapper -c root rollback 12", "snapper -v -c root undochange 2..0",
             "snapper -c home cleanup --free-space all", "snapper -c home cleanup --path relative all",
             "snapper -c home create --command reboot",
-            "snapper -c home set-config SUBVOLUME=/",
+            "snapper -c home set-config NUMBER_LIMIT=5",  # only with its subvolume: see configure
             "snapper -v -c root undochange 2..0 /../bad",
             "snapper -v -c root undochange -i /tmp/list 2..0",
             "snapper -v -c root undochange --recursive 2..0 /etc",
@@ -151,7 +153,6 @@ class Operations(unittest.TestCase):
     def test_mounted_from_fstab(self):
         """What is on .snapshots has to be the same after restarting."""
         check, target = helper["mounted_subvolume"], b"/srv/.snapshots"
-        import types
         for line, expected in (("UUID=1 {} btrfs subvol=@snap 0 0", True), ("UUID=1 {} btrfs subvol=/@snap,noatime 0 0", True),
                                ("UUID=1 {} btrfs subvolid=300 0 0", True), ("UUID=1 {} btrfs subvolid=301 0 0", False),
                                ("UUID=1 {} btrfs subvol=other 0 0", False), ("UUID=1 {} btrfs defaults 0 0", False),
@@ -170,15 +171,80 @@ class Operations(unittest.TestCase):
                 files["/proc/self/mountinfo"] = files["/proc/self/mountinfo"].replace(b"0:43", b"0:42").replace(b".snapshots rw", b".snapshots ro,noatime")
                 self.assertIs(check(target), False, "read-only now")
 
-    def test_delete_only_the_configuration_shown(self):
-        delete, done = helper["unconfigure"], []
-        with patch.dict(delete.__globals__, settings=lambda name: iter([b"SUBVOLUME\0/srv"]), stream=lambda a: done.append(a) or (0, b"")):
-            self.assertEqual(delete(b"data", b"/srv"), (0, b""))
-            with self.assertRaises(helper["Refused"]):
-                delete(b"data", b"/other")
-            with self.assertRaises(ValueError):
-                delete(b"../x", b"/srv")
-        self.assertEqual(done, [[b"snapper", b"-c", b"data", b"delete-config"]])
+    def test_change_only_the_configuration_shown(self):
+        change, done = helper["configure"], []
+
+        @contextlib.contextmanager
+        def locked(name):
+            done.append("lock")
+            yield lambda *a: done.append(a)
+            done.append("unlock")
+
+        def settings(name):
+            self.assertEqual(done[-1], "lock")  # nobody can put another in its place from here on
+            return iter([b"SUBVOLUME\0/srv"])
+
+        with patch.dict(change.__globals__, locked=locked, settings=settings, stream=lambda a: done.append(a) or (0, b"")):
+            for changes, call in (((), ("DeleteConfig", b"data")),
+                                  ((b"NUMBER_LIMIT=5",), [b"snapper", b"-c", b"data", b"set-config", b"NUMBER_LIMIT=5"])):
+                done.clear()
+                self.assertEqual(change(b"data", b"/srv", *changes), (0, b""))
+                self.assertEqual(done, ["lock", call, "unlock"])
+                done.clear()
+                with self.assertRaises(helper["Refused"]):
+                    change(b"data", b"/other", *changes)
+                self.assertEqual(done, ["lock"])
+            for wrong in (b"SUBVOLUME=/", b"NUMBER_LIMIT", b"NUMBER_LIMIT=1\nSUBVOLUME=/", b"--help"):
+                with self.assertRaises(ValueError):
+                    change(b"data", b"/srv", wrong)
+        with self.assertRaises(ValueError):
+            change(b"../x", b"/srv")
+
+    def test_messages_to_snapperd(self):
+        """What is sent and received, with a socket in the place of the bus."""
+        import socket, struct, threading
+        Error, got = helper["SnapperError"], []
+
+        def reply(kind, fields=b"", body=b""):
+            return struct.pack("<4sIII", b"l" + bytes([kind]) + b"\0\1", len(body), 9, len(fields)) + fields + bytes(-len(fields) % 8) + body
+
+        name = b"error.config_locked"
+        answers = [reply(2), reply(4) + reply(2),  # a signal before the answer
+                   reply(3, b"\5\1u\0\1\0\0\0" + b"\4\1s\0" + struct.pack("<I", len(name)) + name + b"\0", struct.pack("<I", 3) + b"why\0")]
+
+        def bus(server):
+            with server, server.makefile("rb") as stream:
+                got.append(stream.readline())
+                server.sendall(b"OK 1\r\n")
+                stream.readline()
+                for answer in answers:
+                    head = stream.read(16)
+                    size, _, fields = struct.unpack("<III", head[4:])
+                    got.append((stream.read(fields + -fields % 8), stream.read(size)))
+                    server.sendall(answer)
+
+        with tempfile.TemporaryDirectory() as folder, socket.socket(socket.AF_UNIX) as listening:
+            listening.bind(folder + "/bus")
+            listening.listen()
+            thread = threading.Thread(target=lambda: bus(listening.accept()[0]), daemon=True)
+            thread.start()
+            real = socket.socket
+
+            class Here(real):
+                def connect(self, _):
+                    super().connect(folder + "/bus")
+
+            fake = types.SimpleNamespace(socket=Here, AF_UNIX=socket.AF_UNIX)
+            with patch.dict(helper["swap"].__globals__, socket=fake), helper["snapperd"]() as call:
+                call("DeleteSnapshots", b"data", [7, 8])
+                with self.assertRaises(Error) as failed:
+                    call("LockConfig", b"data")
+            thread.join()
+        self.assertEqual(str(failed.exception), "error.config_locked: why")
+        self.assertTrue(got[0].startswith(b"\0AUTH EXTERNAL "))
+        self.assertIn(b"DeleteSnapshots\0", got[2][0])
+        self.assertIn(b"sau\0", got[2][0])
+        self.assertEqual(got[2][1], b"\4\0\0\0data\0\0\0\0" + struct.pack("<3I", 8, 7, 8))
 
     def test_adopt(self):
         """The mounted subvolume is always put back, and nothing with contents is removed."""
@@ -276,7 +342,7 @@ class Operations(unittest.TestCase):
         """Swaps names in memory. `broken`: which calls fail. Returns the names, what was deleted and the error.
 
         What can be seen in the place of the subvolume is written to at once by someone else."""
-        busy = mode == "busy"
+        busy = mode in ("busy", "later show")
         table = []
         path, current, kept = b"/srv", b"/top/data", b"/top/snaps/9/snapshot"
         target = b"/" if mode == "folder" else path
@@ -293,6 +359,9 @@ class Operations(unittest.TestCase):
             if mode.startswith("later") and b"sync" in what:
                 table.append(helper["Mount"](b"0:42", {"later alias": b"", "later there": b"data"}.get(mode, b"data/x"),
                                              path if mode == "later there" else b"/mnt", b"btrfs", b"/dev/x", b"99"))
+                written()
+            if mode == "later show" and what == b"show" and len(table) == 1:
+                table.append(helper["Mount"](b"0:42", b"data/a", b"/srv/a", b"btrfs", b"/dev/x", b"98"))
                 written()
             if len(calls) in broken:
                 if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
@@ -312,12 +381,17 @@ class Operations(unittest.TestCase):
             if b"snapshot" in args:
                 names[args[-1]] = "copy"
             if b"delete" in args:
-                deleted.append(names.pop(kept if args[-1] == b"9" else args[-1]))
+                deleted.append(names.pop(args[-1]))
             if args[0] == b"/usr/bin/umount":
                 table.remove(plan.mount)
             if args[0] == b"/usr/bin/mount":
                 table.append(plan.mount)
                 written()
+
+        def call(method, *args):
+            step(method.encode())
+            self.assertEqual((method, args), ("DeleteSnapshots", (b"data", [9])))
+            deleted.append(names.pop(kept))
 
         def exchange(a, b):
             step(b"exchange")
@@ -330,6 +404,7 @@ class Operations(unittest.TestCase):
             table.append(helper["Mount"](b"0:42", b"", b"/mnt", b"btrfs", b"/dev/x"))
         scope, error = helper["swap"].__globals__, None
         with patch.dict(scope, rollback_plan=lambda *a: contextlib.nullcontext((b"/top", plan)), command=command,
+                        locked=lambda name: contextlib.nullcontext(call),
                         exchange=exchange, move=lambda *a: step(b"move"), show=lambda *a, **k: step(b"show"),
                         hide=lambda *a, **k: step(b"hide"), Apart=lambda *a: contextlib.nullcontext(),
                         mounts=lambda: list(table)):
@@ -343,7 +418,7 @@ class Operations(unittest.TestCase):
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias", "later bind", "later there"):
+        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias", "later bind", "later there", "later show"):
             names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
             there = "copy" if mode == "busy" else "copy+written"
@@ -377,7 +452,8 @@ class Operations(unittest.TestCase):
             for top, token in ((None if native else b"/top", b"other"), (b"/top" if native else None, b"token")):
                 plan = helper["Plan"](*[None] * 9, b"token", None)
                 with patch.dict(helper[op].__globals__, rollback_plan=lambda *a: contextlib.nullcontext((top, plan)),
-                                command=None, stream=None), self.assertRaises(helper["Refused"]) as refused:
+                                command=None, stream=None,
+                                locked=lambda name: contextlib.nullcontext()), self.assertRaises(helper["Refused"]) as refused:
                     list(helper[op](b"root", b"1", token))
                 self.assertEqual(bytes(refused.exception), b"refused\0changed")
 
@@ -437,7 +513,7 @@ class Operations(unittest.TestCase):
         for args in ((b"-x", b"1"), (b"root", b"0"), (b"root", b"1", b"--root", b"/"),
                      (b"root", b"1", b"--description"), (b"root", b"1", b"extra"), (b"root", b"1", b"--cleanup-algorithm", b"all")):
             for op in ("swap", "rollback"):
-                with patch.dict(helper[op].__globals__, command=None), self.assertRaises(ValueError):
+                with patch.dict(helper[op].__globals__, command=None, locked=contextlib.nullcontext), self.assertRaises(ValueError):
                     list(helper[op](*args[:2], b"token", *args[2:]))
 
     def test_settings(self):

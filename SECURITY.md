@@ -18,6 +18,9 @@ the helper together with the caller and `data/*.admin.policy.in`.
   identity is checked: if that is not possible, the new snapshot stays. The copy has a random name, by which it can be
   deleted until something is renamed. Nothing is deleted if others
   may have written to it: if the copy could be seen in its place, or through any other mount of the filesystem found when a step fails.
+- During a rollback, or while deleting or changing the settings of a configuration, the helper keeps it locked in
+  snapperd (`LockConfig`) over its own D-Bus connection: no other program can delete that configuration or its
+  snapshots, nor use their names and numbers again. The subvolume that the user saw is checked under that lock.
 - Restoring needs the exact paths. On LVM, the helper first checks that snapperd and itself see that snapshot mounted.
 - Checkpoints Extension runs in GNOME Shell with the permissions of the user in snapperd. It must
   never use the helper.
