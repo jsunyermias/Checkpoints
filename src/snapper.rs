@@ -47,9 +47,10 @@ fn from_wire(text: String) -> String {
     String::from_utf8(crate::changes::unescape(&text)).unwrap_or(text)
 }
 
-/// A folder that is not UTF-8 gets a “�”: it is not found, instead of being taken for another one.
+/// A folder that is not UTF-8 is not used: what it gets does not exist, nor can it.
 fn path_from_wire(text: &str) -> String {
-    String::from_utf8_lossy(&crate::changes::unescape(text)).into_owned()
+    String::from_utf8(crate::changes::unescape(text))
+        .unwrap_or_else(|e| format!("/dev/null/{}", String::from_utf8_lossy(e.as_bytes()).trim_start_matches('/')))
 }
 
 fn text_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
@@ -72,7 +73,7 @@ pub fn borrowed(map: &HashMap<String, String>) -> HashMap<&str, &str> {
 }
 
 /// `(uquxussa{ss})`
-#[derive(Debug, Clone, Deserialize, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, Type)]
 pub struct Snapshot {
     pub number: u32,
     /// 0 = single, 1 = pre, 2 = post
@@ -94,6 +95,13 @@ pub fn pair_label() -> &'static str {
 }
 
 impl Snapshot {
+    /// Whether it is the same one, perhaps with other properties: Snapper gives the number of the last
+    /// one again after deleting it.
+    pub fn is_same(&self, other: &Snapshot) -> bool {
+        let key = |s: &Snapshot| (s.number, s.kind, s.pre_number, s.date, s.user);
+        key(self) == key(other)
+    }
+
     pub fn kind_label(&self) -> &'static str {
         match self.kind {
             1 => crate::i18n::trc("snapshot type", "Pre"),
@@ -441,24 +449,19 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
     SnapperProxy::new(&conn).await
 }
 
-type Turn = futures_util::lock::Mutex<()>;
-type Turns = HashMap<(String, u32, u32), std::rc::Weak<Turn>>;
+/// The snapshot, only if it still is the one that was shown.
+pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<Snapshot> {
+    let fresh = proxy.get_snapshot(config, shown.number).await?;
+    if fresh.is_same(shown) { Ok(fresh) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
+}
 
-/// Taken by each comparison while it exists in snapperd.
-fn turn(config: &str, n1: u32, n2: u32) -> std::rc::Rc<Turn> {
-    thread_local! {
-        static TURNS: std::cell::RefCell<Turns> = Default::default();
+/// When two snapshots were taken, to know later that they are the same (0 = current system).
+pub async fn dates(proxy: &SnapperProxy<'_>, config: &str, numbers: [u32; 2]) -> zbus::Result<[i64; 2]> {
+    let mut dates = [0; 2];
+    for (date, number) in dates.iter_mut().zip(numbers).filter(|(_, number)| *number != 0) {
+        *date = proxy.get_snapshot(config, number).await?.date;
     }
-    TURNS.with_borrow_mut(|turns| {
-        turns.retain(|_, turn| turn.strong_count() > 0);
-        let key = (config.to_owned(), n1, n2);
-        if let Some(turn) = turns.get(&key).and_then(std::rc::Weak::upgrade) {
-            return turn;
-        }
-        let turn = std::rc::Rc::<Turn>::default();
-        turns.insert(key, std::rc::Rc::downgrade(&turn));
-        turn
-    })
+    Ok(dates)
 }
 
 /// Compares two snapshots (0 = current system) and frees the comparison in snapperd.
@@ -470,9 +473,25 @@ pub async fn compare(
     n2: u32,
     on_count: impl FnOnce(u32),
 ) -> zbus::Result<crate::changes::Tree> {
-    // snapperd finds a comparison by these three: with two at once, the second would read the first
-    let turn = turn(config, n1, n2);
-    let _turn = turn.lock().await;
+    let dates = dates(proxy, config, [n1, n2]).await?;
+    // snapperd finds a comparison by the connection and these three: with two at once, the second would
+    // read the first. It forgets those of a connection that closes, however this ends
+    let own = connect().await?;
+    let files = compare_alone(&own, config, n1, n2, on_count).await;
+    let _ = own.inner().connection().clone().close().await;
+    files.map(|mut tree| {
+        tree.dates = dates;
+        tree
+    })
+}
+
+async fn compare_alone(
+    proxy: &SnapperProxy<'_>,
+    config: &str,
+    n1: u32,
+    n2: u32,
+    on_count: impl FnOnce(u32),
+) -> zbus::Result<crate::changes::Tree> {
     let start = std::time::Instant::now();
     let expected = proxy.create_comparison(config, n1, n2).await?;
     on_count(expected);
@@ -726,9 +745,20 @@ fn check_mounted(
     if name.is_some() && name == volume(device) { Ok(()) } else { Err(Wrong::Unknown) }
 }
 
+/// The Btrfs filesystem of a device: one with several disks can be mounted by any of them.
+pub fn btrfs_of(source: &std::path::Path) -> Option<std::ffi::OsString> {
+    let real = source.canonicalize().ok()?;
+    std::fs::read_dir("/sys/fs/btrfs").ok()?.flatten()
+        .find(|uuid| uuid.path().join("devices").join(real.file_name().unwrap_or_default()).exists())
+        .map(|uuid| uuid.file_name())
+}
+
 /// Whether two folders are on the same disk, or it is not known.
-pub fn may_share_disk(mountinfo: &[u8], a: &std::path::Path, b: &std::path::Path) -> bool {
+pub fn may_share_disk(
+    mountinfo: &[u8], a: &std::path::Path, b: &std::path::Path, disk: impl Fn(&std::path::Path) -> Option<std::ffi::OsString>,
+) -> bool {
     let source = |path: &std::path::Path| {
+        let path = &path.canonicalize().unwrap_or_else(|_| path.to_owned());
         mountinfo.split(|b| *b == b'\n').filter_map(|line| {
             let fields: Vec<&[u8]> = line.split(|b| *b == b' ').collect();
             let dash = fields.iter().position(|f| *f == b"-")?;
@@ -736,7 +766,10 @@ pub fn may_share_disk(mountinfo: &[u8], a: &std::path::Path, b: &std::path::Path
         }).filter(|(target, _)| path.starts_with(target)).max_by_key(|(target, _)| target.as_os_str().len())
     };
     match (source(a), source(b)) {
-        (Some((_, a)), Some((_, b))) => a == b,
+        (Some((_, a)), Some((_, b))) if a != b => match (disk(&mount_field(a)), disk(&mount_field(b))) {
+            (Some(a), Some(b)) => a == b,
+            _ => true,
+        },
         _ => true,
     }
 }
@@ -865,7 +898,9 @@ impl UndoProgress {
         }
         for prefix in ["creating ", "modifying ", "deleting "] {
             if let Some(path) = line.strip_prefix(prefix) {
-                self.done += 1;
+                // A name with a line break may look like another path
+                let most = if self.announced > 0 { self.announced } else { u32::MAX };
+                self.done = (self.done + 1).min(most);
                 self.current = path.to_string();
                 return true;
             }
@@ -1092,7 +1127,7 @@ fn parse_plan(lines: &[Vec<String>]) -> RollbackPlan {
 const REFUSED: &str = "refused\0";
 
 /// An error of the helper, for the user.
-fn explain(error: &str) -> String {
+pub fn explain(error: &str) -> String {
     match error.strip_prefix(REFUSED) {
         Some(rest) => {
             let fields: Vec<&str> = rest.split('\0').collect();
@@ -1202,20 +1237,17 @@ mod tests {
 
     #[test]
     fn disks_of_the_configurations() {
-        let mounts = b"1 0 0:20 /@ / rw - btrfs /dev/a rw\n2 1 0:21 /@home /home rw - btrfs /dev/a rw\n3 1 0:22 / /srv\\040x rw - btrfs /dev/b rw\n";
-        let same = |a: &str, b: &str| may_share_disk(mounts, a.as_ref(), b.as_ref());
+        let mounts = b"1 0 0:20 /@ / rw - btrfs /dev/a rw\n2 1 0:21 /@home /home rw - btrfs /dev/a rw\n3 1 0:22 / /srv\\040x rw - btrfs /dev/b rw\n4 1 0:23 / /mnt rw - btrfs /dev/a2 rw\n5 1 0:24 / /new rw - btrfs /dev/new rw\n";
+        // The first has two disks
+        let disk = |source: &std::path::Path| match source.to_str()? {
+            "/dev/a" | "/dev/a2" => Some("1".into()),
+            "/dev/b" => Some("2".into()),
+            _ => None,
+        };
+        let same = |a: &str, b: &str| may_share_disk(mounts, a.as_ref(), b.as_ref(), disk);
+        assert!(same("/mnt", "/home") && !same("/mnt", "/srv x") && same("/new", "/home"));
         assert!(same("/", "/home") && same("/srv x/y", "/srv x") && !same("/home", "/srv x"));
-        assert!(may_share_disk(b"", "/".as_ref(), "/home".as_ref()));
-    }
-
-    /// Two at once of the same snapshots wait for each other; others do not.
-    #[test]
-    fn a_comparison_at_a_time() {
-        let (first, second, other) = (turn("data", 1, 0), turn("data", 1, 0), turn("data", 2, 0));
-        let held = first.try_lock().unwrap();
-        assert!(second.try_lock().is_none() && other.try_lock().is_some());
-        drop(held);
-        assert!(second.try_lock().is_some());
+        assert!(may_share_disk(b"", "/".as_ref(), "/home".as_ref(), disk));
     }
 
     /// As snapperd sends them: a mount point with accents and user data with a backslash.
@@ -1231,6 +1263,8 @@ mod tests {
         assert_eq!(to_wire(&config.attrs), map("a", r"C:\\x"));
         assert_eq!(from_wire(r"/vol/\xff".into()), r"/vol/\xff");
         assert_ne!(path_from_wire(r"/vol/\xff"), path_from_wire(r"/vol/\\xff"));
+        assert_eq!(path_from_wire(r"/vol/\xff"), "/dev/null/vol/�");
+        assert_eq!(path_from_wire("/vol/�"), "/vol/�");
         assert!(config.is_btrfs() && !config.is_lvm());
         assert_eq!(crate::changes::join(&config.subvolume, r"/a\\b"), std::path::Path::new(r"/vol/café/a\b"));
     }

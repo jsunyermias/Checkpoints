@@ -64,7 +64,7 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
         let err = proc.stderr_pipe();
         gtk::glib::spawn_future_local(async move {
             let Some(err) = err else { return Err(crate::i18n::tr("no error output").to_string()) };
-            let mut data = Vec::new();
+            let (mut data, mut cut) = (Vec::new(), false);
             loop {
                 let chunk = err.read_bytes_future(64 * 1024, gtk::glib::Priority::DEFAULT)
                     .await.map_err(|e| e.to_string())?;
@@ -74,7 +74,7 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
                 // Read to the end, or the program would wait, but not all of it is kept
                 let room = MAX_KEPT.saturating_sub(data.len());
                 data.extend_from_slice(&chunk[..chunk.len().min(room)]);
-                if room > 0 && chunk.len() > room {
+                if chunk.len() > room && !std::mem::replace(&mut cut, true) {
                     data.extend_from_slice(b"\n[...]");
                 }
             }

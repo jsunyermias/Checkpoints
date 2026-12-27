@@ -242,9 +242,10 @@ sudo btrfs subvolume show /mnt/root.checkpoints-1a2b3c4d
 
 - **There is something under `Snapshot(s):`**, before the line `Quota group:` if there is one. It is **what you had**, and the rollback is done.
   Keep it. The newest snapshot of that list has the same, except what was written in the last moment.
-- **There is nothing under it.** It is a copy that nothing uses, whether the rollback was done or not.
-  `sudo btrfs subvolume delete` with its path removes it.
-- **You have deleted snapshots since the cut, or have any doubt.** Keep it: the list may lack the one that told
+- **There is nothing under it.** It is a copy that the rollback did not get to use, or no longer needed. If
+  `findmnt -t btrfs` does not list it as mounted and there is nothing of yours inside, `sudo btrfs subvolume delete` with
+  its path removes it.
+- **Snapshots have been deleted since the cut, by you or by the automatic cleanup, or you have any doubt.** Keep it: the list may lack the one that told
   it. Look inside, and copy what you need before deciding.
 
 It does no harm there: it only takes the space of what is different.
@@ -324,7 +325,9 @@ configuration and the routines.
 
 ## Operation safety
 
-- A single destructive operation (restore, rollback, delete) at a time per configuration.
+- A single destructive operation (restore, rollback, delete) at a time per configuration, in the application.
+  Other programs, such as the extension or the automatic cleanup, may act meanwhile: a snapshot is checked to
+  still be the one that was shown right before deleting it, editing it or restoring from it.
 - A rollback checks everything again in the helper before changing anything, exchanges the names
   at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
   steps if one fails.

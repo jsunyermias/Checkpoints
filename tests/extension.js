@@ -1,7 +1,7 @@
 // What the GNOME Shell extension does with the answers of snapperd: gjs -m tests/extension.js
 import Gio from "gi://Gio";
 import System from "system";
-import {cleanups, denied, entries, escape, hiddenNames, isLvm, isMounted, openPres, parse, parseUserdata, unescape} from "../extension/snapper.js";
+import {cleanups, denied, entries, escape, hiddenNames, isLvm, isMounted, openPres, parse, parseUserdata, run, Snapper, unescape} from "../extension/snapper.js";
 
 let failures = 0;
 function same(name, got, wanted) {
@@ -12,6 +12,13 @@ function same(name, got, wanted) {
 }
 
 same("bytes", unescape("caf\\xc3\\xa9 a\\\\b"), "café a\\b");
+let refused = false;
+try {
+    unescape("/\\xff", true);
+} catch {
+    refused = true;
+}
+same("a path that is not UTF-8", refused, true);
 same("round trip", unescape(escape("ñ \\x41 \\")), "ñ \\x41 \\");
 
 const row = (number, kind, pre, description) => [number, kind, pre, number * 10, 0, description, "", {}];
@@ -30,10 +37,46 @@ same("denied", [denied(new Error("GDBus.Error:error.no_permissions: x")), denied
 
 same("LVM", [{FSTYPE: "lvm(ext4)"}, {FSTYPE: "btrfs"}, {}].map(isLvm), [true, false, false]);
 const volumes = {"253:4": "vg-lv", "253:5": "vg-lv--snapshot1", "253:300": "vg-lv--snapshot2", "253:7": "vg-other--snapshot1"};
+const place = (n, where = "srv") => `/${where}/.snapshots/${n}/snapshot`;
 const mounted = (device, number, root = "/") => isMounted([["253:5", 1], ["253:300", 2], ["253:7", 1]].map(([id, n]) =>
-    `31 1 ${id} ${root} /srv/.snapshots/${n}/snapshot ro - ext4 /dev/x ro`).join("\n"), device, 0xfd04, number, d => volumes[d]);
+    `31 1 ${id} ${root} /srv/.snapshots/${n}/snapshot ro - ext4 /dev/x ro`).join("\n"), place(number), device, 0xfd04, number, d => volumes[d]);
 same("mounted", [mounted(0xfd05, 1), mounted(0x10fd2c, 2), mounted(0xfd05, 2), mounted(0x1e, 1), mounted(0xfd07, 1), mounted(0xfd05, 1, "/docs")],
-    [true, true, false, false, false, false]);
+    [false, true, false, false, false, false]);
+// Another mount of the same volume, and a name with a space
+const twice = (roots, folder) => isMounted(Object.entries(roots).map(([where, root]) =>
+    `31 1 253:5 ${root} /${where}/.snapshots/1/snapshot ro - ext4 /dev/x ro`).join("\n"), folder, 0xfd05, 0xfd04, 1, d => volumes[d]);
+same("which mount", [twice({srv: "/docs", other: "/"}, place(1)), twice({other: "/docs", srv: "/"}, place(1)), twice({"a\\040b": "/"}, place(1, "a b"))],
+    [false, true, true]);
+
+// Deleting: snapperd as an object, without its bus
+async function deletion(change, fails = []) {
+    let rows = [row(7, 1, 0, "one"), row(8, 2, 7, "two")];
+    const client = Object.create(Snapper.prototype);
+    let asked = 0;
+    client._call = async (method, _, args) => {
+        if (method === "ListSnapshots")
+            return [rows];
+        asked++;
+        for (const number of args[1]) {
+            if (fails.includes(number))
+                throw new Error("in use");
+            rows = rows.filter(([n]) => n !== number);
+        }
+        return [];
+    };
+    const [shown] = entries(await client.snapshots("x"));
+    rows = change(rows);
+    const result = await client.delete("x", shown.shown).catch(error => error.message);
+    return [asked, result?.left ? [result.left, result.failure?.message ?? null] : result];
+}
+same("deleted", await deletion(rows => rows), [1, [[], null]]);
+same("another with that number", await deletion(([a]) => [a, [8, 2, 7, 999, 0, "two", "", {}]]), [0, null]);
+same("only one", await deletion(rows => rows, [8]), [1, [[8], "in use"]]);
+same("none", await deletion(rows => rows, [7]), [1, "in use"]);
+
+same("errors", await run(["sh", "-c", "echo out; echo bad >&2"]), "bad");
+same("many errors", (await run(["sh", "-c", "yes | head -c 300000 >&2"], 100)).length, 105);
+same("failed", await run(["sh", "-c", "echo bad >&2; exit 3"]).catch(error => error.message), "bad");
 
 // As Checkpoints writes it
 const [file, stream] = Gio.File.new_tmp(null);

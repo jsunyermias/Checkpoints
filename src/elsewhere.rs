@@ -211,7 +211,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     let Some(place) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
-    if asked.is_some() && date().await != asked {
+    if asked.is_none() || date().await != asked {
         return ui.toast(tr("Something has changed since you were asked, so nothing has been done. Try again."));
     }
     let op = ui.ops.start(title);

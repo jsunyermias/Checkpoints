@@ -639,7 +639,8 @@ def prepare(name, number, top, path, table):
         m is not mount and m.device == mount.device and below(m.root, here)
         and not any(below(m.root, here + b"/" + n) for n in nested) for m in table)
     notes = kernels(mount, table, source) if path == b"/" else []
-    token = fingerprint("swap", path, disk_of(mount.source), here, sorted(nested), own, sorted(held), snapshots,
+    inner = sorted((n, identity(top + b"/" + here + b"/" + n)) for n in nested)
+    token = fingerprint("swap", path, disk_of(mount.source), here, inner, own, sorted(held), snapshots,
                         restart, notes, identity(source), identity(top + b"/" + here))
     return Plan(path, mount, here, nested, own, held, snapshots, restart, notes, token)
 
@@ -833,7 +834,13 @@ def swap(name, number, token, *given):
 
         def created(what, *how):
             done.append(lambda: command(*how))  # nothing has changed its name yet
-            was = identity(what)
+            try:
+                was = identity(what)
+            except OSError as exc:
+                if what != new:  # Snapper may have given its number to another meanwhile
+                    done.pop()
+                    raise OSError(f"{exc}\n{os.fsdecode(what[len(top) + 1:])} was created and not deleted") from exc
+                raise
             done[-1] = lambda: delete(what, was, *how)
             return was
 
@@ -869,16 +876,24 @@ def swap(name, number, token, *given):
             for each in found.nested:
                 rename(move, current, new, each)
                 done.append(lambda each=each: rename(move, new, current, each))
+            # Through what is mounted above it, or another mount of the same filesystem
+            visible = any(m.device == found.mount.device and m.target not in (path, top)
+                          and m.root != found.inside and below(found.inside, m.root)
+                          # Unless its own mount hides it there
+                          and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
+                          for m in mounts())
             rename(exchange, current, new)
             done.append(lambda: rename(exchange, current, new))
-            exposed = live and not unmounted  # a folder of what is mounted
+            exposed = visible or live and not unmounted  # or as a folder of what is mounted
             # The previous one, now under the provisional name, takes the place of its own snapshot
             rename(exchange, new, kept_path)
             done.append(lambda: rename(exchange, new, kept_path))
             command(btrfs, b"filesystem", b"sync", top)
             if unmounted:
-                command(b"/usr/bin/mount", path)
-                exposed = True
+                try:
+                    command(b"/usr/bin/mount", path)
+                finally:  # it may fail after mounting it
+                    exposed = exposed or any(m.target == path for m in mounts())
                 back = mount_of(path, list(mounts()))
                 if (back.device, back.root) != (found.mount.device, found.inside):
                     raise OSError(os.fsdecode(path) + ": another subvolume was mounted")
@@ -892,6 +907,9 @@ def swap(name, number, token, *given):
                     done.append(lambda each=each: hide(base + each))
         except BaseException as exc:
             if exposed:
+                if unmounted and not any(m.target == path for m in mounts()):
+                    with contextlib.suppress(OSError):  # not left without it
+                        command(b"/usr/bin/mount", path)
                 raise Refused("halfway", kept, new[len(top) + 1:], exc) from exc
             for undo in reversed(done):
                 try:

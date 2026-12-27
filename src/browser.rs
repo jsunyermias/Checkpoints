@@ -114,12 +114,14 @@ impl Restored {
 }
 
 /// Runs `snapper -v undochange` with exactly the `paths` the user was shown (canonical form), and
-/// reports progress in the operations indicator. `removes` says which ones it will delete.
+/// reports progress in the operations indicator. `removes` says which ones it will delete, and `dates`
+/// which snapshots were compared.
 pub(crate) async fn restore_with_progress(
     ui: &Rc<Ui>,
     cfg: &str,
     a: u32,
     b: u32,
+    dates: [i64; 2],
     paths: &[String],
     removes: impl Fn(&str) -> bool,
 ) -> Restored {
@@ -127,6 +129,18 @@ pub(crate) async fn restore_with_progress(
     let Some(_lock) = crate::window::lock_config(ui, cfg) else {
         return Restored::Nothing;
     };
+    let Some(proxy) = ui.proxy() else { return Restored::Nothing };
+    match snapper::dates(&proxy, cfg, [a, b]).await {
+        Ok(now) if now == dates => {}
+        Ok(_) => {
+            ui.toast(&snapper::explain("refused\0changed"));
+            return Restored::Nothing;
+        }
+        Err(e) => {
+            ui.toast(&snapper::describe_error(&e));
+            return Restored::Nothing;
+        }
+    }
     let items: Vec<snapper::UndoItem> =
         paths.iter().map(|p| snapper::UndoItem { path: p.clone(), removes: removes(p) }).collect();
     restore_locked(ui, cfg, a, b, &items).await
@@ -175,7 +189,8 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
     }
 
     match res {
-        Ok(undone) if undone.failed > 0 => {
+        Ok(mut undone) if undone.failed > 0 => {
+            undone.failed = undone.failed.min(done);
             op.failed_with(&crate::trf!("Not restored: {failed} of {done}", failed = undone.failed, done = done), &undone.warnings);
             Restored::Partial
         }
@@ -260,6 +275,7 @@ pub(crate) fn confirm_restore_then(
         );
         dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), Some(paths.clone())).await));
         dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("elsewhere", crate::i18n::tr("Restore to another folder…")), ("restore", crate::i18n::tr("_Restore"))]);
+        let dates = tree.dates;
         // What the restore will delete: whatever did not exist in #a
         let removes = move |p: &str| {
             tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0)
@@ -281,7 +297,7 @@ pub(crate) fn confirm_restore_then(
         if let Err(msg) = st.borrow().can_restore(generation) {
             return ui.toast(msg);
         }
-        let result = restore_with_progress(&ui, &cfg, a, b, &paths, removes).await;
+        let result = restore_with_progress(&ui, &cfg, a, b, dates, &paths, removes).await;
         if result == Restored::Done {
             if let Some(f) = on_done {
                 f();
@@ -658,7 +674,7 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
             let on_restored = st.borrow().on_restored.clone();
             let paths = tree.changed_under("/", None);
             let removes = |p: &str| tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0);
-            if restore_with_progress(&ui, &cfg, a, b, &paths, removes).await.touched() && b == 0 {
+            if restore_with_progress(&ui, &cfg, a, b, tree.dates, &paths, removes).await.touched() && b == 0 {
                 if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
                     f();
                 }

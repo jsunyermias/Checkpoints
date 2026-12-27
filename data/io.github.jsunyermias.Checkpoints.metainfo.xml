@@ -66,6 +66,18 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.6" date="2026-12-27">
+      <description>
+        <ul>
+          <li>A snapshot is only deleted, edited or restored if it still is the one that was shown, as Snapper may give its number to another</li>
+          <li>If deleting several snapshots fails halfway, the ones that remain are listed</li>
+          <li>A rollback keeps both versions if the restored copy could be written to through another mount</li>
+          <li>A failed comparison no longer affects the next one</li>
+          <li>Checkpoints Extension checks where an LVM snapshot is mounted before exploring it</li>
+          <li>Cleaning up by path takes into account Btrfs filesystems with several disks</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.5" date="2026-12-27">
       <description>
         <ul>

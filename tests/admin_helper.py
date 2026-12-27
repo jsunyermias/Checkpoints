@@ -245,6 +245,7 @@ class Operations(unittest.TestCase):
 
         What can be seen in the place of the subvolume is written to at once by someone else."""
         busy = mode == "busy"
+        table = []
         path, current, kept = b"/srv", b"/top/data", b"/top/snaps/9/snapshot"
         target = b"/" if mode == "folder" else path
         plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", target, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
@@ -258,6 +259,9 @@ class Operations(unittest.TestCase):
         def step(what):
             calls.append(what)
             if len(calls) in broken:
+                if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
+                    table.append(plan.mount)
+                    written()
                 raise OSError("broken")
 
         def command(*args, **_):
@@ -271,20 +275,26 @@ class Operations(unittest.TestCase):
                 names[args[-1]] = "copy"
             if b"delete" in args:
                 deleted.append(names.pop(kept if args[-1] == b"9" else args[-1]))
+            if args[0] == b"/usr/bin/umount":
+                table.remove(plan.mount)
             if args[0] == b"/usr/bin/mount":
+                table.append(plan.mount)
                 written()
 
         def exchange(a, b):
             step(b"exchange")
             names[a], names[b] = names[b], names[a]
-            if mode == "folder":
+            if mode in ("folder", "alias"):
                 written()
 
+        table.append(plan.mount)
+        if mode == "alias":
+            table.append(helper["Mount"](b"0:42", b"", b"/mnt", b"btrfs", b"/dev/x"))
         scope, error = helper["swap"].__globals__, None
         with patch.dict(scope, rollback_plan=lambda *a: contextlib.nullcontext((b"/top", plan)), command=command,
                         exchange=exchange, move=lambda *a: step(b"move"), show=lambda *a, **k: step(b"show"),
                         hide=lambda *a, **k: step(b"hide"), Apart=lambda *a: contextlib.nullcontext(),
-                        mounts=lambda: [plan.mount]):
+                        mounts=lambda: list(table)):
             try:
                 list(helper["swap"](b"data", b"4", b"token"))
             except (OSError, ValueError) as exc:
@@ -293,7 +303,7 @@ class Operations(unittest.TestCase):
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for mode in ("busy", "unmounted", "folder"):
+        for mode in ("busy", "unmounted", "folder", "late", "alias"):
             names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
             there = "copy" if mode == "busy" else "copy+written"
@@ -307,7 +317,8 @@ class Operations(unittest.TestCase):
                     self.assertIn("original", once.values())
                 else:  # as it was, with nothing left over
                     self.assertNotIsInstance(error, helper["Refused"])
-                    self.assertEqual(once, {b"/top/data": "original"}, first)
+                    left = {b"/top/snaps/9/snapshot": "saved"} if "not deleted" in str(error) else {}
+                    self.assertEqual(once, {b"/top/data": "original", **left}, first)
                 for second in range(first + 1, longest + 1):
                     names, deleted, error, _ = self.swapped(mode, (first, second))
                     self.assertNotIn("original", deleted, (first, second))

@@ -445,7 +445,8 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                     return ui.toast(msg);
                 }
                 // A single path: it goes in one call and snapper decides the order
-                let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, &[path], |_| false).await;
+                let Some(dates) = st.borrow().tree().map(|t| t.dates) else { return };
+                let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, dates, &[path], |_| false).await;
                 if result == crate::browser::Restored::Done {
                     if let Some(panel) = panel.upgrade() {
                         panel.close();

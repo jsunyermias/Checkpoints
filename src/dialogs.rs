@@ -190,10 +190,7 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
 
 pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) {
     let Some(proxy) = ui.proxy() else { return };
-    let mut numbers = vec![pre.number];
-    if let Some(p) = post {
-        numbers.push(p.number);
-    }
+    let shown: Vec<Snapshot> = std::iter::once(pre.clone()).chain(post.clone()).collect();
     let label = numbers_label(pre, post);
 
     let dialog = adw::AlertDialog::new(
@@ -211,14 +208,17 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         if dialog.choose_future(Some(&ui.window)).await != "delete" {
             return;
         }
-        match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
+        match delete_and_verify(&ui, &proxy, &cfg, &shown).await {
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
                 ui.close_detail();
                 reload(&ui);
             }
-            Err(e) => ui.toast(&e),
+            Err(e) => {
+                ui.toast(&e);
+                reload(&ui);
+            }
         }
     });
 }
@@ -249,12 +249,13 @@ pub(super) fn wait_for_space(ui: &Rc<Ui>, cfg: &str, check: &gtk::CheckButton) {
     });
 }
 
-/// `snapper modify --default`: the system will start from snapshot `number`.
-pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, number: u32) {
+/// `snapper modify --default`: the system will start from the snapshot `shown`.
+pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
     use crate::i18n::tr;
     let Some(proxy) = ui.proxy() else { return };
-    let (ui, cfg) = (ui.clone(), cfg.to_owned());
+    let (ui, cfg, shown) = (ui.clone(), cfg.to_owned(), shown.clone());
     glib::spawn_future_local(async move {
+        let number = shown.number;
         let mut body = crate::trf!("After restarting, the system will start from snapshot #{n}, and what you change will be saved in it.", n = number);
         if proxy.is_snapshot_read_only(&cfg, number).await.unwrap_or(true) {
             body.push_str("\n\n");
@@ -270,6 +271,10 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, number: u32) {
             return;
         }
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
+        if let Err(e) = snapper::still_there(&proxy, &cfg, &shown).await {
+            ui.toast(&snapper::describe_error(&e));
+            return reload(&ui);
+        }
         match snapper::set_default(&cfg, number).await {
             Ok(()) => ui.toast(tr("Restart to finish")),
             Err(e) => ui.toast(crate::privileged::display_error(&e)),
@@ -330,30 +335,36 @@ pub(crate) async fn rollback_options(ui: &Rc<Ui>, body: &str) -> Option<Vec<Stri
     Some(options)
 }
 
-/// Deletes and checks what was really deleted: snapper may refuse to
-/// delete some (the one in use as the system, for example) without an error.
-pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>, cfg: &str, numbers: &[u32]) -> Result<String, String> {
+/// Deletes and checks what was really deleted: snapper may refuse to delete some (the one in use as the
+/// system, for example) without an error, or fail when it has already deleted others. Only if all of
+/// them are still as they were `shown`. An error: nothing is known to be deleted.
+pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>, cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
     let Some(_lock) = lock_config(ui, cfg) else {
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
-    let res = proxy.delete_snapshots(cfg, numbers).await;
-    // Three cases: deleted, not deleted and not verifiable
-    let remaining: Option<Vec<u32>> = proxy
-        .list_snapshots(cfg)
-        .await
-        .ok()
-        .map(|list| numbers.iter().copied().filter(|n| list.iter().any(|s| s.number == *n)).collect());
-    res.map_err(|e| snapper::describe_error(&e))?;
-    let Some(remaining) = remaining else {
-        return Ok(crate::i18n::tr("Snapper accepted the deletion, but the result could not be verified; reload the list").into());
+    let list = proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?;
+    if !shown.iter().all(|s| list.contains(s)) {
+        return Err(snapper::explain("refused\0changed"));
+    }
+    let numbers: Vec<u32> = shown.iter().map(|s| s.number).collect();
+    let failed = proxy.delete_snapshots(cfg, &numbers).await.err().map(|e| snapper::describe_error(&e));
+    let Ok(list) = proxy.list_snapshots(cfg).await else {
+        return match failed {
+            Some(e) => Err(e),
+            None => Ok(crate::i18n::tr("Snapper accepted the deletion, but the result could not be verified; reload the list").into()),
+        };
     };
-    let deleted = numbers.len() - remaining.len();
-    Ok(if remaining.is_empty() {
-        crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", deleted, n = deleted)
-    } else {
-        let list: Vec<String> = remaining.iter().map(|n| format!("#{n}")).collect();
-        crate::trf!("Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)", deleted = deleted, arg0 = numbers.len(), arg1 = list.join(", "))
-    })
+    let remaining: Vec<String> = shown.iter().filter(|s| list.iter().any(|l| l.is_same(s))).map(|s| format!("#{}", s.number)).collect();
+    let deleted = shown.len() - remaining.len();
+    if remaining.is_empty() {
+        return Ok(crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", deleted, n = deleted));
+    }
+    let partly = crate::trf!("Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)", deleted = deleted, arg0 = shown.len(), arg1 = remaining.join(", "));
+    match failed {
+        Some(e) if deleted == 0 => Err(e),
+        Some(e) => Ok(format!("{partly}: {e}")),
+        None => Ok(partly),
+    }
 }
 
 // ── Window actions ──────────────────────────────────────────────

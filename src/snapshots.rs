@@ -509,8 +509,8 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
             }
             // Only the cleanup: the rest is read again (it may have changed elsewhere)
             let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
-            let snaps: Vec<(u32, bool)> =
-                std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+            let snaps: Vec<(Snapshot, bool)> =
+                std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
             if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
                 ui.toast(&snapper::describe_error(&e));
                 reload(&ui);
@@ -541,9 +541,9 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
     if chosen.is_empty() {
         return;
     }
-    let numbers: Vec<u32> = chosen
+    let shown: Vec<Snapshot> = chosen
         .iter()
-        .flat_map(|(pre, post)| std::iter::once(pre.number).chain(post.iter().map(|p| p.number)))
+        .flat_map(|(pre, post)| std::iter::once(pre.clone()).chain(post.clone()))
         .collect();
     let mut lines: Vec<String> = chosen
         .iter()
@@ -571,14 +571,17 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
         if dialog.choose_future(Some(&ui.window)).await != "delete" {
             return;
         }
-        match delete_and_verify(&ui, &proxy, &cfg, &numbers).await {
+        match delete_and_verify(&ui, &proxy, &cfg, &shown).await {
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
                 clear_selection(&ui);
                 reload(&ui);
             }
-            Err(e) => ui.toast(&e),
+            Err(e) => {
+                ui.toast(&e);
+                reload(&ui);
+            }
         }
     });
 }
@@ -766,8 +769,8 @@ pub(super) fn snapshot_actions(
         }));
     }
     {
-        let (ui, cfg, number) = (ui.clone(), cfg.to_string(), pre.number);
-        add("default", Box::new(move || confirm_default(&ui, &cfg, number)));
+        let (ui, cfg, pre) = (ui.clone(), cfg.to_string(), pre.clone());
+        add("default", Box::new(move || confirm_default(&ui, &cfg, &pre)));
     }
     {
         let (ui, cfg, numbers) = (ui.clone(), cfg.to_string(), mounted.to_vec());
@@ -809,8 +812,8 @@ pub(super) fn snapshot_actions(
             let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
             // Only the cleanup: the rest is read again (it may have changed elsewhere)
             let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
-            let snaps: Vec<(u32, bool)> =
-                std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+            let snaps: Vec<(Snapshot, bool)> =
+                std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
             if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
                 reload(&ui);
                 return ui.toast(&snapper::describe_error(&e));

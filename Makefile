@@ -71,7 +71,8 @@ install-permissions: verify-build
 	install -Dm644 build/$(ID).admin.policy $(DESTDIR)$(POLKITDIR)/$(ID).admin.policy
 
 # copy FOLDER,FILES,DESTINATION: `find -exec` would end well although some could not be copied
-copy = cd $(1) && find $(2) -type f -print0 | xargs -0 -I '{}' install -Dm644 '{}' '$(3)/{}'
+copy = to='$(3)'; case "$$to" in /*) ;; *) to="$$PWD/$$to";; esac; \
+	cd $(1) && find $(2) -type f -print0 | xargs -0 -I '{}' install -Dm644 '{}' "$$to/{}"
 
 install: install-permissions
 	install -Dm755 build/$(APP) $(DESTDIR)$(BINDIR)/$(APP)
@@ -84,7 +85,7 @@ uninstall: verify-build
 	rm -f $(DESTDIR)$(BINDIR)/$(APP) $(DESTDIR)$(LIBEXECDIR)/$(HELPER)
 	rm -f $(DESTDIR)$(POLKITDIR)/$(ID).admin.policy
 	rm -f $(DESTDIR)$(DATADIR)/applications/$(ID).desktop $(DESTDIR)$(DATADIR)/metainfo/$(ID).metainfo.xml
-	cd data/icons && find hicolor -type f -print0 | xargs -0 -I '{}' rm -f '$(DESTDIR)$(DATADIR)/icons/{}'
+	(cd data/icons && find hicolor -type f -print0) | xargs -0 -I '{}' rm -f '$(DESTDIR)$(DATADIR)/icons/{}'
 	rm -f $(DESTDIR)$(LOCALEDIR)/*/LC_MESSAGES/$(APP).mo
 
 clean:
@@ -112,6 +113,8 @@ extension: translations
 	mkdir -p $(EXTENSION)
 	cp -R extension/. $(EXTENSION)/
 	cp LICENSE $(EXTENSION)/
+	@cd $(EXTENSION) && grep -ho 'from "\./[^"]*"' *.js | cut -d'"' -f2 | sort -u | while read -r module; do \
+		test -f "$$module" || { echo "The extension lacks $$module" >&2; exit 1; }; done
 	cp -R build/locale $(EXTENSION)/locale
 	cd $(EXTENSION) && python3 -m zipfile -c ../../$(UUID).shell-extension.zip *
 
