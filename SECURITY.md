@@ -21,6 +21,9 @@ the helper together with the caller and `data/*.admin.policy.in`.
 - During a rollback, or while deleting or changing the settings of a configuration, the helper keeps it locked in
   snapperd (`LockConfig`) over its own D-Bus connection: no other program can delete that configuration or its
   snapshots, nor use their names and numbers again. The subvolume that the user saw is checked under that lock.
+  Only the snapperd process that gave the lock is called: if another takes its place, the operation stops. The
+  application and the extension do the same when they delete or edit snapshots. `snapper rollback` is the exception,
+  as Snapper connects by itself.
 - Restoring needs the exact paths. On LVM, the helper first checks that snapperd and itself see that snapshot mounted.
 - Checkpoints Extension runs in GNOME Shell with the permissions of the user in snapperd. It must
   never use the helper.

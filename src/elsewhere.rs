@@ -209,7 +209,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
     let Some(proxy) = ui.proxy() else { return };
-    let _held = match crate::snapper::hold(&proxy, &source.config).await {
+    let (proxy, _held) = match crate::snapper::hold(&proxy, &source.config).await {
         Ok(held) => held,
         Err(e) => return ui.toast(&e),
     };

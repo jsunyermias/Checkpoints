@@ -1,7 +1,7 @@
 # RPM package of Checkpoints. Builds from the release archive of the tag;
 # the release workflow (.github/workflows/packages.yml) puts it in SOURCES.
 Name:           checkpoints
-Version:        0.2.11
+Version:        0.2.12
 Release:        1%{?dist}
 Summary:        Browse, compare and restore Snapper snapshots
 License:        GPL-3.0-or-later
@@ -52,6 +52,9 @@ a Polkit helper.
 %{_datadir}/icons/hicolor/*/*/*.*
 
 %changelog
+* Mon Dec 28 2026 jsunyermias - 0.2.12-1
+- Version 0.2.12
+
 * Sun Dec 27 2026 jsunyermias - 0.2.11-1
 - Version 0.2.11
 

@@ -1154,7 +1154,7 @@ pub(crate) fn snapshot_properties_dialog_for(
             // deleting or changing the cleanup): two that read the same data
             // at the same time would overwrite each other when saving
             let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
-            let _held = match snapper::hold(&proxy, &cfg).await {
+            let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
                 Ok(held) => held,
                 Err(e) => return ui.toast(&e),
             };

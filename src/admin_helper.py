@@ -447,7 +447,7 @@ def adopt(name, template, path):
 
 @contextlib.contextmanager
 def snapperd():
-    """To call its methods over D-Bus, with a text and maybe a list of numbers, always as the same client.
+    """To call its methods over D-Bus, with texts, lists of numbers and dictionaries of texts, always as the same client.
 
     And always to the same process: another that took its place would not know what this one has locked."""
     with socket.socket(socket.AF_UNIX) as link:
@@ -464,6 +464,14 @@ def snapperd():
                     if isinstance(arg, bytes):
                         kinds += b"s"
                         body = pad(body, 4) + struct.pack("<I", len(arg)) + arg + b"\0"
+                    elif isinstance(arg, dict):
+                        kinds += b"a{ss}"
+                        items = b""
+                        for pair in arg.items():
+                            items = pad(items, 8)
+                            for each in pair:
+                                items = pad(items, 4) + struct.pack("<I", len(each)) + each + b"\0"
+                        body = pad(pad(body, 4) + struct.pack("<I", len(items)), 8) + items
                     else:
                         kinds += b"au"
                         body = pad(body, 4) + struct.pack(f"<I{len(arg)}I", 4 * len(arg), *arg)
@@ -523,10 +531,14 @@ def configure(name, subvolume, *changes):
     """set-config, only if the configuration still is the one of `subvolume`."""
     if not changes or not all(b"=" in x and x.partition(b"=")[0] in KEYS and not any(c in x for c in b"\n\r\0") for x in changes):
         raise ValueError("Invalid request")
-    with locked(name):
+    def wire(value):  # as snapperd expects the bytes that are not UTF-8
+        return value.replace(b"\\", b"\\\\").decode(errors="backslashreplace").encode()
+
+    with locked(name) as call:
         if b"SUBVOLUME\0" + subvolume not in settings(name):
             raise Refused("changed")
-        return stream([b"snapper", b"-c", name, b"set-config", *changes])
+        call("SetConfig", name, {key: wire(value) for key, _, value in (c.partition(b"=") for c in changes)})
+    return 0, b""
 
 
 def unconfigure(name, subvolume):
@@ -943,8 +955,10 @@ def swap(name, number, token, *given):
             done.append(lambda: how(what))  # nothing has changed its name yet
             try:
                 was = identity(what)
+                if what != new:  # the lock has lasted until here, so it still is the one that was created
+                    call_snapperd("ListConfigs")
             except OSError as exc:
-                if what != new:  # without the lock, its number may be of another by now
+                if what != new:  # its number may be of another by now
                     done.pop()
                     raise OSError(f"{exc}\n{os.fsdecode(what[len(top) + 1:])} was created and not deleted") from exc
                 raise

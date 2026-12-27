@@ -184,10 +184,11 @@ class Operations(unittest.TestCase):
             self.assertEqual(done[-1], "lock")  # nobody can put another in its place from here on
             return iter([b"SUBVOLUME\0/srv"])
 
-        with patch.dict(change.__globals__, locked=locked, settings=settings, stream=lambda a: done.append(a) or (0, b"")):
+        with patch.dict(change.__globals__, locked=locked, settings=settings):
             for change_it, changes, call in (
                     (delete, (), ("DeleteConfig", b"data")),
-                    (change, (b"NUMBER_LIMIT=5",), [b"snapper", b"-c", b"data", b"set-config", b"NUMBER_LIMIT=5"])):
+                    (change, (b"NUMBER_LIMIT=5", b"ALLOW_USERS=a\\b\xff\xc3\xb1"),
+                     ("SetConfig", b"data", {b"NUMBER_LIMIT": b"5", b"ALLOW_USERS": b"a\\\\b\\xff\xc3\xb1"}))):
                 done.clear()
                 self.assertEqual(change_it(b"data", b"/srv", *changes), (0, b""))
                 self.assertEqual(done, ["lock", call, "unlock"])
@@ -213,7 +214,7 @@ class Operations(unittest.TestCase):
 
         name = b"error.config_locked"
         sender = b"\7\1s\0" + struct.pack("<I", 4) + b":1.5\0"
-        answers = [reply(2), reply(4) + reply(2, sender),  # a signal before the answer
+        answers = [reply(2), reply(4) + reply(2, sender), reply(2),  # a signal before the answer
                    reply(3, b"\5\1u\0\1\0\0\0" + b"\4\1s\0" + struct.pack("<I", len(name)) + name + b"\0", struct.pack("<I", 3) + b"why\0")]
 
         def bus(server):
@@ -241,6 +242,7 @@ class Operations(unittest.TestCase):
             fake = types.SimpleNamespace(socket=Here, AF_UNIX=socket.AF_UNIX)
             with patch.dict(helper["swap"].__globals__, socket=fake), helper["snapperd"]() as call:
                 call("DeleteSnapshots", b"data", [7, 8])
+                call("SetConfig", b"data", {b"A": b"1", b"BC": b""})
                 with self.assertRaises(Error) as failed:
                     call("LockConfig", b"data")
             thread.join()
@@ -248,9 +250,12 @@ class Operations(unittest.TestCase):
         self.assertTrue(got[0].startswith(b"\0AUTH EXTERNAL "))
         self.assertIn(b"DeleteSnapshots\0", got[2][0])
         # From the first answer on, only to the process that gave it
-        self.assertEqual([b":1.5\0" in fields for fields, _ in got[1:]], [False, False, True])
+        self.assertEqual([b":1.5\0" in fields for fields, _ in got[1:]], [False, False, True, True])
         self.assertIn(b"sau\0", got[2][0])
         self.assertEqual(got[2][1], b"\4\0\0\0data\0\0\0\0" + struct.pack("<3I", 8, 7, 8))
+        self.assertIn(b"sa{ss}\0", got[3][0])
+        self.assertEqual(got[3][1], b"\4\0\0\0data\0\0\0\0" + struct.pack("<I", 29) + b"\1\0\0\0A\0\0\0\1\0\0\0" + b"1\0\0\0"
+                         + b"\2\0\0\0BC\0\0" + b"\0\0\0\0\0")
 
     def test_adopt(self):
         """The mounted subvolume is always put back, and nothing with contents is removed."""
@@ -396,6 +401,8 @@ class Operations(unittest.TestCase):
 
         def call(method, *args):
             step(method.encode())
+            if method == "ListConfigs":
+                return
             self.assertEqual((method, args), ("DeleteSnapshots", (b"data", [9])))
             deleted.append(names.pop(kept))
 

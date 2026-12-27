@@ -66,6 +66,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.12" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Deleting or editing snapshots stops if Snapper restarts meanwhile, as it forgets what was locked</li>
+          <li>The settings of a configuration are saved while it is locked, over the same connection</li>
+          <li>A rollback checks that the lock has lasted until its own safety snapshot is identified</li>
+          <li>The version of the installed extension is read correctly whatever else its metadata has</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.11" date="2026-12-27">
       <description>
         <ul>

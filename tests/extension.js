@@ -56,7 +56,13 @@ async function deletion(change, fails = []) {
     const client = Object.create(Snapper.prototype);
     let asked = 0;
     const locks = [];
-    client._call = async (method, _, args) => {
+    let held = false;
+    client._call = async (method, _, args, cancellable, to) => {
+        if (method === "GetNameOwner")
+            return [":1.0"];
+        if (method === "LockConfig")
+            held = true;
+        same("to the process that has the lock", to, held ? ":1.0" : "org.opensuse.Snapper");
         if (method === "ListSnapshots")
             return [rows];
         if (method !== "DeleteSnapshots") {
