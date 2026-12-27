@@ -332,10 +332,18 @@ def mounted_subvolume(target):
     with open("/proc/self/mountinfo", "rb") as f:
         here = [m for m in map(bytes.split, f) if unescape(m[4]) == target]
     with open("/etc/fstab", "rb") as f:
-        listed = any(len(e) > 1 and not e[0].startswith(b"#") and unescape(e[1]) == target
-                     for e in map(bytes.split, f))
-    return (listed and len(here) == 1 and here[0][here[0].index(b"-") + 1] == b"btrfs"
-            and os.lstat(target).st_ino == 256)
+        listed = [e for e in map(bytes.split, f) if len(e) > 3 and not e[0].startswith(b"#") and unescape(e[1]) == target]
+    if len(listed) != 1 or len(here) != 1 or os.lstat(target).st_ino != 256:
+        return False
+    kind, source = here[0][here[0].index(b"-") + 1:][:2]
+    disk = disk_of(unescape(source))
+    given = dict(o.partition(b"=")[::2] for o in unescape(listed[0][3]).split(b","))
+    if (kind != b"btrfs" or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given
+            or disk is None or disk_of(unescape(listed[0][0])) != disk):
+        return False
+    if b"subvolid" in given:
+        return given[b"subvolid"] == identity(target)
+    return given.get(b"subvol", b"").strip(b"/") == unescape(here[0][3]).strip(b"/")
 
 
 def command(*args, output=subprocess.DEVNULL, cwd="/"):
@@ -824,7 +832,7 @@ def swap(name, number, token, *given):
         path, current = found.path, top + b"/" + found.inside
         done = []  # how to undo each step
         kept = new = b""
-        exposed = False
+        exposed = placed = False
 
         def delete(what, was, *how):
             """Only what this created, whatever its name is now."""
@@ -877,23 +885,28 @@ def swap(name, number, token, *given):
                 rename(move, current, new, each)
                 done.append(lambda each=each: rename(move, new, current, each))
             # Through what is mounted above it, or another mount of the same filesystem
-            visible = any(m.device == found.mount.device and m.target not in (path, top)
-                          and m.root != found.inside and below(found.inside, m.root)
-                          # Unless its own mount hides it there
-                          and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
-                          for m in mounts())
+            def visible():
+                return any(m.device == found.mount.device and m.target not in (path, top)
+                           and m.root != found.inside and below(found.inside, m.root)
+                           # Unless its own mount hides it there
+                           and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
+                           for m in mounts())
+            seen = visible()
             rename(exchange, current, new)
+            placed = True
             done.append(lambda: rename(exchange, current, new))
-            exposed = visible or live and not unmounted  # or as a folder of what is mounted
+            exposed = seen or live and not unmounted  # or as a folder of what is mounted
             # The previous one, now under the provisional name, takes the place of its own snapshot
             rename(exchange, new, kept_path)
             done.append(lambda: rename(exchange, new, kept_path))
             command(btrfs, b"filesystem", b"sync", top)
             if unmounted:
+                seen, exposed = exposed, True
                 try:
                     command(b"/usr/bin/mount", path)
-                finally:  # it may fail after mounting it
-                    exposed = exposed or any(m.target == path for m in mounts())
+                except OSError:  # it may fail after mounting it
+                    exposed = seen or any(m.target == path for m in mounts())
+                    raise
                 back = mount_of(path, list(mounts()))
                 if (back.device, back.root) != (found.mount.device, found.inside):
                     raise OSError(os.fsdecode(path) + ": another subvolume was mounted")
@@ -906,9 +919,14 @@ def swap(name, number, token, *given):
                     show(path, each, found.mount.source, found.inside + b"/" + each)
                     done.append(lambda each=each: hide(base + each))
         except BaseException as exc:
+            if placed and not exposed:
+                try:
+                    exposed = visible()  # mounted meanwhile
+                except OSError:
+                    exposed = True
             if exposed:
-                if unmounted and not any(m.target == path for m in mounts()):
-                    with contextlib.suppress(OSError):  # not left without it
+                with contextlib.suppress(OSError):  # not left without it
+                    if unmounted and not any(m.target == path for m in mounts()):
                         command(b"/usr/bin/mount", path)
                 raise Refused("halfway", kept, new[len(top) + 1:], exc) from exc
             for undo in reversed(done):

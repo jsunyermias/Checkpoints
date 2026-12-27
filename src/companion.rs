@@ -26,8 +26,8 @@ const FILES: [(&str, &[u8]); 9] = [
 
 /// The value of a key of the metadata: a text or a list, without its quotes or brackets.
 fn field<'a>(metadata: &'a str, key: &str) -> Option<&'a str> {
-    let rest = metadata.split_once(&format!("\"{key}\""))?.1;
-    let value = rest.trim_start().strip_prefix(':')?.trim_start();
+    // The same text may also be a value
+    let value = metadata.split(&format!("\"{key}\"")).skip(1).find_map(|rest| rest.trim_start().strip_prefix(':'))?.trim_start();
     let close = match value.chars().next()? {
         '"' => '"',
         '[' => ']',
@@ -233,6 +233,7 @@ mod tests {
         assert_eq!(own.as_slice(), found);
         assert_eq!(version(METADATA), Some(env!("CARGO_PKG_VERSION")));
         assert_eq!(version(r#"{"version-name":"0.2.6","shell-version":["48"]}"#), Some("0.2.6"));
+        assert_eq!(version(r#"{"description":"version-name","version-name":"0.2.7"}"#), Some("0.2.7"));
         assert_eq!(supported().collect::<Vec<_>>(), ["48"]);
     }
 

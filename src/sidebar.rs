@@ -334,19 +334,28 @@ pub(super) fn show_busy(ui: &Rc<Ui>, cfg: &str) {
     }
 }
 
+/// Before reading what a row shows. `is_last_read` says later whether another read was asked for since.
+pub(super) fn sidebar_read(ui: &Ui, cfg: &str) -> i64 {
+    let mine = glib::monotonic_time();
+    if let Some(row) = ui.sidebar_rows.borrow().get(cfg) {
+        row.asked.set(mine);
+    }
+    mine
+}
+
+pub(super) fn is_last_read(ui: &Ui, cfg: &str, mine: i64) -> bool {
+    ui.sidebar_rows.borrow().get(cfg).is_some_and(|row| row.asked.get() == mine)
+}
+
 /// Updates the snapshot count, permission and timeline snapshots of a row.
 pub(crate) fn refresh_sidebar_row(ui: &Rc<Ui>, cfg: &str) {
     let Some(proxy) = ui.proxy() else { return };
     let (ui, cfg) = (ui.clone(), cfg.to_string());
-    let mine = glib::monotonic_time();
-    if let Some(row) = ui.sidebar_rows.borrow().get(&cfg) {
-        row.asked.set(mine);
-    }
+    let mine = sidebar_read(&ui, &cfg);
     glib::spawn_future_local(async move {
-        let current = |ui: &Ui| ui.sidebar_rows.borrow().get(&cfg).is_some_and(|row| row.asked.get() == mine);
         let listed = proxy.list_snapshots(&cfg).await;
         let config = proxy.get_config(&cfg).await;
-        if !current(&ui) {
+        if !is_last_read(&ui, &cfg, mine) {
             return;
         }
         let timeline = match config {

@@ -327,7 +327,9 @@ configuration and the routines.
 
 - A single destructive operation (restore, rollback, delete) at a time per configuration, in the application.
   Other programs, such as the extension or the automatic cleanup, may act meanwhile: a snapshot is checked to
-  still be the one that was shown right before deleting it, editing it or restoring from it.
+  still be the one that was shown right before deleting it, editing it or restoring from it, and Snapper is told
+  not to let other programs delete snapshots of that configuration in the meantime. Two snapshots of the same user taken in the
+  same second, the first of them already deleted, cannot be told apart if only their properties differ.
 - A rollback checks everything again in the helper before changing anything, exchanges the names
   at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
   steps if one fails.

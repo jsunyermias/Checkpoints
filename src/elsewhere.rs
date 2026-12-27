@@ -21,6 +21,8 @@ use crate::window::Ui;
 pub(crate) struct Source {
     pub config: String,
     pub number: u32,
+    /// When it was taken: Snapper may give its number to another
+    pub date: i64,
     pub base: String,
     /// LVM: only mounted while it is read
     pub separate: bool,
@@ -201,18 +203,17 @@ async fn fetch(from: &Path, to: &Path, make: fn(&Path) -> io::Result<()>) -> Res
 /// contains them all.
 pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>) {
     let title = tr("Restore to another folder…").trim_end_matches('…');
-    // Snapper may give the number of the last one again after deleting it
-    let date = || async {
-        Some(ui.proxy()?.get_snapshot(&source.config, source.number).await.ok()?.date)
-    };
-    let asked = date().await;
     let chooser = gtk::FileDialog::builder().title(title).modal(true).build();
     // Dismissed, or not in this computer
     let Some(place) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
-    if asked.is_none() || date().await != asked {
-        return ui.toast(tr("Something has changed since you were asked, so nothing has been done. Try again."));
+    let Some(proxy) = ui.proxy() else { return };
+    let _held = crate::snapper::hold(&proxy, &source.config).await;
+    match crate::snapper::dates(&proxy, &source.config, [source.number, 0]).await {
+        Ok([now, _]) if now == source.date => {}
+        Ok(_) => return ui.toast(&crate::snapper::explain("refused\0changed")),
+        Err(e) => return ui.toast(&crate::snapper::describe_error(&e)),
     }
     let op = ui.ops.start(title);
 

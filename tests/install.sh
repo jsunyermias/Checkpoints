@@ -19,8 +19,13 @@ diff -r build/extension/checkpoints@jsunyermias.github.io "build/relative-$$/usr
 rm -rf "build/relative-$$"
 mkdir "$stage/tree"
 cp -R Makefile LICENSE Cargo.toml extension po tools data src "$stage/tree"
-rm "$stage/tree/extension/snapper.js"
-if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice a missing file" >&2; exit 1; fi
+for file in snapper.js extension.js; do
+    mv "$stage/tree/extension/$file" "$stage/$file"
+    for target in extension install-extension; do
+        if make -C "$stage/tree" "$target" DESTDIR="$stage/part" >/dev/null 2>&1; then echo "make $target did not notice that $file is missing" >&2; exit 1; fi
+    done
+    mv "$stage/$file" "$stage/tree/extension/$file"
+done
 install uninstall good
 install uninstall-extension good
 [ -z "$(find "$stage/good" -type f)" ] || { echo "Not removed: $(find "$stage/good" -type f)" >&2; exit 1; }

@@ -66,6 +66,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.7" date="2026-12-27">
+      <description>
+        <ul>
+          <li>Other programs cannot delete snapshots of a configuration while Checkpoints deletes, edits or restores them</li>
+          <li>Restoring to another folder and rolling back use the snapshot that was shown at first, or none</li>
+          <li>Before deleting a configuration, its path and how many snapshots it has are shown</li>
+          <li>Deleting pairs counts both snapshots, and warns if either of them is marked to be kept</li>
+          <li>A subvolume mounted on .snapshots is only used if the same one will be there after restarting</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.6" date="2026-12-27">
       <description>
         <ul>

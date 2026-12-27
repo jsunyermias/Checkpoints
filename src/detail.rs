@@ -1118,7 +1118,10 @@ fn detail_actions(
             if b != 0 {
                 return undo();
             }
-            go_back(&ui, &cfg, a, on_restored.and_then(|w| w.upgrade()), undo.clone());
+            let Some(date) = st.borrow().tree().map(|tree| tree.dates[0]) else {
+                return ui.toast(crate::i18n::tr("Wait for the comparison to load"));
+            };
+            go_back(&ui, &cfg, (a, date), on_restored.and_then(|w| w.upgrade()), undo.clone());
         }));
     }
     {

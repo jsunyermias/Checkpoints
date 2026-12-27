@@ -271,6 +271,7 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
             return;
         }
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
+        let _held = snapper::hold(&proxy, &cfg).await;
         if let Err(e) = snapper::still_there(&proxy, &cfg, &shown).await {
             ui.toast(&snapper::describe_error(&e));
             return reload(&ui);
@@ -342,8 +343,10 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>
     let Some(_lock) = lock_config(ui, cfg) else {
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
-    let list = proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?;
-    if !shown.iter().all(|s| list.contains(s)) {
+    let _held = snapper::hold(proxy, cfg).await;
+    let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
+    let list = index(proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?);
+    if !shown.iter().all(|s| list.get(&s.number) == Some(s)) {
         return Err(snapper::explain("refused\0changed"));
     }
     let numbers: Vec<u32> = shown.iter().map(|s| s.number).collect();
@@ -354,7 +357,8 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>
             None => Ok(crate::i18n::tr("Snapper accepted the deletion, but the result could not be verified; reload the list").into()),
         };
     };
-    let remaining: Vec<String> = shown.iter().filter(|s| list.iter().any(|l| l.is_same(s))).map(|s| format!("#{}", s.number)).collect();
+    let list = index(list);
+    let remaining: Vec<String> = shown.iter().filter(|s| list.get(&s.number).is_some_and(|l| l.is_same(s))).map(|s| format!("#{}", s.number)).collect();
     let deleted = shown.len() - remaining.len();
     if remaining.is_empty() {
         return Ok(crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", deleted, n = deleted));

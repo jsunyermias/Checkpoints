@@ -223,6 +223,10 @@ pub trait Snapper {
 
     fn delete_snapshots(&self, config: &str, numbers: &[u32]) -> zbus::Result<()>;
 
+    fn lock_config(&self, config: &str) -> zbus::Result<()>;
+
+    fn unlock_config(&self, config: &str) -> zbus::Result<()>;
+
     fn get_mount_point(&self, config: &str, number: u32) -> zbus::Result<String>;
 
     fn mount_snapshot(&self, config: &str, number: u32, user_request: bool) -> zbus::Result<String>;
@@ -449,6 +453,23 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
     SnapperProxy::new(&conn).await
 }
 
+/// While it exists, no other program can delete snapshots of a configuration (nor, then, use their
+/// numbers again).
+pub struct Held(SnapperProxy<'static>, String);
+
+/// Without permission, or if snapperd cannot, there is only what is checked afterwards.
+pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Option<Held> {
+    proxy.lock_config(config).await.ok()?;
+    Some(Held(proxy.clone(), config.to_owned()))
+}
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        let (proxy, config) = (self.0.clone(), std::mem::take(&mut self.1));
+        gtk::glib::spawn_future_local(async move { proxy.unlock_config(&config).await });
+    }
+}
+
 /// The snapshot, only if it still is the one that was shown.
 pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<Snapshot> {
     let fresh = proxy.get_snapshot(config, shown.number).await?;
@@ -618,10 +639,19 @@ pub async fn set_config(
     }
 }
 
-pub async fn delete_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<(), String> {
+/// Only if it still is the one of `subvolume`: another may have been created with its name.
+pub async fn delete_config(proxy: &SnapperProxy<'_>, config: &str, subvolume: &str) -> Result<(), String> {
+    let same = || async {
+        let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
+        let found = list.iter().any(|c| c.name == config && c.subvolume == subvolume);
+        if found { Ok(()) } else { Err(explain("refused\0changed")) }
+    };
+    same().await?;
     match proxy.delete_config(config).await {
         Ok(()) => Ok(()),
         Err(e) if is_permission_error(&e) => {
+            crate::admin::authorize().await?;
+            same().await?;
             let args = ["snapper", "-c", config, "delete-config"].map(String::from);
             crate::privileged::run_as_admin(&args).await.map(|_| ())
         }
@@ -674,6 +704,8 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
     fstab.split(|b| *b == b'\n').any(|line| {
         let mut fields = line.split(|b| b.is_ascii_whitespace()).filter(|f| !f.is_empty());
         fields.next().is_some_and(|f| !f.starts_with(b"#")) && fields.next().is_some_and(|f| mount_field(f) == dir)
+            && fields.next().is_some_and(|kind| kind == b"btrfs" || kind == b"auto")
+            && fields.next().is_none_or(|given| given.split(|b| *b == b',').all(|o| o != b"noauto"))
     })
 }
 
@@ -878,6 +910,8 @@ pub struct UndoProgress {
     /// requested, so the percentage does not go back when another batch starts.
     expected: u32,
     pub done: u32,
+    /// This call has already announced its total.
+    started: bool,
     /// Last processed path (“creating /…”, “modifying /…”, “deleting /…”).
     pub current: String,
 }
@@ -885,9 +919,9 @@ pub struct UndoProgress {
 impl UndoProgress {
     /// Parses a line of snapper's output. Returns whether anything changed.
     pub fn feed(&mut self, line: &str) -> bool {
-        if let Some(rest) = line.strip_prefix("create:") {
+        // Only once: a name with a line break may look like another
+        if line.starts_with("create:") && !std::mem::replace(&mut self.started, true) {
             // create:%d modify:%d delete:%d
-            let _ = rest;
             let batch: u32 = line
                 .split(' ')
                 .filter_map(|field| field.split_once(':')?.1.parse::<u32>().ok())
@@ -910,6 +944,7 @@ impl UndoProgress {
 
     /// Closes a call: what the next one announces is added to what is already done.
     fn next_call(&mut self) {
+        self.started = false;
         self.prior_total = self.announced.max(self.done);
         self.announced = self.prior_total;
         self.total = self.prior_total.max(self.expected);
@@ -1274,6 +1309,7 @@ mod tests {
         let fstab = b"# UUID=1 /srv btrfs\nUUID=1  /.snapshots btrfs subvol=@.snapshots 0 0\n\nUUID=1\t/my\\040dir btrfs\n";
         assert!(in_fstab(fstab, "/.snapshots".as_ref()) && in_fstab(fstab, "/my dir".as_ref()));
         assert!(!in_fstab(fstab, "/srv".as_ref()));
+        assert!(!in_fstab(b"UUID=1 /a ext4 defaults 0 0\nUUID=1 /a btrfs noauto,subvol=a 0 0", "/a".as_ref()));
     }
 
     #[test]
