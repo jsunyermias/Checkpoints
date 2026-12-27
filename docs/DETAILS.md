@@ -198,7 +198,8 @@ It is refused, saying why, if:
 
 What the dialog shows is what is done: if anything of it changes before confirming, it is refused and nothing
 is touched. If a step fails, the previous ones are undone. If one of them cannot be undone either, or other programs
-could already see the copy in its place and write to it, it stops without deleting anything and says where the
+could already see the copy in its place and write to it (its mounts are checked when the step fails: one that has come
+and gone in between is not noticed), it stops without deleting anything and says where the
 previous contents are. That plan is about which subvolumes are used, not what they contain: a snapshot that is not
 read-only is restored as it is at that moment.
 

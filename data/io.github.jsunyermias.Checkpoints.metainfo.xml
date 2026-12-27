@@ -66,6 +66,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.11" date="2026-12-27">
+      <description>
+        <ul>
+          <li>Deleting a configuration as an administrator stops if Snapper restarts meanwhile, as it forgets what was locked</li>
+          <li>A rollback that fails keeps both versions if the new one could be seen through any mount found then</li>
+          <li>The routines show the subvolume whose settings are going to be saved</li>
+          <li>Saving no settings can no longer be taken for deleting the configuration</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.10" date="2026-12-27">
       <description>
         <ul>

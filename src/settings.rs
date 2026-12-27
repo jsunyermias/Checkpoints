@@ -670,7 +670,7 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
                 let Some(on) = full.attrs.get("TIMELINE_CREATE").map(|v| v == "yes") else { continue };
                 let row = adw::SwitchRow::builder()
                     .title(c.name.as_str())
-                    .subtitle(c.subvolume.as_str())
+                    .subtitle(full.subvolume.as_str())
                     .use_markup(false)
                     .active(on)
                     .build();
