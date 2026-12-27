@@ -13,10 +13,14 @@ install install good
 (cd "$stage/good" && find . -type f | sed 's|^\.||') | packaging/check-files.sh /usr/libexec
 install install-extension good
 diff -r build/extension/checkpoints@jsunyermias.github.io "$stage/good/usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io"
-# What the extension imports of its own
-(cd extension && grep -ho 'from "\./[^"]*"' *.js) | cut -d'"' -f2 | sort -u | while read -r module; do
-    [ -f "build/extension/checkpoints@jsunyermias.github.io/$module" ] || { echo "The extension lacks $module" >&2; exit 1; }
-done
+# To a relative folder, and an extension that lacks one of its files
+(cd "$stage" && make -C "$OLDPWD" install-extension PROFILE=debug PREFIX=/usr DESTDIR="build/relative-$$" >/dev/null)
+diff -r build/extension/checkpoints@jsunyermias.github.io "build/relative-$$/usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io"
+rm -rf "build/relative-$$"
+mkdir "$stage/tree"
+cp -R Makefile LICENSE Cargo.toml extension po tools data src "$stage/tree"
+rm "$stage/tree/extension/snapper.js"
+if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice a missing file" >&2; exit 1; fi
 install uninstall good
 install uninstall-extension good
 [ -z "$(find "$stage/good" -type f)" ] || { echo "Not removed: $(find "$stage/good" -type f)" >&2; exit 1; }

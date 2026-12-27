@@ -181,6 +181,8 @@ pub(crate) struct SidebarRow {
     pub(super) busy: gtk::Spinner,
     pub(super) timeline: gtk::Image,
     pub(super) locked: gtk::Image,
+    /// When its last read was asked for: older answers are not shown.
+    pub(super) asked: std::cell::Cell<i64>,
 }
 
 pub(super) fn sidebar_summary(config: &Config, status: &str) -> String {
@@ -243,7 +245,7 @@ impl SidebarRow {
         timeline.update_property(&[gtk::accessible::Property::Label(crate::i18n::tr("Timeline snapshots enabled"))]);
         locked.update_property(&[gtk::accessible::Property::Label(crate::i18n::tr("No permission"))]);
 
-        SidebarRow { row, summary, busy, timeline, locked }
+        SidebarRow { row, summary, busy, timeline, locked, asked: Default::default() }
     }
 }
 
@@ -336,9 +338,18 @@ pub(super) fn show_busy(ui: &Rc<Ui>, cfg: &str) {
 pub(crate) fn refresh_sidebar_row(ui: &Rc<Ui>, cfg: &str) {
     let Some(proxy) = ui.proxy() else { return };
     let (ui, cfg) = (ui.clone(), cfg.to_string());
+    let mine = glib::monotonic_time();
+    if let Some(row) = ui.sidebar_rows.borrow().get(&cfg) {
+        row.asked.set(mine);
+    }
     glib::spawn_future_local(async move {
+        let current = |ui: &Ui| ui.sidebar_rows.borrow().get(&cfg).is_some_and(|row| row.asked.get() == mine);
         let listed = proxy.list_snapshots(&cfg).await;
-        let timeline = match proxy.get_config(&cfg).await {
+        let config = proxy.get_config(&cfg).await;
+        if !current(&ui) {
+            return;
+        }
+        let timeline = match config {
             Ok(c) => {
                 let timeline = c.attrs.get("TIMELINE_CREATE").map(|v| v == "yes");
                 if let Some(old) = ui.configs.borrow_mut().iter_mut().find(|old| old.name == cfg) {
@@ -419,7 +430,7 @@ async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
         Some(ref path) => {
             let mounts = std::fs::read("/proc/self/mountinfo").unwrap_or_default();
             ui.configs.borrow().iter()
-                .filter(|c| c.is_btrfs() && snapper::may_share_disk(&mounts, path.as_ref(), c.subvolume.as_ref()))
+                .filter(|c| c.is_btrfs() && snapper::may_share_disk(&mounts, path.as_ref(), c.subvolume.as_ref(), snapper::btrfs_of))
                 .map(|c| c.name.clone()).collect()
         }
         None => vec![cfg.to_owned()],

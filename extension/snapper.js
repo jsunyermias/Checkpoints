@@ -19,8 +19,9 @@ const CLEANUPS = [
     ["EMPTY_PRE_POST_CLEANUP", "empty-pre-post"],
 ];
 
-/** snapperd sends the bytes that are not ASCII as \xNN, and a backslash as two. */
-export function unescape(text) {
+/** snapperd sends the bytes that are not ASCII as \xNN, and a backslash as two. `exact`: it fails if
+ *  they are not UTF-8, instead of being taken for something else. */
+export function unescape(text, exact = false) {
     const bytes = [];
     for (const [part] of text.matchAll(/\\x[0-9a-fA-F]{2}|\\\\|[^\\]+|\\/g)) {
         if (part.startsWith("\\x") && part.length === 4)
@@ -28,7 +29,7 @@ export function unescape(text) {
         else
             bytes.push(...new TextEncoder().encode(part === "\\\\" ? "\\" : part));
     }
-    return new TextDecoder().decode(new Uint8Array(bytes));
+    return new TextDecoder("utf-8", {fatal: exact}).decode(new Uint8Array(bytes));
 }
 
 export function escape(text) {
@@ -37,8 +38,8 @@ export function escape(text) {
 
 /** The answer of ListSnapshots, without the current system. */
 export function parse(rows) {
-    return rows.filter(([number]) => number !== 0).map(([number, kind, pre, date, , description]) =>
-        ({number, kind, pre, date, description: unescape(description).trim()}));
+    return rows.filter(([number]) => number !== 0).map(([number, kind, pre, date, user, description]) =>
+        ({number, kind, pre, date, user, description: unescape(description).trim()}));
 }
 
 /** The pre snapshots that still have no post, the newest first. */
@@ -70,6 +71,7 @@ export function entries(snapshots) {
             const post = s.kind === PRE ? posts.get(s.number) : undefined;
             return {
                 number: s.number,
+                shown: post ? [s, post] : [s],
                 numbers: post ? [s.number, post.number] : [s.number],
                 label: post ? `#${s.number} → #${post.number}` : `#${s.number}`,
                 description: s.description || post?.description || "",
@@ -96,15 +98,16 @@ function majorMinor(device) {
 /**
  * Whether the folder of a snapshot, in `device`, has all of the snapshot of what is in `origin`. Some
  * versions of snapperd mount it only for themselves, and then it looks empty. `mounts`: as in
- * /proc/self/mountinfo. `volume`: the name of a device, from its major:minor.
+ * /proc/self/mountinfo. `folder`: its path without links. `volume`: the name of a device, from its major:minor.
  */
-export function isMounted(mounts, device, origin, number, volume) {
+export function isMounted(mounts, folder, device, origin, number, volume) {
     const from = volume(majorMinor(origin));
     if (!from || volume(majorMinor(device)) !== `${from}--snapshot${number}`)
         return false;
-    const there = mounts.split("\n").map(line => line.split(" ")).filter(([, , id, , target]) =>
-        id === majorMinor(device) && target?.endsWith(`/.snapshots/${number}/snapshot`));
-    return there.at(-1)?.[3] === "/";
+    const plain = target => target?.replace(/\\([0-7]{3})/g, (_, code) => String.fromCharCode(parseInt(code, 8)));
+    // What was mounted last hides the others
+    const there = mounts.split("\n").map(line => line.split(" ")).findLast(line => plain(line[4]) === folder);
+    return there?.[2] === majorMinor(device) && there[3] === "/";
 }
 
 function read(path) {
@@ -209,11 +212,27 @@ export class Snapper {
             "--cleanup-algorithm", cleanup, ...(pairs.length ? ["--userdata", pairs.join(",")] : [])]);
     }
 
-    /** Returns those that are still there: snapperd says nothing of those in use. */
-    async delete(config, numbers) {
-        await this._call("DeleteSnapshots", "(sau)", [config, numbers], null);
-        const left = new Set((await this.snapshots(config)).map(s => s.number));
-        return numbers.filter(number => left.has(number));
+    /** Only if all of them are still as they were `shown`: Snapper gives the number of the last one again.
+     *  Returns the numbers of those that are still there, and the error if it failed after deleting some:
+     *  snapperd says nothing of those in use. Null if something has changed. */
+    async delete(config, shown) {
+        const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
+        const now = await this.snapshots(config);
+        if (!shown.every(s => now.some(n => same(s, n) && s.description === n.description)))
+            return null;
+        let failure = null;
+        try {
+            await this._call("DeleteSnapshots", "(sau)", [config, shown.map(s => s.number)], null);
+        } catch (error) {
+            failure = error;
+        }
+        const after = await this.snapshots(config).catch(error => {
+            throw failure ?? error;
+        });
+        const left = shown.filter(s => after.some(n => same(s, n))).map(s => s.number);
+        if (failure && left.length === shown.length)
+            throw failure;
+        return {left, failure};
     }
 
     /** The folder of a snapshot. It is mounted if it was not (LVM), as `snapper mount` does.
@@ -223,15 +242,19 @@ export class Snapper {
         // On LVM only for a moment until it is checked: a request of the user is only one for
         // everyone, so undoing it could take away that of someone else
         const [path] = await this._call("MountSnapshot", "(sub)", [config, number, !isLvm(attrs)]);
-        const file = Gio.File.new_for_path(unescape(path));
+        let file;
         if (isLvm(attrs)) {
             const volume = device => read(`/sys/dev/block/${device}/dm/name`)?.trim();
             let seen = false;
             try {
+                // The list of mounts does not have the links of the way to the subvolume
+                const real = resolve(unescape(subvolume, true));
+                const folder = `${real.replace(/\/$/, "")}/.snapshots/${number}/snapshot`;
+                file = Gio.File.new_for_path(folder);
                 const device = f => f.query_info("unix::device", Gio.FileQueryInfoFlags.NONE, null)
                     .get_attribute_uint32("unix::device");
-                seen = isMounted(read("/proc/self/mountinfo") ?? "", device(file),
-                    device(Gio.File.new_for_path(unescape(subvolume))), number, volume);
+                seen = isMounted(read("/proc/self/mountinfo") ?? "", folder, device(file),
+                    device(Gio.File.new_for_path(real)), number, volume);
             } catch {
                 // Not readable: neither can it be opened
             }
@@ -241,10 +264,9 @@ export class Snapper {
             } finally {
                 await this._call("UmountSnapshot", "(sub)", [config, number, false], null).catch(() => {});
             }
-            if (!seen)
-                return null;
+            return seen ? file : null;
         }
-        return file;
+        return Gio.File.new_for_path(unescape(path, true));
     }
 
     /** `snapper cleanup`, which snapperd does not offer. Returns how many snapshots it deleted. */
@@ -258,19 +280,56 @@ export class Snapper {
     }
 }
 
-function run(argv) {
+/** Without links. */
+function resolve(path) {
+    const seen = GLib.canonicalize_filename(path, "/").split("/").filter(Boolean);
+    let real = "";
+    for (let links = 0; seen.length;) {
+        const next = `${real}/${seen.shift()}`;
+        let target = null;
+        try {
+            target = GLib.file_read_link(next);
+        } catch {
+            // Not a link
+        }
+        if (target === null) {
+            real = next;
+            continue;
+        }
+        if (++links > 40)
+            throw new Error(path);
+        seen.unshift(...GLib.canonicalize_filename(target, real || "/").split("/").filter(Boolean));
+        real = "";
+    }
+    return real || "/";
+}
+
+/** Returns what it writes as errors: only the beginning, as this is the memory of GNOME Shell. */
+export async function run(argv, most = 65536) {
     const process = Gio.Subprocess.new(argv,
         Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE);
-    return new Promise((resolve, reject) => {
-        process.communicate_utf8_async(null, null, (_, result) => {
+    const step = (object, start, finish) => new Promise((done, fail) => object[start](...[
+        ...(start === "read_bytes_async" ? [65536, GLib.PRIORITY_DEFAULT] : []), null, (_, result) => {
             try {
-                const [, , errors] = process.communicate_utf8_finish(result);
-                if (!process.get_successful())
-                    throw new Error(errors.trim() || argv.join(" "));
-                resolve(errors.trim());
+                done(object[finish](result));
             } catch (error) {
-                reject(error);
+                fail(error);
             }
-        });
-    });
+        }]));
+    const bytes = [];
+    let cut = false;
+    for (;;) {
+        // Read to the end, or the program would wait
+        const chunk = (await step(process.get_stderr_pipe(), "read_bytes_async", "read_bytes_finish")).toArray();
+        if (!chunk.length)
+            break;
+        const part = chunk.subarray(0, most - bytes.length);
+        bytes.push(...part);
+        cut ||= part.length < chunk.length;
+    }
+    await step(process, "wait_async", "wait_finish");
+    const errors = new TextDecoder().decode(new Uint8Array(bytes)).trim() + (cut ? "\n[...]" : "");
+    if (!process.get_successful())
+        throw new Error(errors || argv.join(" "));
+    return errors;
 }

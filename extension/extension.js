@@ -406,12 +406,18 @@ class CheckpointsIndicator extends PanelMenu.Button {
             ].join("\n"),
             accept: tr("_Delete"), destructive: true,
         }, async () => {
-            const left = await this._snapper.delete(config, entry.numbers);
-            const n = entry.numbers.length - left.length;
-            return left.length === 0
-                ? fill(trn("{n} snapshot deleted", "{n} snapshots deleted", n), {n})
-                : fill(tr("Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"),
-                    {deleted: n, arg0: entry.numbers.length, arg1: left.map(number => `#${number}`).join(", ")});
+            const result = await this._snapper.delete(config, entry.shown);
+            if (!result)
+                throw new Error(tr("Something has changed since you were asked, so nothing has been done. Try again."));
+            const {left, failure} = result;
+            const n = entry.shown.length - left.length;
+            if (left.length === 0)
+                return fill(trn("{n} snapshot deleted", "{n} snapshots deleted", n), {n});
+            const partly = fill(tr("Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"),
+                {deleted: n, arg0: entry.shown.length, arg1: left.map(number => `#${number}`).join(", ")});
+            if (failure)
+                throw new Error(`${partly}: ${describe(failure)}`);
+            return partly;
         });
     }
 

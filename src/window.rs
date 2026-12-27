@@ -846,6 +846,11 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
         update_sidebar(&ui, &cfg, &res, timeline);
         match res {
             Ok(snaps) => {
+                // A deleted one may have given its number to another
+                ui.selected.borrow_mut().retain(|_, (pre, post)| {
+                    std::iter::once(&*pre).chain(post.iter()).all(|s| snaps.iter().any(|now| now.is_same(s)))
+                });
+                update_selection(&ui);
                 fill_snapshots(&ui, &cfg, snaps, generation).await;
                 if ui.generation.get() != generation {
                     return; // the read that replaced this one opens what was asked for
@@ -885,7 +890,7 @@ fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot, Option<Sn
 fn open_from_outside(ui: &Rc<Ui>, config: String, number: u32) {
     ui.wanted.replace(Some((config.clone(), number)));
     ui.split.set_show_content(true);
-    if ui.configs.borrow().is_empty() {
+    if ui.configs.borrow().is_empty() && loading(ui) {
         return; // still being read: see `connect`
     }
     if ui.current_config().as_ref() == Some(&config) {
@@ -900,13 +905,16 @@ fn open_from_outside(ui: &Rc<Ui>, config: String, number: u32) {
     }
 }
 
+fn loading(ui: &Ui) -> bool {
+    ui.stack.visible_child_name().is_none_or(|child| child == "loading")
+}
+
 /// Opens the dialog of an action of the launcher, once it is known which configuration is open.
 fn when_loaded(ui: &Rc<Ui>, name: String) {
     if !LAUNCHER_ACTIONS.contains(&name.as_str()) {
         glib::g_warning!("snapper-gtk", "Unknown action: {name}");
         return;
     }
-    let loading = |ui: &Ui| ui.stack.visible_child_name().is_none_or(|child| child == "loading");
     let open = move |ui: &Ui| {
         // Not over another dialog, which could have something unsaved
         if ui.window.visible_dialog().is_none() {

@@ -24,14 +24,20 @@ const FILES: [(&str, &[u8]); 9] = [
     ("LICENSE", include_bytes!("../LICENSE")),
 ];
 
-/// The text after a key of the metadata, up to the end of its line.
+/// The value of a key of the metadata: a text or a list, without its quotes or brackets.
 fn field<'a>(metadata: &'a str, key: &str) -> Option<&'a str> {
     let rest = metadata.split_once(&format!("\"{key}\""))?.1;
-    Some(rest.trim_start().strip_prefix(':')?.lines().next()?.trim().trim_end_matches(','))
+    let value = rest.trim_start().strip_prefix(':')?.trim_start();
+    let close = match value.chars().next()? {
+        '"' => '"',
+        '[' => ']',
+        _ => return None,
+    };
+    Some(value[1..].split_once(close)?.0)
 }
 
 fn version(metadata: &str) -> Option<&str> {
-    field(metadata, "version-name").map(|v| v.trim_matches('"'))
+    field(metadata, "version-name")
 }
 
 /// To compare versions. `None` if it is not one of ours.
@@ -155,7 +161,7 @@ async fn show_state(row: &adw::ActionRow, button: &gtk::Button) {
         crate::trf!("It needs GNOME Shell {version}", version = supported().collect::<Vec<_>>().join(", "))
     } else if !there {
         String::new()
-    } else if loaded().await.is_none_or(|v| installed_for_user() && Some(v.as_str()) != version(METADATA)) {
+    } else if loaded().await.is_none_or(|v| for_user().is_some_and(|m| version(&m) != Some(&v))) {
         tr("Installed. Log out and back in to start using it.").into()
     } else {
         tr("Installed").into()
@@ -165,8 +171,9 @@ async fn show_state(row: &adw::ActionRow, button: &gtk::Button) {
     button.set_visible(works && !there);
 }
 
-fn installed_for_user() -> bool {
-    folder(&glib::user_data_dir()).exists()
+/// The metadata of the one installed for the user.
+fn for_user() -> Option<String> {
+    fs::read_to_string(folder(&glib::user_data_dir()).join("metadata.json")).ok()
 }
 
 /// The row for About. Its state is read in the background.
@@ -225,6 +232,7 @@ mod tests {
         own.sort();
         assert_eq!(own.as_slice(), found);
         assert_eq!(version(METADATA), Some(env!("CARGO_PKG_VERSION")));
+        assert_eq!(version(r#"{"version-name":"0.2.6","shell-version":["48"]}"#), Some("0.2.6"));
         assert_eq!(supported().collect::<Vec<_>>(), ["48"]);
     }
 

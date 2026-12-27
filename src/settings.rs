@@ -950,23 +950,23 @@ impl SnapshotEdit {
     }
 }
 
-/// Saves `edit` on each snapshot (number and whether it is the “pre”): reads it
+/// Saves `edit` on each snapshot (as it was shown and whether it is the “pre”): reads it
 /// again right before and changes only what was edited. Used by the “Edit”
 /// dialog and by the cleanup change (of one or several).
 pub(crate) async fn save_edit(
     proxy: &snapper::SnapperProxy<'static>,
     cfg: &str,
-    snaps: &[(u32, bool)],
+    snaps: &[(Snapshot, bool)],
     edit: &SnapshotEdit,
 ) -> zbus::Result<()> {
-    for &(number, is_pre) in snaps {
-        let fresh = proxy.get_snapshot(cfg, number).await?;
-        let (d, c, userdata) = merge_edit(&fresh, edit, is_pre);
+    for (shown, is_pre) in snaps {
+        let fresh = snapper::still_there(proxy, cfg, shown).await?;
+        let (d, c, userdata) = merge_edit(&fresh, edit, *is_pre);
         if (&d, &c, &userdata) == (&fresh.description, &fresh.cleanup, &fresh.userdata) {
             continue;
         }
         let userdata = snapper::to_wire(&userdata);
-        proxy.set_snapshot(cfg, number, &d, &c, snapper::borrowed(&userdata)).await?;
+        proxy.set_snapshot(cfg, shown.number, &d, &c, snapper::borrowed(&userdata)).await?;
     }
     Ok(())
 }
@@ -1147,8 +1147,8 @@ pub(crate) fn snapshot_properties_dialog_for(
             // at the same time would overwrite each other when saving
             let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
             if !edit.is_empty() {
-                let snaps: Vec<(u32, bool)> =
-                    std::iter::once((pre.number, true)).chain(post.iter().map(|p| (p.number, false))).collect();
+                let snaps: Vec<(Snapshot, bool)> =
+                    std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
                 if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit).await {
                     window::reload(&ui); // one of a pair may have been saved
                     return ui.toast(&snapper::describe_error(&e));
@@ -1156,7 +1156,11 @@ pub(crate) fn snapshot_properties_dialog_for(
             }
             if let Some(ro) = ro_change {
                 for snap in std::iter::once(&pre).chain(post.iter()) {
-                    if let Err(e) = proxy.set_snapshot_read_only(&cfg, snap.number, ro).await {
+                    let set = match snapper::still_there(&proxy, &cfg, snap).await {
+                        Ok(_) => proxy.set_snapshot_read_only(&cfg, snap.number, ro).await,
+                        Err(e) => Err(e),
+                    };
+                    if let Err(e) = set {
                         window::reload(&ui);
                         return ui.toast(&snapper::describe_error(&e));
                     }
