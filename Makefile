@@ -109,13 +109,15 @@ UUID := checkpoints@jsunyermias.github.io
 EXTENSION := build/extension/$(UUID)
 
 extension: translations
-	rm -rf $(EXTENSION) build/$(UUID).shell-extension.zip
-	mkdir -p $(EXTENSION)
-	cp -R extension/. $(EXTENSION)/
-	cp LICENSE $(EXTENSION)/
-	@cd $(EXTENSION) && grep -ho 'from "\./[^"]*"' *.js | cut -d'"' -f2 | sort -u | while read -r module; do \
-		test -f "$$module" || { echo "The extension lacks $$module" >&2; exit 1; }; done
-	cp -R build/locale $(EXTENSION)/locale
+	rm -rf $(EXTENSION) $(EXTENSION).new build/$(UUID).shell-extension.zip
+	mkdir -p $(EXTENSION).new
+	cp -R extension/. $(EXTENSION).new/
+	cp LICENSE $(EXTENSION).new/
+	@cd $(EXTENSION).new && { printf '%s\n' metadata.json extension.js stylesheet.css; \
+		grep -ho 'from "\./[^"]*"' *.js | cut -d'"' -f2; } | sort -u | while read -r file; do \
+		test -f "$$file" || { echo "The extension lacks $$file" >&2; exit 1; }; done
+	cp -R build/locale $(EXTENSION).new/locale
+	mv $(EXTENSION).new $(EXTENSION) # only what is complete can be installed
 	cd $(EXTENSION) && python3 -m zipfile -c ../../$(UUID).shell-extension.zip *
 
 # Tries it, with the development build, in a GNOME Shell inside a window (GNOME 48): neither the

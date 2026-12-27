@@ -130,6 +130,7 @@ pub(crate) async fn restore_with_progress(
         return Restored::Nothing;
     };
     let Some(proxy) = ui.proxy() else { return Restored::Nothing };
+    let _held = snapper::hold(&proxy, cfg).await;
     match snapper::dates(&proxy, cfg, [a, b]).await {
         Ok(now) if now == dates => {}
         Ok(_) => {
@@ -288,7 +289,7 @@ pub(crate) fn confirm_restore_then(
         match (dialog.choose_future(Some(&ui.window)).await.as_str(), base) {
             ("restore", _) => {}
             ("elsewhere", Some(base)) => {
-                let source = crate::elsewhere::Source { config: cfg, number: a, base, separate };
+                let source = crate::elsewhere::Source { config: cfg, number: a, date: dates[0], base, separate };
                 return crate::elsewhere::restore(&ui, source, existing).await;
             }
             _ => return,
@@ -489,7 +490,7 @@ enum Way {
 }
 
 /// Asks how to go back to snapshot `n`. `undo`: file by file, the only way without Btrfs.
-pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
     use crate::i18n::tr;
     let btrfs = ui.configs.borrow().iter().find(|c| c.name == cfg)
         .is_some_and(|c| c.is_btrfs());
@@ -518,7 +519,7 @@ pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn(
                 Way::Files => undo(),
                 Way::Subvolume => {
                     let (ui, cfg, on_done, undo) = (ui.clone(), cfg.clone(), on_done.clone(), undo.clone());
-                    glib::spawn_future_local(async move { rollback_with_progress(&ui, &cfg, n, on_done, undo).await });
+                    glib::spawn_future_local(async move { rollback_with_progress(&ui, &cfg, (n, date), on_done, undo).await });
                 }
             }
         });
@@ -530,15 +531,22 @@ pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn(
     dialog.present(Some(&ui.window));
 }
 
-/// Goes back to snapshot `n` as a whole, in the way this system allows (see `snapper::rollback_plan`).
+/// Goes back to snapshot `n`, taken on `date`, as a whole, in the way this system allows (see `snapper::rollback_plan`).
 /// `on_done`: if the change can already be seen. `undo`: what is offered if it is not possible.
-async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, n: u32, on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
     use crate::i18n::tr;
     use snapper::RollbackPlan;
     let plan = match snapper::rollback_plan(cfg, n).await {
         Ok(plan) => plan,
         Err(e) => return ui.toast(crate::privileged::display_error(&e)),
     };
+    // From here on the plan knows which one it is; before, only its number was known
+    let Some(proxy) = ui.proxy() else { return };
+    match snapper::dates(&proxy, cfg, [n, 0]).await {
+        Ok([now, _]) if now == date => {}
+        Ok(_) => return ui.toast(&snapper::explain("refused\0changed")),
+        Err(e) => return ui.toast(&snapper::describe_error(&e)),
+    }
     let inform = |title: &str, body: &str| {
         let alert = adw::AlertDialog::new(Some(title), Some(body));
         alert.add_response("ok", tr("_OK"));

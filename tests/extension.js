@@ -53,9 +53,14 @@ async function deletion(change, fails = []) {
     let rows = [row(7, 1, 0, "one"), row(8, 2, 7, "two")];
     const client = Object.create(Snapper.prototype);
     let asked = 0;
+    const locks = [];
     client._call = async (method, _, args) => {
         if (method === "ListSnapshots")
             return [rows];
+        if (method !== "DeleteSnapshots") {
+            locks.push(method);
+            return [];
+        }
         asked++;
         for (const number of args[1]) {
             if (fails.includes(number))
@@ -67,10 +72,12 @@ async function deletion(change, fails = []) {
     const [shown] = entries(await client.snapshots("x"));
     rows = change(rows);
     const result = await client.delete("x", shown.shown).catch(error => error.message);
+    same("held", locks, ["LockConfig", "UnlockConfig"]);
     return [asked, result?.left ? [result.left, result.failure?.message ?? null] : result];
 }
 same("deleted", await deletion(rows => rows), [1, [[], null]]);
 same("another with that number", await deletion(([a]) => [a, [8, 2, 7, 999, 0, "two", "", {}]]), [0, null]);
+same("the same second", await deletion(([a]) => [a, [8, 2, 7, 80, 0, "two", "number", {important: "yes"}]]), [0, null]);
 same("only one", await deletion(rows => rows, [8]), [1, [[8], "in use"]]);
 same("none", await deletion(rows => rows, [7]), [1, "in use"]);
 

@@ -500,6 +500,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
         // One modification at a time per configuration: two that read the same data
         // at the same time would overwrite each other when saving
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
+        let _held = snapper::hold(&proxy, &cfg).await;
         let (mut changed, mut skipped) = (0, 0);
         for (pre, post) in &chosen {
             // “Unchanged pre/post pair” does not apply to single snapshots
@@ -553,12 +554,12 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
     if chosen.len() > 8 {
         lines.push(crate::trf!("… and {arg0} more", arg0 = chosen.len() - 8));
     }
-    let kept = chosen.iter().filter(|(pre, _)| pre.cleanup.is_empty()).count();
+    let kept = shown.iter().filter(|s| s.cleanup.is_empty()).count();
     let mut body = crate::trf!("The following will be permanently deleted:\n\n{arg0}", arg0 = lines.join("\n"));
     if kept > 0 {
         body.push_str(&crate::trnf!("\n\n{n} snapshot is marked to be kept.", "\n\n{n} snapshots are marked to be kept.", kept, n = kept));
     }
-    let heading = crate::trnf!("Delete {n} snapshot?", "Delete {n} snapshots?", chosen.len(), n = chosen.len());
+    let heading = crate::trnf!("Delete {n} snapshot?", "Delete {n} snapshots?", shown.len(), n = shown.len());
     let dialog = adw::AlertDialog::new(Some(&heading), Some(&body));
     dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
     dialog.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
@@ -765,7 +766,7 @@ pub(super) fn snapshot_actions(
                     crate::browser::push_detail_at(&ui, &cfg, &pre, &None, Some(("/".into(), action)));
                 })
             };
-            crate::browser::go_back(&ui, &cfg, pre.number, None, undo);
+            crate::browser::go_back(&ui, &cfg, (pre.number, pre.date), None, undo);
         }));
     }
     {
@@ -810,6 +811,7 @@ pub(super) fn snapshot_actions(
             let Some(proxy) = ui.proxy() else { return };
             // One modification at a time per configuration (see cleanup_selected)
             let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
+            let _held = snapper::hold(&proxy, &cfg).await;
             // Only the cleanup: the rest is read again (it may have changed elsewhere)
             let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
             let snaps: Vec<(Snapshot, bool)> =

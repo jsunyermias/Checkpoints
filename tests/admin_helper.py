@@ -148,6 +148,23 @@ class Operations(unittest.TestCase):
         ]:
             self.assertFalse(helper["allowed"](command.encode().split()), command)
 
+    def test_mounted_from_fstab(self):
+        """What is on .snapshots has to be the same after restarting."""
+        check, target = helper["mounted_subvolume"], b"/srv/.snapshots"
+        import types
+        for line, expected in (("UUID=1 {} btrfs subvol=@snap 0 0", True), ("UUID=1 {} btrfs subvol=/@snap,noatime 0 0", True),
+                               ("UUID=1 {} btrfs subvolid=300 0 0", True), ("UUID=1 {} btrfs subvolid=301 0 0", False),
+                               ("UUID=1 {} btrfs subvol=other 0 0", False), ("UUID=1 {} btrfs defaults 0 0", False),
+                               ("UUID=2 {} btrfs subvol=@snap 0 0", False), ("UUID=1 {} ext4 subvol=@snap 0 0", False),
+                               ("UUID=1 {} btrfs noauto,subvol=@snap 0 0", False), ("#UUID=1 {} btrfs subvol=@snap 0 0", False),
+                               ("UUID=1 {0} btrfs subvol=@snap 0 0\nUUID=2 {0} btrfs subvol=@snap 0 0", False)):
+            files = {"/etc/fstab": line.format(target.decode()).encode(),
+                     "/proc/self/mountinfo": b"31 1 0:42 /@snap /srv/.snapshots rw - btrfs /dev/x rw\n"}
+            fake = types.SimpleNamespace(lstat=lambda p: types.SimpleNamespace(st_ino=256))
+            with patch.dict(check.__globals__, open=lambda p, mode: io.BytesIO(files[p]), os=fake, identity=lambda p: b"300",
+                            disk_of={b"UUID=1": b"1", b"UUID=2": b"2", b"/dev/x": b"1"}.get):
+                self.assertIs(check(target), expected, line)
+
     def test_adopt(self):
         """The mounted subvolume is always put back, and nothing with contents is removed."""
         for result, mounted, leftover in ((0, True, False), (1, True, False), (0, True, True), (0, False, False)):
@@ -258,6 +275,9 @@ class Operations(unittest.TestCase):
 
         def step(what):
             calls.append(what)
+            if mode == "later alias" and b"sync" in what:
+                table.append(helper["Mount"](b"0:42", b"", b"/mnt", b"btrfs", b"/dev/x"))
+                written()
             if len(calls) in broken:
                 if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
                     table.append(plan.mount)
@@ -303,7 +323,7 @@ class Operations(unittest.TestCase):
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for mode in ("busy", "unmounted", "folder", "late", "alias"):
+        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias"):
             names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
             there = "copy" if mode == "busy" else "copy+written"

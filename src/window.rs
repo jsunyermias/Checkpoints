@@ -834,6 +834,7 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
     }
 
     let ui = ui.clone();
+    let mine = sidebar_read(&ui, &cfg);
     glib::spawn_future_local(async move {
         let started = std::time::Instant::now();
         let res = proxy.list_snapshots(&cfg).await;
@@ -843,12 +844,15 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
         }
         let timeline = ui.configs.borrow().iter().find(|c| c.name == cfg)
             .and_then(|c| c.attrs.get("TIMELINE_CREATE")).map(|v| v == "yes");
-        update_sidebar(&ui, &cfg, &res, timeline);
+        if is_last_read(&ui, &cfg, mine) {
+            update_sidebar(&ui, &cfg, &res, timeline);
+        }
         match res {
             Ok(snaps) => {
                 // A deleted one may have given its number to another
+                let now: std::collections::HashMap<u32, &Snapshot> = snaps.iter().map(|s| (s.number, s)).collect();
                 ui.selected.borrow_mut().retain(|_, (pre, post)| {
-                    std::iter::once(&*pre).chain(post.iter()).all(|s| snaps.iter().any(|now| now.is_same(s)))
+                    std::iter::once(&*pre).chain(post.iter()).all(|s| now.get(&s.number).is_some_and(|now| now.is_same(s)))
                 });
                 update_selection(&ui);
                 fill_snapshots(&ui, &cfg, snaps, generation).await;

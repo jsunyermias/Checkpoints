@@ -289,9 +289,15 @@ fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> 
 /// Asks and deletes `cfg` with all its snapshots. `None` if it was not started.
 pub async fn confirm_delete_config(ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, cfg: &str) -> Option<Result<(), String>> {
     let proxy = ui.proxy()?;
+    let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg)?.subvolume.clone();
+    let mut what = subvolume.clone();
+    if let Ok(list) = proxy.list_snapshots(cfg).await {
+        let n = list.iter().filter(|s| s.number != 0).count();
+        what = format!("{what} · {}", crate::trnf!("{n} snapshot", "{n} snapshots", n, n = n));
+    }
     let confirm = adw::AlertDialog::new(
         Some(&crate::trf!("Delete “{cfg}”?", cfg = cfg)),
-        Some(crate::i18n::tr("The configuration and all its snapshots will be deleted. This cannot be undone.")),
+        Some(&format!("{what}\n\n{}", crate::i18n::tr("The configuration and all its snapshots will be deleted. This cannot be undone."))),
     );
     confirm.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("delete", crate::i18n::tr("_Delete"))]);
     confirm.set_response_appearance("delete", adw::ResponseAppearance::Destructive);
@@ -302,12 +308,13 @@ pub async fn confirm_delete_config(ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, 
     }
     // Not while another operation is running on that configuration
     let lock = window::lock_config(ui, cfg)?;
-    let res = snapper::delete_config(&proxy, cfg).await;
+    let res = snapper::delete_config(&proxy, cfg, &subvolume).await;
     drop(lock);
     if res.is_ok() {
         ui.toast(&crate::trf!("Configuration “{cfg}” deleted", cfg = cfg));
-        window::load_configs(ui, None);
     }
+    // Also after an error: Snapper deletes the snapshots first
+    window::load_configs(ui, None);
     Some(res)
 }
 
@@ -952,7 +959,7 @@ impl SnapshotEdit {
 
 /// Saves `edit` on each snapshot (as it was shown and whether it is the “pre”): reads it
 /// again right before and changes only what was edited. Used by the “Edit”
-/// dialog and by the cleanup change (of one or several).
+/// dialog and by the cleanup change (of one or several), which hold the configuration meanwhile.
 pub(crate) async fn save_edit(
     proxy: &snapper::SnapperProxy<'static>,
     cfg: &str,
@@ -1146,6 +1153,7 @@ pub(crate) fn snapshot_properties_dialog_for(
             // deleting or changing the cleanup): two that read the same data
             // at the same time would overwrite each other when saving
             let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
+            let _held = snapper::hold(&proxy, &cfg).await;
             if !edit.is_empty() {
                 let snaps: Vec<(Snapshot, bool)> =
                     std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();

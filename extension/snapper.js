@@ -38,8 +38,8 @@ export function escape(text) {
 
 /** The answer of ListSnapshots, without the current system. */
 export function parse(rows) {
-    return rows.filter(([number]) => number !== 0).map(([number, kind, pre, date, user, description]) =>
-        ({number, kind, pre, date, user, description: unescape(description).trim()}));
+    return rows.filter(([number]) => number !== 0).map(row => [row, ...row]).map(([row, number, kind, pre, date, user, description]) =>
+        ({row: JSON.stringify(row, (_, value) => value?.constructor === Object ? Object.entries(value).sort() : value), number, kind, pre, date, user, description: unescape(description).trim()}));
 }
 
 /** The pre snapshots that still have no post, the newest first. */
@@ -217,8 +217,20 @@ export class Snapper {
      *  snapperd says nothing of those in use. Null if something has changed. */
     async delete(config, shown) {
         const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
-        const now = await this.snapshots(config);
-        if (!shown.every(s => now.some(n => same(s, n) && s.description === n.description)))
+        // Meanwhile no other program can delete, nor use those numbers again. Without permission, or if
+        // snapperd cannot, there is only what is checked
+        const held = await this._call("LockConfig", "(s)", [config], null).then(() => true, () => false);
+        try {
+            return await this._deleteHeld(config, shown, same);
+        } finally {
+            if (held)
+                await this._call("UnlockConfig", "(s)", [config], null).catch(() => {});
+        }
+    }
+
+    async _deleteHeld(config, shown, same) {
+        const now = new Set((await this.snapshots(config)).map(s => s.row));
+        if (!shown.every(s => now.has(s.row)))
             return null;
         let failure = null;
         try {
