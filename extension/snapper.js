@@ -165,9 +165,9 @@ export class Snapper {
         this._cancellable.cancel();
     }
 
-    _call(method, signature = null, args = [], cancellable = this._cancellable) {
+    _call(method, signature = null, args = [], cancellable = this._cancellable, to = NAME, path = PATH, name = NAME) {
         return new Promise((resolve, reject) => {
-            Gio.DBus.system.call(NAME, PATH, NAME, method, signature && new GLib.Variant(signature, args),
+            Gio.DBus.system.call(to, path, name, method, signature && new GLib.Variant(signature, args),
                 null, Gio.DBusCallFlags.NONE, TIMEOUT, cancellable, (bus, result) => {
                     try {
                         resolve(bus.call_finish(result).recursiveUnpack());
@@ -176,6 +176,17 @@ export class Snapper {
                     }
                 });
         });
+    }
+
+    /** The snapperd that is running now: another that took its place would not know what this one has locked. */
+    async _process() {
+        const bus = ["org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus"];
+        const owner = () => this._call("GetNameOwner", "(s)", [NAME], null, ...bus);
+        const [name] = await owner().catch(async () => {
+            await this._call("StartServiceByName", "(su)", [NAME, 0], null, ...bus);
+            return owner();
+        });
+        return name;
     }
 
     /** In the order of Checkpoints, and whether they are hidden there. */
@@ -187,8 +198,8 @@ export class Snapper {
             .sort((a, b) => (key(a.name) < key(b.name) ? -1 : 1));
     }
 
-    async snapshots(config) {
-        const [rows] = await this._call("ListSnapshots", "(s)", [config]);
+    async snapshots(config, to = NAME) {
+        const [rows] = await this._call("ListSnapshots", "(s)", [config], this._cancellable, to);
         return parse(rows);
     }
 
@@ -222,32 +233,27 @@ export class Snapper {
      *  snapperd says nothing of those in use. Null if something has changed. */
     async delete(config, shown) {
         const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
-        // Meanwhile no other program can delete, nor use those numbers again. Without permission, or if
-        // snapperd cannot, there is only what is checked
-        const held = await this._call("LockConfig", "(s)", [config], null).then(() => true, error => {
-            if (unknownMethod(error) || denied(error))
-                return false;
-            throw error;
-        });
+        const to = await this._process();
+        // Meanwhile no other program can delete, nor use those numbers again. It needs the same permission as deleting
+        await this._call("LockConfig", "(s)", [config], null, to);
         try {
-            return await this._deleteHeld(config, shown, same);
+            return await this._deleteHeld(config, shown, same, to);
         } finally {
-            if (held)
-                await this._call("UnlockConfig", "(s)", [config], null).catch(() => {});
+            await this._call("UnlockConfig", "(s)", [config], null, to).catch(() => {});
         }
     }
 
-    async _deleteHeld(config, shown, same) {
-        const now = new Set((await this.snapshots(config)).map(s => s.row));
+    async _deleteHeld(config, shown, same, to) {
+        const now = new Set((await this.snapshots(config, to)).map(s => s.row));
         if (!shown.every(s => now.has(s.row)))
             return null;
         let failure = null;
         try {
-            await this._call("DeleteSnapshots", "(sau)", [config, shown.map(s => s.number)], null);
+            await this._call("DeleteSnapshots", "(sau)", [config, shown.map(s => s.number)], null, to);
         } catch (error) {
             failure = error;
         }
-        const after = await this.snapshots(config).catch(error => {
+        const after = await this.snapshots(config, to).catch(error => {
             throw failure ?? error;
         });
         const left = shown.filter(s => after.some(n => same(s, n))).map(s => s.number);

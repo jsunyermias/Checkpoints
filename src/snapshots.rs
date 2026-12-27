@@ -505,7 +505,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
         // One modification at a time per configuration: two that read the same data
         // at the same time would overwrite each other when saving
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let _held = match snapper::hold(&proxy, &cfg).await {
+        let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
@@ -819,7 +819,7 @@ pub(super) fn snapshot_actions(
             let Some(proxy) = ui.proxy() else { return };
             // One modification at a time per configuration (see cleanup_selected)
             let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
-            let _held = match snapper::hold(&proxy, &cfg).await {
+            let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
                 Ok(held) => held,
                 Err(e) => {
                     reload(&ui);

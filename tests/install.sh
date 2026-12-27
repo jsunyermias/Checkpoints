@@ -31,6 +31,10 @@ for line in 'import {x} from "./extra.js";' "import {x} from './extra.js';" 'imp
     if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice that this is missing: $line" >&2; exit 1; fi
     cp extension/dialogs.js "$stage/tree/extension"
 done
+echo 'msgid "' >> "$stage/tree/po/es.po"
+if make -C "$stage/tree" translations >/dev/null 2>&1; then echo "make translations did not notice a wrong catalog" >&2; exit 1; fi
+diff -r build/locale "$stage/tree/build/locale" # the previous ones stay
+cp po/es.po "$stage/tree/po"
 rm "$stage/tree/src/companion.rs"
 if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice that its list is missing" >&2; exit 1; fi
 install uninstall good

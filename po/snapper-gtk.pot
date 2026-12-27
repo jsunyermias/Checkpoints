@@ -1,7 +1,7 @@
 # Generated from English source messages.
 msgid ""
 msgstr ""
-"Project-Id-Version: snapper-gtk 0.2.11\n"
+"Project-Id-Version: snapper-gtk 0.2.12\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"

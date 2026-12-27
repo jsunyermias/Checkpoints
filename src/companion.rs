@@ -26,14 +26,31 @@ const FILES: [(&str, &[u8]); 9] = [
 
 /// The value of a key of the metadata: a text or a list, without its quotes or brackets.
 fn field<'a>(metadata: &'a str, key: &str) -> Option<&'a str> {
-    // The same text may also be a value
-    let value = metadata.split(&format!("\"{key}\"")).skip(1).find_map(|rest| rest.trim_start().strip_prefix(':'))?.trim_start();
+    // The same text may also be a value, or a key of something inside
+    let value = metadata.match_indices(&format!("\"{key}\"")).filter(|(at, _)| depth(&metadata[..*at]) == 1)
+        .find_map(|(at, name)| metadata[at + name.len()..].trim_start().strip_prefix(':'))?.trim_start();
     let close = match value.chars().next()? {
         '"' => '"',
         '[' => ']',
         _ => return None,
     };
     Some(value[1..].split_once(close)?.0)
+}
+
+/// How many objects are open after a piece of JSON.
+fn depth(text: &str) -> i32 {
+    let (mut open, mut quoted, mut escaped) = (0, false, false);
+    for c in text.chars() {
+        match c {
+            _ if escaped => escaped = false,
+            '\\' => escaped = quoted,
+            '"' => quoted = !quoted,
+            '{' if !quoted => open += 1,
+            '}' if !quoted => open -= 1,
+            _ => {}
+        }
+    }
+    open
 }
 
 fn version(metadata: &str) -> Option<&str> {
@@ -234,6 +251,7 @@ mod tests {
         assert_eq!(version(METADATA), Some(env!("CARGO_PKG_VERSION")));
         assert_eq!(version(r#"{"version-name":"0.2.6","shell-version":["48"]}"#), Some("0.2.6"));
         assert_eq!(version(r#"{"description":"version-name","version-name":"0.2.7"}"#), Some("0.2.7"));
+        assert_eq!(version(r#"{"other":{"version-name":"0.1.0"},"a":"\"}{","version-name":"0.2.8"}"#), Some("0.2.8"));
         assert_eq!(supported().collect::<Vec<_>>(), ["48"]);
     }
 

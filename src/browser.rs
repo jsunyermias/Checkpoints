@@ -130,7 +130,7 @@ pub(crate) async fn restore_with_progress(
         return Restored::Nothing;
     };
     let Some(proxy) = ui.proxy() else { return Restored::Nothing };
-    let _held = match snapper::hold(&proxy, cfg).await {
+    let (proxy, _held) = match snapper::hold(&proxy, cfg).await {
         Ok(held) => held,
         Err(e) => {
             ui.toast(&e);

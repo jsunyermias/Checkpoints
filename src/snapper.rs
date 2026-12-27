@@ -457,13 +457,31 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
 /// numbers again).
 pub struct Held(SnapperProxy<'static>, String);
 
-/// `None` without permission, or if snapperd is too old: there is only what is checked afterwards.
-pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Result<Option<Held>, String> {
+/// What is done while it is held has to use the proxy it returns. `None` without permission: there is
+/// only what is checked afterwards.
+pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Result<(SnapperProxy<'static>, Option<Held>), String> {
+    let proxy = same_process(proxy).await.map_err(|e| describe_error(&e))?;
     match proxy.lock_config(config).await {
-        Ok(()) => Ok(Some(Held(proxy.clone(), config.to_owned()))),
-        Err(e) if is_unknown_method(&e) || is_permission_error(&e) => Ok(None),
+        Ok(()) => Ok((proxy.clone(), Some(Held(proxy, config.to_owned())))),
+        Err(e) if is_permission_error(&e) => Ok((proxy, None)),
         Err(e) => Err(describe_error(&e)),
     }
+}
+
+/// Only for the snapperd that is running now: another that took its place would not know what this
+/// one has locked, so its calls fail then.
+async fn same_process(proxy: &SnapperProxy<'static>) -> zbus::Result<SnapperProxy<'static>> {
+    let conn = proxy.inner().connection();
+    let bus = zbus::fdo::DBusProxy::new(conn).await?;
+    let name = zbus::names::WellKnownName::try_from("org.opensuse.Snapper")?;
+    let owner = match bus.get_name_owner(name.clone().into()).await {
+        Ok(owner) => owner,
+        Err(_) => {
+            bus.start_service_by_name(name.clone(), Default::default()).await?;
+            bus.get_name_owner(name.into()).await?
+        }
+    };
+    SnapperProxy::builder(conn).destination(owner)?.build().await
 }
 
 impl Drop for Held {
@@ -641,7 +659,7 @@ pub async fn delete_config(config: &str, subvolume: &str) -> Result<(), String> 
 async fn change_config(config: &str, subvolume: &str, changes: Option<&HashMap<String, String>>) -> Result<(), String> {
     // On its own connection: once deleted, snapperd may only release the lock when it is closed
     let proxy = connect().await.map_err(|e| describe_error(&e))?;
-    let held = hold(&proxy, config).await?;
+    let (proxy, held) = hold(&proxy, config).await?;
     let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
     if !list.iter().any(|c| c.name == config && c.subvolume == subvolume) {
         return Err(explain("refused\0changed"));

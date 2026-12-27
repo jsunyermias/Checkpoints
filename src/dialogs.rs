@@ -271,7 +271,7 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
             return;
         }
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let _held = match snapper::hold(&proxy, &cfg).await {
+        let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
@@ -346,7 +346,7 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>
     let Some(_lock) = lock_config(ui, cfg) else {
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
-    let _held = snapper::hold(proxy, cfg).await?;
+    let (proxy, _held) = snapper::hold(proxy, cfg).await?;
     let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
     let list = index(proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?);
     if !shown.iter().all(|s| list.get(&s.number) == Some(s)) {
