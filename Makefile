@@ -113,8 +113,10 @@ extension: translations
 	mkdir -p $(EXTENSION).new
 	cp -R extension/. $(EXTENSION).new/
 	cp LICENSE $(EXTENSION).new/
-	@# Those that the application installs, which are all of them (see src/companion.rs)
-	@grep -o '"\.\./extension/[^"]*"' src/companion.rs | cut -d/ -f3- | tr -d '"' | while read -r file; do \
+	@# Those that the application installs (see src/companion.rs) and those that they import
+	@grep -q '"\.\./extension/' src/companion.rs
+	@{ grep -o '"\.\./extension/[^"]*"' src/companion.rs | cut -d/ -f3- | tr -d '"'; \
+		grep -ho 'from "\./[^"]*"' extension/*.js | cut -d/ -f2- | tr -d '"'; } | sort -u | while read -r file; do \
 		test -f "$(EXTENSION).new/$$file" || { echo "The extension lacks $$file" >&2; exit 1; }; done
 	cp -R build/locale $(EXTENSION).new/locale
 	mv $(EXTENSION).new $(EXTENSION) # only what is complete can be installed

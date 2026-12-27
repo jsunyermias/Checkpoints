@@ -134,12 +134,17 @@ export function hiddenNames(path) {
     }
 }
 
+/** The name of the error, not what it says: GDBus puts it before the message. */
+function remoteName(error) {
+    return /^GDBus\.Error:([^:]*)/.exec(error.message)?.[1] ?? "";
+}
+
 export function unknownMethod(error) {
-    return /UnknownMethod/.test(error.message);
+    return remoteName(error).endsWith("UnknownMethod");
 }
 
 export function denied(error) {
-    return /no_permissions|AccessDenied/.test(error.message);
+    return /(no_permissions|AccessDenied)$/.test(remoteName(error));
 }
 
 /** Without the prefix that GDBus puts before the message. */

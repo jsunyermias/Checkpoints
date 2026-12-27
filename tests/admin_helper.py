@@ -167,6 +167,8 @@ class Operations(unittest.TestCase):
                 self.assertIs(check(target), expected, line)
                 files["/proc/self/mountinfo"] = files["/proc/self/mountinfo"].replace(b"30 1 0:42", b"30 1 0:43")
                 self.assertIs(check(target), False, "another filesystem")
+                files["/proc/self/mountinfo"] = files["/proc/self/mountinfo"].replace(b"0:43", b"0:42").replace(b".snapshots rw", b".snapshots ro,noatime")
+                self.assertIs(check(target), False, "read-only now")
 
     def test_delete_only_the_configuration_shown(self):
         delete, done = helper["unconfigure"], []
@@ -279,8 +281,8 @@ class Operations(unittest.TestCase):
         path, current, kept = b"/srv", b"/top/data", b"/top/snaps/9/snapshot"
         target = b"/" if mode == "folder" else path
         plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", target, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
-                              False, [], b"snaps", busy, [], b"token")
-        names, deleted, calls = {current: "original", b"/top/snaps/4/snapshot": "chosen"}, [], []
+                              False, [], b"snaps", busy, [], b"token", b"chosen")
+        names, deleted, calls = {current: "original", b"/top/snaps/4/snapshot": "another" if mode == "replaced before" else "chosen"}, [], []
 
         def written():
             if names[current] == "copy":
@@ -289,7 +291,8 @@ class Operations(unittest.TestCase):
         def step(what):
             calls.append(what)
             if mode.startswith("later") and b"sync" in what:
-                table.append(helper["Mount"](b"0:42", b"" if mode == "later alias" else b"data/x", b"/mnt", b"btrfs", b"/dev/x", b"99"))
+                table.append(helper["Mount"](b"0:42", {"later alias": b"", "later there": b"data"}.get(mode, b"data/x"),
+                                             path if mode == "later there" else b"/mnt", b"btrfs", b"/dev/x", b"99"))
                 written()
             if len(calls) in broken:
                 if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
@@ -340,7 +343,7 @@ class Operations(unittest.TestCase):
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias", "later bind"):
+        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias", "later bind", "later there"):
             names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
             there = "copy" if mode == "busy" else "copy+written"
@@ -365,13 +368,14 @@ class Operations(unittest.TestCase):
                         self.assertEqual(error.args[0], "halfway", (first, second))
 
     def test_the_snapshot_is_replaced_meanwhile(self):
-        names, deleted, error, _ = self.swapped("replaced", ())
-        self.assertEqual((names, deleted, error.args), ({b"/top/data": "original"}, ["copy", "saved"], ("changed",)))
+        for mode in ("replaced", "replaced before"):
+            names, deleted, error, _ = self.swapped(mode, ())
+            self.assertEqual((names, deleted, error.args), ({b"/top/data": "original"}, ["copy", "saved"], ("changed",)), mode)
 
     def test_only_the_agreed_rollback(self):
         for native, op in ((True, "rollback"), (False, "swap")):
             for top, token in ((None if native else b"/top", b"other"), (b"/top" if native else None, b"token")):
-                plan = helper["Plan"](*[None] * 9, b"token")
+                plan = helper["Plan"](*[None] * 9, b"token", None)
                 with patch.dict(helper[op].__globals__, rollback_plan=lambda *a: contextlib.nullcontext((top, plan)),
                                 command=None, stream=None), self.assertRaises(helper["Refused"]) as refused:
                     list(helper[op](b"root", b"1", token))

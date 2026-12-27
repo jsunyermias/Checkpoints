@@ -33,7 +33,9 @@ same("pairs to close", openPres(snapshots).map(s => s.number), [5]);
 same("user data", ["", " a = 1, b=x=y,", "a", "=1"].map(parseUserdata), [{}, {a: "1", b: "x=y"}, null, null]);
 
 same("cleanups", cleanups({NUMBER_CLEANUP: "yes", TIMELINE_CLEANUP: "no", EMPTY_PRE_POST_CLEANUP: "yes"}), ["number", "empty-pre-post"]);
-same("denied", [denied(new Error("GDBus.Error:error.no_permissions: x")), denied(new Error("error.unknown"))], [true, false]);
+same("denied", [denied(new Error("GDBus.Error:error.no_permissions: x")), denied(new Error("error.unknown")),
+    denied(new Error("GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: x")), denied(new Error("GDBus.Error:error.failed: AccessDenied"))],
+[true, false, true, false]);
 
 same("LVM", [{FSTYPE: "lvm(ext4)"}, {FSTYPE: "btrfs"}, {}].map(isLvm), [true, false, false]);
 const volumes = {"253:4": "vg-lv", "253:5": "vg-lv--snapshot1", "253:300": "vg-lv--snapshot2", "253:7": "vg-other--snapshot1"};

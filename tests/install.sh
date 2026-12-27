@@ -26,6 +26,11 @@ for file in snapper.js extension.js stylesheet-light.css icons/checkpoints-symbo
     done
     mv "$stage/moved" "$stage/tree/extension/$file"
 done
+echo 'import {x} from "./extra.js";' >> "$stage/tree/extension/dialogs.js"
+if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice an import that is missing" >&2; exit 1; fi
+cp extension/dialogs.js "$stage/tree/extension"
+rm "$stage/tree/src/companion.rs"
+if make -C "$stage/tree" extension >/dev/null 2>&1; then echo "make extension did not notice that its list is missing" >&2; exit 1; fi
 install uninstall good
 install uninstall-extension good
 [ -z "$(find "$stage/good" -type f)" ] || { echo "Not removed: $(find "$stage/good" -type f)" >&2; exit 1; }

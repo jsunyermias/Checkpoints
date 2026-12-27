@@ -308,7 +308,7 @@ pub async fn confirm_delete_config(ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, 
     }
     // Not while another operation is running on that configuration
     let lock = window::lock_config(ui, cfg)?;
-    let res = snapper::delete_config(&proxy, cfg, &subvolume).await;
+    let res = snapper::delete_config(cfg, &subvolume).await;
     drop(lock);
     if res.is_ok() {
         ui.toast(&crate::trf!("Configuration “{cfg}” deleted", cfg = cfg));
