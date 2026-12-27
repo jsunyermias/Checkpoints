@@ -339,12 +339,12 @@ def mounted_subvolume(target):
     # Btrfs only takes snapshots within the same filesystem
     if mount_of(os.path.dirname(target), list(mounts())).device != here[0][2]:
         return False
-    if (kind != b"btrfs" or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given or b"ro" in given
+    if (kind != b"btrfs" or b"ro" in here[0][5].split(b",") or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given or b"ro" in given
             or disk is None or disk_of(unescape(listed[0][0])) != disk):
         return False
     # Without any of them, it is the default one, which may change
     return (not given.keys().isdisjoint((b"subvol", b"subvolid"))
-            and given.get(b"subvolid") in (None, identity(target))
+            and (b"subvolid" not in given or given[b"subvolid"] == identity(target))
             and (b"subvol" not in given or given[b"subvol"].strip(b"/") == unescape(here[0][3]).strip(b"/")))
 
 
@@ -464,7 +464,7 @@ def unconfigure(name, subvolume):
 # they do not lead to the new one after restarting, the rollback is refused.
 
 Mount = collections.namedtuple("Mount", "device root target kind source id", defaults=(b"",))
-Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes token")
+Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes token chosen")
 
 
 def mounts():
@@ -659,9 +659,10 @@ def prepare(name, number, top, path, table):
         and not any(below(m.root, here + b"/" + n) for n in nested) for m in table)
     notes = kernels(mount, table, source) if path == b"/" else []
     inner = sorted((n, identity(top + b"/" + here + b"/" + n)) for n in nested)
+    chosen = identity(source)
     token = fingerprint("swap", path, disk_of(mount.source), here, inner, own, sorted(held), snapshots,
-                        restart, notes, identity(source), identity(top + b"/" + here))
-    return Plan(path, mount, here, nested, own, held, snapshots, restart, notes, token)
+                        restart, notes, chosen, identity(top + b"/" + here))
+    return Plan(path, mount, here, nested, own, held, snapshots, restart, notes, token, chosen)
 
 
 def prepare_native(number, path, mount, table):
@@ -683,8 +684,9 @@ def prepare_native(number, path, mount, table):
     if identity(path) != started:  # it was changed since the system started
         raise Refused("pending")
     notes = kernels(mount, table, source)
-    token = fingerprint("snapper", disk_of(mount.source), started, notes, identity(source))
-    return Plan(path, mount, None, [], False, [], None, True, notes, token)
+    chosen = identity(source)
+    token = fingerprint("snapper", disk_of(mount.source), started, notes, chosen)
+    return Plan(path, mount, None, [], False, [], None, True, notes, token, chosen)
 
 
 @contextlib.contextmanager
@@ -844,8 +846,8 @@ def swap(name, number, token, *given):
         done = []  # how to undo each step
         kept = new = b""
         exposed = placed = False
+        ours = [top]  # where this mounts something
         source = top + b"/" + found.snapshots + b"/" + number + b"/snapshot"
-        chosen = identity(source)
 
         def delete(what, was, *how):
             """Only what this created, whatever its name is now."""
@@ -876,7 +878,7 @@ def swap(name, number, token, *given):
             new = current + b".checkpoints-" + secrets.token_hex(4).encode()
             command(btrfs, b"subvolume", b"snapshot", source, new)
             created(new, btrfs, b"subvolume", b"delete", new)
-            if identity(source) != chosen:  # deleted, and its number given to another
+            if identity(source) != found.chosen:  # deleted, and its number given to another
                 raise Refused("changed")
             unmounted, live = False, path != found.mount.target
             base = path.rstrip(b"/") + b"/"
@@ -928,9 +930,11 @@ def swap(name, number, token, *given):
                 command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"true")
             elif not live:
                 if found.own:
+                    ours.append(path)
                     show(b"/", path.strip(b"/"), found.mount.source, kept_name, create=False)
                     done.append(lambda: hide(path, create=False))
                 for each in found.nested:
+                    ours.append(base + each)
                     show(path, each, found.mount.source, found.inside + b"/" + each)
                     done.append(lambda each=each: hide(base + each))
         except BaseException as exc:
@@ -938,7 +942,6 @@ def swap(name, number, token, *given):
                 try:
                     # Mounted meanwhile, except by this: any part of the filesystem
                     # What was mounted keeps its number, but not its path: it follows the names
-                    ours = {path, top, *(base + n for n in found.nested)}
                     exposed = visible() or any(m.device == found.mount.device and m.id not in before
                                                and m.target not in ours for m in mounts())
                 except OSError:

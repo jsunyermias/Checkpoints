@@ -643,8 +643,10 @@ pub async fn set_config(
 }
 
 /// Only if it still is the one of `subvolume`: another may have been created with its name.
-pub async fn delete_config(proxy: &SnapperProxy<'static>, config: &str, subvolume: &str) -> Result<(), String> {
-    let held = hold(proxy, config).await?;
+pub async fn delete_config(config: &str, subvolume: &str) -> Result<(), String> {
+    // On its own connection: once deleted, snapperd may only release the lock when it is closed
+    let proxy = connect().await.map_err(|e| describe_error(&e))?;
+    let held = hold(&proxy, config).await?;
     let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
     if !list.iter().any(|c| c.name == config && c.subvolume == subvolume) {
         return Err(explain("refused\0changed"));
@@ -658,7 +660,7 @@ pub async fn delete_config(proxy: &SnapperProxy<'static>, config: &str, subvolum
         Ok(()) => Ok(()),
         Err(e) if is_permission_error(&e) => {
             // It checks the subvolume again
-            crate::admin::request("unconfigure", &[config, subvolume], |_| {}).await.map(|_| ())
+            crate::admin::request("unconfigure", &[config, subvolume], |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
         }
         Err(e) => Err(describe_error(&e)),
     }
