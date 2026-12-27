@@ -55,6 +55,7 @@ build/$(ID).admin.policy: data/$(ID).admin.policy.in program
 	sed 's|@LIBEXECDIR@|$(LIBEXECDIR)|g' $< > $@
 
 translations:
+	rm -rf build/locale # none of a language that is no longer there
 	python3 tools/build-languages.py build/locale
 
 check: translations

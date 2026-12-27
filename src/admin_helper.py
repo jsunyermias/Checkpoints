@@ -447,12 +447,16 @@ def adopt(name, template, path):
 
 @contextlib.contextmanager
 def snapperd():
-    """To call its methods over D-Bus, with a text and maybe a list of numbers, always as the same client."""
+    """To call its methods over D-Bus, with a text and maybe a list of numbers, always as the same client.
+
+    And always to the same process: another that took its place would not know what this one has locked."""
     with socket.socket(socket.AF_UNIX) as link:
         link.connect("/run/dbus/system_bus_socket")
         with link.makefile("rb") as answers:
             def pad(data, to):
                 return data + bytes(-len(data) % to)
+
+            process = []
 
             def call(method, *args, to=b"org.opensuse.Snapper", path=b"/org/opensuse/Snapper"):
                 body, kinds = b"", b""
@@ -464,7 +468,8 @@ def snapperd():
                         kinds += b"au"
                         body = pad(body, 4) + struct.pack(f"<I{len(arg)}I", 4 * len(arg), *arg)
                 fields = b""
-                for code, kind, value in ((1, b"o", path), (2, b"s", to), (3, b"s", method.encode()), (6, b"s", to)):
+                for code, kind, value in ((1, b"o", path), (2, b"s", to), (3, b"s", method.encode()),
+                                          (6, b"s", process[0] if process and path == b"/org/opensuse/Snapper" else to)):
                     fields = pad(fields, 8) + bytes([code, 1]) + kind + b"\0" + struct.pack("<I", len(value)) + value + b"\0"
                 if kinds:
                     fields = pad(fields, 8) + b"\x08\x01g\0" + bytes([len(kinds)]) + kinds + b"\0"
@@ -476,6 +481,9 @@ def snapperd():
                     order = "<" if head[:1] == b"l" else ">"
                     size, _, about = struct.unpack(order + "III", head[4:])
                     about, body = answers.read(about + -about % 8), answers.read(size)
+                    sender = re.search(rb"\x07\x01s\0.{4}(:[0-9.]+)\0", about, re.S)
+                    if head[1] in (2, 3) and sender:
+                        process[:] = process or [sender[1]]
                     if head[1] == 2:  # answered: there is only one call at a time
                         return
                     if head[1] == 3:
@@ -503,11 +511,7 @@ def locked(name):
     if not re.fullmatch(NAME, name):
         raise ValueError("Invalid request")
     with snapperd() as call:
-        try:
-            call("LockConfig", name)
-        except SnapperError as exc:
-            if exc.args[0] != "org.freedesktop.DBus.Error.UnknownMethod":  # a version without it
-                raise
+        call("LockConfig", name)
         try:
             yield call
         finally:
@@ -516,16 +520,22 @@ def locked(name):
 
 
 def configure(name, subvolume, *changes):
-    """set-config, or delete-config without `changes`, only if the configuration still is the one of `subvolume`."""
-    if not all(b"=" in x and x.partition(b"=")[0] in KEYS and not any(c in x for c in b"\n\r\0") for x in changes):
+    """set-config, only if the configuration still is the one of `subvolume`."""
+    if not changes or not all(b"=" in x and x.partition(b"=")[0] in KEYS and not any(c in x for c in b"\n\r\0") for x in changes):
         raise ValueError("Invalid request")
+    with locked(name):
+        if b"SUBVOLUME\0" + subvolume not in settings(name):
+            raise Refused("changed")
+        return stream([b"snapper", b"-c", name, b"set-config", *changes])
+
+
+def unconfigure(name, subvolume):
+    """delete-config, only if it still is the one of `subvolume`."""
     with locked(name) as call:
         if b"SUBVOLUME\0" + subvolume not in settings(name):
             raise Refused("changed")
-        if changes:
-            return stream([b"snapper", b"-c", name, b"set-config", *changes])
         call("DeleteConfig", name)
-        return 0, b""
+    return 0, b""
 
 
 # ── Rollback of any subvolume ──
@@ -918,7 +928,6 @@ def swap(name, number, token, *given):
         done = []  # how to undo each step
         kept = new = b""
         exposed = placed = False
-        ours = set()  # what this has mounted
         source = top + b"/" + found.snapshots + b"/" + number + b"/snapshot"
 
         def subvolume_delete(what):
@@ -984,10 +993,6 @@ def swap(name, number, token, *given):
                            # Unless its own mount hides it there
                            and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
                            for m in mounts())
-            def mine(target):
-                """Once mounted, it is the last one there. Its path alone does not tell who mounted it."""
-                ours.update([m.id for m in mounts() if m.target == target][-1:])
-
             seen, before = visible(), {m.id for m in mounts()}
             rename(exchange, current, new)
             placed = True
@@ -1012,17 +1017,18 @@ def swap(name, number, token, *given):
                 if found.own:
                     show(b"/", path.strip(b"/"), found.mount.source, kept_name, create=False)
                     done.append(lambda: hide(path, create=False))
-                    mine(path)
                 for each in found.nested:
                     show(path, each, found.mount.source, found.inside + b"/" + each)
                     done.append(lambda each=each: hide(base + each))
-                    mine(base + each)
         except BaseException as exc:
             if placed and not exposed:
                 try:
-                    # Mounted meanwhile, except by this: any part of the filesystem
+                    # Mounted meanwhile, whoever did it: any part of the filesystem, except the only ones that
+                    # this mounts, as undoing it keeps them: the previous version and what was nested in it
+                    ours = {kept_name, *(found.inside + b"/" + n for n in found.nested)}
                     # What was mounted keeps its number, but not its path: it follows the names
-                    exposed = visible() or any(m.device == found.mount.device and m.id not in before | ours for m in mounts())
+                    exposed = visible() or any(m.device == found.mount.device and m.id not in before and m.root not in ours
+                                               for m in mounts())
                 except OSError:
                     exposed = True
             if exposed:
@@ -1091,8 +1097,10 @@ def serve():
                 for entry in (plan if op == b"plan" else swap)(*args):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
-            elif op == b"configure" and len(args) >= 2:
+            elif op == b"configure" and len(args) >= 3:
                 result, detail = configure(*args)
+            elif op == b"unconfigure" and len(args) == 2:
+                result, detail = unconfigure(*args)
             elif op == b"adopt" and len(args) == 3:
                 result, detail = adopt(*args)
                 if result == 0:

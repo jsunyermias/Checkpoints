@@ -626,6 +626,9 @@ pub async fn get_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<Config
 
 /// `SetConfig` over D-Bus; if snapperd denies it (only root may), through the shared session.
 pub async fn set_config(config: &str, subvolume: &str, changes: &HashMap<String, String>) -> Result<(), String> {
+    if changes.is_empty() {
+        return Ok(());
+    }
     change_config(config, subvolume, Some(changes)).await
 }
 
@@ -657,7 +660,8 @@ async fn change_config(config: &str, subvolume: &str, changes: Option<&HashMap<S
             // It checks the subvolume again, with a lock of its own
             let mut args = vec![config.to_owned(), subvolume.to_owned()];
             args.extend(changes.into_iter().flatten().map(|(k, v)| format!("{k}={v}")));
-            crate::admin::request("configure", &args, |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
+            let op = if changes.is_some() { "configure" } else { "unconfigure" };
+            crate::admin::request(op, &args, |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
         }
         Err(e) => Err(describe_error(&e)),
     }

@@ -172,7 +172,7 @@ class Operations(unittest.TestCase):
                 self.assertIs(check(target), False, "read-only now")
 
     def test_change_only_the_configuration_shown(self):
-        change, done = helper["configure"], []
+        change, delete, done = helper["configure"], helper["unconfigure"], []
 
         @contextlib.contextmanager
         def locked(name):
@@ -185,20 +185,23 @@ class Operations(unittest.TestCase):
             return iter([b"SUBVOLUME\0/srv"])
 
         with patch.dict(change.__globals__, locked=locked, settings=settings, stream=lambda a: done.append(a) or (0, b"")):
-            for changes, call in (((), ("DeleteConfig", b"data")),
-                                  ((b"NUMBER_LIMIT=5",), [b"snapper", b"-c", b"data", b"set-config", b"NUMBER_LIMIT=5"])):
+            for change_it, changes, call in (
+                    (delete, (), ("DeleteConfig", b"data")),
+                    (change, (b"NUMBER_LIMIT=5",), [b"snapper", b"-c", b"data", b"set-config", b"NUMBER_LIMIT=5"])):
                 done.clear()
-                self.assertEqual(change(b"data", b"/srv", *changes), (0, b""))
+                self.assertEqual(change_it(b"data", b"/srv", *changes), (0, b""))
                 self.assertEqual(done, ["lock", call, "unlock"])
                 done.clear()
                 with self.assertRaises(helper["Refused"]):
-                    change(b"data", b"/other", *changes)
+                    change_it(b"data", b"/other", *changes)
                 self.assertEqual(done, ["lock"])
-            for wrong in (b"SUBVOLUME=/", b"NUMBER_LIMIT", b"NUMBER_LIMIT=1\nSUBVOLUME=/", b"--help"):
+            done.clear()
+            for wrong in ([], [b"SUBVOLUME=/"], [b"NUMBER_LIMIT"], [b"NUMBER_LIMIT=1\nSUBVOLUME=/"], [b"--help"]):
                 with self.assertRaises(ValueError):
-                    change(b"data", b"/srv", wrong)
+                    change(b"data", b"/srv", *wrong)
+            self.assertEqual(done, [])  # saving nothing never deletes
         with self.assertRaises(ValueError):
-            change(b"../x", b"/srv")
+            delete(b"../x", b"/srv")
 
     def test_messages_to_snapperd(self):
         """What is sent and received, with a socket in the place of the bus."""
@@ -209,7 +212,8 @@ class Operations(unittest.TestCase):
             return struct.pack("<4sIII", b"l" + bytes([kind]) + b"\0\1", len(body), 9, len(fields)) + fields + bytes(-len(fields) % 8) + body
 
         name = b"error.config_locked"
-        answers = [reply(2), reply(4) + reply(2),  # a signal before the answer
+        sender = b"\7\1s\0" + struct.pack("<I", 4) + b":1.5\0"
+        answers = [reply(2), reply(4) + reply(2, sender),  # a signal before the answer
                    reply(3, b"\5\1u\0\1\0\0\0" + b"\4\1s\0" + struct.pack("<I", len(name)) + name + b"\0", struct.pack("<I", 3) + b"why\0")]
 
         def bus(server):
@@ -243,6 +247,8 @@ class Operations(unittest.TestCase):
         self.assertEqual(str(failed.exception), "error.config_locked: why")
         self.assertTrue(got[0].startswith(b"\0AUTH EXTERNAL "))
         self.assertIn(b"DeleteSnapshots\0", got[2][0])
+        # From the first answer on, only to the process that gave it
+        self.assertEqual([b":1.5\0" in fields for fields, _ in got[1:]], [False, False, True])
         self.assertIn(b"sau\0", got[2][0])
         self.assertEqual(got[2][1], b"\4\0\0\0data\0\0\0\0" + struct.pack("<3I", 8, 7, 8))
 
@@ -361,7 +367,7 @@ class Operations(unittest.TestCase):
                                              path if mode == "later there" else b"/mnt", b"btrfs", b"/dev/x", b"99"))
                 written()
             if mode == "later show" and what == b"show" and len(table) == 1:
-                table.append(helper["Mount"](b"0:42", b"data/a", b"/srv/a", b"btrfs", b"/dev/x", b"98"))
+                table.append(helper["Mount"](b"0:42", b"data", b"/srv/a", b"btrfs", b"/dev/x", b"98"))
                 written()
             if len(calls) in broken:
                 if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
