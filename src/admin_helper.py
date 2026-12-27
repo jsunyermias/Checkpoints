@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import socket
 import stat
 import struct
 import subprocess
@@ -277,10 +278,6 @@ def allowed(args):
         params = options(params, {
             b"--path": absolute, b"--free-space": lambda v: re.fullmatch(rb"[1-9][0-9]*GiB", v)})
         return params is not None and len(params) == 1 and params[0] in CLEANUPS + (b"all",)
-    if op == b"set-config":
-        return bool(params) and all(
-            b"=" in x and x.partition(b"=")[0] in KEYS and not any(c in x for c in (b"\n", b"\r"))
-            for x in params)
     return False
 
 
@@ -339,7 +336,8 @@ def mounted_subvolume(target):
     # Btrfs only takes snapshots within the same filesystem
     if mount_of(os.path.dirname(target), list(mounts())).device != here[0][2]:
         return False
-    if (kind != b"btrfs" or b"ro" in here[0][5].split(b",") or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given or b"ro" in given
+    if (kind != b"btrfs" or b"ro" in here[0][5].split(b",") + here[0][-1].split(b",")
+            or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given or b"ro" in given
             or disk is None or disk_of(unescape(listed[0][0])) != disk):
         return False
     # Without any of them, it is the default one, which may change
@@ -447,13 +445,87 @@ def adopt(name, template, path):
     return result, detail
 
 
-def unconfigure(name, subvolume):
-    """delete-config, only if the configuration still is the one of `subvolume`."""
+@contextlib.contextmanager
+def snapperd():
+    """To call its methods over D-Bus, with a text and maybe a list of numbers, always as the same client."""
+    with socket.socket(socket.AF_UNIX) as link:
+        link.connect("/run/dbus/system_bus_socket")
+        with link.makefile("rb") as answers:
+            def pad(data, to):
+                return data + bytes(-len(data) % to)
+
+            def call(method, *args, to=b"org.opensuse.Snapper", path=b"/org/opensuse/Snapper"):
+                body, kinds = b"", b""
+                for arg in args:
+                    if isinstance(arg, bytes):
+                        kinds += b"s"
+                        body = pad(body, 4) + struct.pack("<I", len(arg)) + arg + b"\0"
+                    else:
+                        kinds += b"au"
+                        body = pad(body, 4) + struct.pack(f"<I{len(arg)}I", 4 * len(arg), *arg)
+                fields = b""
+                for code, kind, value in ((1, b"o", path), (2, b"s", to), (3, b"s", method.encode()), (6, b"s", to)):
+                    fields = pad(fields, 8) + bytes([code, 1]) + kind + b"\0" + struct.pack("<I", len(value)) + value + b"\0"
+                if kinds:
+                    fields = pad(fields, 8) + b"\x08\x01g\0" + bytes([len(kinds)]) + kinds + b"\0"
+                link.sendall(struct.pack("<4sIII", b"l\1\0\1", len(body), 1, len(fields)) + pad(fields, 8) + body)
+                while True:
+                    head = answers.read(16)
+                    if len(head) < 16:
+                        raise OSError("D-Bus: disconnected")
+                    order = "<" if head[:1] == b"l" else ">"
+                    size, _, about = struct.unpack(order + "III", head[4:])
+                    about, body = answers.read(about + -about % 8), answers.read(size)
+                    if head[1] == 2:  # answered: there is only one call at a time
+                        return
+                    if head[1] == 3:
+                        name = re.search(rb"\x04\x01s\0.{4}([A-Za-z0-9_.]+)\0", about, re.S)[1].decode()
+                        said = body[4:].partition(b"\0")[0].decode(errors="replace")
+                        raise SnapperError(name, said)
+
+            link.sendall(b"\0AUTH EXTERNAL " + str(os.getuid()).encode().hex().encode() + b"\r\n")
+            if not answers.readline().startswith(b"OK "):
+                raise OSError("D-Bus: not accepted")
+            link.sendall(b"BEGIN\r\n")
+            call("Hello", to=b"org.freedesktop.DBus", path=b"/org/freedesktop/DBus")
+            yield call
+
+
+class SnapperError(OSError):
+    def __str__(self):
+        return ": ".join(a for a in self.args if a)
+
+
+@contextlib.contextmanager
+def locked(name):
+    """`snapperd`, while no other client can delete that configuration nor its snapshots, and so
+    neither use their names and numbers again. Creating and editing go on."""
     if not re.fullmatch(NAME, name):
         raise ValueError("Invalid request")
-    if b"SUBVOLUME\0" + subvolume not in settings(name):
-        raise Refused("changed")
-    return stream([b"snapper", b"-c", name, b"delete-config"])
+    with snapperd() as call:
+        try:
+            call("LockConfig", name)
+        except SnapperError as exc:
+            if exc.args[0] != "org.freedesktop.DBus.Error.UnknownMethod":  # a version without it
+                raise
+        try:
+            yield call
+        finally:
+            with contextlib.suppress(OSError):  # disconnecting releases it too, but maybe a bit later
+                call("UnlockConfig", name)
+
+
+def configure(name, subvolume, *changes):
+    """set-config, or delete-config without `changes`, only if the configuration still is the one of `subvolume`."""
+    if not all(b"=" in x and x.partition(b"=")[0] in KEYS and not any(c in x for c in b"\n\r\0") for x in changes):
+        raise ValueError("Invalid request")
+    with locked(name) as call:
+        if b"SUBVOLUME\0" + subvolume not in settings(name):
+            raise Refused("changed")
+        if changes:
+            return stream([b"snapper", b"-c", name, b"set-config", *changes])
+        call("DeleteConfig", name)
+        return 0, b""
 
 
 # ── Rollback of any subvolume ──
@@ -827,7 +899,7 @@ def agreed(name, number, token, native):
 
 def rollback(name, number, token, *given):
     given = given_options(given)
-    with agreed(name, number, token, True):
+    with locked(name), agreed(name, number, token, True):
         return stream([b"snapper", b"-c", name, b"--ambit", b"classic", b"rollback", *given, number])
 
 
@@ -841,30 +913,33 @@ def swap(name, number, token, *given):
     """
     given = given_options(given)
     btrfs, snapper = b"/usr/bin/btrfs", (b"/usr/bin/snapper", b"-c", name)
-    with agreed(name, number, token, False) as (top, found):
+    with locked(name) as call_snapperd, agreed(name, number, token, False) as (top, found):
         path, current = found.path, top + b"/" + found.inside
         done = []  # how to undo each step
         kept = new = b""
         exposed = placed = False
-        ours = [top]  # where this mounts something
+        ours = set()  # what this has mounted
         source = top + b"/" + found.snapshots + b"/" + number + b"/snapshot"
 
-        def delete(what, was, *how):
+        def subvolume_delete(what):
+            command(btrfs, b"subvolume", b"delete", what)
+
+        def delete(what, was, how):
             """Only what this created, whatever its name is now."""
             if identity(what) != was:
                 raise OSError(os.fsdecode(what) + " is not what it was")
-            command(*how)
+            how(what)
 
-        def created(what, *how):
-            done.append(lambda: command(*how))  # nothing has changed its name yet
+        def created(what, how):
+            done.append(lambda: how(what))  # nothing has changed its name yet
             try:
                 was = identity(what)
             except OSError as exc:
-                if what != new:  # Snapper may have given its number to another meanwhile
+                if what != new:  # without the lock, its number may be of another by now
                     done.pop()
                     raise OSError(f"{exc}\n{os.fsdecode(what[len(top) + 1:])} was created and not deleted") from exc
                 raise
-            done[-1] = lambda: delete(what, was, *how)
+            done[-1] = lambda: delete(what, was, how)
             return was
 
         try:
@@ -874,10 +949,11 @@ def swap(name, number, token, *given):
             snapshots = top + b"/" + found.snapshots + b"/"
             kept_name = found.snapshots + b"/" + kept + b"/snapshot"
             kept_path = top + b"/" + kept_name
-            saved = created(kept_path, *snapper, b"delete", kept)
+            # Only this client can: the others are locked out
+            saved = created(kept_path, lambda _: call_snapperd("DeleteSnapshots", name, [int(kept)]))
             new = current + b".checkpoints-" + secrets.token_hex(4).encode()
             command(btrfs, b"subvolume", b"snapshot", source, new)
-            created(new, btrfs, b"subvolume", b"delete", new)
+            created(new, subvolume_delete)
             if identity(source) != found.chosen:  # deleted, and its number given to another
                 raise Refused("changed")
             unmounted, live = False, path != found.mount.target
@@ -908,6 +984,10 @@ def swap(name, number, token, *given):
                            # Unless its own mount hides it there
                            and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
                            for m in mounts())
+            def mine(target):
+                """Once mounted, it is the last one there. Its path alone does not tell who mounted it."""
+                ours.update([m.id for m in mounts() if m.target == target][-1:])
+
             seen, before = visible(), {m.id for m in mounts()}
             rename(exchange, current, new)
             placed = True
@@ -930,20 +1010,19 @@ def swap(name, number, token, *given):
                 command(btrfs, b"property", b"set", b"-ts", kept_path, b"ro", b"true")
             elif not live:
                 if found.own:
-                    ours.append(path)
                     show(b"/", path.strip(b"/"), found.mount.source, kept_name, create=False)
                     done.append(lambda: hide(path, create=False))
+                    mine(path)
                 for each in found.nested:
-                    ours.append(base + each)
                     show(path, each, found.mount.source, found.inside + b"/" + each)
                     done.append(lambda each=each: hide(base + each))
+                    mine(base + each)
         except BaseException as exc:
             if placed and not exposed:
                 try:
                     # Mounted meanwhile, except by this: any part of the filesystem
                     # What was mounted keeps its number, but not its path: it follows the names
-                    exposed = visible() or any(m.device == found.mount.device and m.id not in before
-                                               and m.target not in ours for m in mounts())
+                    exposed = visible() or any(m.device == found.mount.device and m.id not in before | ours for m in mounts())
                 except OSError:
                     exposed = True
             if exposed:
@@ -961,7 +1040,7 @@ def swap(name, number, token, *given):
             raise OSError(str(exc)) from exc
         left = b""
         try:
-            delete(new, saved, btrfs, b"subvolume", b"delete", new)
+            delete(new, saved, subvolume_delete)
         except OSError as exc:
             left = new[len(top) + 1:] + b": " + str(exc).encode(errors="replace")
     yield b"\0".join((kept, b"now" if live else b"restart", left))
@@ -1012,8 +1091,8 @@ def serve():
                 for entry in (plan if op == b"plan" else swap)(*args):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
-            elif op == b"unconfigure" and len(args) == 2:
-                result, detail = unconfigure(*args)
+            elif op == b"configure" and len(args) >= 2:
+                result, detail = configure(*args)
             elif op == b"adopt" and len(args) == 3:
                 result, detail = adopt(*args)
                 if result == 0:

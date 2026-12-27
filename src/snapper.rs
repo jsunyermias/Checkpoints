@@ -624,26 +624,18 @@ pub async fn get_config(proxy: &SnapperProxy<'_>, config: &str) -> Result<Config
     }
 }
 
-/// `SetConfig` over D-Bus; if snapperd denies it (only root may), retries with
-/// `snapper set-config` through the shared session.
-pub async fn set_config(
-    proxy: &SnapperProxy<'_>,
-    config: &str,
-    changes: &HashMap<String, String>,
-) -> Result<(), String> {
-    match proxy.set_config(config, borrowed(&to_wire(changes))).await {
-        Ok(()) => Ok(()),
-        Err(e) if is_permission_error(&e) => {
-            let mut args = vec!["snapper".to_string(), "-c".into(), config.into(), "set-config".into()];
-            args.extend(changes.iter().map(|(k, v)| format!("{k}={v}")));
-            crate::privileged::run_as_admin(&args).await.map(|_| ())
-        }
-        Err(e) => Err(describe_error(&e)),
-    }
+/// `SetConfig` over D-Bus; if snapperd denies it (only root may), through the shared session.
+pub async fn set_config(config: &str, subvolume: &str, changes: &HashMap<String, String>) -> Result<(), String> {
+    change_config(config, subvolume, Some(changes)).await
 }
 
-/// Only if it still is the one of `subvolume`: another may have been created with its name.
 pub async fn delete_config(config: &str, subvolume: &str) -> Result<(), String> {
+    change_config(config, subvolume, None).await
+}
+
+/// Saves the `changes`, or deletes it without them. Only if it still is the one of `subvolume`:
+/// another may have been created with its name.
+async fn change_config(config: &str, subvolume: &str, changes: Option<&HashMap<String, String>>) -> Result<(), String> {
     // On its own connection: once deleted, snapperd may only release the lock when it is closed
     let proxy = connect().await.map_err(|e| describe_error(&e))?;
     let held = hold(&proxy, config).await?;
@@ -651,16 +643,21 @@ pub async fn delete_config(config: &str, subvolume: &str) -> Result<(), String> 
     if !list.iter().any(|c| c.name == config && c.subvolume == subvolume) {
         return Err(explain("refused\0changed"));
     }
-    let deleted = proxy.delete_config(config).await;
+    let done = match changes {
+        Some(changes) => proxy.set_config(config, borrowed(&to_wire(changes))).await,
+        None => proxy.delete_config(config).await,
+    };
     if held.is_some() {
         // Before the helper tries, or it would be locked out too. Doing it again later does no harm
         let _ = proxy.unlock_config(config).await;
     }
-    match deleted {
+    match done {
         Ok(()) => Ok(()),
         Err(e) if is_permission_error(&e) => {
-            // It checks the subvolume again
-            crate::admin::request("unconfigure", &[config, subvolume], |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
+            // It checks the subvolume again, with a lock of its own
+            let mut args = vec![config.to_owned(), subvolume.to_owned()];
+            args.extend(changes.into_iter().flatten().map(|(k, v)| format!("{k}={v}")));
+            crate::admin::request("configure", &args, |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
         }
         Err(e) => Err(describe_error(&e)),
     }

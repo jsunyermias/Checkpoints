@@ -140,11 +140,11 @@ function remoteName(error) {
 }
 
 export function unknownMethod(error) {
-    return remoteName(error).endsWith("UnknownMethod");
+    return remoteName(error) === "org.freedesktop.DBus.Error.UnknownMethod";
 }
 
 export function denied(error) {
-    return /(no_permissions|AccessDenied)$/.test(remoteName(error));
+    return ["error.no_permissions", "org.freedesktop.DBus.Error.AccessDenied"].includes(remoteName(error));
 }
 
 /** Without the prefix that GDBus puts before the message. */

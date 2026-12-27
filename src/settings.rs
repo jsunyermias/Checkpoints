@@ -425,9 +425,9 @@ pub fn config_dialog(ui: &Rc<Ui>) {
                 if changes.is_empty() {
                     return;
                 }
-                let (ui, proxy, cfg) = (ui.clone(), proxy.clone(), cfg.clone());
+                let (ui, cfg, subvolume) = (ui.clone(), cfg.clone(), config.subvolume.clone());
                 glib::spawn_future_local(async move {
-                    match snapper::set_config(&proxy, &cfg, &changes).await {
+                    match snapper::set_config(&cfg, &subvolume, &changes).await {
                         Ok(()) => {
                             ui.toast(crate::i18n::tr("Settings saved"));
                             // The user may have gained or lost access to the snapshots
@@ -658,7 +658,7 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
         }
 
         // TIMELINE_CREATE of each configuration
-        let pending: Rc<RefCell<HashMap<String, bool>>> = Rc::default();
+        let pending: Rc<RefCell<HashMap<(String, String), bool>>> = Rc::default();
         if let Some(proxy) = ui.proxy() {
             let per_config = adw::PreferencesGroup::builder()
                 .title(crate::i18n::tr("Timeline snapshots per configuration"))
@@ -674,13 +674,13 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
                     .use_markup(false)
                     .active(on)
                     .build();
-                let (pending, name) = (pending.clone(), c.name.clone());
+                let (pending, which) = (pending.clone(), (c.name.clone(), full.subvolume.clone()));
                 row.connect_active_notify(move |r| {
                     let mut p = pending.borrow_mut();
                     if r.is_active() == on {
-                        p.remove(&name);
+                        p.remove(&which);
                     } else {
-                        p.insert(name.clone(), r.is_active());
+                        p.insert(which.clone(), r.is_active());
                     }
                 });
                 per_config.add(&row);
@@ -693,15 +693,15 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
                 if changes.is_empty() {
                     return;
                 }
-                let (ui, proxy) = (ui.clone(), proxy.clone());
+                let ui = ui.clone();
                 glib::spawn_future_local(async move {
                     let mut errors = Vec::new();
-                    for (cfg, on) in changes {
+                    for ((cfg, subvolume), on) in changes {
                         let kv = HashMap::from([(
                             "TIMELINE_CREATE".to_string(),
                             if on { "yes" } else { "no" }.to_string(),
                         )]);
-                        if let Err(e) = snapper::set_config(&proxy, &cfg, &kv).await {
+                        if let Err(e) = snapper::set_config(&cfg, &subvolume, &kv).await {
                             errors.push(format!("{cfg}: {e}"));
                         }
                     }
@@ -894,6 +894,7 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
             return;
         }
         let (n, p) = (name.text().to_string(), path.text().to_string());
+        let p = Some(p.trim_end_matches('/')).filter(|p| !p.is_empty()).unwrap_or("/").to_owned();
         let fstype = std::fs::read("/proc/self/mountinfo").ok().and_then(|m| snapper::lvm_fstype(&m, &p));
         let template = templates.get(template.selected() as usize).map_or("default", String::as_str);
         let created = match snapper::snapshots_dir(&p) {
@@ -918,8 +919,8 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
             Ok(()) => {
                 ui.toast(&crate::trf!("Configuration “{n}” created", n = n));
                 let access = access_changes(&users.text(), &groups.text(), files.is_active());
-                if let (false, Some(proxy)) = (access.is_empty(), ui.proxy()) {
-                    if let Err(e) = snapper::set_config(&proxy, &n, &access).await {
+                if !access.is_empty() {
+                    if let Err(e) = snapper::set_config(&n, &p, &access).await {
                         ui.toast(&crate::trf!("Could not save settings: {e}", e = e));
                     }
                 }
