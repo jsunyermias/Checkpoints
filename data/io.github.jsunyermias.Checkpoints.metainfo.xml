@@ -66,6 +66,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.8" date="2026-12-27">
+      <description>
+        <ul>
+          <li>A rollback is cancelled if the chosen snapshot is replaced by another while it starts</li>
+          <li>A rollback that fails keeps both versions if the filesystem has been mounted anywhere else meanwhile</li>
+          <li>A configuration is only deleted if it still is the one of the subvolume that was shown, also as an administrator</li>
+          <li>Nothing is deleted, edited or restored if Snapper unexpectedly fails to lock the configuration</li>
+          <li>The number of selected snapshots counts both of each pair</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.7" date="2026-12-27">
       <description>
         <ul>

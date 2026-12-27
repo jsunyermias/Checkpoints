@@ -1213,7 +1213,7 @@ mod tests {
 
     #[test]
     fn snapshot_menu_order() {
-        let menu = snapshot_context_menu(0, false, false);
+        let menu = snapshot_context_menu(0, 0, false);
         assert_eq!(menu.n_items(), 4);
         let section = |i| menu.item_link(i, "section").unwrap();
         let values = |model: gio::MenuModel, attr: &str| {
@@ -1233,14 +1233,14 @@ mod tests {
         assert_eq!(cleanup_options("snap.cleanup", false).n_items(), 3);
 
         // On a row outside the selection, its own actions
-        let menu = snapshot_context_menu(3, false, true);
+        let menu = snapshot_context_menu(3, 0, true);
         assert_eq!(values(menu.item_link(0, "section").unwrap(), "action")[2], "snap.delete");
         assert_eq!(values(menu.item_link(3, "section").unwrap(), "action"), ["sel.all", "sel.none"]);
         // On several selected snapshots, what can be done with all of them
-        let menu = snapshot_context_menu(3, true, true);
+        let menu = snapshot_context_menu(3, 4, true);
         assert_eq!(menu.n_items(), 3);
         assert_eq!(values(menu.item_link(0, "section").unwrap(), "action"), ["sel.compare", "sel.delete"]);
-        assert!(values(menu.item_link(0, "section").unwrap(), "label").iter().all(|l| l.contains('3')));
+        assert!(values(menu.item_link(0, "section").unwrap(), "label").iter().all(|l| l.contains('4')));
     }
 
     #[test]

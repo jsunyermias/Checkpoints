@@ -50,7 +50,7 @@ fn from_wire(text: String) -> String {
 /// A folder that is not UTF-8 is not used: what it gets does not exist, nor can it.
 fn path_from_wire(text: &str) -> String {
     String::from_utf8(crate::changes::unescape(text))
-        .unwrap_or_else(|e| format!("/dev/null/{}", String::from_utf8_lossy(e.as_bytes()).trim_start_matches('/')))
+        .unwrap_or_else(|_| format!("/dev/null/{}", text.trim_start_matches('/')))
 }
 
 fn text_from_wire<'de, D: serde::Deserializer<'de>>(d: D) -> Result<String, D::Error> {
@@ -457,10 +457,13 @@ pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
 /// numbers again).
 pub struct Held(SnapperProxy<'static>, String);
 
-/// Without permission, or if snapperd cannot, there is only what is checked afterwards.
-pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Option<Held> {
-    proxy.lock_config(config).await.ok()?;
-    Some(Held(proxy.clone(), config.to_owned()))
+/// `None` without permission, or if snapperd is too old: there is only what is checked afterwards.
+pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Result<Option<Held>, String> {
+    match proxy.lock_config(config).await {
+        Ok(()) => Ok(Some(Held(proxy.clone(), config.to_owned()))),
+        Err(e) if is_unknown_method(&e) || is_permission_error(&e) => Ok(None),
+        Err(e) => Err(describe_error(&e)),
+    }
 }
 
 impl Drop for Held {
@@ -640,20 +643,22 @@ pub async fn set_config(
 }
 
 /// Only if it still is the one of `subvolume`: another may have been created with its name.
-pub async fn delete_config(proxy: &SnapperProxy<'_>, config: &str, subvolume: &str) -> Result<(), String> {
-    let same = || async {
-        let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
-        let found = list.iter().any(|c| c.name == config && c.subvolume == subvolume);
-        if found { Ok(()) } else { Err(explain("refused\0changed")) }
-    };
-    same().await?;
-    match proxy.delete_config(config).await {
+pub async fn delete_config(proxy: &SnapperProxy<'static>, config: &str, subvolume: &str) -> Result<(), String> {
+    let held = hold(proxy, config).await?;
+    let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
+    if !list.iter().any(|c| c.name == config && c.subvolume == subvolume) {
+        return Err(explain("refused\0changed"));
+    }
+    let deleted = proxy.delete_config(config).await;
+    if held.is_some() {
+        // Before the helper tries, or it would be locked out too. Doing it again later does no harm
+        let _ = proxy.unlock_config(config).await;
+    }
+    match deleted {
         Ok(()) => Ok(()),
         Err(e) if is_permission_error(&e) => {
-            crate::admin::authorize().await?;
-            same().await?;
-            let args = ["snapper", "-c", config, "delete-config"].map(String::from);
-            crate::privileged::run_as_admin(&args).await.map(|_| ())
+            // It checks the subvolume again
+            crate::admin::request("unconfigure", &[config, subvolume], |_| {}).await.map(|_| ())
         }
         Err(e) => Err(describe_error(&e)),
     }
@@ -1298,7 +1303,7 @@ mod tests {
         assert_eq!(to_wire(&config.attrs), map("a", r"C:\\x"));
         assert_eq!(from_wire(r"/vol/\xff".into()), r"/vol/\xff");
         assert_ne!(path_from_wire(r"/vol/\xff"), path_from_wire(r"/vol/\\xff"));
-        assert_eq!(path_from_wire(r"/vol/\xff"), "/dev/null/vol/�");
+        assert_eq!(path_from_wire(r"/vol/\xff"), r"/dev/null/vol/\xff");
         assert_eq!(path_from_wire("/vol/�"), "/vol/�");
         assert!(config.is_btrfs() && !config.is_lvm());
         assert_eq!(crate::changes::join(&config.subvolume, r"/a\\b"), std::path::Path::new(r"/vol/café/a\b"));

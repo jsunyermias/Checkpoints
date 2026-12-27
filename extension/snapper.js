@@ -219,7 +219,11 @@ export class Snapper {
         const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
         // Meanwhile no other program can delete, nor use those numbers again. Without permission, or if
         // snapperd cannot, there is only what is checked
-        const held = await this._call("LockConfig", "(s)", [config], null).then(() => true, () => false);
+        const held = await this._call("LockConfig", "(s)", [config], null).then(() => true, error => {
+            if (unknownMethod(error) || denied(error))
+                return false;
+            throw error;
+        });
         try {
             return await this._deleteHeld(config, shown, same);
         } finally {

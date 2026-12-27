@@ -115,7 +115,7 @@ class Operations(unittest.TestCase):
 
     def test_allowed(self):
         for command in [
-            "snapper -c home cleanup timeline", "snapper -c home delete-config",
+            "snapper -c home cleanup timeline",
             "snapper -c home create-config -t default /home",
             "snapper -c data create-config -t default --fstype lvm(xfs) /srv/data",
             "snapper -c data create-config -t server /srv/data",
@@ -131,7 +131,7 @@ class Operations(unittest.TestCase):
 
     def test_rejects_unexpected_operations(self):
         for command in [
-            "snapper -c ../root delete-config", "snapper -c home cleanup --help",
+            "snapper -c home delete-config", "snapper -c home cleanup --help",
             "snapper -c data create-config -t default --fstype btrfs /srv/data",
             "snapper -c data create-config -t default --fstype lvm(ext4) relative",
             "snapper -c data create-config -t ../../etc/passwd /srv/data", "snapper -c data create-config /srv/data",
@@ -156,14 +156,27 @@ class Operations(unittest.TestCase):
                                ("UUID=1 {} btrfs subvolid=300 0 0", True), ("UUID=1 {} btrfs subvolid=301 0 0", False),
                                ("UUID=1 {} btrfs subvol=other 0 0", False), ("UUID=1 {} btrfs defaults 0 0", False),
                                ("UUID=2 {} btrfs subvol=@snap 0 0", False), ("UUID=1 {} ext4 subvol=@snap 0 0", False),
+                               ("UUID=1 {} btrfs subvol=other,subvolid=300 0 0", False), ("UUID=1 {} btrfs ro,subvol=@snap 0 0", False),
                                ("UUID=1 {} btrfs noauto,subvol=@snap 0 0", False), ("#UUID=1 {} btrfs subvol=@snap 0 0", False),
                                ("UUID=1 {0} btrfs subvol=@snap 0 0\nUUID=2 {0} btrfs subvol=@snap 0 0", False)):
             files = {"/etc/fstab": line.format(target.decode()).encode(),
-                     "/proc/self/mountinfo": b"31 1 0:42 /@snap /srv/.snapshots rw - btrfs /dev/x rw\n"}
-            fake = types.SimpleNamespace(lstat=lambda p: types.SimpleNamespace(st_ino=256))
+                     "/proc/self/mountinfo": b"30 1 0:42 /@srv /srv rw - btrfs /dev/x rw\n31 1 0:42 /@snap /srv/.snapshots rw - btrfs /dev/x rw\n"}
+            fake = types.SimpleNamespace(lstat=lambda p: types.SimpleNamespace(st_ino=256), path=os.path)
             with patch.dict(check.__globals__, open=lambda p, mode: io.BytesIO(files[p]), os=fake, identity=lambda p: b"300",
                             disk_of={b"UUID=1": b"1", b"UUID=2": b"2", b"/dev/x": b"1"}.get):
                 self.assertIs(check(target), expected, line)
+                files["/proc/self/mountinfo"] = files["/proc/self/mountinfo"].replace(b"30 1 0:42", b"30 1 0:43")
+                self.assertIs(check(target), False, "another filesystem")
+
+    def test_delete_only_the_configuration_shown(self):
+        delete, done = helper["unconfigure"], []
+        with patch.dict(delete.__globals__, settings=lambda name: iter([b"SUBVOLUME\0/srv"]), stream=lambda a: done.append(a) or (0, b"")):
+            self.assertEqual(delete(b"data", b"/srv"), (0, b""))
+            with self.assertRaises(helper["Refused"]):
+                delete(b"data", b"/other")
+            with self.assertRaises(ValueError):
+                delete(b"../x", b"/srv")
+        self.assertEqual(done, [[b"snapper", b"-c", b"data", b"delete-config"]])
 
     def test_adopt(self):
         """The mounted subvolume is always put back, and nothing with contents is removed."""
@@ -267,7 +280,7 @@ class Operations(unittest.TestCase):
         target = b"/" if mode == "folder" else path
         plan = helper["Plan"](path, helper["Mount"](b"0:42", b"data", target, b"btrfs", b"/dev/x"), b"data", [b"a", b"b"],
                               False, [], b"snaps", busy, [], b"token")
-        names, deleted, calls = {current: "original"}, [], []
+        names, deleted, calls = {current: "original", b"/top/snaps/4/snapshot": "chosen"}, [], []
 
         def written():
             if names[current] == "copy":
@@ -275,8 +288,8 @@ class Operations(unittest.TestCase):
 
         def step(what):
             calls.append(what)
-            if mode == "later alias" and b"sync" in what:
-                table.append(helper["Mount"](b"0:42", b"", b"/mnt", b"btrfs", b"/dev/x"))
+            if mode.startswith("later") and b"sync" in what:
+                table.append(helper["Mount"](b"0:42", b"" if mode == "later alias" else b"data/x", b"/mnt", b"btrfs", b"/dev/x", b"99"))
                 written()
             if len(calls) in broken:
                 if mode == "late" and what.startswith(b"/usr/bin/mount"):  # it did it all the same
@@ -288,6 +301,8 @@ class Operations(unittest.TestCase):
             step(b" ".join(args))
             if b"create" in args:
                 names[kept] = "saved"
+                if mode == "replaced":
+                    names[b"/top/snaps/4/snapshot"] = "another"
                 return b"9"
             if b"rootid" in args:
                 return names[args[-1]].split("+")[0].encode()
@@ -319,11 +334,13 @@ class Operations(unittest.TestCase):
                 list(helper["swap"](b"data", b"4", b"token"))
             except (OSError, ValueError) as exc:
                 error = exc
+        chosen = names.pop(b"/top/snaps/4/snapshot")
+        self.assertIn(chosen, ("chosen", "another"))
         return names, deleted, error, len(calls)
 
     def test_a_failed_swap_never_deletes_the_original(self):
         """Whatever fails, also when undoing: the previous contents stay, and where the user is told."""
-        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias"):
+        for mode in ("busy", "unmounted", "folder", "late", "alias", "later alias", "later bind"):
             names, deleted, error, steps = self.swapped(mode, ())
             self.assertIsNone(error)
             there = "copy" if mode == "busy" else "copy+written"
@@ -346,6 +363,10 @@ class Operations(unittest.TestCase):
                     self.assertIn("original", names.values(), (first, second))
                     if names[b"/top/data"] != "original" and error is not None:
                         self.assertEqual(error.args[0], "halfway", (first, second))
+
+    def test_the_snapshot_is_replaced_meanwhile(self):
+        names, deleted, error, _ = self.swapped("replaced", ())
+        self.assertEqual((names, deleted, error.args), ({b"/top/data": "original"}, ["copy", "saved"], ("changed",)))
 
     def test_only_the_agreed_rollback(self):
         for native, op in ((True, "rollback"), (False, "swap")):

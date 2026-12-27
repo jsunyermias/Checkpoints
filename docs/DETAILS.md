@@ -330,6 +330,8 @@ configuration and the routines.
   still be the one that was shown right before deleting it, editing it or restoring from it, and Snapper is told
   not to let other programs delete snapshots of that configuration in the meantime. Two snapshots of the same user taken in the
   same second, the first of them already deleted, cannot be told apart if only their properties differ.
+  Editing a snapshot writes all its properties, as Snapper has no other way: what another program changes in the
+  same instant may be lost.
 - A rollback checks everything again in the helper before changing anything, exchanges the names
   at once (`renameat2`), so there is always a subvolume to start from, and undoes the previous
   steps if one fails.

@@ -263,8 +263,6 @@ def allowed(args):
         return (op == b"undochange" and len(params) > 1
                 and bool(re.fullmatch(rb"[1-9][0-9]*\.\.[0-9]+", params[0]))
                 and all(absolute(p) for p in params[1:]))
-    if op == b"delete-config":
-        return not params
     if op == b"create-config":
         # The name of a template, never a path
         if params[:1] != [b"-t"]:
@@ -338,12 +336,16 @@ def mounted_subvolume(target):
     kind, source = here[0][here[0].index(b"-") + 1:][:2]
     disk = disk_of(unescape(source))
     given = dict(o.partition(b"=")[::2] for o in unescape(listed[0][3]).split(b","))
-    if (kind != b"btrfs" or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given
+    # Btrfs only takes snapshots within the same filesystem
+    if mount_of(os.path.dirname(target), list(mounts())).device != here[0][2]:
+        return False
+    if (kind != b"btrfs" or listed[0][2] not in (b"btrfs", b"auto") or b"noauto" in given or b"ro" in given
             or disk is None or disk_of(unescape(listed[0][0])) != disk):
         return False
-    if b"subvolid" in given:
-        return given[b"subvolid"] == identity(target)
-    return given.get(b"subvol", b"").strip(b"/") == unescape(here[0][3]).strip(b"/")
+    # Without any of them, it is the default one, which may change
+    return (not given.keys().isdisjoint((b"subvol", b"subvolid"))
+            and given.get(b"subvolid") in (None, identity(target))
+            and (b"subvol" not in given or given[b"subvol"].strip(b"/") == unescape(here[0][3]).strip(b"/")))
 
 
 def command(*args, output=subprocess.DEVNULL, cwd="/"):
@@ -445,6 +447,15 @@ def adopt(name, template, path):
     return result, detail
 
 
+def unconfigure(name, subvolume):
+    """delete-config, only if the configuration still is the one of `subvolume`."""
+    if not re.fullmatch(NAME, name):
+        raise ValueError("Invalid request")
+    if b"SUBVOLUME\0" + subvolume not in settings(name):
+        raise Refused("changed")
+    return stream([b"snapper", b"-c", name, b"delete-config"])
+
+
 # ── Rollback of any subvolume ──
 #
 # `snapper rollback` only changes the default subvolume, which counts only for "/" and only if the
@@ -452,7 +463,7 @@ def adopt(name, template, path):
 # takes that name instead. The system settings (boot loader, fstab) are read, never changed: if
 # they do not lead to the new one after restarting, the rollback is refused.
 
-Mount = collections.namedtuple("Mount", "device root target kind source")
+Mount = collections.namedtuple("Mount", "device root target kind source id", defaults=(b"",))
 Plan = collections.namedtuple("Plan", "path mount inside nested own held snapshots restart notes token")
 
 
@@ -460,7 +471,7 @@ def mounts():
     with open("/proc/self/mountinfo", "rb") as f:
         for m in map(bytes.split, f):
             kind, source = m[m.index(b"-") + 1:][:2]
-            yield Mount(m[2], unescape(m[3]).strip(b"/"), unescape(m[4]), kind, unescape(source))
+            yield Mount(m[2], unescape(m[3]).strip(b"/"), unescape(m[4]), kind, unescape(source), m[0])
 
 
 def below(path, parent):
@@ -833,6 +844,8 @@ def swap(name, number, token, *given):
         done = []  # how to undo each step
         kept = new = b""
         exposed = placed = False
+        source = top + b"/" + found.snapshots + b"/" + number + b"/snapshot"
+        chosen = identity(source)
 
         def delete(what, was, *how):
             """Only what this created, whatever its name is now."""
@@ -861,8 +874,10 @@ def swap(name, number, token, *given):
             kept_path = top + b"/" + kept_name
             saved = created(kept_path, *snapper, b"delete", kept)
             new = current + b".checkpoints-" + secrets.token_hex(4).encode()
-            command(btrfs, b"subvolume", b"snapshot", snapshots + number + b"/snapshot", new)
+            command(btrfs, b"subvolume", b"snapshot", source, new)
             created(new, btrfs, b"subvolume", b"delete", new)
+            if identity(source) != chosen:  # deleted, and its number given to another
+                raise Refused("changed")
             unmounted, live = False, path != found.mount.target
             base = path.rstrip(b"/") + b"/"
             if not live and not found.restart:
@@ -891,7 +906,7 @@ def swap(name, number, token, *given):
                            # Unless its own mount hides it there
                            and (live or m.target.rstrip(b"/") + b"/" + found.inside[len(m.root):].strip(b"/") != path)
                            for m in mounts())
-            seen = visible()
+            seen, before = visible(), {m.id for m in mounts()}
             rename(exchange, current, new)
             placed = True
             done.append(lambda: rename(exchange, current, new))
@@ -921,7 +936,11 @@ def swap(name, number, token, *given):
         except BaseException as exc:
             if placed and not exposed:
                 try:
-                    exposed = visible()  # mounted meanwhile
+                    # Mounted meanwhile, except by this: any part of the filesystem
+                    # What was mounted keeps its number, but not its path: it follows the names
+                    ours = {path, top, *(base + n for n in found.nested)}
+                    exposed = visible() or any(m.device == found.mount.device and m.id not in before
+                                               and m.target not in ours for m in mounts())
                 except OSError:
                     exposed = True
             if exposed:
@@ -934,6 +953,8 @@ def swap(name, number, token, *given):
                     undo()
                 except OSError as other:
                     raise Refused("halfway", kept, new[len(top) + 1:], f"{exc}\n{other}") from exc
+            if isinstance(exc, Refused):
+                raise
             raise OSError(str(exc)) from exc
         left = b""
         try:
@@ -988,6 +1009,8 @@ def serve():
                 for entry in (plan if op == b"plan" else swap)(*args):
                     print("OUT " + entry.hex())
                 result, detail = 0, b""
+            elif op == b"unconfigure" and len(args) == 2:
+                result, detail = unconfigure(*args)
             elif op == b"adopt" and len(args) == 3:
                 result, detail = adopt(*args)
                 if result == 0:

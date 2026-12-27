@@ -180,9 +180,9 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                 // On one of several selected snapshots, the menu is for all of them
                 if selected.len() > 1 && selected.contains_key(&number) {
                     let pairs = selected.values().any(|(_, post)| post.is_some());
-                    snapshot_context_menu(selected.len(), true, pairs)
+                    snapshot_context_menu(selected.len(), count(&selected), pairs)
                 } else {
-                    let menu = snapshot_context_menu(selected.len(), false, pair);
+                    let menu = snapshot_context_menu(selected.len(), 0, pair);
                     // Only if the system starts from the default snapshot, and it is another one
                     let default = single && ui.boot.get().default.is_some_and(|d| d != number);
                     menu.insert_section(1, None, &whole_items(btrfs, default));
@@ -285,8 +285,13 @@ pub(super) async fn show_used_space(ui: &Rc<Ui>, cfg: &str, rows: Vec<(Vec<u32>,
     }
 }
 
+/// Of a pair, both.
+fn count(selected: &std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)>) -> usize {
+    selected.values().map(|(_, post)| 1 + usize::from(post.is_some())).sum()
+}
+
 pub(super) fn update_selection(ui: &Rc<Ui>) {
-    let n = ui.selected.borrow().len();
+    let n = count(&ui.selected.borrow());
     ui.sel_count.set_visible(n > 0);
     if n > 0 {
         ui.sel_count.set_text(&crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n));
@@ -435,7 +440,7 @@ pub(super) fn selection_actions(ui: &Rc<Ui>, view: &adw::ToolbarView, list: &gtk
             menu.append_section(None, &select_items("sel", 0));
             return menu;
         }
-        snapshot_context_menu(selected.len(), true, selected.values().any(|(_, post)| post.is_some()))
+        snapshot_context_menu(selected.len(), count(&selected), selected.values().any(|(_, post)| post.is_some()))
     });
 
     let weak = Rc::downgrade(ui);
@@ -500,7 +505,10 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
         // One modification at a time per configuration: two that read the same data
         // at the same time would overwrite each other when saving
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let _held = snapper::hold(&proxy, &cfg).await;
+        let _held = match snapper::hold(&proxy, &cfg).await {
+            Ok(held) => held,
+            Err(e) => return ui.toast(&e),
+        };
         let (mut changed, mut skipped) = (0, 0);
         for (pre, post) in &chosen {
             // “Unchanged pre/post pair” does not apply to single snapshots
@@ -517,7 +525,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
                 reload(&ui);
                 return;
             }
-            changed += 1;
+            changed += snaps.len();
         }
         let name = snapper::cleanup_info(&value).1;
         let mut msg = crate::trnf!("Cleanup “{name}” on {n} snapshot", "Cleanup “{name}” on {n} snapshots", changed, name = name, n = changed);
@@ -598,16 +606,16 @@ pub(crate) fn select_items(prefix: &str, selected: usize) -> gio::Menu {
     section
 }
 
-/// Menu of a snapshot or, with `all`, of the `selected` ones together.
+/// Menu of a snapshot or, if `n` is not 0, of the `selected` rows together, which are `n` snapshots.
 /// `pairs`: whether there is a pre/post pair among them.
-pub(super) fn snapshot_context_menu(selected: usize, all: bool, pairs: bool) -> gio::Menu {
+pub(super) fn snapshot_context_menu(selected: usize, n: usize, pairs: bool) -> gio::Menu {
     use crate::i18n::tr;
+    let all = n != 0;
     let menu = gio::Menu::new();
     let actions = gio::Menu::new();
     if all {
-        let n = selected;
         crate::menu::append(&actions, &crate::trnf!("Compare {n} snapshot", "Compare {n} snapshots", n, n = n), "sel.compare", "view-dual-symbolic");
-        if n == 2 {
+        if selected == 2 {
             crate::menu::append(&actions, tr("Changelog"), "sel.history", "view-list-bullet-symbolic");
         }
         crate::menu::append(&actions, &crate::trnf!("Delete {n} snapshot…", "Delete {n} snapshots…", n, n = n), "sel.delete", "user-trash-symbolic");
@@ -811,7 +819,13 @@ pub(super) fn snapshot_actions(
             let Some(proxy) = ui.proxy() else { return };
             // One modification at a time per configuration (see cleanup_selected)
             let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
-            let _held = snapper::hold(&proxy, &cfg).await;
+            let _held = match snapper::hold(&proxy, &cfg).await {
+                Ok(held) => held,
+                Err(e) => {
+                    reload(&ui);
+                    return ui.toast(&e);
+                }
+            };
             // Only the cleanup: the rest is read again (it may have changed elsewhere)
             let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
             let snaps: Vec<(Snapshot, bool)> =

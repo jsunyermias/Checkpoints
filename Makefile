@@ -113,9 +113,9 @@ extension: translations
 	mkdir -p $(EXTENSION).new
 	cp -R extension/. $(EXTENSION).new/
 	cp LICENSE $(EXTENSION).new/
-	@cd $(EXTENSION).new && { printf '%s\n' metadata.json extension.js stylesheet.css; \
-		grep -ho 'from "\./[^"]*"' *.js | cut -d'"' -f2; } | sort -u | while read -r file; do \
-		test -f "$$file" || { echo "The extension lacks $$file" >&2; exit 1; }; done
+	@# Those that the application installs, which are all of them (see src/companion.rs)
+	@grep -o '"\.\./extension/[^"]*"' src/companion.rs | cut -d/ -f3- | tr -d '"' | while read -r file; do \
+		test -f "$(EXTENSION).new/$$file" || { echo "The extension lacks $$file" >&2; exit 1; }; done
 	cp -R build/locale $(EXTENSION).new/locale
 	mv $(EXTENSION).new $(EXTENSION) # only what is complete can be installed
 	cd $(EXTENSION) && python3 -m zipfile -c ../../$(UUID).shell-extension.zip *
