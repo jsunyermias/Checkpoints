@@ -130,7 +130,13 @@ pub(crate) async fn restore_with_progress(
         return Restored::Nothing;
     };
     let Some(proxy) = ui.proxy() else { return Restored::Nothing };
-    let _held = snapper::hold(&proxy, cfg).await;
+    let _held = match snapper::hold(&proxy, cfg).await {
+        Ok(held) => held,
+        Err(e) => {
+            ui.toast(&e);
+            return Restored::Nothing;
+        }
+    };
     match snapper::dates(&proxy, cfg, [a, b]).await {
         Ok(now) if now == dates => {}
         Ok(_) => {
@@ -286,17 +292,21 @@ pub(crate) fn confirm_restore_then(
         dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
         dialog.set_default_response(Some("cancel"));
         dialog.set_close_response("cancel");
-        match (dialog.choose_future(Some(&ui.window)).await.as_str(), base) {
+        let answer = dialog.choose_future(Some(&ui.window)).await;
+        if answer == "cancel" {
+            return;
+        }
+        // The comparison may have changed while the dialog was open
+        if let Err(msg) = st.borrow().can_restore(generation) {
+            return ui.toast(msg);
+        }
+        match (answer.as_str(), base) {
             ("restore", _) => {}
             ("elsewhere", Some(base)) => {
                 let source = crate::elsewhere::Source { config: cfg, number: a, date: dates[0], base, separate };
                 return crate::elsewhere::restore(&ui, source, existing).await;
             }
             _ => return,
-        }
-        // The comparison may have changed while the dialog was open
-        if let Err(msg) = st.borrow().can_restore(generation) {
-            return ui.toast(msg);
         }
         let result = restore_with_progress(&ui, &cfg, a, b, dates, &paths, removes).await;
         if result == Restored::Done {

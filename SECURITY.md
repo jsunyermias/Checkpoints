@@ -16,7 +16,8 @@ the helper together with the caller and `data/*.admin.policy.in`.
 - Every rollback is planned again inside the helper right before changing anything, and refused if it is not
   the plan the user saw. It never edits fstab or the boot loader. It only deletes what it created, once its
   identity is checked: if that is not possible, the new snapshot stays. The copy has a random name, by which it can be
-  deleted until something is renamed. Nothing is deleted once others may have written to it.
+  deleted until something is renamed. Nothing is deleted if others
+  may have written to it: if the copy could be seen in its place, or through any other mount of the filesystem found when a step fails.
 - Restoring needs the exact paths. On LVM, the helper first checks that snapperd and itself see that snapshot mounted.
 - Checkpoints Extension runs in GNOME Shell with the permissions of the user in snapperd. It must
   never use the helper.
