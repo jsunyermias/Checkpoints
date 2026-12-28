@@ -494,12 +494,12 @@ fn scroll_to(row: &adw::ActionRow, target: &Rc<Target>) {
 }
 
 pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String)>) {
-    let (tree, filter, cfg, a, b, generation, base, separate) = {
+    let (tree, filter, cfg, shown, a, b, generation, base, separate) = {
         let s = st.borrow();
         let Some(tree) = s.tree() else {
             return ui.toast(tr("Wait for the comparison to load"));
         };
-        (tree, s.filter(), s.cfg.clone(), s.a, s.b, s.generation, s.base_new.clone(), s.separate)
+        (tree, s.filter(), s.cfg.clone(), s.shown.clone(), s.a, s.b, s.generation, s.base_new.clone(), s.separate)
     };
     let to = if b == 0 {
         tr("Current system").to_string()
@@ -669,7 +669,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
                 }
                 let loading = info_row(tr("Changelog"), tr("Loading…"));
                 timeline.add(&loading);
-                let (ui, cfg, groups, dated) = (ui.clone(), cfg.clone(), groups.clone(), dated.clone());
+                let (ui, cfg, shown, groups, dated) = (ui.clone(), cfg.clone(), shown.clone(), groups.clone(), dated.clone());
                 let (timeline, make_row, base) = (timeline.clone(), make_row.clone(), base.clone());
                 glib::spawn_future_local(async move {
                     let read = move || {
@@ -678,7 +678,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
                     };
                     let rows = match ui.proxy().filter(|_| separate && b != 0) {
                         // LVM: the snapshot is mounted only while it is read
-                        Some(proxy) => crate::browser::with_snapshots(&proxy, &cfg, &[b], read).await.ok(),
+                        Some(proxy) => crate::browser::with_snapshots(&proxy, &cfg, &shown, &[b], read).await.ok(),
                         None => gio::spawn_blocking(read).await.ok(),
                     };
                     timeline.remove(&loading);

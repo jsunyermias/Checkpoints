@@ -21,6 +21,8 @@ pub(crate) struct Browser {
     /// Old and new version of the comparison (0 = current system).
     pub(crate) a: u32,
     pub(crate) b: u32,
+    /// The snapshots that can be chosen in the page, as they were when it was opened
+    pub(crate) shown: Rc<snapper::Shown>,
     tree: Option<std::sync::Arc<changes::Tree>>,
     /// Mount points of the new version (b) and the old one (a).
     pub(crate) base_new: Option<String>,
@@ -114,14 +116,14 @@ impl Restored {
 }
 
 /// Runs `snapper -v undochange` with exactly the `paths` the user was shown (canonical form), and
-/// reports progress in the operations indicator. `removes` says which ones it will delete, and `dates`
+/// reports progress in the operations indicator. `removes` says which ones it will delete, and `shown`
 /// which snapshots were compared.
 pub(crate) async fn restore_with_progress(
     ui: &Rc<Ui>,
     cfg: &str,
     a: u32,
     b: u32,
-    dates: [i64; 2],
+    shown: &snapper::Shown,
     paths: &[String],
     removes: impl Fn(&str) -> bool,
 ) -> Restored {
@@ -136,23 +138,16 @@ pub(crate) async fn restore_with_progress(
             return Restored::Nothing;
         }
     };
-    match snapper::dates(&proxy, cfg, [a, b]).await {
-        Ok(now) if now == dates => {}
-        Ok(_) => {
-            ui.toast(&snapper::explain("refused\0changed"));
-            return Restored::Nothing;
-        }
-        Err(e) => {
-            ui.toast(&snapper::describe_error(&e));
-            return Restored::Nothing;
-        }
+    if let Err(e) = shown.check(&proxy, cfg).await {
+        ui.toast(&snapper::describe_error(&e));
+        return Restored::Nothing;
     }
     let items: Vec<snapper::UndoItem> =
         paths.iter().map(|p| snapper::UndoItem { path: p.clone(), removes: removes(p) }).collect();
-    restore_locked(ui, cfg, a, b, &items).await
+    restore_locked(ui, cfg, a, b, shown, &items).await
 }
 
-async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper::UndoItem]) -> Restored {
+async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, shown: &snapper::Shown, items: &[snapper::UndoItem]) -> Restored {
     let paths: Vec<&str> = items.iter().map(|i| i.path.as_str()).collect();
     let title = if paths.len() == 1 {
         crate::trf!("Restoring {arg0}", arg0 = changes::display(paths[0].rsplit('/').next().unwrap_or(paths[0])))
@@ -162,11 +157,6 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
     let op = ui.ops.start(&title);
 
     let mut done = 0;
-    let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
-    let Some(subvolume) = subvolume else {
-        op.failed(crate::i18n::tr("Could not read snapshots"));
-        return Restored::Nothing;
-    };
     // LVM: snapper mounts them too, but does not notice if it cannot read them, and by then it would
     // already have deleted the new files
     let separate = is_separate(ui, cfg);
@@ -175,7 +165,7 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
             op.failed(crate::i18n::tr("Could not read snapshots"));
             return Restored::Nothing;
         };
-        match mount_for_read(&proxy, cfg, &[a, b]).await {
+        match mount_for_read(&proxy, cfg, shown, &[a, b]).await {
             Ok(mounted) => Some((proxy, mounted)),
             Err(e) => {
                 op.failed(&snapper::describe_error(&e));
@@ -185,7 +175,7 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, items: &[snapper
     } else {
         None
     };
-    let res = snapper::undo_change(cfg, &subvolume, a, b, items, |p| {
+    let res = snapper::undo_change(cfg, &shown.subvolume, a, b, items, |p| {
         op.progress(p.done, p.total, &p.current);
         done = p.done;
     })
@@ -281,7 +271,7 @@ pub(crate) fn confirm_restore_then(
         );
         dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), Some(paths.clone())).await));
         dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("elsewhere", crate::i18n::tr("Restore to another folder…")), ("restore", crate::i18n::tr("_Restore"))]);
-        let dates = tree.dates;
+        let shown = tree.shown.clone();
         // What the restore will delete: whatever did not exist in #a
         let removes = move |p: &str| {
             tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0)
@@ -302,12 +292,12 @@ pub(crate) fn confirm_restore_then(
         match (answer.as_str(), base) {
             ("restore", _) => {}
             ("elsewhere", Some(base)) => {
-                let source = crate::elsewhere::Source { config: cfg, number: a, date: dates[0], base, separate };
+                let source = crate::elsewhere::Source { config: cfg, number: a, shown, base, separate };
                 return crate::elsewhere::restore(&ui, source, existing).await;
             }
             _ => return,
         }
-        let result = restore_with_progress(&ui, &cfg, a, b, dates, &paths, removes).await;
+        let result = restore_with_progress(&ui, &cfg, a, b, &shown, &paths, removes).await;
         if result == Restored::Done {
             if let Some(f) = on_done {
                 f();
@@ -372,19 +362,19 @@ pub(crate) fn attach_entry_menu(
             true,
             Box::new(move || {
                 let s = st.borrow();
-                if s.separate {
-                    // The snapshot's version (the old one); if it did not exist there, the new one
-                    let in_old = s.cache.as_ref().and_then(|c| c.get(&e.path)).is_none_or(|[_, old]| old.is_some());
-                    let number = if in_old { s.a } else { s.b };
-                    if number != 0 {
-                        let (cfg, how) = (s.cfg.clone(), if e.is_dir { Launch::Open } else { Launch::Containing });
-                        drop(s);
-                        return crate::window::launch_in_snapshot(&ui, &cfg, number, &e.path, how);
-                    }
+                // The snapshot's version (the old one); if it did not exist there, the new one
+                let in_old = if s.separate {
+                    s.cache.as_ref().and_then(|c| c.get(&e.path)).is_none_or(|[_, old]| old.is_some())
+                } else {
+                    s.base_old.as_ref().is_some_and(|b| std::fs::symlink_metadata(changes::join(b, &e.path)).is_ok())
+                };
+                let number = if in_old { s.a } else { s.b };
+                if number != 0 {
+                    let (cfg, shown, how) = (s.cfg.clone(), s.shown.clone(), if e.is_dir { Launch::Open } else { Launch::Containing });
+                    drop(s);
+                    return crate::window::launch_in_snapshot(&ui, &cfg, &shown, number, &e.path, how);
                 }
-                // The snapshot's version (the old one); if it does not exist there, the new one.
-                let in_old = s.base_old.as_ref().filter(|b| std::fs::symlink_metadata(changes::join(b, &e.path)).is_ok());
-                let Some(base) = in_old.or(s.base_new.as_ref()).cloned() else {
+                let Some(base) = s.base_new.clone() else {
                     return ui.toast(crate::i18n::tr("Cannot access the snapshot"));
                 };
                 drop(s);
@@ -458,10 +448,10 @@ pub(crate) fn is_separate(ui: &Ui, cfg: &str) -> bool {
 /// once nobody uses them. Returns the ones mounted, for [`release`]; if snapper
 /// cannot mount one, its error (and nothing stays mounted), since reading the
 /// empty mount point would show the versions as missing. Also if it cannot be seen from here.
-pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
+pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, shown: &snapper::Shown, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
     let mut mounted = Vec::new();
     for &n in numbers.iter().filter(|n| **n != 0) {
-        if let Err(e) = snapper::mount(proxy, cfg, n, false, true).await {
+        if let Err(e) = snapper::mount(proxy, cfg, shown, n, false, true).await {
             release(proxy, cfg, mounted).await;
             return Err(e);
         }
@@ -482,10 +472,11 @@ pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: V
 pub(crate) async fn with_snapshots<T: Send + 'static>(
     proxy: &SnapperProxy<'static>,
     cfg: &str,
+    shown: &snapper::Shown,
     numbers: &[u32],
     read: impl FnOnce() -> T + Send + 'static,
 ) -> zbus::Result<T> {
-    let mounted = mount_for_read(proxy, cfg, numbers).await?;
+    let mounted = mount_for_read(proxy, cfg, shown, numbers).await?;
     let out = gio::spawn_blocking(read).await;
     release(proxy, cfg, mounted).await;
     out.map_err(|_| zbus::Error::Failure("the read failed".into()))
@@ -498,8 +489,8 @@ enum Way {
     Files,
 }
 
-/// Asks how to go back to snapshot `n`. `undo`: file by file, the only way without Btrfs.
-pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+/// Asks how to go back to snapshot `n`, the one `shown`. `undo`: file by file, the only way without Btrfs.
+pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, shown): (u32, snapper::Shown), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
     use crate::i18n::tr;
     let btrfs = ui.configs.borrow().iter().find(|c| c.name == cfg)
         .is_some_and(|c| c.is_btrfs());
@@ -519,7 +510,7 @@ pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Op
     for (way, title, subtitle) in [(Way::Subvolume, tr("Entire subvolume"), whole), (Way::Files, tr("File by file"), files.as_str())] {
         let row = adw::ActionRow::builder().title(title).subtitle(subtitle).use_markup(false).activatable(true).build();
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        let (weak, ui, cfg, on_done, undo) = (dialog.downgrade(), ui.clone(), cfg.to_owned(), on_done.clone(), undo.clone());
+        let (weak, ui, cfg, shown, on_done, undo) = (dialog.downgrade(), ui.clone(), cfg.to_owned(), shown.clone(), on_done.clone(), undo.clone());
         row.connect_activated(move |_| {
             if let Some(dialog) = weak.upgrade() {
                 dialog.close();
@@ -527,8 +518,8 @@ pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Op
             match way {
                 Way::Files => undo(),
                 Way::Subvolume => {
-                    let (ui, cfg, on_done, undo) = (ui.clone(), cfg.clone(), on_done.clone(), undo.clone());
-                    glib::spawn_future_local(async move { rollback_with_progress(&ui, &cfg, (n, date), on_done, undo).await });
+                    let (ui, cfg, shown, on_done, undo) = (ui.clone(), cfg.clone(), shown.clone(), on_done.clone(), undo.clone());
+                    glib::spawn_future_local(async move { rollback_with_progress(&ui, &cfg, (n, shown), on_done, undo).await });
                 }
             }
         });
@@ -540,9 +531,9 @@ pub(crate) fn go_back(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Op
     dialog.present(Some(&ui.window));
 }
 
-/// Goes back to snapshot `n`, taken on `date`, as a whole, in the way this system allows (see `snapper::rollback_plan`).
+/// Goes back to snapshot `n`, the one `shown`, as a whole, in the way this system allows (see `snapper::rollback_plan`).
 /// `on_done`: if the change can already be seen. `undo`: what is offered if it is not possible.
-async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
+async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, (n, shown): (u32, snapper::Shown), on_done: Option<Rc<dyn Fn()>>, undo: Rc<dyn Fn()>) {
     use crate::i18n::tr;
     use snapper::RollbackPlan;
     let plan = match snapper::rollback_plan(cfg, n).await {
@@ -551,10 +542,8 @@ async fn rollback_with_progress(ui: &Rc<Ui>, cfg: &str, (n, date): (u32, i64), o
     };
     // From here on the plan knows which one it is; before, only its number was known
     let Some(proxy) = ui.proxy() else { return };
-    match snapper::dates(&proxy, cfg, [n, 0]).await {
-        Ok([now, _]) if now == date => {}
-        Ok(_) => return ui.toast(&snapper::explain("refused\0changed")),
-        Err(e) => return ui.toast(&snapper::describe_error(&e)),
+    if let Err(e) = shown.check(&proxy, cfg).await {
+        return ui.toast(&snapper::describe_error(&e));
     }
     let inform = |title: &str, body: &str| {
         let alert = adw::AlertDialog::new(Some(title), Some(body));
@@ -691,7 +680,7 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
             let on_restored = st.borrow().on_restored.clone();
             let paths = tree.changed_under("/", None);
             let removes = |p: &str| tree.find(p).and_then(|i| tree.node(i).status).is_some_and(|s| s & snapper::CREATED != 0);
-            if restore_with_progress(&ui, &cfg, a, b, tree.dates, &paths, removes).await.touched() && b == 0 {
+            if restore_with_progress(&ui, &cfg, a, b, &tree.shown, &paths, removes).await.touched() && b == 0 {
                 if let Some(f) = on_restored.and_then(|w| w.upgrade()) {
                     f();
                 }
@@ -896,6 +885,7 @@ mod tests {
             cfg: "root".into(),
             a: 1,
             b: 2,
+            shown: Default::default(),
             tree: Some(std::sync::Arc::new(tree)),
             base_new: None,
             base_old: None,

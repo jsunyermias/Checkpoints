@@ -109,8 +109,8 @@ pub struct Node {
 pub struct Tree {
     nodes: Vec<Node>,
     pub total: usize,
-    /// When the two snapshots that were compared were taken.
-    pub dates: [i64; 2],
+    /// The snapshots that were compared.
+    pub shown: crate::snapper::Shown,
 }
 
 fn components(path: &str) -> impl Iterator<Item = &str> {
@@ -289,7 +289,7 @@ impl Tree {
             children: BTreeMap::new(),
             counts: Counts::default(),
         }];
-        Tree { nodes, total: 0, dates: [0; 2] }
+        Tree { nodes, total: 0, shown: Default::default() }
     }
 
     pub fn insert(&mut self, name: &str, status: u32) {

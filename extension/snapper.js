@@ -298,12 +298,21 @@ export class Snapper {
     }
 
     /** The folder of a snapshot. It is mounted if it was not (LVM), as `snapper mount` does.
-     *  Null if it cannot be seen from here. */
-    async folder(config, number) {
-        const [[, subvolume, attrs]] = await this._call("GetConfig", "(s)", [config]);
+     *  Null if it cannot be seen from here, and undefined if it is not the one of `row` anymore (see
+     *  `parse`), or that configuration the one of `shownSubvolume`. */
+    folder(config, shownSubvolume, {number, row}) {
+        return this._locked(config, async to => {
+            if (!await this._same(config, shownSubvolume, to) || !(await this.snapshots(config, to)).some(s => s.row === row))
+                return undefined;
+            return this._folder(config, number, to);
+        });
+    }
+
+    async _folder(config, number, to) {
+        const [[, subvolume, attrs]] = await this._call("GetConfig", "(s)", [config], null, to);
         // On LVM only for a moment until it is checked: a request of the user is only one for
         // everyone, so undoing it could take away that of someone else
-        const [path] = await this._call("MountSnapshot", "(sub)", [config, number, !isLvm(attrs)]);
+        const [path] = await this._call("MountSnapshot", "(sub)", [config, number, !isLvm(attrs)], null, to);
         let file;
         if (isLvm(attrs)) {
             const volume = device => read(`/sys/dev/block/${device}/dm/name`)?.trim();
@@ -322,9 +331,9 @@ export class Snapper {
             }
             try {
                 if (seen)
-                    await this._call("MountSnapshot", "(sub)", [config, number, true]);
+                    await this._call("MountSnapshot", "(sub)", [config, number, true], null, to);
             } finally {
-                await this._call("UmountSnapshot", "(sub)", [config, number, false], null).catch(() => {});
+                await this._call("UmountSnapshot", "(sub)", [config, number, false], null, to).catch(() => {});
             }
             return seen ? file : null;
         }

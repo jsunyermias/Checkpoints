@@ -323,14 +323,14 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
         let s = st.borrow();
         let paths = [s.base_old.as_deref(), s.base_new.as_deref()].map(|base| base.map(|b| changes::join(b, path)));
         // LVM: the snapshots are mounted only while their properties are read
-        (paths, s.separate.then(|| (s.cfg.clone(), [s.a, s.b])))
+        (paths, s.separate.then(|| (s.cfg.clone(), s.shown.clone(), [s.a, s.b])))
     };
     let origin = ui.content_nav.visible_page();
     let (ui, st, path) = (ui.clone(), st.clone(), path.to_owned());
     glib::spawn_future_local(async move {
         let still_here = || ui.content_nav.visible_page() == origin && st.borrow().generation == generation;
         let mounted = match (&mounts, ui.proxy()) {
-            (Some((cfg, numbers)), Some(proxy)) => match crate::browser::mount_for_read(&proxy, cfg, numbers).await {
+            (Some((cfg, shown, numbers)), Some(proxy)) => match crate::browser::mount_for_read(&proxy, cfg, shown, numbers).await {
                 Ok(numbers) => Some((proxy.clone(), numbers)),
                 Err(e) if still_here() => return ui.toast(&crate::snapper::describe_error(&e)),
                 Err(_) => return,
@@ -343,7 +343,7 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
             Ok([old, new]) => [attributes(&paths[0], old).await, attributes(&paths[1], new).await],
             Err(_) => [Ok(Attributes::new()), Ok(Attributes::new())],
         };
-        if let (Some((proxy, numbers)), Some((cfg, _))) = (mounted, &mounts) {
+        if let (Some((proxy, numbers)), Some((cfg, ..))) = (mounted, &mounts) {
             crate::browser::release(&proxy, cfg, numbers).await;
         }
         if !still_here() {
@@ -353,8 +353,8 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
             Err(e) => ui.toast(crate::privileged::display_error(&e)),
             Ok([Lookup::Denied, _] | [_, Lookup::Denied]) => ui.toast(crate::i18n::tr("Cannot read the snapshots.")),
             Ok(values) => {
-                let mounts = mounts.zip(ui.proxy()).map(|((config, numbers), proxy)| {
-                    crate::content::Mounts { proxy, config, numbers: numbers.to_vec() }
+                let mounts = mounts.zip(ui.proxy()).map(|((config, shown, numbers), proxy)| {
+                    crate::content::Mounts { proxy, config, shown: (*shown).clone(), numbers: numbers.to_vec() }
                 });
                 show_props(&ui, &st, &path, status, generation, values, Extra { paths, extended, mounts });
             }
@@ -445,8 +445,8 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                     return ui.toast(msg);
                 }
                 // A single path: it goes in one call and snapper decides the order
-                let Some(dates) = st.borrow().tree().map(|t| t.dates) else { return };
-                let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, dates, &[path], |_| false).await;
+                let Some(shown) = st.borrow().tree().map(|t| t.shown.clone()) else { return };
+                let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, &shown, &[path], |_| false).await;
                 if result == crate::browser::Restored::Done {
                     if let Some(panel) = panel.upgrade() {
                         panel.close();

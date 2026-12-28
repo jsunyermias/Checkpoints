@@ -976,9 +976,10 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     let btrfs = state.btrfs;
-    let (proxy, config, subvolume) = (
+    let (proxy, config, shown, subvolume) = (
         state.proxy.clone(),
         state.config.clone(),
+        state.shown(),
         state.subvolume.clone(),
     );
     // Only for snapshots: the current system is what they are compared with
@@ -986,12 +987,12 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
     let filtering = number != 0 && (filter.is_some() || !panel.unchanged.get());
     let known = panel.changes.borrow().as_ref().filter(|(n, _)| *n == number).map(|(_, tree)| tree.clone());
     glib::spawn_future_local(async move {
-        let entries = read_snapshot(&proxy, &config, subvolume.clone(), btrfs, number, path.clone()).await;
+        let entries = read_snapshot(&proxy, &config, &shown, btrfs, number, path.clone()).await;
         let mut read = None;
         let tree = match (filtering, known) {
             (false, _) => Ok(None),
             (true, Some(tree)) => Ok(Some(tree)),
-            (true, None) => snapper::compare(&proxy, &config, number, 0, |_| {}).await
+            (true, None) => snapper::compare(&proxy, &config, &shown, [number, 0], |_| {}).await
                 .map(|tree| Some(Arc::new(tree))).map_err(|e| snapper::describe_error(&e)),
         };
         let absent = || tr("This folder does not exist in this snapshot").to_owned();
@@ -1149,6 +1150,13 @@ fn connect_address(state: &Rc<Comparison>, panel: &Rc<Panel>) {
     });
 }
 
+impl Comparison {
+    /// What this window shows
+    fn shown(&self) -> snapper::Shown {
+        snapper::Shown::new(&self.subvolume.to_string_lossy(), self.snapshots.iter().cloned())
+    }
+}
+
 fn selected_snapshot<'a>(state: &'a Comparison, panel: &Panel) -> Option<&'a Snapshot> {
     state
         .snapshots
@@ -1200,9 +1208,10 @@ fn detail(state: &Rc<Comparison>, panel: &Panel, action: ExplorerAction) {
 
 fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: PathBuf) {
     let generation = panel.generation.get();
-    let (proxy, config, base, btrfs) = (
+    let (proxy, config, shown, base, btrfs) = (
         state.proxy.clone(),
         state.config.clone(),
+        state.shown(),
         state.subvolume.clone(),
         state.btrfs,
     );
@@ -1212,7 +1221,7 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
         let result = async {
             let old = if mounted {
                 PathBuf::from(
-                    snapper::mount(&proxy, &config, number, false, true)
+                    snapper::mount(&proxy, &config, &shown, number, false, true)
                         .await
                         .map_err(|e| snapper::describe_error(&e))?,
                 )
@@ -1232,6 +1241,7 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
                 mounted.then(|| crate::content::Mounts {
                     proxy: proxy.clone(),
                     config: config.clone(),
+                    shown: shown.clone(),
                     numbers: vec![number],
                 }),
             )
@@ -1450,34 +1460,21 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, contai
     let Some(window) = state.window.upgrade() else {
         return;
     };
-    if number != 0 && !state.btrfs {
+    let status = panel.status.downgrade();
+    let failed = move |error: &str| if let Some(status) = status.upgrade() {
+        status.set_label(error);
+        status.set_visible(true);
+    };
+    if number != 0 {
         use std::os::unix::ffi::OsStrExt;
         if let Some(ui) = state.ui.upgrade() {
             let path = crate::changes::escape(Path::new("/").join(path).as_os_str().as_bytes());
-            crate::window::launch_in_snapshot_for(
-                &ui,
-                window.upcast_ref(),
-                &state.config,
-                number,
-                &path,
-                if containing {
-                    crate::browser::Launch::Containing
-                } else {
-                    crate::browser::Launch::Open
-                },
-            );
+            let how = if containing { crate::browser::Launch::Containing } else { crate::browser::Launch::Open };
+            crate::window::launch_in_snapshot_for(&ui, window.upcast_ref(), &state.config, &state.shown(), (number, &path), how, failed);
         }
         return;
     }
-    let base = if number == 0 {
-        state.subvolume.clone()
-    } else {
-        state
-            .subvolume
-            .join(format!(".snapshots/{number}/snapshot"))
-    };
-    let file = gio::File::for_path(base.join(path));
-    let status = panel.status.downgrade();
+    let file = gio::File::for_path(state.subvolume.join(path));
     let window = window.downgrade();
     glib::spawn_future_local(async move {
         let Some(window) = window.upgrade() else {
@@ -1490,10 +1487,7 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, contai
             launcher.launch_future(Some(&window)).await
         };
         if let Err(error) = result {
-            if let Some(status) = status.upgrade() {
-                status.set_label(&error.to_string());
-                status.set_visible(true);
-            }
+            failed(&error.to_string());
         }
     });
 }
@@ -1544,17 +1538,17 @@ async fn privileged_directory(path: &Path) -> Result<Option<Vec<(OsString, Kind)
 async fn read_snapshot(
     proxy: &SnapperProxy<'static>,
     config: &str,
-    subvolume: PathBuf,
+    shown: &snapper::Shown,
     btrfs: bool,
     number: u32,
     path: PathBuf,
 ) -> Result<Option<Vec<(OsString, Kind)>>, String> {
     let needs_mount = number != 0 && !btrfs;
     let base = if !needs_mount {
-        subvolume
+        PathBuf::from(&shown.subvolume)
     } else {
         PathBuf::from(
-            snapper::mount(proxy, config, number, false, true)
+            snapper::mount(proxy, config, shown, number, false, true)
                 .await
                 .map_err(|error| snapper::describe_error(&error))?,
         )
