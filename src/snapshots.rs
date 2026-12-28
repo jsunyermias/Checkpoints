@@ -734,6 +734,8 @@ pub(super) fn snapshot_actions(
     mounted: &[u32],
 ) -> gio::SimpleActionGroup {
     let group = gio::SimpleActionGroup::new();
+    let subvolume = ui.subvolume(cfg).unwrap_or_default();
+    let shown = snapper::Shown::new(&subvolume, std::iter::once(pre).chain(post.iter()).cloned());
     let add = |name: &str, f: Box<dyn Fn()>| {
         let a = gio::SimpleAction::new(name, None);
         a.connect_activate(move |_, _| f());
@@ -753,9 +755,9 @@ pub(super) fn snapshot_actions(
         add("delete", Box::new(move || confirm_delete(&ui, &cfg, &pre, &post)));
     }
     {
-        let (ui, cfg) = (ui.clone(), cfg.to_string());
+        let (ui, cfg, shown) = (ui.clone(), cfg.to_string(), shown.clone());
         let number = post.as_ref().map(|p| p.number).unwrap_or(pre.number);
-        add("explore", Box::new(move || explore_snapshot(&ui, &cfg, number, "/")));
+        add("explore", Box::new(move || launch_in_snapshot(&ui, &cfg, &shown, number, "/", crate::browser::Launch::Open)));
     }
     {
         // Of a pair, the later one, as when exploring
@@ -765,6 +767,7 @@ pub(super) fn snapshot_actions(
     {
         // Of a pair, the earlier one, as when restoring
         let (ui, cfg, pre) = (ui.clone(), cfg.to_string(), pre.clone());
+        let shown = snapper::Shown::new(&shown.subvolume, [pre.clone()]);
         add("rollback", Box::new(move || {
             let undo: Rc<dyn Fn()> = {
                 let (ui, cfg, pre) = (ui.clone(), cfg.clone(), pre.clone());
@@ -774,7 +777,7 @@ pub(super) fn snapshot_actions(
                     crate::browser::push_detail_at(&ui, &cfg, &pre, &None, Some(("/".into(), action)));
                 })
             };
-            crate::browser::go_back(&ui, &cfg, (pre.number, pre.date), None, undo);
+            crate::browser::go_back(&ui, &cfg, (pre.number, shown.clone()), None, undo);
         }));
     }
     {
@@ -782,13 +785,21 @@ pub(super) fn snapshot_actions(
         add("default", Box::new(move || confirm_default(&ui, &cfg, &pre)));
     }
     {
-        let (ui, cfg, numbers) = (ui.clone(), cfg.to_string(), mounted.to_vec());
+        let (ui, cfg, shown, numbers) = (ui.clone(), cfg.to_string(), shown.clone(), mounted.to_vec());
         add(
             "umount",
             Box::new(move || {
-                let Some(proxy) = ui.proxy() else { return };
-                let (ui, cfg, numbers) = (ui.clone(), cfg.clone(), numbers.clone());
+                let (ui, cfg, shown, numbers) = (ui.clone(), cfg.clone(), shown.clone(), numbers.clone());
                 glib::spawn_future_local(async move {
+                    let (proxy, _held) = match snapper::hold(&cfg).await {
+                        Ok(held) => held,
+                        Err(e) => return ui.toast(&e),
+                    };
+                    let same = async { shown.only(&numbers)?.check(&proxy, &cfg).await };
+                    if let Err(e) = same.await {
+                        reload(&ui);
+                        return ui.toast(&snapper::describe_error(&e));
+                    }
                     for n in &numbers {
                         if let Err(e) = proxy.umount_snapshot(&cfg, *n, true).await {
                             reload(&ui);
@@ -841,28 +852,30 @@ pub(super) fn snapshot_actions(
     group
 }
 
-/// Opens the folder `path` (canonical path) of snapshot `number` in Files.
-pub(crate) fn explore_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str) {
-    launch_in_snapshot(ui, cfg, number, path, crate::browser::Launch::Open);
-}
-
 /// Opens `path` of snapshot `number` with snapper's “mount” (a user request:
-/// it stays mounted until “Unmount”, as with `snapper mount`).
-pub(crate) fn launch_in_snapshot(ui: &Rc<Ui>, cfg: &str, number: u32, path: &str, how: crate::browser::Launch) {
-    launch_in_snapshot_for(ui, ui.window.upcast_ref(), cfg, number, path, how);
+/// it stays mounted until “Unmount”, as with `snapper mount`), if it still is the one `shown`.
+pub(crate) fn launch_in_snapshot(
+    ui: &Rc<Ui>, cfg: &str, shown: &snapper::Shown, number: u32, path: &str, how: crate::browser::Launch,
+) {
+    let weak = Rc::downgrade(ui);
+    let failed = move |e: &str| if let Some(ui) = weak.upgrade() { ui.toast(e) };
+    launch_in_snapshot_for(ui, ui.window.upcast_ref(), cfg, shown, (number, path), how, failed);
 }
 
+/// `failed`: says it in the window of `parent`.
 pub(crate) fn launch_in_snapshot_for(
-    ui: &Rc<Ui>, parent: &gtk::Window, cfg: &str, number: u32, path: &str, how: crate::browser::Launch,
+    ui: &Rc<Ui>, parent: &gtk::Window, cfg: &str, shown: &snapper::Shown, (number, path): (u32, &str),
+    how: crate::browser::Launch, failed: impl Fn(&str) + 'static,
 ) {
     let Some(proxy) = ui.proxy() else { return };
-    let (ui, cfg, path) = (ui.clone(), cfg.to_string(), path.to_string());
+    let (ui, cfg, path, shown) = (ui.clone(), cfg.to_string(), path.to_string(), shown.clone());
     let parent = parent.downgrade();
     glib::spawn_future_local(async move {
-        match snapper::mount(&proxy, &cfg, number, true, crate::browser::is_separate(&ui, &cfg)).await {
+        let separate = crate::browser::is_separate(&ui, &cfg);
+        match snapper::mount(&proxy, &cfg, &shown, number, true, separate).await {
             Ok(base) => {
                 // If snapper had to mount it, make “Unmount” show up
-                if ui.current_config().as_deref() == Some(cfg.as_str()) {
+                if separate && ui.current_config().as_deref() == Some(cfg.as_str()) {
                     reload(&ui);
                 }
                 let Some(parent) = parent.upgrade() else { return };
@@ -873,10 +886,10 @@ pub(crate) fn launch_in_snapshot_for(
                     crate::browser::Launch::Containing => launcher.open_containing_folder_future(Some(&parent)).await,
                 };
                 if let Err(e) = res {
-                    ui.toast(&e.to_string());
+                    failed(&e.to_string());
                 }
             }
-            Err(e) => ui.toast(&snapper::describe_error(&e)),
+            Err(e) => failed(&snapper::describe_error(&e)),
         }
     });
 }

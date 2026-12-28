@@ -524,32 +524,55 @@ pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapsho
     if fresh.is_same(shown) { Ok(fresh) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
 }
 
-/// When two snapshots were taken, to know later that they are the same (0 = current system).
-pub async fn dates(proxy: &SnapperProxy<'_>, config: &str, numbers: [u32; 2]) -> zbus::Result<[i64; 2]> {
-    let mut dates = [0; 2];
-    for (date, number) in dates.iter_mut().zip(numbers).filter(|(_, number)| *number != 0) {
-        *date = proxy.get_snapshot(config, number).await?.date;
-    }
-    Ok(dates)
+/// Snapshots as they were shown, and the subvolume of their configuration. A page can be open for hours,
+/// and meanwhile another program may delete one and its number be given to a new one.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Shown {
+    pub subvolume: String,
+    pub snapshots: Vec<Snapshot>,
 }
 
-/// Compares two snapshots (0 = current system) and frees the comparison in snapperd.
+impl Shown {
+    pub fn new(subvolume: &str, snapshots: impl IntoIterator<Item = Snapshot>) -> Self {
+        Shown { subvolume: subvolume.to_owned(), snapshots: snapshots.into_iter().collect() }
+    }
+
+    /// Only those of `numbers` (0, the current system, is not one). It fails if one was not shown.
+    pub fn only(&self, numbers: &[u32]) -> zbus::Result<Shown> {
+        let row = |n: &u32| self.snapshots.iter().find(|s| s.number == *n).cloned();
+        let rows: Option<Vec<Snapshot>> = numbers.iter().filter(|n| **n != 0).map(row).collect();
+        let changed = || zbus::Error::Failure(explain("refused\0changed"));
+        Ok(Shown { subvolume: self.subvolume.clone(), snapshots: rows.ok_or_else(changed)? })
+    }
+
+    /// Fails if any of them, or the configuration, is not the same anymore.
+    pub async fn check(&self, proxy: &SnapperProxy<'_>, config: &str) -> zbus::Result<()> {
+        check_config(proxy, config, &self.subvolume).await.map_err(zbus::Error::Failure)?;
+        for snapshot in &self.snapshots {
+            still_there(proxy, config, snapshot).await?;
+        }
+        Ok(())
+    }
+}
+
+/// Compares two snapshots (0 = current system) of those `shown`, and frees the comparison in snapperd.
 /// Names are returned in canonical form (see `changes::canonical`).
 pub async fn compare(
     proxy: &SnapperProxy<'_>,
     config: &str,
-    n1: u32,
-    n2: u32,
+    shown: &Shown,
+    [n1, n2]: [u32; 2],
     on_count: impl FnOnce(u32),
 ) -> zbus::Result<crate::changes::Tree> {
-    let dates = dates(proxy, config, [n1, n2]).await?;
+    let shown = shown.only(&[n1, n2])?;
+    shown.check(proxy, config).await?;
     // snapperd finds a comparison by the connection and these three: with two at once, the second would
     // read the first. It forgets those of a connection that closes, however this ends
     let own = connect().await?;
     let files = compare_alone(&own, config, n1, n2, on_count).await;
     let _ = own.inner().connection().clone().close().await;
     files.map(|mut tree| {
-        tree.dates = dates;
+        tree.shown = shown;
         tree
     })
 }
@@ -760,9 +783,15 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
 /// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. `lvm`: it also checks that
 /// it can be seen from here, as some versions of snapperd mount it only for themselves (bsc#1216191),
 /// and that it is the right one. Otherwise everything would look deleted.
+/// It has to be the one that was `shown` with that number.
 pub async fn mount(
-    proxy: &SnapperProxy<'static>, config: &str, number: u32, by_user: bool, lvm: bool,
+    proxy: &SnapperProxy<'static>, config: &str, shown: &Shown, number: u32, by_user: bool, lvm: bool,
 ) -> zbus::Result<String> {
+    let shown = shown.only(&[number])?;
+    // What the user asks for stays: Snapper would even delete one that is mounted
+    let held = if by_user && lvm { Some(hold(config).await.map_err(zbus::Error::Failure)?) } else { None };
+    let proxy = held.as_ref().map_or(proxy, |(held, _)| held);
+    shown.check(proxy, config).await?;
     // On LVM only for a moment until it is checked: a request of the user is only one for everyone,
     // so undoing it could take away that of someone else
     let folder = path_from_wire(&proxy.mount_snapshot(config, number, by_user && !lvm).await?);
@@ -774,6 +803,11 @@ pub async fn mount(
                 Wrong::Unseen => explain("refused\0unseen"),
                 Wrong::Unknown => explain(&format!("refused\0unmounted\0{number}")),
             }));
+        }
+        // Before it was mounted it could be another one, if it is only for reading
+        if let Err(e) = shown.check(proxy, config).await {
+            let _ = proxy.umount_snapshot(config, number, false).await;
+            return Err(e);
         }
         if by_user {
             let asked = proxy.mount_snapshot(config, number, true).await;
@@ -1414,6 +1448,17 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn only_what_was_shown() {
+        let row = |number| Snapshot {
+            number, kind: 0, pre_number: 0, date: 5, user: 0, description: String::new(), cleanup: String::new(), userdata: HashMap::new(),
+        };
+        let shown = Shown::new("/srv", [row(6), row(7)]);
+        assert_eq!(shown.only(&[7, 0]).unwrap(), Shown::new("/srv", [row(7)]));
+        assert_eq!(shown.only(&[0, 0]).unwrap().snapshots, []);
+        assert!(shown.only(&[7, 8]).is_err());
+    }
 
     #[test]
     fn pipe_parsing() {

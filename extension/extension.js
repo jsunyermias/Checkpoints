@@ -345,7 +345,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
         for (const entry of entries.slice(0, shown)) {
             this._list.addMenuItem(new SnapshotItem(entry, {
                 open: () => openApp(name, entry.number),
-                explore: () => this._explore(name, entry),
+                explore: () => this._explore(config, entry),
                 remove: () => this._delete(name, entry),
             }));
         }
@@ -449,15 +449,17 @@ class CheckpointsIndicator extends PanelMenu.Button {
         });
     }
 
-    async _explore(config, entry) {
+    async _explore({name, subvolume}, entry) {
         this.menu.close();
         try {
             // Of a pair, the later one, as in Checkpoints
-            const number = entry.numbers.at(-1);
-            const folder = await this._snapper.folder(config, number);
+            const snapshot = entry.shown.at(-1);
+            const folder = await this._snapper.folder(name, subvolume, snapshot);
+            if (folder === undefined)
+                throw changed();
             if (!folder) {
                 return Main.notifyError(tr("Checkpoints"),
-                    fill(tr("Could not check that what is mounted is snapshot #{n}, so it is not used."), {n: number}));
+                    fill(tr("Could not check that what is mounted is snapshot #{n}, so it is not used."), {n: snapshot.number}));
             }
             // Whatever opens folders, not what is chosen for this path
             Gio.AppInfo.launch_default_for_uri(folder.get_uri(), global.create_app_launch_context(0, -1));

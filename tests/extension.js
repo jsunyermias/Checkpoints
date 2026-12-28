@@ -124,6 +124,30 @@ same("closed", await locked(make({kind: 2, pre: 7})), [9, ["CreatePostSnapshot"]
 same("closed another one", await locked(make({kind: 2, pre: 7}), {rows: []}), [null, []]);
 same("cleaned another one", await locked(client => client.clean("x", "/srv", ["number"]), {path: "/other"}), [null, []]);
 same("around in another one", await locked(client => client.createAround("x", "/srv", values), {path: "/other"}), [null, []]);
+async function opened(lvm, {path = "/srv", description = "one"} = {}) {
+    const client = Object.create(Snapper.prototype);
+    const calls = [];
+    client._call = async (method, _, args, cancellable, to) => {
+        if (method === "GetNameOwner")
+            return [":1.0"];
+        same("to the process that has the lock", to, ":1.0");
+        if (method === "ListConfigs")
+            return [[["x", path, {}]]];
+        if (method === "ListSnapshots")
+            return [[row(7, 0, 0, description)]];
+        if (method === "GetConfig")
+            return [["x", "/srv", {FSTYPE: lvm ? "lvm(ext4)" : "btrfs"}]];
+        calls.push([method, args[2]].filter(x => x !== undefined).join(" "));
+        return ["/srv/.snapshots/7/snapshot"];
+    };
+    const folder = await client.folder("x", "/srv", seven);
+    return [folder?.get_path() ?? folder, calls];
+}
+const held = (...calls) => ["LockConfig", ...calls, "UnlockConfig"];
+same("opened", await opened(false), ["/srv/.snapshots/7/snapshot", held("MountSnapshot true")]);
+same("opened another one", await opened(false, {description: "two"}), [undefined, held()]);
+same("opened in another one", await opened(true, {path: "/other"}), [undefined, held()]);
+same("opened, not seen", await opened(true), [null, held("MountSnapshot false", "UmountSnapshot false")]);
 same("two at once", await locked(client => Promise.all([make({})(client), make({})(client)])),
     [[9, 9], ["CreateSingleSnapshot", "CreateSingleSnapshot"]]);
 

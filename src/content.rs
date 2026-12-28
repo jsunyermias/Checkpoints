@@ -123,6 +123,7 @@ impl Tally {
 pub(crate) struct Mounts {
     pub proxy: crate::snapper::SnapperProxy<'static>,
     pub config: String,
+    pub shown: crate::snapper::Shown,
     pub numbers: Vec<u32>,
 }
 
@@ -174,7 +175,7 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                 // The panel is still open and nobody stopped it
                 let current = || row.upgrade().filter(|r| r.root().is_some() && run.get() == id);
                 let mounted = match &mounts {
-                    Some(m) => crate::browser::mount_for_read(&m.proxy, &m.config, &m.numbers).await
+                    Some(m) => crate::browser::mount_for_read(&m.proxy, &m.config, &m.shown, &m.numbers).await
                         .map_err(|e| crate::snapper::describe_error(&e)),
                     None => Ok(Vec::new()),
                 };

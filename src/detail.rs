@@ -67,10 +67,20 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         Some(p) => (pre.number, p.number),
         None => (pre.number, 0),
     };
+    let mut snapshots = ui.listed_snapshots.borrow().as_ref()
+        .filter(|(name, _)| name == cfg)
+        .map(|(_, rows)| rows.clone()).unwrap_or_default();
+    // The one that was chosen, and not another that has its number by now
+    let chosen: Vec<Snapshot> = std::iter::once(pre).chain(post.iter()).cloned().collect();
+    snapshots.retain(|row| row.number != 0 && chosen.iter().all(|c| c.number != row.number));
+    snapshots.extend(chosen);
+    snapshots.sort_by_key(|row| std::cmp::Reverse(row.number));
+    let snapshots = Rc::new(snapshots);
     let st = Rc::new(RefCell::new(Browser {
         cfg: cfg.to_string(),
         a,
         b,
+        shown: Rc::new(snapper::Shown::new(&subvolume, snapshots.iter().cloned())),
         tree: None,
         base_new: None,
         base_old: None,
@@ -98,15 +108,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
     st.borrow_mut().on_restored = Some(Rc::downgrade(&recompare));
     connect_selection(ui, &st, &sel, &v);
     connect_navigation(ui, &st, &v, &refresh);
-    let mut snapshots = ui.listed_snapshots.borrow().as_ref()
-        .filter(|(name, _)| name == cfg)
-        .map(|(_, rows)| rows.clone()).unwrap_or_default();
-    snapshots.extend(std::iter::once(pre).chain(post.iter()).cloned());
-    snapshots.retain(|row| row.number != 0);
-    snapshots.sort_by_key(|row| std::cmp::Reverse(row.number));
-    snapshots.dedup_by_key(|row| row.number);
-    let snapshots = Rc::new(snapshots);
-    let actions = detail_actions(ui, &st, &proxy, &v, &refresh, cfg, &snapshots);
+    let actions = detail_actions(ui, &st, &v, &refresh, cfg, &snapshots);
     v.page.insert_action_group("detail", Some(&actions));
 
     if let Some((folder, action)) = initial {
@@ -473,7 +475,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, update_sel: &Rc<dyn
                     s.list_generation += 1;
                     // LVM: unchanged files are read from the snapshots themselves
                     let mounts = (s.separate && s.show_unchanged && s.filter.is_none() && s.query.is_empty())
-                        .then(|| (s.cfg.clone(), [s.a, s.b]));
+                        .then(|| (s.cfg.clone(), s.shown.clone(), [s.a, s.b]));
                     (
                         tree,
                         s.path.clone(),
@@ -513,7 +515,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, update_sel: &Rc<dyn
                         }
                     };
                     let res = match (mounts, ui.proxy()) {
-                        (Some((cfg, numbers)), Some(proxy)) => match with_snapshots(&proxy, &cfg, &numbers, read).await {
+                        (Some((cfg, shown, numbers)), Some(proxy)) => match with_snapshots(&proxy, &cfg, &shown, &numbers, read).await {
                             Ok(res) => Some(res),
                             Err(e) => {
                                 // Only for the folder still requested, in place of the list:
@@ -629,7 +631,7 @@ fn comparer(
             (st.clone(), proxy.clone(), stack.clone(), status.clone(), refresh.clone(), subvolume.clone());
         let update_sel = update_sel.clone();
         Rc::new(move || {
-            let (cfg, a, b, generation) = {
+            let (cfg, a, b, shown, generation) = {
                 let mut s = st.borrow_mut();
                 s.generation += 1;
                 // A pending listing from the previous comparison is no longer painted
@@ -641,7 +643,7 @@ fn comparer(
                 s.entries.clear();
                 s.base_new = None;
                 s.base_old = None;
-                (s.cfg.clone(), s.a, s.b, s.generation)
+                (s.cfg.clone(), s.a, s.b, s.shown.clone(), s.generation)
             };
             update_sel();
             if let Some(page) = page.upgrade() {
@@ -667,7 +669,7 @@ fn comparer(
                     bases
                 };
                 let (res, mut bases) = futures_util::future::join(
-                    snapper::compare(&proxy, &cfg, a, b, |n| {
+                    snapper::compare(&proxy, &cfg, &shown, [a, b], |n| {
                         if st.borrow().generation == generation {
                             stage.set_label(&crate::trf!("Processing changes ({n})…", n = n));
                         }
@@ -684,7 +686,7 @@ fn comparer(
                     Ok(tree) if separate_mounts => {
                         let tree = std::sync::Arc::new(tree);
                         let (t, read_from) = (tree.clone(), changes::Bases { new: base_new.clone(), old: base_old.clone(), cache: None });
-                        let cache = with_snapshots(&proxy, &cfg, &[a, b], move || changes::read_cache(&t, &read_from)).await;
+                        let cache = with_snapshots(&proxy, &cfg, &shown, &[a, b], move || changes::read_cache(&t, &read_from)).await;
                         if st.borrow().generation != generation {
                             return;
                         }
@@ -913,9 +915,10 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
                 }
                 let generation = st.borrow().listed_for;
                 open_props(&ui, &st, &e.path, e.status, generation);
-            } else if let Some((cfg, b)) = st.borrow().separate.then(|| (st.borrow().cfg.clone(), st.borrow().b)).filter(|(_, b)| *b != 0) {
-                // LVM: snapper's user mount, like Explore in Files
-                crate::window::launch_in_snapshot(&ui, &cfg, b, &e.path, Launch::Open);
+            } else if st.borrow().b != 0 {
+                // Like Explore in Files
+                let (cfg, shown, b) = { let s = st.borrow(); (s.cfg.clone(), s.shown.clone(), s.b) };
+                crate::window::launch_in_snapshot(&ui, &cfg, &shown, b, &e.path, Launch::Open);
             } else if let Some(base) = st.borrow().base_new.clone() {
                 let file = gio::File::for_path(changes::join(&base, &e.path));
                 let ui = ui.clone();
@@ -988,9 +991,8 @@ fn connect_navigation(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, refresh:
 }
 
 /// The actions of the ⋮ menu and of the properties button.
-#[allow(clippy::too_many_arguments)]
 fn detail_actions(
-    ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, proxy: &SnapperProxy<'static>, v: &View,
+    ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View,
     refresh: &Rc<dyn Fn()>, cfg: &str, snapshots: &Rc<Vec<Snapshot>>,
 ) -> gio::SimpleActionGroup {
     let subject = {
@@ -1048,27 +1050,11 @@ fn detail_actions(
         }));
     }
     {
-        let (ui, cfg, proxy, st) = (ui.clone(), cfg.to_string(), proxy.clone(), st.clone());
-        add(
-            "open",
-            Box::new(move || {
-                let (ui, cfg, proxy) = (ui.clone(), cfg.clone(), proxy.clone());
-                let path = st.borrow().path.clone();
-                let target = st.borrow().a;
-                glib::spawn_future_local(async move {
-                    match snapper::mount(&proxy, &cfg, target, true, crate::browser::is_separate(&ui, &cfg)).await {
-                        Ok(base) => {
-                            let file = gio::File::for_path(changes::join(&base, &path));
-                            let launcher = gtk::FileLauncher::new(Some(&file));
-                            if let Err(e) = launcher.launch_future(Some(&ui.window)).await {
-                                ui.toast(&e.to_string());
-                            }
-                        }
-                        Err(e) => ui.toast(&snapper::describe_error(&e)),
-                    }
-                });
-            }),
-        );
+        let (ui, cfg, st) = (ui.clone(), cfg.to_string(), st.clone());
+        add("open", Box::new(move || {
+            let (path, shown, number) = { let s = st.borrow(); (s.path.clone(), s.shown.clone(), s.a) };
+            crate::window::launch_in_snapshot(&ui, &cfg, &shown, number, &path, Launch::Open);
+        }));
     }
     {
         let (ui, st) = (ui.clone(), st.clone());
@@ -1118,10 +1104,10 @@ fn detail_actions(
             if b != 0 {
                 return undo();
             }
-            let Some(date) = st.borrow().tree().map(|tree| tree.dates[0]) else {
+            let Some(shown) = st.borrow().tree().map(|tree| tree.shown.clone()) else {
                 return ui.toast(crate::i18n::tr("Wait for the comparison to load"));
             };
-            go_back(&ui, &cfg, (a, date), on_restored.and_then(|w| w.upgrade()), undo.clone());
+            go_back(&ui, &cfg, (a, shown), on_restored.and_then(|w| w.upgrade()), undo.clone());
         }));
     }
     {

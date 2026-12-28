@@ -22,7 +22,7 @@ pub(crate) struct Source {
     pub config: String,
     pub number: u32,
     /// When it was taken: Snapper may give its number to another
-    pub date: i64,
+    pub shown: crate::snapper::Shown,
     pub base: String,
     /// LVM: only mounted while it is read
     pub separate: bool,
@@ -221,15 +221,15 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
         Ok(held) => held,
         Err(e) => return ui.toast(&e),
     };
-    match crate::snapper::dates(&proxy, &source.config, [source.number, 0]).await {
-        Ok([now, _]) if now == source.date => {}
-        Ok(_) => return ui.toast(&crate::snapper::explain("refused\0changed")),
-        Err(e) => return ui.toast(&crate::snapper::describe_error(&e)),
+    let shown = source.shown.only(&[source.number]);
+    let same = async { shown.as_ref().map_err(|e| e.clone())?.check(&proxy, &source.config).await };
+    if let Err(e) = same.await {
+        return ui.toast(&crate::snapper::describe_error(&e));
     }
     let op = ui.ops.start(title);
 
     let mounted = match ui.proxy().filter(|_| source.separate) {
-        Some(proxy) => match crate::browser::mount_for_read(&proxy, &source.config, &[source.number]).await {
+        Some(proxy) => match crate::browser::mount_for_read(&proxy, &source.config, &source.shown, &[source.number]).await {
             Ok(mounted) => Some((proxy, mounted)),
             Err(e) => return op.failed(&crate::snapper::describe_error(&e)),
         },

@@ -66,6 +66,14 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.14" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Comparing, restoring, opening in Files and unmounting are only done if the snapshot still is the one that was shown, and not another that was given its number</li>
+          <li>Other programs cannot delete a snapshot while it is being mounted to open it</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.13" date="2026-12-28">
       <description>
         <ul>

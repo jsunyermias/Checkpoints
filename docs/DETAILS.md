@@ -330,8 +330,10 @@ configuration and the routines.
 
 - A single destructive operation (restore, rollback, delete) at a time per configuration, in the application.
   Other programs, such as the extension or the automatic cleanup, may act meanwhile: a snapshot is checked to
-  still be the one that was shown right before deleting it, editing it or restoring from it, and Snapper is told
-  not to let other programs delete snapshots of that configuration in the meantime. Two snapshots of the same user taken in the
+  still be the one that was shown right before comparing it, deleting it, editing it, restoring from it, opening
+  it in Files or unmounting it. This holds however long the page was open, as Snapper gives the number of the last
+  one again after deleting it. When something is changed, Snapper is also told not to let other programs delete
+  snapshots of that configuration in the meantime. Two snapshots of the same user taken in the
   same second, the first of them already deleted, cannot be told apart if only their properties differ.
   Editing a snapshot writes all its properties, as Snapper has no other way: what another program changes in the
   same instant may be lost.
