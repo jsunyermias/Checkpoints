@@ -250,7 +250,7 @@ fn info_row(title: &str, value: &str) -> adw::ActionRow {
 }
 
 /// Sets up Btrfs quotas for `cfg` through snapperd, as `snapper setup-quota` does.
-fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> adw::ActionRow {
+fn quota_row(ui: &Rc<Ui>, cfg: &str, subvolume: &str) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(crate::i18n::tr("Btrfs quotas"))
         .subtitle(crate::i18n::tr("Not set up: the space limits are not applied and the space each snapshot uses is unknown"))
@@ -260,13 +260,13 @@ fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> 
         .valign(gtk::Align::Center)
         .build();
     row.add_suffix(&button);
-    let (ui, proxy, cfg, weak_row) = (ui.clone(), proxy.clone(), cfg.to_string(), row.downgrade());
+    let (ui, cfg, subvolume, weak_row) = (ui.clone(), cfg.to_string(), subvolume.to_string(), row.downgrade());
     button.connect_clicked(move |button| {
-        let (ui, proxy, cfg, weak_row, button) = (ui.clone(), proxy.clone(), cfg.clone(), weak_row.clone(), button.clone());
+        let (ui, cfg, subvolume, weak_row, button) = (ui.clone(), cfg.clone(), subvolume.clone(), weak_row.clone(), button.clone());
         glib::spawn_future_local(async move {
             let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
             button.set_sensitive(false);
-            match proxy.setup_quota(&cfg).await {
+            match snapper::setup_quota(&cfg, &subvolume).await {
                 Ok(()) => {
                     // Nothing left to do here
                     if let Some(row) = weak_row.upgrade() {
@@ -278,7 +278,7 @@ fn quota_row(ui: &Rc<Ui>, proxy: &snapper::SnapperProxy<'static>, cfg: &str) -> 
                 }
                 Err(e) => {
                     button.set_sensitive(true);
-                    ui.toast(&snapper::describe_error(&e));
+                    ui.toast(&e);
                 }
             }
         });
@@ -361,7 +361,7 @@ pub fn config_dialog(ui: &Rc<Ui>) {
             if fields.iter().any(|f| f.key == "SPACE_LIMIT")
                 && config.attrs.get("QGROUP").is_none_or(|q| q.trim().is_empty())
             {
-                group.add(&quota_row(&ui, &proxy, &cfg));
+                group.add(&quota_row(&ui, &cfg, &config.subvolume));
                 any = true;
             }
             for field in fields.iter() {
@@ -1148,13 +1148,13 @@ pub(crate) fn snapshot_properties_dialog_for(
         if edit.is_empty() && ro_change.is_none() {
             return;
         }
-        let (proxy, cfg, pre, post) = (proxy.clone(), cfg.clone(), pre.clone(), post.clone());
+        let (cfg, pre, post) = (cfg.clone(), pre.clone(), post.clone());
         glib::spawn_future_local(async move {
             // One modification at a time per configuration (also with restoring,
             // deleting or changing the cleanup): two that read the same data
             // at the same time would overwrite each other when saving
             let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
-            let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
+            let (proxy, _held) = match snapper::hold(&cfg).await {
                 Ok(held) => held,
                 Err(e) => return ui.toast(&e),
             };

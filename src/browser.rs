@@ -129,8 +129,7 @@ pub(crate) async fn restore_with_progress(
     let Some(_lock) = crate::window::lock_config(ui, cfg) else {
         return Restored::Nothing;
     };
-    let Some(proxy) = ui.proxy() else { return Restored::Nothing };
-    let (proxy, _held) = match snapper::hold(&proxy, cfg).await {
+    let (proxy, _held) = match snapper::hold(cfg).await {
         Ok(held) => held,
         Err(e) => {
             ui.toast(&e);

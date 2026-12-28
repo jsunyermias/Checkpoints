@@ -79,6 +79,10 @@ function iconButton(icon, name, action, style = "") {
 /** Of the menu, from border to border. The descriptions take what the rest leaves. */
 const WIDTH = 400;
 
+function changed() {
+    return new Error(tr("Something has changed since you were asked, so nothing has been done. Try again."));
+}
+
 /** The name of a subvolume, with its buttons at the end of the line. */
 const Header = GObject.registerClass(
 class CheckpointsHeader extends PopupMenu.PopupSeparatorMenuItem {
@@ -326,7 +330,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
             return;
         }
         const algorithms = cleanups(config.attrs);
-        const clean = iconButton("user-trash-full-symbolic", tr("Clean up now"), () => this._clean(name, algorithms));
+        const clean = iconButton("user-trash-full-symbolic", tr("Clean up now"), () => this._clean(config, algorithms));
         if (algorithms.length === 0) {
             clean.reactive = clean.can_focus = false;
             clean.opacity = 80;
@@ -369,7 +373,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
         });
     }
 
-    async _create({name, attrs}) {
+    async _create({name, subvolume, attrs}) {
         this.menu.close();
         let snapshots;
         try {
@@ -381,14 +385,19 @@ class CheckpointsIndicator extends PanelMenu.Button {
         const form = new CreateForm(snapshots, (attrs.FSTYPE ?? "btrfs") === "btrfs");
         this._ask({title: tr("New snapshot"), description: name, form, accept: tr("_Create")}, async values => {
             if (values.kind === COMMAND) {
-                const errors = await this._snapper.createAround(name, values);
+                const errors = await this._snapper.createAround(name, subvolume, values);
+                if (errors === null)
+                    throw changed();
                 // Snapper does not say if the command failed
                 if (errors)
                     Main.notify(values.command, errors);
                 return values.command;
             }
             try {
-                return fill(tr("Snapshot #{n} created"), {n: await this._snapper.create(name, values)});
+                const n = await this._snapper.create(name, subvolume, snapshots, values);
+                if (n === null)
+                    throw changed();
+                return fill(tr("Snapshot #{n} created"), {n});
             } catch (error) {
                 if (unknownMethod(error))
                     throw new Error(tr("This version of snapper does not support creating writable snapshots"));
@@ -408,7 +417,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
         }, async () => {
             const result = await this._snapper.delete(config, entry.shown);
             if (!result)
-                throw new Error(tr("Something has changed since you were asked, so nothing has been done. Try again."));
+                throw changed();
             const {left, failure} = result;
             const n = entry.shown.length - left.length;
             if (left.length === 0)
@@ -421,7 +430,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
         });
     }
 
-    _clean(config, algorithms) {
+    _clean({name, subvolume}, algorithms) {
         const what = {
             "number": tr("snapshots with “By number” cleanup that exceed the number limits"),
             "timeline": tr("timeline snapshots that exceed the hourly, daily, monthly and yearly limits"),
@@ -430,10 +439,12 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this._ask({
             title: tr("Clean up now?"),
             description: fill(tr("In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."),
-                {cfg: config, what: algorithms.map(algorithm => what[algorithm]).join("; ")}),
+                {cfg: name, what: algorithms.map(algorithm => what[algorithm]).join("; ")}),
             accept: tr("_Clean up"), destructive: true,
         }, async () => {
-            const n = await this._snapper.clean(config, algorithms);
+            const n = await this._snapper.clean(name, subvolume, algorithms);
+            if (n === null)
+                throw changed();
             return n ? fill(trn("{n} snapshot deleted", "{n} snapshots deleted", n), {n}) : tr("There was nothing to delete");
         });
     }

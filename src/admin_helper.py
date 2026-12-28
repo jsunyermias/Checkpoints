@@ -541,6 +541,17 @@ def configure(name, subvolume, *changes):
     return 0, b""
 
 
+def cleanup(subvolume, *args):
+    """`snapper cleanup`, only if the configuration still is the one of `subvolume`. Snapper's own client does
+    it, so it cannot be locked meanwhile."""
+    args = list(args)
+    if args[3:4] != [b"cleanup"] or not allowed(args):
+        raise ValueError("Invalid request")
+    if b"SUBVOLUME\0" + subvolume not in settings(args[2]):
+        raise Refused("changed")
+    return stream(args)
+
+
 def unconfigure(name, subvolume):
     """delete-config, only if it still is the one of `subvolume`."""
     with locked(name) as call:
@@ -1113,13 +1124,15 @@ def serve():
                 result, detail = 0, b""
             elif op == b"configure" and len(args) >= 3:
                 result, detail = configure(*args)
+            elif op == b"cleanup" and len(args) > 4:
+                result, detail = cleanup(args[0], *args[1:])
             elif op == b"unconfigure" and len(args) == 2:
                 result, detail = unconfigure(*args)
             elif op == b"adopt" and len(args) == 3:
                 result, detail = adopt(*args)
                 if result == 0:
                     roots += (args[-1].rstrip(b"/") + b"/",)
-            elif op in (b"run", b"list"):
+            elif op in (b"run", b"list") and args[3:4] != [b"cleanup"]:
                 result, detail = execute(args, op == b"list")
                 if result == 0 and args[3:4] == [b"create-config"]:
                     roots += (args[-1].rstrip(b"/") + b"/",)

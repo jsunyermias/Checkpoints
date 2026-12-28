@@ -319,9 +319,9 @@ pub(super) fn free_space_dialog(ui: &Rc<Ui>) {
         let cleanup = snapper::Cleanup {
             algorithm: algorithms[what.selected() as usize].into(),
             free_space: Some(amount.value() as u32),
-            path: everywhere.is_active().then_some(subvolume),
+            path: everywhere.is_active().then(|| subvolume.clone()),
         };
-        run_cleanup(&ui, &cfg, &cleanup).await;
+        run_cleanup(&ui, &cfg, &subvolume, &cleanup).await;
     });
 }
 
@@ -411,6 +411,7 @@ pub(super) fn schedule_sidebar_refresh(ui: &Rc<Ui>, cfg: &str) {
 
 /// Confirmation and `snapper cleanup ALGORITHM` on `cfg`.
 pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
+    let Some(subvolume) = ui.subvolume(cfg) else { return };
     let what = match algo {
         "number" => crate::i18n::tr("snapshots with “By number” cleanup that exceed the number limits"),
         "timeline" => crate::i18n::tr("timeline snapshots that exceed the hourly, daily, monthly and yearly limits"),
@@ -429,11 +430,11 @@ pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
         if dialog.choose_future(Some(&ui.window)).await != "clean" {
             return;
         }
-        run_cleanup(&ui, &cfg, &snapper::Cleanup { algorithm: algo, ..Default::default() }).await;
+        run_cleanup(&ui, &cfg, &subvolume, &snapper::Cleanup { algorithm: algo, ..Default::default() }).await;
     });
 }
 
-async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
+async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, subvolume: &str, cleanup: &snapper::Cleanup) {
     // With `path`, snapper cleans up every configuration on that filesystem
     let affected: Vec<String> = match cleanup.path {
         Some(ref path) => {
@@ -463,7 +464,7 @@ async fn run_cleanup(ui: &Rc<Ui>, cfg: &str, cleanup: &snapper::Cleanup) {
     op.progress(0, 0, &label);
     // Without permission in snapperd, use the administrator session
     let admin = !ui.config_access.borrow().get(cfg).copied().unwrap_or(true);
-    let res = snapper::cleanup_now(cfg, cleanup, admin).await;
+    let res = snapper::cleanup_now(cfg, subvolume, cleanup, admin).await;
     let after = numbers().await;
     let removed = match (before, after) {
         (Some(b), Some(a)) => match b.difference(&a).count() {

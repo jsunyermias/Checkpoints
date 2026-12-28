@@ -153,6 +153,9 @@ export function describe(error) {
     return text || error.message;
 }
 
+/** The last operation asked for with each configuration locked. */
+const turns = new Map();
+
 export class Snapper {
     constructor(changed) {
         this._cancellable = new Gio.Cancellable();
@@ -205,7 +208,19 @@ export class Snapper {
 
     // What changes something goes on although the extension is turned off meanwhile
 
-    async create(config, {kind, pre, source, readOnly, description, cleanup, userdata}) {
+    /** Only if the configuration, and the snapshot that is used, still are as they were `shown`. */
+    create(config, subvolume, shown, values) {
+        return this._locked(config, async to => {
+            const used = {[POST]: values.pre, [SINGLE]: values.source}[values.kind];
+            const row = shown.find(s => used && s.number === used)?.row;
+            if (!await this._same(config, subvolume, to) ||
+                used && !(row && (await this.snapshots(config, to)).some(s => s.row === row)))
+                return null;
+            return this._create(config, values, to);
+        });
+    }
+
+    async _create(config, {kind, pre, source, readOnly, description, cleanup, userdata}, to) {
         const pairs = Object.entries(userdata).map(([key, value]) => [escape(key), escape(value)]);
         const rest = [escape(description), cleanup, Object.fromEntries(pairs)];
         let call;
@@ -217,12 +232,39 @@ export class Snapper {
             call = ["CreateSingleSnapshot", "(sssa{ss})", [config, ...rest]];
         else
             call = ["CreateSingleSnapshotV2", "(subssa{ss})", [config, source, readOnly, ...rest]];
-        const [number] = await this._call(...call, null);
+        const [number] = await this._call(...call, null, to);
         return number;
     }
 
-    /** One before the command and another after it. Returns what the command wrote as errors. */
-    createAround(config, {command, description, cleanup, userdata}) {
+    /** Whether that configuration still is the one of `subvolume`: another may have been created with its name. */
+    async _same(config, subvolume, to = NAME) {
+        const [list] = await this._call("ListConfigs", null, [], null, to);
+        return list.some(([name, path]) => name === config && path === subvolume);
+    }
+
+    /** Meanwhile no other program can delete, nor use those names and numbers again. It needs the same
+     *  permission as what is done. One at a time: snapperd releases it for all those of this connection. */
+    _locked(config, work) {
+        const mine = (turns.get(config) ?? Promise.resolve()).then(async () => {
+            const to = await this._process();
+            await this._call("LockConfig", "(s)", [config], null, to);
+            try {
+                return await work(to);
+            } finally {
+                await this._call("UnlockConfig", "(s)", [config], null, to).catch(() => {});
+            }
+        });
+        const turn = mine.catch(() => {});
+        turns.set(config, turn);
+        turn.then(() => turns.get(config) === turn && turns.delete(config));
+        return mine;
+    }
+
+    /** One before the command and another after it. Returns what the command wrote as errors, or null if
+     *  the configuration is another one. */
+    async createAround(config, subvolume, {command, description, cleanup, userdata}) {
+        if (!await this._same(config, subvolume))
+            return null;
         const pairs = Object.entries(userdata).map(([key, value]) => `${key}=${value}`).sort();
         return run(["snapper", "-c", config, "create", "--command", command, "--description", description,
             "--cleanup-algorithm", cleanup, ...(pairs.length ? ["--userdata", pairs.join(",")] : [])]);
@@ -231,16 +273,9 @@ export class Snapper {
     /** Only if all of them are still as they were `shown`: Snapper gives the number of the last one again.
      *  Returns the numbers of those that are still there, and the error if it failed after deleting some:
      *  snapperd says nothing of those in use. Null if something has changed. */
-    async delete(config, shown) {
+    delete(config, shown) {
         const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
-        const to = await this._process();
-        // Meanwhile no other program can delete, nor use those numbers again. It needs the same permission as deleting
-        await this._call("LockConfig", "(s)", [config], null, to);
-        try {
-            return await this._deleteHeld(config, shown, same, to);
-        } finally {
-            await this._call("UnlockConfig", "(s)", [config], null, to).catch(() => {});
-        }
+        return this._locked(config, to => this._deleteHeld(config, shown, same, to));
     }
 
     async _deleteHeld(config, shown, same, to) {
@@ -296,12 +331,16 @@ export class Snapper {
         return Gio.File.new_for_path(unescape(path, true));
     }
 
-    /** `snapper cleanup`, which snapperd does not offer. Returns how many snapshots it deleted. */
-    async clean(config, algorithms) {
+    /** `snapper cleanup`, which snapperd does not offer. Returns how many snapshots it deleted, or null if
+     *  the configuration is another one. It cannot be locked: snapper would be locked out. */
+    async clean(config, subvolume, algorithms) {
         const count = async () => new Set((await this.snapshots(config)).map(s => s.number));
         const before = await count();
-        for (const algorithm of algorithms)
+        for (const algorithm of algorithms) {
+            if (!await this._same(config, subvolume))
+                return null;
             await run(["snapper", "-c", config, "cleanup", algorithm]);
+        }
         const after = await count();
         return [...before].filter(number => !after.has(number)).length;
     }

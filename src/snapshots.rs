@@ -494,7 +494,7 @@ pub(super) fn changelog_selected(ui: &Rc<Ui>) {
 
 /// Changes the cleanup algorithm of the selected snapshots.
 pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
-    let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
+    let Some(cfg) = ui.selected_cfg.borrow().clone() else { return };
     if ui.current_config().as_deref() != Some(cfg.as_str()) {
         clear_selection(ui);
         return ui.toast(crate::i18n::tr("The selection was from another configuration and has been discarded"));
@@ -505,7 +505,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
         // One modification at a time per configuration: two that read the same data
         // at the same time would overwrite each other when saving
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
+        let (proxy, _held) = match snapper::hold(&cfg).await {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
@@ -540,7 +540,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
 
 /// Deletes the selected snapshots with a single snapper call.
 pub(super) fn delete_selected(ui: &Rc<Ui>) {
-    let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.selected_cfg.borrow().clone()) else { return };
+    let Some(cfg) = ui.selected_cfg.borrow().clone() else { return };
     // The numbers are only valid in the configuration where they were selected
     if ui.current_config().as_deref() != Some(cfg.as_str()) {
         clear_selection(ui);
@@ -580,7 +580,7 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
         if dialog.choose_future(Some(&ui.window)).await != "delete" {
             return;
         }
-        match delete_and_verify(&ui, &proxy, &cfg, &shown).await {
+        match delete_and_verify(&ui, &cfg, &shown).await {
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
@@ -816,10 +816,9 @@ pub(super) fn snapshot_actions(
         a.set_state(&value.to_variant());
         let (ui, cfg, pre, post) = (ui.clone(), cfg.clone(), pre.clone(), post.clone());
         glib::spawn_future_local(async move {
-            let Some(proxy) = ui.proxy() else { return };
             // One modification at a time per configuration (see cleanup_selected)
             let Some(_lock) = lock_config(&ui, &cfg) else { return reload(&ui) };
-            let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
+            let (proxy, _held) = match snapper::hold(&cfg).await {
                 Ok(held) => held,
                 Err(e) => {
                     reload(&ui);

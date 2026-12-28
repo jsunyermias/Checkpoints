@@ -89,6 +89,44 @@ same("the same second", await deletion(([a]) => [a, [8, 2, 7, 80, 0, "two", "num
 same("only one", await deletion(rows => rows, [8]), [1, [[8], "in use"]]);
 same("none", await deletion(rows => rows, [7]), [1, "in use"]);
 
+// Nothing is done with another configuration, nor with another snapshot, than those shown
+async function locked(work, {path = "/srv", rows = [row(7, 0, 0, "one")]} = {}) {
+    const client = Object.create(Snapper.prototype);
+    const calls = [];
+    let held = 0;
+    client._call = async (method, _, args, cancellable, to) => {
+        await null;
+        if (method === "GetNameOwner")
+            return [":1.0"];
+        if (method === "ListConfigs")
+            return [[["x", path, {}]]];
+        if (method === "ListSnapshots")
+            return [rows];
+        if (method === "LockConfig" || method === "UnlockConfig") {
+            held += method === "LockConfig" ? 1 : -1;
+            same("one at a time", held, method === "LockConfig" ? 1 : 0);
+            return [];
+        }
+        same("held", [held, to], [1, ":1.0"]);
+        calls.push(method);
+        return [9];
+    };
+    return [await work(client), calls];
+}
+const [seven] = parse([row(7, 0, 0, "one")]);
+const values = {kind: 0, source: 0, readOnly: true, description: "", cleanup: "", userdata: {}};
+const make = change => client => client.create("x", "/srv", [seven], {...values, ...change});
+same("created", await locked(make({})), [9, ["CreateSingleSnapshot"]]);
+same("created in another one", await locked(make({}), {path: "/other"}), [null, []]);
+same("copied", await locked(make({source: 7})), [9, ["CreateSingleSnapshotV2"]]);
+same("copied from another one", await locked(make({source: 7}), {rows: [row(7, 0, 0, "two")]}), [null, []]);
+same("closed", await locked(make({kind: 2, pre: 7})), [9, ["CreatePostSnapshot"]]);
+same("closed another one", await locked(make({kind: 2, pre: 7}), {rows: []}), [null, []]);
+same("cleaned another one", await locked(client => client.clean("x", "/srv", ["number"]), {path: "/other"}), [null, []]);
+same("around in another one", await locked(client => client.createAround("x", "/srv", values), {path: "/other"}), [null, []]);
+same("two at once", await locked(client => Promise.all([make({})(client), make({})(client)])),
+    [[9, 9], ["CreateSingleSnapshot", "CreateSingleSnapshot"]]);
+
 same("errors", await run(["sh", "-c", "echo out; echo bad >&2"]), "bad");
 same("many errors", (await run(["sh", "-c", "yes | head -c 300000 >&2"], 100)).length, 105);
 same("failed", await run(["sh", "-c", "echo bad >&2; exit 3"]).catch(error => error.message), "bad");

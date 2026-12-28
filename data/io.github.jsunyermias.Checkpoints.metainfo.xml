@@ -66,6 +66,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.13" date="2026-12-28">
+      <description>
+        <ul>
+          <li>Cleaning up, setting up quotas and creating snapshots are only done if the configuration still is the one of the subvolume that was shown</li>
+          <li>Folders restored to another place keep their permissions, also if they are read-only</li>
+          <li>An operation that ends no longer releases the lock of another one on the same configuration</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.12" date="2026-12-28">
       <description>
         <ul>
