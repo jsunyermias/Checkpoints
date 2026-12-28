@@ -107,6 +107,11 @@ impl Ui {
         self.toasts.add_toast(adw::Toast::new(crate::privileged::display_error(msg)));
     }
 
+    /// The one of a configuration, as it is shown now.
+    pub(crate) fn subvolume(&self, cfg: &str) -> Option<String> {
+        self.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone())
+    }
+
     fn show_loading(&self) {
         self.stack.set_visible_child_name("loading");
     }

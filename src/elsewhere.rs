@@ -83,6 +83,15 @@ fn finish(file: &File, (mode, modified): Attributes) -> io::Result<()> {
     file.set_permissions(Permissions::from_mode(mode & 0o777))
 }
 
+/// Once everything is in them, from the inside out: they may not let the user in afterwards. Returns what failed.
+fn finish_folders(mut folders: Vec<(PathBuf, Attributes)>) -> Vec<String> {
+    folders.sort();
+    folders.into_iter().rev().filter_map(|(path, attributes)| {
+        let done = File::open(&path).and_then(|f| finish(&f, attributes));
+        done.err().map(|e| format!("{}: {e}", path.display()))
+    }).collect()
+}
+
 /// Until everything is in it, only the user can change what a new folder contains.
 fn folder(path: &Path) -> io::Result<()> {
     fs::DirBuilder::new().mode(0o700).create(path)
@@ -208,8 +217,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     let Some(place) = chooser.select_folder_future(Some(&ui.window)).await.ok().and_then(|f| f.path()) else { return };
     // Meanwhile the snapshot is not deleted from here
     let Some(_lock) = crate::window::lock_config(ui, &source.config) else { return };
-    let Some(proxy) = ui.proxy() else { return };
-    let (proxy, _held) = match crate::snapper::hold(&proxy, &source.config).await {
+    let (proxy, _held) = match crate::snapper::hold(&source.config).await {
         Ok(held) => held,
         Err(e) => return ui.toast(&e),
     };
@@ -283,12 +291,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
             Err(e) => problems.push(format!("{}: {}", changes::display(path), crate::privileged::display_error(&e))),
         }
     }
-    // From the inside out
-    for (path, (mode, modified)) in folders.into_iter().rev() {
-        if let Err(e) = File::open(&path).and_then(|f| finish(&f, (mode | 0o700, modified))) {
-            problems.push(format!("{}: {e}", path.display()));
-        }
-    }
+    problems.extend(finish_folders(folders));
     if let Some((proxy, mounted)) = mounted {
         crate::browser::release(&proxy, &source.config, mounted).await;
     }
@@ -347,6 +350,29 @@ mod tests {
         assert_eq!(meta(&new.join("dir")).permissions().mode() & 0o777, 0o700);
         assert_eq!(free(&new, OsStr::new(".bashrc")), new.join(".bashrc"));
         assert_eq!(free(&new, OsStr::new("dir")), new.join("dir (2)"));
+
+        // In the end, with their own permissions, also if they do not let the user write or even enter
+        let modes = [("ro", 0o555), ("ro/in", 0o500), ("ro/in/none", 0o000), ("ro/special", 0o7755)];
+        let mut folders = Vec::new();
+        for (name, _) in modes {
+            fs::create_dir(old.join(name)).unwrap();
+        }
+        for (name, mode) in modes.into_iter().rev() {
+            fs::set_permissions(old.join(name), Permissions::from_mode(if mode == 0 { 0o700 } else { mode })).unwrap();
+        }
+        for (name, mode) in modes {
+            let copied = copy(&old.join(name), &new.join(name), folder).ok().and_then(|c| c.folder).unwrap();
+            folders.push((new.join(name), (if mode == 0 { 0 } else { copied.0 }, copied.1)));
+        }
+        assert_eq!(finish_folders(folders), Vec::<String>::new());
+        assert_eq!(meta(&new.join("ro")).permissions().mode() & 0o7777, 0o555);
+        assert_eq!(meta(&new.join("ro/in")).permissions().mode() & 0o7777, 0o500);
+        assert_eq!(meta(&new.join("ro/in/none")).permissions().mode() & 0o7777, 0);
+        assert_eq!(meta(&new.join("ro/special")).permissions().mode() & 0o7777, 0o755);
+        assert_eq!(meta(&new.join("ro")).modified().unwrap(), meta(&old.join("ro")).modified().unwrap());
+        for (top, (name, _)) in [&old, &new].into_iter().flat_map(|top| modes.map(|m| (top, m))) {
+            fs::set_permissions(top.join(name), Permissions::from_mode(0o700)).unwrap();
+        }
 
         // Several at once: each one gets its own
         let taken = std::thread::scope(|scope| {

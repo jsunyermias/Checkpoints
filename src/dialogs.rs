@@ -9,6 +9,7 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
 /// `source`: the snapshot to copy (0 = the current system).
 pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.current_config()) else { return };
+    let Some(subvolume) = ui.subvolume(&cfg) else { return };
     let ui = ui.clone();
     glib::spawn_future_local(async move {
         // Pre without post, so that a pair can be closed
@@ -149,6 +150,9 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
         let algo = snapper::CLEANUP_ALGORITHMS[cleanup.selected() as usize].0;
         let chosen = kind_of(&kind);
         if chosen == COMMAND {
+            if let Err(e) = snapper::check_config(&proxy, &cfg, &subvolume).await {
+                return ui.toast(&e);
+            }
             // Without the lock: it may take long, and it only creates snapshots
             let command = command.text().trim().to_owned();
             let op = ui.ops.start(crate::i18n::tr("Before and after a command"));
@@ -165,10 +169,24 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
         let ud = snapper::borrowed(&ud);
         let text = crate::changes::escape(desc.text().as_bytes());
         let source = if btrfs { sources.get(source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
+        let pre = open_pres.iter().rev().nth(pre_row.selected() as usize).filter(|_| chosen == POST);
+        // The configuration and the snapshot that is used have to be those that were shown
+        let (proxy, _held) = match snapper::hold(&cfg).await {
+            Ok(held) => held,
+            Err(e) => return ui.toast(&e),
+        };
+        if let Err(e) = snapper::check_config(&proxy, &cfg, &subvolume).await {
+            return ui.toast(&e);
+        }
+        if let Some(used) = pre.or(snaps.iter().find(|s| chosen == SINGLE && s.number == source && source != 0)) {
+            if let Err(e) = snapper::still_there(&proxy, &cfg, used).await {
+                return ui.toast(&snapper::describe_error(&e));
+            }
+        }
         let res = match chosen {
             PRE => proxy.create_pre_snapshot(&cfg, &text, algo, ud).await,
             POST => {
-                let pre = &open_pres[open_pres.len() - 1 - pre_row.selected() as usize];
+                let Some(pre) = pre else { return };
                 proxy.create_post_snapshot(&cfg, pre.number, &text, algo, ud).await
             }
             // The usual call, which old versions of snapperd also have
@@ -189,7 +207,6 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
 }
 
 pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) {
-    let Some(proxy) = ui.proxy() else { return };
     let shown: Vec<Snapshot> = std::iter::once(pre.clone()).chain(post.clone()).collect();
     let label = numbers_label(pre, post);
 
@@ -208,7 +225,7 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         if dialog.choose_future(Some(&ui.window)).await != "delete" {
             return;
         }
-        match delete_and_verify(&ui, &proxy, &cfg, &shown).await {
+        match delete_and_verify(&ui, &cfg, &shown).await {
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
@@ -271,7 +288,7 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
             return;
         }
         let Some(_lock) = lock_config(&ui, &cfg) else { return };
-        let (proxy, _held) = match snapper::hold(&proxy, &cfg).await {
+        let (proxy, _held) = match snapper::hold(&cfg).await {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
@@ -342,11 +359,11 @@ pub(crate) async fn rollback_options(ui: &Rc<Ui>, body: &str) -> Option<Vec<Stri
 /// Deletes and checks what was really deleted: snapper may refuse to delete some (the one in use as the
 /// system, for example) without an error, or fail when it has already deleted others. Only if all of
 /// them are still as they were `shown`. An error: nothing is known to be deleted.
-pub(super) async fn delete_and_verify(ui: &Rc<Ui>, proxy: &SnapperProxy<'static>, cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
+pub(super) async fn delete_and_verify(ui: &Rc<Ui>, cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
     let Some(_lock) = lock_config(ui, cfg) else {
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
-    let (proxy, _held) = snapper::hold(proxy, cfg).await?;
+    let (proxy, _held) = snapper::hold(cfg).await?;
     let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
     let list = index(proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?);
     if !shown.iter().all(|s| list.get(&s.number) == Some(s)) {

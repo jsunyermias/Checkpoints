@@ -46,6 +46,8 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   free space (`--free-space`), always within the limits of the settings, and can include the other
   configurations on the same filesystem (`--path`). It is not offered on LVM, where deleting
   snapshots frees their pool and not the filesystem.
+- What a dialog asks for is only done if the configuration still is the one of the subvolume that it showed: another
+  program may have deleted it and created another with its name meanwhile.
 - **Thin-provisioned LVM** volumes work as well as Btrfs subvolumes, with [some
   differences](#thin-provisioned-lvm).
 - When deleting on Btrfs, the app can say when the space is really free (`delete --sync`).

@@ -204,6 +204,18 @@ class Operations(unittest.TestCase):
         with self.assertRaises(ValueError):
             delete(b"../x", b"/srv")
 
+    def test_clean_only_the_configuration_shown(self):
+        clean, done = helper["cleanup"], []
+        args = b"snapper -c data cleanup number".split()
+        with patch.dict(clean.__globals__, settings=lambda name: iter([b"SUBVOLUME\0/srv"]), stream=lambda a: done.append(a) or (0, b"")):
+            self.assertEqual(clean(b"/srv", *args), (0, b""))
+            with self.assertRaises(helper["Refused"]):
+                clean(b"/other", *args)
+            for wrong in (args[:-1] + [b"--help"], b"snapper -c data modify --default 7".split(), args[:3]):
+                with self.assertRaises(ValueError):
+                    clean(b"/srv", *wrong)
+        self.assertEqual(len(done), 1)
+
     def test_messages_to_snapperd(self):
         """What is sent and received, with a socket in the place of the bus."""
         import socket, struct, threading

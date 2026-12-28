@@ -334,8 +334,32 @@ pub fn parse_userdata(text: &str) -> Result<HashMap<String, String>, String> {
 /// `snapper cleanup ALGORITHM` on a configuration. The cleanup is done by
 /// snapper's own client, not by snapperd, so it goes through the command. With
 /// `admin`, in the shared session (if the user has no permission on the configuration).
-pub async fn cleanup_now(config: &str, cleanup: &Cleanup, admin: bool) -> Result<String, String> {
-    crate::privileged::run_streaming(&cleanup.args(config), admin, |_| {}).await
+///
+/// Only if it still is the one of `subvolume`. It cannot be locked meanwhile: snapper would be locked out.
+pub async fn cleanup_now(config: &str, subvolume: &str, cleanup: &Cleanup, admin: bool) -> Result<String, String> {
+    let mut args = cleanup.args(config);
+    if admin {
+        args.insert(0, subvolume.to_owned());
+        return crate::admin::request("cleanup", &args, |_| {}).await.map_err(|e| explain(&e));
+    }
+    let proxy = connect().await.map_err(|e| describe_error(&e))?;
+    check_config(&proxy, config, subvolume).await?;
+    crate::privileged::run_streaming(&args, false, |_| {}).await
+}
+
+/// Whether a configuration still is the one that was shown: while a dialog is open, it may have been
+/// deleted and another created with its name.
+pub async fn check_config(proxy: &SnapperProxy<'_>, config: &str, subvolume: &str) -> Result<(), String> {
+    let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
+    let same = list.iter().any(|c| c.name == config && c.subvolume == subvolume);
+    if same { Ok(()) } else { Err(explain("refused\0changed")) }
+}
+
+/// `snapper setup-quota`, only if it still is the one of `subvolume`.
+pub async fn setup_quota(config: &str, subvolume: &str) -> Result<(), String> {
+    let (proxy, _held) = hold(config).await?;
+    check_config(&proxy, config, subvolume).await?;
+    proxy.setup_quota(config).await.map_err(|e| describe_error(&e))
 }
 
 /// What `snapper cleanup` is asked for.
@@ -459,8 +483,11 @@ pub struct Held(SnapperProxy<'static>, String);
 
 /// What is done while it is held has to use the proxy it returns. `None` without permission: there is
 /// only what is checked afterwards.
-pub async fn hold(proxy: &SnapperProxy<'static>, config: &str) -> Result<(SnapperProxy<'static>, Option<Held>), String> {
-    let proxy = same_process(proxy).await.map_err(|e| describe_error(&e))?;
+///
+/// On its own connection: snapperd counts the lock once for each, so releasing it for something would
+/// also do it for what is still going on. And it always releases it when the connection is closed.
+pub async fn hold(config: &str) -> Result<(SnapperProxy<'static>, Option<Held>), String> {
+    let proxy = same_process(&connect().await.map_err(|e| describe_error(&e))?).await.map_err(|e| describe_error(&e))?;
     match proxy.lock_config(config).await {
         Ok(()) => Ok((proxy.clone(), Some(Held(proxy, config.to_owned())))),
         Err(e) if is_permission_error(&e) => Ok((proxy, None)),
@@ -657,13 +684,8 @@ pub async fn delete_config(config: &str, subvolume: &str) -> Result<(), String> 
 /// Saves the `changes`, or deletes it without them. Only if it still is the one of `subvolume`:
 /// another may have been created with its name.
 async fn change_config(config: &str, subvolume: &str, changes: Option<&HashMap<String, String>>) -> Result<(), String> {
-    // On its own connection: once deleted, snapperd may only release the lock when it is closed
-    let proxy = connect().await.map_err(|e| describe_error(&e))?;
-    let (proxy, held) = hold(&proxy, config).await?;
-    let list = proxy.list_configs().await.map_err(|e| describe_error(&e))?;
-    if !list.iter().any(|c| c.name == config && c.subvolume == subvolume) {
-        return Err(explain("refused\0changed"));
-    }
+    let (proxy, held) = hold(config).await?;
+    check_config(&proxy, config, subvolume).await?;
     let done = match changes {
         Some(changes) => proxy.set_config(config, borrowed(&to_wire(changes))).await,
         None => proxy.delete_config(config).await,
