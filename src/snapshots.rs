@@ -509,31 +509,19 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
-        // All of them, before changing any
-        for snapshot in chosen.iter().flat_map(|(pre, post)| std::iter::once(pre).chain(post)) {
-            if let Err(e) = snapper::still_there(&proxy, &cfg, snapshot).await {
-                reload(&ui);
-                return ui.toast(&snapper::describe_error(&e));
-            }
+        // “Unchanged pre/post pair” does not apply to single snapshots
+        let (chosen, single): (Vec<_>, Vec<_>) = chosen.into_iter().partition(|(_, post)| value != "empty-pre-post" || post.is_some());
+        let skipped = single.len();
+        // Only the cleanup: the rest is read again (it may have changed elsewhere)
+        let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
+        let snaps: Vec<(Snapshot, bool)> =
+            chosen.into_iter().flat_map(|(pre, post)| std::iter::once((pre, true)).chain(post.map(|p| (p, false)))).collect();
+        if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
+            ui.toast(&snapper::describe_error(&e));
+            reload(&ui);
+            return;
         }
-        let (mut changed, mut skipped) = (0, 0);
-        for (pre, post) in &chosen {
-            // “Unchanged pre/post pair” does not apply to single snapshots
-            if value == "empty-pre-post" && post.is_none() {
-                skipped += 1;
-                continue;
-            }
-            // Only the cleanup: the rest is read again (it may have changed elsewhere)
-            let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
-            let snaps: Vec<(Snapshot, bool)> =
-                std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
-            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
-                ui.toast(&snapper::describe_error(&e));
-                reload(&ui);
-                return;
-            }
-            changed += snaps.len();
-        }
+        let changed = snaps.len();
         let name = snapper::cleanup_info(&value).1;
         let mut msg = crate::trnf!("Cleanup “{name}” on {n} snapshot", "Cleanup “{name}” on {n} snapshots", changed, name = name, n = changed);
         if skipped > 0 {
@@ -847,7 +835,7 @@ pub(super) fn snapshot_actions(
             let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
             let snaps: Vec<(Snapshot, bool)> =
                 std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
-            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit).await {
+            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
                 reload(&ui);
                 return ui.toast(&snapper::describe_error(&e));
             }

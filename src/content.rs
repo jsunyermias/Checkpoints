@@ -186,6 +186,13 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                         if let Err(e) = compare_next(&paths, &tally).await {
                             break Err(e);
                         }
+                        // Each part opens the files again
+                        if let Some(m) = &mounts {
+                            let same = async { m.shown.only(&m.numbers)?.check(&m.proxy, &m.config).await };
+                            if let Err(e) = same.await {
+                                break Err(crate::snapper::describe_error(&e));
+                            }
+                        }
                         let t = tally.borrow();
                         if t.finished() {
                             break Ok(());
@@ -217,6 +224,7 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                         bar.show_indicator();
                     }
                     Err(e) => {
+                        tally.replace(Tally::new());
                         row.set_subtitle(crate::privileged::display_error(&e));
                         button.set_label(tr("Compare"));
                         bar_row.set_visible(false);

@@ -1252,6 +1252,8 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
             if mounted {
                 crate::browser::release(&proxy, &config, vec![number]).await;
             }
+            // While the user was asked for the password, it may have been replaced
+            one.check(&proxy, &config).await.map_err(|e| snapper::describe_error(&e))?;
             result
         }
         .await;

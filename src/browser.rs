@@ -212,15 +212,15 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, shown: &snapper:
     }
 }
 
-/// Warning for the restore dialogs if #a or #b are writable: their
+/// Warning for the restore dialogs if those compared (`shown`) are writable: their
 /// contents may have changed after the comparison was calculated. Empty otherwise.
-pub(crate) async fn writable_note(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32) -> String {
+pub(crate) async fn writable_note(ui: &Rc<Ui>, cfg: &str, shown: &snapper::Shown) -> String {
     let Some(proxy) = ui.proxy() else { return String::new() };
     let mut writable = Vec::new();
-    for n in [a, b] {
-        // #0 is the current system; if snapperd cannot answer, no warning is shown
-        if n != 0 && proxy.is_snapshot_read_only(cfg, n).await == Ok(false) {
-            writable.push(format!("#{n}"));
+    for snapshot in &shown.snapshots {
+        // If snapperd cannot answer, no warning is shown; if it is another one now, nothing will be restored
+        if snapper::is_read_only(&proxy, cfg, snapshot).await == Ok(false) {
+            writable.push(format!("#{}", snapshot.number));
         }
     }
     match writable.len() {
@@ -267,7 +267,7 @@ pub(crate) fn confirm_restore_then(
         let heading = crate::trnf!("Restore {n} item?", "Restore {n} items?", paths.len(), n = paths.len());
         let dialog = adw::AlertDialog::new(
             Some(&heading),
-            Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = writable_note(&ui, &cfg, a, b).await)),
+            Some(&crate::trf!("Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}", arg0 = volume_label(&ui, &cfg), scope = scope, to = to, arg1 = writable_note(&ui, &cfg, &tree.shown).await)),
         );
         dialog.set_extra_child(Some(&crate::history::changes_box(tree.clone(), Some(paths.clone())).await));
         dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("elsewhere", crate::i18n::tr("Restore to another folder…")), ("restore", crate::i18n::tr("_Restore"))]);
@@ -485,7 +485,7 @@ pub(crate) async fn with_snapshots<T: Send + 'static>(
     numbers: &[u32],
     read: impl FnOnce() -> T + Send + 'static,
 ) -> zbus::Result<T> {
-    let mounted = mount_for_read(proxy, cfg, shown, numbers).await?;
+    let mounted = if shown.lvm { mount_for_read(proxy, cfg, shown, numbers).await? } else { Vec::new() };
     let out = gio::spawn_blocking(read).await;
     release(proxy, cfg, mounted).await;
     shown.only(numbers)?.check(proxy, cfg).await?;
@@ -651,15 +651,9 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
     if counts.total() == 0 {
         return ui.toast(crate::i18n::tr("No changes to undo"));
     }
-    let Some(proxy) = ui.proxy() else { return };
     let (ui, st) = (ui.clone(), st.clone());
     glib::spawn_future_local(async move {
-        // If snapperd does not answer, use the subvolume already loaded for the
-        // sidebar; if that is unknown too, warn as if it were “/” (never omit it)
-        let subvolume = proxy.get_config(&cfg).await.ok().map(|c| c.subvolume).or_else(|| {
-            ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone())
-        });
-        let is_root = subvolume.as_deref().is_none_or(|sub| sub == "/");
+        let is_root = tree.shown.subvolume == "/";
 
         let interval = if b == 0 {
             crate::trf!("from #{a} until now", a = a)
@@ -670,7 +664,7 @@ fn undo_all_dialog(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>) {
         if b != 0 {
             body.push_str(&format!("\n\n{}", later_changes_note(a, b)));
         }
-        body.push_str(&writable_note(&ui, &cfg, a, b).await);
+        body.push_str(&writable_note(&ui, &cfg, &tree.shown).await);
         if is_root {
             body.push_str(crate::i18n::tr("\n\nDoing this on “/” while the system is running can make it unstable."));
         }

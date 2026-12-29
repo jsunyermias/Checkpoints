@@ -230,7 +230,7 @@ class Operations(unittest.TestCase):
             here = os.fsencode(root)
             undo = lambda numbers: [b"snapper", b"-v", b"-c", b"data", b"undochange", numbers, b"/srv/a"]
             default = [b"snapper", b"-c", b"data", b"modify", b"--default", b"7"]
-            run = lambda args, listed: done.append(listed) or (0, b"")
+            run = lambda args, listed, config: done.append(listed) or (0, b"")
             with patch.dict(shown.__globals__, locked=locked, execute=run, settings=lambda name: iter([b"SUBVOLUME\0" + here])):
                 for kind, dates, args in ((b"list", b"6=1700000000 7=1700000100", undo(b"6..7")), (b"run", b"7=1700000100", undo(b"7..0")),
                                           (b"run", b"7=1700000100", default)):
@@ -528,10 +528,9 @@ class Operations(unittest.TestCase):
 
         def run(*mounted, kind=b"lvm(ext4)", root=b""):
             table = [here] + [Mount(d, root, b"/srv/.snapshots/1/snapshot", b"ext4", b"x") for d in mounted]
-            with patch.dict(readable.__globals__, volume=volume, mounts=lambda: table,
-                            settings=lambda name: [b"FSTYPE\0" + kind, b"SUBVOLUME\0/srv"]):
+            with patch.dict(readable.__globals__, volume=volume, mounts=lambda: table):
                 try:
-                    return readable(b"x", b"1", b"0")
+                    return readable({b"FSTYPE": kind, b"SUBVOLUME": b"/srv"}, b"1", b"0")
                 except helper["Refused"] as reason:
                     return reason.args
         self.assertIsNone(run(b"253:5"))
@@ -606,7 +605,7 @@ class Operations(unittest.TestCase):
         proc.stdout = [b"modify /abc def\n"]
         proc.wait.return_value = 0
         with contextlib.redirect_stdout(io.StringIO()) as out, \
-                patch.dict(helper["execute"].__globals__, readable=lambda *a: self.assertEqual(a, (b"home", b"4", b"0"))):
+                patch.dict(helper["execute"].__globals__, known=lambda name: name, readable=lambda *a: self.assertEqual(a, (b"home", b"4", b"0"))):
             self.assertEqual(helper["execute"](prefix + paths, True), (0, b"warning"))
         self.assertEqual(out.getvalue(), "OUT " + b"modify /abc def".hex() + "\n")
         self.assertFalse(os.path.exists(popen.call_args.args[0][6]))
