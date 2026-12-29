@@ -281,13 +281,13 @@ def allowed(args):
     return False
 
 
-def execute(args, use_list):
+def execute(args, use_list, config=None):
     if not allowed(args):
         raise ValueError("Invalid request")
     if args[1:2] == [b"-v"]:
         # Snapper goes on if it cannot read a snapshot, and deletes the new files all the same
         old, new = args[5].split(b"..")
-        readable(args[3], old, new)
+        readable(config or known(args[3]), old, new)
     return stream(args, use_list)
 
 
@@ -376,9 +376,13 @@ def volume(device):
         return f.read().strip()
 
 
-def readable(name, *numbers):
+def known(name):
+    """The same, to look them up."""
+    return dict(e.partition(b"\0")[::2] for e in settings(name))
+
+
+def readable(config, *numbers):
     """On LVM snapshots are mounted to be read. Refused if this process does not see the right ones."""
-    config = dict(e.partition(b"\0")[::2] for e in settings(name))
     if not config.get(b"FSTYPE", b"").startswith(b"lvm("):
         return
     path, table = config[b"SUBVOLUME"], list(mounts())
@@ -564,10 +568,11 @@ def shown(kind, subvolume, dates, *args):
     if set(dates) != set(numbers) - {b"0"}:
         raise ValueError("Invalid request")
     with locked(name):
-        if (b"SUBVOLUME\0" + subvolume not in settings(name)
+        config = known(name)
+        if (config[b"SUBVOLUME"] != subvolume
                 or any(taken(subvolume, number) != date for number, date in dates.items())):
             raise Refused("changed")
-        return execute(args, kind == b"list")
+        return execute(args, kind == b"list", config)
 
 
 def checked(args):

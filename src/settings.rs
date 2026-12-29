@@ -958,27 +958,28 @@ impl SnapshotEdit {
     }
 }
 
-/// Saves `edit` on each snapshot (as it was shown and whether it is the “pre”): reads it
-/// again right before and changes only what was edited. Used by the “Edit”
+/// Saves `edit`, and whether they are `read_only`, on each snapshot (as it was shown and whether it is the
+/// “pre”): once all are known to be the same, reads each again right before and changes only what was edited. Used by the “Edit”
 /// dialog and by the cleanup change (of one or several), which hold the configuration meanwhile.
 pub(crate) async fn save_edit(
     proxy: &snapper::SnapperProxy<'static>,
     cfg: &str,
     snaps: &[(Snapshot, bool)],
     edit: &SnapshotEdit,
+    read_only: Option<bool>,
 ) -> zbus::Result<()> {
-    // All of them, before changing any
-    for (shown, _) in snaps {
-        snapper::still_there(proxy, cfg, shown).await?;
-    }
+    let all: Vec<&Snapshot> = snaps.iter().map(|(shown, _)| shown).collect();
+    snapper::still_those(proxy, cfg, &all).await?;
     for (shown, is_pre) in snaps {
-        let fresh = snapper::still_there(proxy, cfg, shown).await?;
+        let fresh = snapper::fresh(proxy, cfg, shown).await?;
         let (d, c, userdata) = merge_edit(&fresh, edit, *is_pre);
-        if (&d, &c, &userdata) == (&fresh.description, &fresh.cleanup, &fresh.userdata) {
-            continue;
+        if (&d, &c, &userdata) != (&fresh.description, &fresh.cleanup, &fresh.userdata) {
+            let userdata = snapper::to_wire(&userdata);
+            proxy.set_snapshot(cfg, shown.number, &d, &c, snapper::borrowed(&userdata)).await?;
         }
-        let userdata = snapper::to_wire(&userdata);
-        proxy.set_snapshot(cfg, shown.number, &d, &c, snapper::borrowed(&userdata)).await?;
+        if let Some(read_only) = read_only {
+            proxy.set_snapshot_read_only(cfg, shown.number, read_only).await?;
+        }
     }
     Ok(())
 }
@@ -1094,26 +1095,34 @@ pub(crate) fn snapshot_properties_dialog_for(
         fields.append(w);
     }
     let was_read_only = Rc::new(Cell::new(None::<bool>));
-    {
-        let (proxy, cfg, number, read_only, was) = (proxy.clone(), cfg.to_string(), pre.number, read_only.clone(), was_read_only.clone());
-        glib::spawn_future_local(async move {
-            match proxy.is_snapshot_read_only(&cfg, number).await {
-                Ok(ro) => {
-                    was.set(Some(ro));
-                    read_only.set_active(ro);
-                    read_only.set_sensitive(true);
-                }
-                Err(_) => read_only.set_visible(false),
-            }
-        });
-    }
-
     let dialog = adw::AlertDialog::new(Some(crate::i18n::tr("Properties")), None);
     dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("save", crate::i18n::tr("_Save"))]);
     dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
     dialog.set_extra_child(Some(&fields));
+    {
+        let (proxy, cfg, shown, read_only, was) = (proxy.clone(), cfg.to_string(), pre.clone(), read_only.clone(), was_read_only.clone());
+        let (dialog, fields) = (dialog.downgrade(), fields.downgrade());
+        glib::spawn_future_local(async move {
+            match snapper::is_read_only(&proxy, &cfg, &shown).await {
+                Ok(ro) => {
+                    was.set(Some(ro));
+                    read_only.set_active(ro);
+                    read_only.set_sensitive(true);
+                }
+                Err(e) => {
+                    read_only.set_visible(false);
+                    // What is shown is not there anymore, so nothing can be saved
+                    if let (true, Some(dialog), Some(fields)) = (snapper::is_changed(&e), dialog.upgrade(), fields.upgrade()) {
+                        dialog.set_body(&snapper::describe_error(&e));
+                        fields.set_sensitive(false);
+                        dialog.set_response_enabled("save", false);
+                    }
+                }
+            }
+        });
+    }
     {
         let d = dialog.downgrade();
         userdata.connect_changed(move |r| {
@@ -1162,25 +1171,11 @@ pub(crate) fn snapshot_properties_dialog_for(
                 Ok(held) => held,
                 Err(e) => return ui.toast(&e),
             };
-            if !edit.is_empty() {
-                let snaps: Vec<(Snapshot, bool)> =
-                    std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
-                if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit).await {
-                    window::reload(&ui); // one of a pair may have been saved
-                    return ui.toast(&snapper::describe_error(&e));
-                }
-            }
-            if let Some(ro) = ro_change {
-                for snap in std::iter::once(&pre).chain(post.iter()) {
-                    let set = match snapper::still_there(&proxy, &cfg, snap).await {
-                        Ok(_) => proxy.set_snapshot_read_only(&cfg, snap.number, ro).await,
-                        Err(e) => Err(e),
-                    };
-                    if let Err(e) = set {
-                        window::reload(&ui);
-                        return ui.toast(&snapper::describe_error(&e));
-                    }
-                }
+            let snaps: Vec<(Snapshot, bool)> =
+                std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
+            if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit, ro_change).await {
+                window::reload(&ui); // one of a pair may have been saved
+                return ui.toast(&snapper::describe_error(&e));
             }
             ui.toast(crate::i18n::tr("Snapshot updated"));
             // The open snapshot page shows the old data: back to the updated list

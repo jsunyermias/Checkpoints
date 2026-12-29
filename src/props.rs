@@ -346,6 +346,16 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
         if let (Some((proxy, numbers)), Some((cfg, ..))) = (mounted, &mounts) {
             crate::browser::release(&proxy, cfg, numbers).await;
         }
+        // While the user was asked for the password, they may have been replaced
+        if let (Some((cfg, shown, numbers)), Some(proxy)) = (&mounts, ui.proxy()) {
+            let same = async { shown.only(numbers)?.check(&proxy, cfg).await };
+            if let Err(e) = same.await {
+                if still_here() {
+                    ui.toast(&crate::snapper::describe_error(&e));
+                }
+                return;
+            }
+        }
         if !still_here() {
             return;
         }
@@ -431,7 +441,8 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                     } else {
                         crate::trf!("will return to its state in #{a} (its changes between #{a} and #{b} will be undone)", a = a, b = b)
                     });
-                let body = body + &crate::browser::writable_note(&ui, &cfg, a, b).await;
+                let Some(shown) = st.borrow().tree().map(|t| t.shown.clone()) else { return };
+                let body = body + &crate::browser::writable_note(&ui, &cfg, &shown).await;
                 let dialog = adw::AlertDialog::new(Some(crate::i18n::tr("Restore?")), Some(&body));
                 dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("restore", crate::i18n::tr("_Restore"))]);
                 dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
@@ -445,7 +456,6 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                     return ui.toast(msg);
                 }
                 // A single path: it goes in one call and snapper decides the order
-                let Some(shown) = st.borrow().tree().map(|t| t.shown.clone()) else { return };
                 let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, &shown, &[path], |_| false).await;
                 if result == crate::browser::Restored::Done {
                     if let Some(panel) = panel.upgrade() {

@@ -274,7 +274,12 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
     glib::spawn_future_local(async move {
         let number = shown.number;
         let mut body = crate::trf!("After restarting, the system will start from snapshot #{n}, and what you change will be saved in it.", n = number);
-        if proxy.is_snapshot_read_only(&cfg, number).await.unwrap_or(true) {
+        let read_only = snapper::is_read_only(&proxy, &cfg, &shown).await;
+        if let Some(e) = read_only.as_ref().err().filter(|e| snapper::is_changed(e)) {
+            ui.toast(&snapper::describe_error(e));
+            return reload(&ui);
+        }
+        if read_only.unwrap_or(true) {
             body.push_str("\n\n");
             body.push_str(tr("This snapshot is read-only: the system may not start properly from it."));
         }

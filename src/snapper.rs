@@ -87,9 +87,9 @@ pub struct Row {
 }
 
 impl Row {
-    fn of(self, subvolume: &str) -> Snapshot {
+    fn of(self, subvolume: &std::sync::Arc<str>) -> Snapshot {
         let Row { number, kind, pre_number, date, user, description, cleanup, userdata } = self;
-        Snapshot { subvolume: subvolume.into(), number, kind, pre_number, date, user, description, cleanup, userdata }
+        Snapshot { subvolume: subvolume.clone(), number, kind, pre_number, date, user, description, cleanup, userdata }
     }
 }
 
@@ -545,7 +545,8 @@ impl Drop for Held {
 pub async fn list(proxy: &SnapperProxy<'_>, config: &str, subvolume: &str) -> zbus::Result<Vec<Snapshot>> {
     let rows = proxy.list_snapshots(config).await?;
     check_config(proxy, config, subvolume).await.map_err(zbus::Error::Failure)?;
-    Ok(rows.into_iter().map(|row| row.of(subvolume)).collect())
+    let subvolume = subvolume.into();
+    Ok(rows.into_iter().map(|row| row.of(&subvolume)).collect())
 }
 
 /// Whether something was not done because it is not what was shown anymore.
@@ -556,6 +557,26 @@ pub fn is_changed(e: &zbus::Error) -> bool {
 /// The snapshot, only if it still is the one that was shown, and of that subvolume.
 pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<Snapshot> {
     check_config(proxy, config, &shown.subvolume).await.map_err(zbus::Error::Failure)?;
+    fresh(proxy, config, shown).await
+}
+
+/// The same for many of the same subvolume, with only two calls.
+pub async fn still_those(proxy: &SnapperProxy<'_>, config: &str, shown: &[&Snapshot]) -> zbus::Result<()> {
+    let Some(first) = shown.first() else { return Ok(()) };
+    let now: HashMap<u32, Snapshot> = list(proxy, config, &first.subvolume).await?.into_iter().map(|s| (s.number, s)).collect();
+    let same = shown.iter().all(|s| now.get(&s.number).is_some_and(|now| now.is_same(s)));
+    if same { Ok(()) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
+}
+
+/// Whether it is read-only, if it still is the one that was shown.
+pub async fn is_read_only(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<bool> {
+    let read_only = proxy.is_snapshot_read_only(config, shown.number).await;
+    still_there(proxy, config, shown).await?;
+    read_only
+}
+
+/// Reads it again, once the configuration is known to be the same.
+pub async fn fresh(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<Snapshot> {
     let fresh = proxy.get_snapshot(config, shown.number).await?.of(&shown.subvolume);
     if fresh.is_same(shown) { Ok(fresh) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
 }
@@ -593,7 +614,7 @@ impl Shown {
     pub async fn check(&self, proxy: &SnapperProxy<'_>, config: &str) -> zbus::Result<()> {
         check_config(proxy, config, &self.subvolume).await.map_err(zbus::Error::Failure)?;
         for snapshot in &self.snapshots {
-            still_there(proxy, config, snapshot).await?;
+            fresh(proxy, config, snapshot).await?;
         }
         Ok(())
     }
