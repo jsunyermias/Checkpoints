@@ -175,7 +175,7 @@ async fn restore_locked(ui: &Rc<Ui>, cfg: &str, a: u32, b: u32, shown: &snapper:
     } else {
         None
     };
-    let res = snapper::undo_change(cfg, &shown.subvolume, a, b, items, |p| {
+    let res = snapper::undo_change(cfg, shown, a, b, items, |p| {
         op.progress(p.done, p.total, &p.current);
         done = p.done;
     })
@@ -366,7 +366,10 @@ pub(crate) fn attach_entry_menu(
                 let in_old = if s.separate {
                     s.cache.as_ref().and_then(|c| c.get(&e.path)).is_none_or(|[_, old]| old.is_some())
                 } else {
-                    s.base_old.as_ref().is_some_and(|b| std::fs::symlink_metadata(changes::join(b, &e.path)).is_ok())
+                    // One that cannot be read is there, and it is not the new one
+                    use std::io::ErrorKind::{NotADirectory, NotFound};
+                    s.base_old.as_ref().is_some_and(|b| std::fs::symlink_metadata(changes::join(b, &e.path))
+                        .err().is_none_or(|e| !matches!(e.kind(), NotFound | NotADirectory)))
                 };
                 let number = if in_old { s.a } else { s.b };
                 if number != 0 {
@@ -443,15 +446,20 @@ pub(crate) fn is_separate(ui: &Ui, cfg: &str) -> bool {
         .is_some_and(|c| c.is_lvm())
 }
 
-/// LVM: mounts `numbers` (0, the current system, needs nothing) as snapper does
+/// Checks that the snapshots `numbers` (0, the current system, needs nothing) are those `shown`, before
+/// reading them. LVM: it also mounts them, as snapper does
 /// for each of its own commands: not as a user request, so snapperd unmounts them
 /// once nobody uses them. Returns the ones mounted, for [`release`]; if snapper
 /// cannot mount one, its error (and nothing stays mounted), since reading the
 /// empty mount point would show the versions as missing. Also if it cannot be seen from here.
 pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, shown: &snapper::Shown, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
+    if !shown.lvm {
+        shown.only(numbers)?.check(proxy, cfg).await?;
+        return Ok(Vec::new());
+    }
     let mut mounted = Vec::new();
     for &n in numbers.iter().filter(|n| **n != 0) {
-        if let Err(e) = snapper::mount(proxy, cfg, shown, n, false, true).await {
+        if let Err(e) = snapper::mount(proxy, cfg, shown, n, false).await {
             release(proxy, cfg, mounted).await;
             return Err(e);
         }
@@ -468,7 +476,8 @@ pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: V
     }
 }
 
-/// Runs `read` (in a thread) with the snapshots mounted only meanwhile.
+/// Runs `read` (in a thread) with the snapshots mounted only meanwhile. It fails if they are not those
+/// `shown` anymore, also if they were replaced while reading.
 pub(crate) async fn with_snapshots<T: Send + 'static>(
     proxy: &SnapperProxy<'static>,
     cfg: &str,
@@ -479,6 +488,7 @@ pub(crate) async fn with_snapshots<T: Send + 'static>(
     let mounted = mount_for_read(proxy, cfg, shown, numbers).await?;
     let out = gio::spawn_blocking(read).await;
     release(proxy, cfg, mounted).await;
+    shown.only(numbers)?.check(proxy, cfg).await?;
     out.map_err(|_| zbus::Error::Failure("the read failed".into()))
 }
 
@@ -866,6 +876,7 @@ mod tests {
     #[test]
     fn comparison_label_keeps_the_local_timestamp_on_its_own_line() {
         let mut snap = Snapshot {
+            subvolume: "/".into(),
             number: 42, kind: 1, pre_number: 0, date: 1_700_000_000, user: 0,
             description: "Before\nupdating".into(), cleanup: String::new(),
             userdata: Default::default(),

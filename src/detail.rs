@@ -53,13 +53,7 @@ pub(crate) enum ExplorerAction {
 pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>,
     initial: Option<(String, ExplorerAction)>) {
     let Some(proxy) = ui.proxy() else { return };
-    let subvolume = ui
-        .configs
-        .borrow()
-        .iter()
-        .find(|c| c.name == cfg)
-        .map(|c| c.subvolume.clone())
-        .unwrap_or_else(|| "/".into());
+    let subvolume = pre.subvolume.to_string();
     // LVM snapshots are separate filesystems that snapper mounts on request:
     // mounted only while they are read (see with_snapshots).
     let separate_mounts = crate::browser::is_separate(ui, cfg);
@@ -72,7 +66,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         .map(|(_, rows)| rows.clone()).unwrap_or_default();
     // The one that was chosen, and not another that has its number by now
     let chosen: Vec<Snapshot> = std::iter::once(pre).chain(post.iter()).cloned().collect();
-    snapshots.retain(|row| row.number != 0 && chosen.iter().all(|c| c.number != row.number));
+    snapshots.retain(|row| row.number != 0 && chosen.iter().all(|c| c.number != row.number && c.subvolume == row.subvolume));
     snapshots.extend(chosen);
     snapshots.sort_by_key(|row| std::cmp::Reverse(row.number));
     let snapshots = Rc::new(snapshots);
@@ -80,7 +74,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
         cfg: cfg.to_string(),
         a,
         b,
-        shown: Rc::new(snapper::Shown::new(&subvolume, snapshots.iter().cloned())),
+        shown: Rc::new(snapper::Shown::new(&subvolume, separate_mounts, snapshots.iter().cloned())),
         tree: None,
         base_new: None,
         base_old: None,
@@ -474,7 +468,8 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, update_sel: &Rc<dyn
                     let Some(tree) = s.tree.clone() else { return };
                     s.list_generation += 1;
                     // LVM: unchanged files are read from the snapshots themselves
-                    let mounts = (s.separate && s.show_unchanged && s.filter.is_none() && s.query.is_empty())
+                    // (Btrfs: always from there)
+                    let mounts = (!s.separate || s.show_unchanged && s.filter.is_none() && s.query.is_empty())
                         .then(|| (s.cfg.clone(), s.shown.clone(), [s.a, s.b]));
                     (
                         tree,

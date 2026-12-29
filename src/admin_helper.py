@@ -552,6 +552,41 @@ def cleanup(subvolume, *args):
     return stream(args)
 
 
+def shown(kind, subvolume, dates, *args):
+    """`undochange` or `modify --default`, only with the snapshots that the user saw: `dates` has one
+    “number=date” for each. What was checked before asking for the password may not be so anymore."""
+    args = list(args)
+    if not allowed(args) or not checked(args) or kind not in (b"run", b"list"):
+        raise ValueError("Invalid request")
+    undo = args[1] == b"-v"
+    name, numbers = (args[3], args[5].split(b"..")) if undo else (args[2], [args[5]])
+    dates = dict(d.split(b"=") for d in dates.split(b" "))
+    if set(dates) != set(numbers) - {b"0"}:
+        raise ValueError("Invalid request")
+    with locked(name):
+        if (b"SUBVOLUME\0" + subvolume not in settings(name)
+                or any(taken(subvolume, number) != date for number, date in dates.items())):
+            raise Refused("changed")
+        return execute(args, kind == b"list")
+
+
+def checked(args):
+    """What is only done through `shown` or `cleanup`."""
+    return args[1:2] == [b"-v"] or args[3:4] == [b"modify"]
+
+
+def taken(subvolume, number):
+    """When a snapshot was taken (time_t), or None."""
+    import calendar
+    import time
+    try:
+        with open(subvolume.rstrip(b"/") + b"/.snapshots/" + number + b"/info.xml", "rb") as f:
+            date = re.search(rb"<date>([-0-9]+ [0-9:]+)</date>", f.read(1 << 20))
+        return str(calendar.timegm(time.strptime(date[1].decode(), "%Y-%m-%d %H:%M:%S"))).encode()
+    except (OSError, TypeError, ValueError):
+        return None
+
+
 def unconfigure(name, subvolume):
     """delete-config, only if it still is the one of `subvolume`."""
     with locked(name) as call:
@@ -1132,8 +1167,10 @@ def serve():
                 result, detail = adopt(*args)
                 if result == 0:
                     roots += (args[-1].rstrip(b"/") + b"/",)
-            elif op in (b"run", b"list") and args[3:4] != [b"cleanup"]:
-                result, detail = execute(args, op == b"list")
+            elif op == b"shown" and len(args) > 5:
+                result, detail = shown(*args)
+            elif op == b"run" and args[3:4] != [b"cleanup"] and not checked(args):
+                result, detail = execute(args, False)
                 if result == 0 and args[3:4] == [b"create-config"]:
                     roots += (args[-1].rstrip(b"/") + b"/",)
             else:

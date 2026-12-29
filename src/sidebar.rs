@@ -353,7 +353,8 @@ pub(crate) fn refresh_sidebar_row(ui: &Rc<Ui>, cfg: &str) {
     let (ui, cfg) = (ui.clone(), cfg.to_string());
     let mine = sidebar_read(&ui, &cfg);
     glib::spawn_future_local(async move {
-        let listed = proxy.list_snapshots(&cfg).await;
+        // #0 represents the live system
+        let count = proxy.list_snapshots(&cfg).await.map(|rows| rows.iter().filter(|s| s.number != 0).count());
         let config = proxy.get_config(&cfg).await;
         if !is_last_read(&ui, &cfg, mine) {
             return;
@@ -368,21 +369,17 @@ pub(crate) fn refresh_sidebar_row(ui: &Rc<Ui>, cfg: &str) {
             }
             Err(_) => None,
         };
-        update_sidebar(ui.as_ref(), &cfg, &listed, timeline);
+        update_sidebar(ui.as_ref(), &cfg, &count, timeline);
     });
 }
 
-pub(super) fn update_sidebar(ui: &Ui, cfg: &str, listed: &zbus::Result<Vec<Snapshot>>, timeline: Option<bool>) {
+pub(super) fn update_sidebar(ui: &Ui, cfg: &str, count: &zbus::Result<usize>, timeline: Option<bool>) {
     let rows = ui.sidebar_rows.borrow();
     let Some(r) = rows.get(cfg) else { return };
     let configs = ui.configs.borrow();
     let Some(config) = configs.iter().find(|c| c.name == cfg) else { return };
-    let summary = match listed {
-        Ok(snaps) => {
-            // #0 represents the live system.
-            let n = snaps.iter().filter(|s| s.number != 0).count();
-            sidebar_summary(config, &crate::trnf!("{n} snapshot", "{n} snapshots", n, n = n))
-        }
+    let summary = match count {
+        Ok(n) => sidebar_summary(config, &crate::trnf!("{n} snapshot", "{n} snapshots", *n, n = n)),
         Err(e) if snapper::is_permission_error(e) => {
             sidebar_summary(config, crate::i18n::tr("No permission"))
         }
@@ -392,7 +389,7 @@ pub(super) fn update_sidebar(ui: &Ui, cfg: &str, listed: &zbus::Result<Vec<Snaps
     r.summary.set_tooltip_text(Some(&summary));
     drop(configs);
     r.timeline.set_visible(timeline == Some(true));
-    let access = !matches!(listed, Err(e) if snapper::is_permission_error(e));
+    let access = !matches!(count, Err(e) if snapper::is_permission_error(e));
     r.locked.set_visible(!access);
     ui.config_access.borrow_mut().insert(cfg.to_string(), access);
 }

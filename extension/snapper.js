@@ -270,12 +270,13 @@ export class Snapper {
             "--cleanup-algorithm", cleanup, ...(pairs.length ? ["--userdata", pairs.join(",")] : [])]);
     }
 
-    /** Only if all of them are still as they were `shown`: Snapper gives the number of the last one again.
+    /** Only if the configuration, and all of them, are still as they were `shown`: Snapper gives the number of the last one again.
      *  Returns the numbers of those that are still there, and the error if it failed after deleting some:
      *  snapperd says nothing of those in use. Null if something has changed. */
-    delete(config, shown) {
+    delete(config, subvolume, shown) {
         const same = (a, b) => ["number", "kind", "pre", "date", "user"].every(key => a[key] === b[key]);
-        return this._locked(config, to => this._deleteHeld(config, shown, same, to));
+        return this._locked(config, async to => await this._same(config, subvolume, to)
+            ? this._deleteHeld(config, shown, same, to) : null);
     }
 
     async _deleteHeld(config, shown, same, to) {

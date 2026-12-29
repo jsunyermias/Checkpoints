@@ -494,12 +494,12 @@ fn scroll_to(row: &adw::ActionRow, target: &Rc<Target>) {
 }
 
 pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String)>) {
-    let (tree, filter, cfg, shown, a, b, generation, base, separate) = {
+    let (tree, filter, cfg, shown, a, b, generation, base) = {
         let s = st.borrow();
         let Some(tree) = s.tree() else {
             return ui.toast(tr("Wait for the comparison to load"));
         };
-        (tree, s.filter(), s.cfg.clone(), s.shown.clone(), s.a, s.b, s.generation, s.base_new.clone(), s.separate)
+        (tree, s.filter(), s.cfg.clone(), s.shown.clone(), s.a, s.b, s.generation, s.base_new.clone())
     };
     let to = if b == 0 {
         tr("Current system").to_string()
@@ -676,7 +676,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
                         let entries = groups.iter().flatten().cloned().collect();
                         changes::chronological(entries, base.as_deref())
                     };
-                    let rows = match ui.proxy().filter(|_| separate && b != 0) {
+                    let rows = match ui.proxy().filter(|_| b != 0) {
                         // LVM: the snapshot is mounted only while it is read
                         Some(proxy) => crate::browser::with_snapshots(&proxy, &cfg, &shown, &[b], read).await.ok(),
                         None => gio::spawn_blocking(read).await.ok(),

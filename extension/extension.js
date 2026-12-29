@@ -346,7 +346,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
             this._list.addMenuItem(new SnapshotItem(entry, {
                 open: () => openApp(name, entry.number),
                 explore: () => this._explore(config, entry),
-                remove: () => this._delete(name, entry),
+                remove: () => this._delete(config, entry),
             }));
         }
         const rest = entries.length - shown;
@@ -406,16 +406,16 @@ class CheckpointsIndicator extends PanelMenu.Button {
         });
     }
 
-    _delete(config, entry) {
+    _delete({name, subvolume}, entry) {
         this._ask({
             title: tr("Delete snapshot?"),
             description: [
                 fill(tr("{label} will be permanently deleted."), {label: entry.label}),
-                [config, entry.description].filter(Boolean).join(" · "),
+                [name, entry.description].filter(Boolean).join(" · "),
             ].join("\n"),
             accept: tr("_Delete"), destructive: true,
         }, async () => {
-            const result = await this._snapper.delete(config, entry.shown);
+            const result = await this._snapper.delete(name, subvolume, entry.shown);
             if (!result)
                 throw changed();
             const {left, failure} = result;

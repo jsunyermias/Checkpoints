@@ -285,7 +285,8 @@ fn show(
         .find(|candidate| candidate.name == config)
         .map(|candidate| {
             (
-                PathBuf::from(&candidate.subvolume),
+                // Not that of the configuration, which may be another one by now
+                PathBuf::from(snapshots.first().map_or("", |s| &*s.subvolume)),
                 !candidate.is_lvm(),
             )
         })
@@ -1153,7 +1154,7 @@ fn connect_address(state: &Rc<Comparison>, panel: &Rc<Panel>) {
 impl Comparison {
     /// What this window shows
     fn shown(&self) -> snapper::Shown {
-        snapper::Shown::new(&self.subvolume.to_string_lossy(), self.snapshots.iter().cloned())
+        snapper::Shown::new(&self.subvolume.to_string_lossy(), !self.btrfs, self.snapshots.iter().cloned())
     }
 }
 
@@ -1219,9 +1220,11 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
     glib::spawn_future_local(async move {
         let mounted = number != 0 && !btrfs;
         let result = async {
+            let one = shown.only(&[number]).map_err(|e| snapper::describe_error(&e))?;
+            one.check(&proxy, &config).await.map_err(|e| snapper::describe_error(&e))?;
             let old = if mounted {
                 PathBuf::from(
-                    snapper::mount(&proxy, &config, &shown, number, false, true)
+                    snapper::mount(&proxy, &config, &shown, number, false)
                         .await
                         .map_err(|e| snapper::describe_error(&e))?,
                 )
@@ -1238,7 +1241,7 @@ fn properties_for(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: 
             let result = crate::props::explorer_properties(
                 [Some(old.join(&path)), Some(base.join(&path))],
                 &label,
-                mounted.then(|| crate::content::Mounts {
+                (number != 0).then(|| crate::content::Mounts {
                     proxy: proxy.clone(),
                     config: config.clone(),
                     shown: shown.clone(),
@@ -1548,7 +1551,7 @@ async fn read_snapshot(
         PathBuf::from(&shown.subvolume)
     } else {
         PathBuf::from(
-            snapper::mount(proxy, config, shown, number, false, true)
+            snapper::mount(proxy, config, shown, number, false)
                 .await
                 .map_err(|error| snapper::describe_error(&error))?,
         )
@@ -1581,6 +1584,9 @@ async fn read_snapshot(
     if needs_mount {
         crate::browser::release(proxy, config, vec![number]).await;
     }
+    // On Btrfs it was read by its number: it may be that of another one by now
+    let same = async { shown.only(&[number])?.check(proxy, config).await };
+    same.await.map_err(|e| snapper::describe_error(&e))?;
     result
 }
 

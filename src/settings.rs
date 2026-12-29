@@ -967,6 +967,10 @@ pub(crate) async fn save_edit(
     snaps: &[(Snapshot, bool)],
     edit: &SnapshotEdit,
 ) -> zbus::Result<()> {
+    // All of them, before changing any
+    for (shown, _) in snaps {
+        snapper::still_there(proxy, cfg, shown).await?;
+    }
     for (shown, is_pre) in snaps {
         let fresh = snapper::still_there(proxy, cfg, shown).await?;
         let (d, c, userdata) = merge_edit(&fresh, edit, *is_pre);
@@ -1235,6 +1239,7 @@ mod tests {
 
     fn snap(number: u32, description: &str, cleanup: &str, ud: &[(&str, &str)]) -> Snapshot {
         Snapshot {
+            subvolume: "/".into(),
             number,
             kind: 0,
             pre_number: 0,

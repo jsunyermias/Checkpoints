@@ -118,7 +118,7 @@ impl Tally {
     }
 }
 
-/// Snapshots to mount while the files are read (LVM).
+/// The snapshots that the files are read from: checked before, and mounted meanwhile (LVM).
 #[derive(Clone)]
 pub(crate) struct Mounts {
     pub proxy: crate::snapper::SnapperProxy<'static>,

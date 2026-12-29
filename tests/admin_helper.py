@@ -16,7 +16,6 @@ helper["swap"].__globals__["socket"] = None
 
 class Operations(unittest.TestCase):
     def test_directory(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as root:
             directory = helper["directory"]
             with patch.dict(directory.__globals__, roots=(os.fsencode(root) + b"/",)):
@@ -30,7 +29,6 @@ class Operations(unittest.TestCase):
                         list(directory(os.fsencode(path)))
 
     def test_fetch_only_reads_snapshots(self):
-        import tempfile
         with tempfile.TemporaryDirectory() as root:
             fetch = helper["fetch"]
             snapshot = Path(root, ".snapshots/3/snapshot")
@@ -54,7 +52,6 @@ class Operations(unittest.TestCase):
 
     def test_changed_blocks(self):
         import struct
-        import tempfile
         with tempfile.TemporaryDirectory() as root:
             compare = helper["changed_blocks"]
             old, new = Path(root, "old"), Path(root, "new")
@@ -100,7 +97,6 @@ class Operations(unittest.TestCase):
                         compare(os.fsencode(old), os.fsencode(bad), 0)
 
     def test_attributes(self):
-        import tempfile
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as root:
             attributes = helper["attributes"]
             item = Path(root, "file")
@@ -215,6 +211,44 @@ class Operations(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     clean(b"/srv", *wrong)
         self.assertEqual(len(done), 1)
+
+    def test_restore_only_what_was_shown(self):
+        shown, done = helper["shown"], []
+
+        @contextlib.contextmanager
+        def locked(name):
+            done.append("lock")
+            yield None
+            done.append("unlock")
+
+        with tempfile.TemporaryDirectory() as root:
+            for number, date in ((b"6", b"2023-11-14 22:13:20"), (b"7", b"2023-11-14 22:15:00")):
+                folder = os.fsencode(root) + b"/.snapshots/" + number
+                os.makedirs(folder)
+                Path(os.fsdecode(folder), "info.xml").write_bytes(
+                    b"<?xml version=\"1.0\"?>\n<snapshot>\n  <type>single</type>\n  <date>" + date + b"</date>\n</snapshot>\n")
+            here = os.fsencode(root)
+            undo = lambda numbers: [b"snapper", b"-v", b"-c", b"data", b"undochange", numbers, b"/srv/a"]
+            default = [b"snapper", b"-c", b"data", b"modify", b"--default", b"7"]
+            run = lambda args, listed: done.append(listed) or (0, b"")
+            with patch.dict(shown.__globals__, locked=locked, execute=run, settings=lambda name: iter([b"SUBVOLUME\0" + here])):
+                for kind, dates, args in ((b"list", b"6=1700000000 7=1700000100", undo(b"6..7")), (b"run", b"7=1700000100", undo(b"7..0")),
+                                          (b"run", b"7=1700000100", default)):
+                    done.clear()
+                    self.assertEqual(shown(kind, here, dates, *args), (0, b""))
+                    self.assertEqual(done, ["lock", kind == b"list", "unlock"])
+                for subvolume, dates, args in ((b"/other", b"7=1700000100", default), (here, b"7=1700000101", default),
+                                               (here, b"7=1700000101", undo(b"7..0")), (here, b"8=5", undo(b"8..0"))):
+                    done.clear()
+                    with self.assertRaises(helper["Refused"]):
+                        shown(b"run", subvolume, dates, *args)
+                    self.assertEqual(done, ["lock"])
+                done.clear()
+                for kind, dates, args in ((b"run", b"", default), (b"run", b"6=1700000000", default), (b"run", b"7=1700000100", undo(b"6..7")),
+                                          (b"x", b"7=1700000100", default), (b"run", b"7=1700000100", b"snapper -c data cleanup number".split())):
+                    with self.assertRaises(ValueError):
+                        shown(kind, here, dates, *args)
+                self.assertEqual(done, [])
 
     def test_messages_to_snapperd(self):
         """What is sent and received, with a socket in the place of the bus."""
