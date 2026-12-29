@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” ከስህተቶች ጋር አብቅቷል"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "ይህ “{package}” የተባለውን ጥቅል ይፈልጋል፣ እሱም አልተጫነም።"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "ቅጽበታዊ ቅጂ #{n} አሁን ሊጻፍበት ይችላል"

@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” è terminato con errori"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Questa operazione richiede il pacchetto “{package}”, che non è installato."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "L'istantanea #{n} ora è scrivibile"

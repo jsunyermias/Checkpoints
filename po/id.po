@@ -1798,3 +1798,6 @@ msgstr "“{arg0}” berakhir dengan kesalahan"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Ini memerlukan paket “{package}”, yang tidak terpasang."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Rekam jepret #{n} sekarang dapat ditulisi"

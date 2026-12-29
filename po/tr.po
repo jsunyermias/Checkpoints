@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” hatalarla sona erdi"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Bunun için “{package}” paketi gerekiyor, ancak kurulu değil."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "#{n} numaralı anlık görüntü artık yazılabilir"

@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” त्रुटियों के साथ समाप�
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "इसके लिए पैकेज “{package}” आवश्यक है, जो स्थापित नहीं है।"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "स्नैपशॉट #{n} अब लिखने योग्य है"

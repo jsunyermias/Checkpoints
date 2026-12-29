@@ -66,6 +66,16 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.18" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Closing the window waits for what is being saved, and it is shown again if that fails</li>
+          <li>Comparing contents notices if one of the files is written meanwhile</li>
+          <li>A protection that another program gave to a snapshot is not undone</li>
+          <li>What was selected or opened meanwhile is kept when an operation ends, also in the GNOME extension</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.17" date="2026-12-29">
       <description>
         <ul>

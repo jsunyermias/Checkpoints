@@ -31,11 +31,13 @@ pub(crate) struct Tally {
     changed: u64,
     /// One bit per piece, from the lowest: whether it differs
     bits: Vec<u8>,
+    /// Which files they were: each response opens them again
+    versions: Vec<u8>,
 }
 
 impl Tally {
     pub fn new() -> Self {
-        Self { total: 0, piece: 1, next: 0, changed: 0, bits: Vec::new() }
+        Self { total: 0, piece: 1, next: 0, changed: 0, bits: Vec::new(), versions: Vec::new() }
     }
 
     fn blocks(&self) -> u64 {
@@ -46,18 +48,20 @@ impl Tally {
         self.next >= self.blocks()
     }
 
-    /// Adds a response of the helper: the size, that of each piece and one bit per piece from `next`.
+    /// Adds a response of the helper: the size, that of each piece, which files they were and one bit per piece from `next`.
     pub fn add(&mut self, response: &[u8]) -> Option<()> {
         let (size, bits) = response.split_first_chunk::<8>()?;
         let (piece, bits) = bits.split_first_chunk::<8>()?;
+        let (versions, bits) = bits.split_first_chunk::<80>()?;
         let (total, piece) = (u64::from_le_bytes(*size), u64::from_le_bytes(*piece));
         if !(1..=BLOCK).contains(&piece) {
             return None;
         }
-        // Another size: the file is being written, and the pieces no longer match
-        if self.next > 0 && (total, piece) != (self.total, self.piece) {
+        // One of the files has been written or replaced: the pieces are not of the same ones
+        if self.next > 0 && ((total, piece) != (self.total, self.piece) || versions[..] != self.versions) {
             return None;
         }
+        self.versions = versions.to_vec();
         (self.total, self.piece) = (total, piece);
         let blocks = self.blocks();
         let count = (bits.len() as u64 * 8).min(blocks - self.next.min(blocks));
@@ -200,7 +204,7 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                             break Ok(());
                         }
                         if tally.borrow_mut().add(&part).is_none() {
-                            break Err(tr("Could not compare").to_string());
+                            break Err(crate::snapper::explain("refused\0changed"));
                         }
                         let t = tally.borrow();
                         if t.finished() {
@@ -260,7 +264,7 @@ async fn compare_from(paths: &[PathBuf; 2], block: u64) -> Result<Vec<u8>, Strin
     let next = block.to_string();
     let args = [paths[0].as_os_str(), paths[1].as_os_str(), next.as_ref()];
     let mut response = Vec::new();
-    crate::admin::request("blocks", &args, |line| response = line.to_vec()).await?;
+    crate::admin::request("blocks", &args, |line| response = line.to_vec()).await.map_err(|e| crate::snapper::explain(&e))?;
     Ok(response)
 }
 
@@ -269,7 +273,7 @@ mod tests {
     use super::*;
 
     fn response(total: u64, bits: &[u8]) -> Vec<u8> {
-        [&total.to_le_bytes()[..], &BLOCK.to_le_bytes(), bits].concat()
+        [&total.to_le_bytes()[..], &BLOCK.to_le_bytes(), &[0; 80], bits].concat()
     }
 
     #[test]
@@ -282,7 +286,7 @@ mod tests {
         assert_eq!([0, BLOCK, 2 * BLOCK].map(|at| t.share(at, at + 5)), [1.0, 0.0, 1.0]);
         // A small one, byte by byte
         let mut t = Tally::new();
-        t.add(&[&9u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0b1000_0100, 1]].concat()).unwrap();
+        t.add(&[&9u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0; 80], &[0b1000_0100, 1]].concat()).unwrap();
         assert_eq!((t.finished(), t.changed, t.share(2, 3), t.share(3, 4), t.share(7, 9)), (true, 3, 1.0, 0.0, 1.0));
         // Empty or identical files
         let mut t = Tally::new();
@@ -297,6 +301,10 @@ mod tests {
         let mut t = Tally::new();
         t.add(&response(blocks * BLOCK, &[0; 1024])).unwrap();
         assert_eq!((t.next, t.finished()), (8192, false));
+        // Not with a part of other files, although they are as big
+        let mut other = response(blocks * BLOCK, &[0xff]);
+        other[20] = 1;
+        assert!(t.add(&other).is_none());
         t.add(&response(blocks * BLOCK, &[0xff])).unwrap();
         assert!(t.finished());
         assert_eq!(t.changed, 8 * BLOCK);

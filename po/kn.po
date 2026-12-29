@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” ದೋಷಗಳೊಂದಿಗೆ ಮುಗಿದಿದೆ"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "ಇದಕ್ಕೆ “{package}” ಪ್ಯಾಕೇಜ್ ಅಗತ್ಯವಿದೆ, ಅದನ್ನು ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ #{n} ಈಗ ಬರೆಯಬಹುದಾಗಿದೆ"

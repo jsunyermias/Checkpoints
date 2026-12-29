@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” ত্রুটিসহ শেষ হয়েছে"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "এর জন্য “{package}” প্যাকেজটি প্রয়োজন, যা ইনস্টল করা নেই।"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "স্ন্যাপশট #{n} এখন লেখার যোগ্য"

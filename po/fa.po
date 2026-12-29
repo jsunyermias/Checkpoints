@@ -1816,3 +1816,6 @@ msgstr "«{arg0}» با خطا پایان یافت"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "این کار به بستهٔ «{package}» نیاز دارد که نصب نشده است."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "تصویر لحظه‌ای #{n} اکنون قابل نوشتن است"

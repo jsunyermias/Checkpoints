@@ -1798,3 +1798,6 @@ msgstr "「{arg0}」完成嗰陣有錯誤"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "呢個操作需要套件「{package}」，但未安裝。"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "快照 #{n} 而家可以寫入"

@@ -1798,3 +1798,6 @@ msgstr "“{arg0}” đã kết thúc với lỗi"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Thao tác này cần gói “{package}”, hiện chưa được cài đặt."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Bản chụp nhanh #{n} hiện có thể ghi"

@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” गड़बड़ी के साथ खतम भइल"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "एकरा खातिर पैकेज “{package}” चाहीं, जे इंस्टॉल नइखे।"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "स्नैपशॉट #{n} में अब लिखल जा सकेला"

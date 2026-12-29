@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” parí pẹ̀lú àṣìṣe"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Èyí nílò àkójọpọ̀ “{package}”, tí a kò tíì fi sórí ẹ̀rọ."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "A ti le kọ sinu ẹ̀dà ìṣẹ́jú kan #{n} báyìí"

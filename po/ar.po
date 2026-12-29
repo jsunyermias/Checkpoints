@@ -1888,3 +1888,6 @@ msgstr "انتهى «{arg0}» مع أخطاء"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "يتطلب هذا الحزمة “{package}”، وهي غير مثبّتة."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "أصبحت اللقطة #{n} قابلة للكتابة الآن"

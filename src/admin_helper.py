@@ -176,9 +176,10 @@ def piece(size):
 
 
 def changed_blocks(old, new, first):
-    """Size of the longest file, bytes of each piece (8 bytes each) and a bit per piece, from piece
-    `first`: whether it differs."""
+    """Size of the longest file, bytes of each piece (8 bytes each), which files they were (`version`)
+    and a bit per piece, from piece `first`: whether it differs."""
     with regular(old) as a, regular(new) as b:
+        versions = version(a) + version(b)
         sizes = os.fstat(a).st_size, os.fstat(b).st_size
         unit = piece(max(sizes))
         count = max(0, min(SLICE, (max(sizes) + unit - 1) // unit - first))
@@ -207,7 +208,15 @@ def changed_blocks(old, new, first):
                 at = (n - base) * unit
                 if x[at:at + unit] != y[at:at + unit]:
                     bits[(n - first) // 8] |= 1 << (n - first) % 8
-        return struct.pack("<QQ", max(sizes), unit) + bits
+        if version(a) + version(b) != versions:
+            raise Refused("changed")
+        return struct.pack("<QQ", max(sizes), unit) + versions + bits
+
+
+def version(fd):
+    """40 bytes that change if the file is written or replaced by another one."""
+    s = os.fstat(fd)
+    return struct.pack("<QQQqq", s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns)
 
 
 KEYS = set(b"""
