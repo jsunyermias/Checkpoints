@@ -968,17 +968,40 @@ pub(crate) async fn save_edit(
     edit: &SnapshotEdit,
     read_only: Option<bool>,
 ) -> zbus::Result<()> {
-    let all: Vec<&Snapshot> = snaps.iter().map(|(shown, _)| shown).collect();
-    snapper::still_those(proxy, cfg, &all).await?;
+    let mut only = None;
+    if let [(shown, _)] = snaps {
+        only = Some(snapper::still_there(proxy, cfg, shown).await?);
+    } else {
+        let all: Vec<&Snapshot> = snaps.iter().map(|(shown, _)| shown).collect();
+        snapper::still_those(proxy, cfg, &all).await?;
+    }
     for (shown, is_pre) in snaps {
-        let fresh = snapper::fresh(proxy, cfg, shown).await?;
+        let fresh = match only.take() {
+            Some(fresh) => fresh,
+            None => snapper::fresh(proxy, cfg, shown).await?,
+        };
         let (d, c, userdata) = merge_edit(&fresh, edit, *is_pre);
         if (&d, &c, &userdata) != (&fresh.description, &fresh.cleanup, &fresh.userdata) {
             let userdata = snapper::to_wire(&userdata);
             proxy.set_snapshot(cfg, shown.number, &d, &c, snapper::borrowed(&userdata)).await?;
         }
-        if let Some(read_only) = read_only {
-            proxy.set_snapshot_read_only(cfg, shown.number, read_only).await?;
+    }
+    // Last, so that nothing else can fail with only some of them unprotected
+    if let Some(read_only) = read_only {
+        for (i, (shown, _)) in snaps.iter().enumerate() {
+            let set = async {
+                snapper::fresh(proxy, cfg, shown).await?;
+                proxy.set_snapshot_read_only(cfg, shown.number, read_only).await
+            };
+            if let Err(e) = set.await {
+                // The “pre”, which the switch showed, goes back to how it was
+                for (done, _) in &snaps[..i] {
+                    if snapper::fresh(proxy, cfg, done).await.is_ok() {
+                        let _ = proxy.set_snapshot_read_only(cfg, done.number, !read_only).await;
+                    }
+                }
+                return Err(e);
+            }
         }
     }
     Ok(())

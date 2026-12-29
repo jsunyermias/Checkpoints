@@ -1,7 +1,7 @@
 # Arch Linux package of Checkpoints. Builds from the release archive of the tag;
 # the release workflow puts it next to this file before running makepkg.
 pkgname=checkpoints
-pkgver=0.2.16
+pkgver=0.2.17
 pkgrel=1
 pkgdesc='Browse, compare and restore Snapper snapshots'
 arch=('x86_64' 'aarch64')
