@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” خرابیوں کے ساتھ ختم ہوا"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "اس کے لیے پیکیج “{package}” درکار ہے، جو نصب نہیں ہے۔"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "سنیپ شاٹ #{n} اب قابلِ تحریر ہے"

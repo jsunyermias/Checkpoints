@@ -335,6 +335,19 @@ pub(super) fn clear_selection(ui: &Rc<Ui>) {
     update_selection(ui);
 }
 
+/// The same once something has been done with `done`, unless others have been selected meanwhile.
+fn clear_done(ui: &Rc<Ui>, cfg: &str, done: &[(Snapshot, Option<Snapshot>)]) {
+    let same = {
+        let now = ui.selected.borrow();
+        ui.selected_cfg.borrow().as_deref() == Some(cfg)
+            && now.len() == done.len()
+            && done.iter().all(|(pre, _)| now.get(&pre.number).is_some_and(|(now, _)| now.is_same(pre)))
+    };
+    if same {
+        clear_selection(ui);
+    }
+}
+
 /// Whether the description of a snapshot has the text that is being searched.
 fn found(query: &str, title: &str) -> bool {
     title.to_lowercase().contains(&query.trim().to_lowercase())
@@ -510,12 +523,12 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
             Err(e) => return ui.toast(&e),
         };
         // “Unchanged pre/post pair” does not apply to single snapshots
-        let (chosen, single): (Vec<_>, Vec<_>) = chosen.into_iter().partition(|(_, post)| value != "empty-pre-post" || post.is_some());
+        let (valid, single): (Vec<_>, Vec<_>) = chosen.iter().cloned().partition(|(_, post)| value != "empty-pre-post" || post.is_some());
         let skipped = single.len();
         // Only the cleanup: the rest is read again (it may have changed elsewhere)
         let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
         let snaps: Vec<(Snapshot, bool)> =
-            chosen.into_iter().flat_map(|(pre, post)| std::iter::once((pre, true)).chain(post.map(|p| (p, false)))).collect();
+            valid.into_iter().flat_map(|(pre, post)| std::iter::once((pre, true)).chain(post.map(|p| (p, false)))).collect();
         if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
             ui.toast(&snapper::describe_error(&e));
             reload(&ui);
@@ -528,7 +541,7 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
             msg.push_str(&crate::trf!(" ({skipped} unchanged: not pre/post pairs)", skipped = skipped));
         }
         ui.toast(&msg);
-        clear_selection(&ui);
+        clear_done(&ui, &cfg, &chosen);
         reload(&ui);
     });
 }
@@ -579,7 +592,7 @@ pub(super) fn delete_selected(ui: &Rc<Ui>) {
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
-                clear_selection(&ui);
+                clear_done(&ui, &cfg, &chosen);
                 reload(&ui);
             }
             Err(e) => {
@@ -785,7 +798,9 @@ pub(super) fn snapshot_actions(
             "umount",
             Box::new(move || {
                 let (ui, cfg, shown, numbers) = (ui.clone(), cfg.clone(), shown.clone(), numbers.clone());
+                let working = super::working(&ui);
                 glib::spawn_future_local(async move {
+                    let _working = working;
                     let (proxy, _held) = match snapper::hold(&cfg).await {
                         Ok(held) => held,
                         Err(e) => return ui.toast(&e),

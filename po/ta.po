@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” பிழைகளுடன் முடிந்தது"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "இதற்கு “{package}” தொகுப்பு தேவை, அது நிறுவப்படவில்லை."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "நிலைநகல் #{n} இப்போது எழுதக்கூடியது"

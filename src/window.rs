@@ -66,6 +66,10 @@ pub struct Ui {
     pub(crate) listed_snapshots: RefCell<Option<(String, Vec<Snapshot>)>>,
     /// Configurations with a destructive operation running (one at a time)
     busy_configs: RefCell<std::collections::HashSet<String>>,
+    /// Changes being saved without reserving a configuration (see `working`)
+    working: Cell<u32>,
+    /// One of them failed with the window hidden: it is shown again and stays
+    keep_open: Cell<bool>,
     /// Sidebar rows, by configuration name
     sidebar_rows: RefCell<HashMap<String, SidebarRow>>,
     /// Whether the user can use each configuration (according to snapperd)
@@ -105,6 +109,19 @@ pub struct Ui {
 impl Ui {
     pub(crate) fn toast(&self, msg: &str) {
         self.toasts.add_toast(adw::Toast::new(crate::privileged::display_error(msg)));
+    }
+
+    /// Something could not be saved: it is seen even if the window was already closed.
+    pub(crate) fn not_saved(&self, msg: &str) {
+        if !self.window.is_visible() {
+            self.keep_open.set(true);
+            self.window.present();
+        }
+        self.toast(msg);
+    }
+
+    fn is_idle(&self) -> bool {
+        self.busy_configs.borrow().is_empty() && self.working.get() == 0
     }
 
     /// The one of a configuration, as it is shown now.
@@ -158,6 +175,14 @@ impl Ui {
         self.content_nav.pop_to_page(&self.empty_page);
         self.content_nav.set_animate_transitions(true);
         self.mark_open(None);
+    }
+
+    /// Back to the snapshot list, unless another one has been opened meanwhile.
+    pub(crate) fn close_detail_of(&self, cfg: &str, snapshots: &[&Snapshot]) {
+        let open = self.open_snapshot.get();
+        if self.current_config().as_deref() == Some(cfg) && snapshots.iter().any(|s| Some(s.number) == open) {
+            self.close_detail();
+        }
     }
 
     /// Back to the snapshot list.
@@ -222,6 +247,20 @@ pub(crate) fn lock_config(ui: &Rc<Ui>, cfg: &str) -> Option<ConfigLock> {
         ui.toast(&crate::trf!("An operation is already in progress in “{cfg}”; wait for it to finish", cfg = cfg));
         None
     }
+}
+
+/// Something is being saved: closing the window waits for it until this is dropped.
+pub(crate) struct Working(Rc<Ui>);
+
+impl Drop for Working {
+    fn drop(&mut self) {
+        self.0.working.set(self.0.working.get() - 1);
+    }
+}
+
+pub(crate) fn working(ui: &Rc<Ui>) -> Working {
+    ui.working.set(ui.working.get() + 1);
+    Working(ui.clone())
 }
 
 /// Same for several: all of them or none.
@@ -529,6 +568,8 @@ pub fn build(app: &adw::Application) {
         selected_cfg: RefCell::default(),
         listed_snapshots: RefCell::default(),
         busy_configs: RefCell::default(),
+        working: Cell::new(0),
+        keep_open: Cell::new(false),
         sidebar_rows: RefCell::default(),
         config_access: RefCell::default(),
         row_refresh_pending: RefCell::default(),
@@ -638,7 +679,7 @@ pub fn build(app: &adw::Application) {
         ui.window.connect_close_request(move |w| {
             save_window_state(w);
             // Warn if restores or deletions are running
-            if ui2.busy_configs.borrow().is_empty() || confirmed.get() {
+            if ui2.is_idle() || confirmed.get() {
                 return glib::Propagation::Proceed;
             }
             // If the application exited now, snapper (its child) would have nobody
@@ -658,8 +699,11 @@ pub fn build(app: &adw::Application) {
                 }
                 let hold = w.application().map(|app| app.hold());
                 w.set_visible(false);
-                while !ui3.busy_configs.borrow().is_empty() {
+                while !ui3.is_idle() {
                     glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                }
+                if ui3.keep_open.take() {
+                    return;
                 }
                 confirmed.set(true);
                 w.close();

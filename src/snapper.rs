@@ -563,6 +563,9 @@ pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapsho
 /// The same for several of the same subvolume.
 pub async fn still_those(proxy: &SnapperProxy<'_>, config: &str, shown: &[&Snapshot]) -> zbus::Result<()> {
     let Some(first) = shown.first() else { return Ok(()) };
+    if shown.iter().any(|s| s.subvolume != first.subvolume) {
+        return Err(zbus::Error::Failure(explain("refused\0changed")));
+    }
     // The whole list may be long: only instead of many calls
     if shown.len() <= 16 {
         check_config(proxy, config, &first.subvolume).await.map_err(zbus::Error::Failure)?;

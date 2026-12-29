@@ -60,7 +60,7 @@ class Operations(unittest.TestCase):
                 old.write_bytes(a)
                 new.write_bytes(b)
                 out = compare(os.fsencode(old), os.fsencode(new), first)
-                bits = "".join(f"{byte:08b}"[::-1] for byte in out[16:])
+                bits = "".join(f"{byte:08b}"[::-1] for byte in out[96:])
                 size, unit = struct.unpack("<QQ", out[:16])
                 return size, unit, [i for i, bit in enumerate(bits) if bit == "1"]
 
@@ -89,7 +89,20 @@ class Operations(unittest.TestCase):
                     f.seek(4096 * 40)
                     f.write(b"changed")
                 out = compare(os.fsencode(old), os.fsencode(new), 0)
-                self.assertEqual([i for i in range(8192) if out[16 + i // 8] >> i % 8 & 1], [40 * 16])
+                self.assertEqual([i for i in range(8192) if out[96 + i // 8] >> i % 8 & 1], [40 * 16])
+                # Each response says which files they were, and none is given if one is replaced meanwhile
+                self.assertEqual(out[16:96], compare(os.fsencode(old), os.fsencode(new), 300)[16:96])
+                read = compare.__globals__["read"]
+                another = Path(root, "another")
+
+                def replaced(*args):
+                    another.write_bytes(data)
+                    os.replace(another, new)
+                    return read(*args)
+                with patch.dict(compare.__globals__, read=replaced), self.assertRaises(helper["Refused"]) as refused:
+                    compare(os.fsencode(old), os.fsencode(new), 0)
+                self.assertEqual(refused.exception.args, ("changed",))
+                self.assertNotEqual(out[16:96], compare(os.fsencode(old), os.fsencode(new), 0)[16:96])
                 new.unlink()
                 new.symlink_to(old)
                 for bad in (new, Path(root), Path("/etc/passwd")):

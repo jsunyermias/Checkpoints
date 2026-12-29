@@ -1798,3 +1798,6 @@ msgstr "“{arg0}” สิ้นสุดโดยมีข้อผิดพ�
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "การทำงานนี้ต้องใช้แพ็กเกจ “{package}” ซึ่งยังไม่ได้ติดตั้ง"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "ขณะนี้สแนปช็อต #{n} เขียนได้แล้ว"

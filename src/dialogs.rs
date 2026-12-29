@@ -144,6 +144,7 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
             return;
         }
         let Ok(mut ud) = snapper::parse_userdata(&userdata.text()) else { return };
+        let _working = working(&ui);
         if important.is_active() {
             ud.insert("important".into(), "yes".into());
         }
@@ -229,7 +230,7 @@ pub(crate) fn confirm_delete(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
             Ok(msg) => {
                 ui.toast(&msg);
                 wait_for_space(&ui, &cfg, &wait);
-                ui.close_detail();
+                ui.close_detail_of(&cfg, &shown.iter().collect::<Vec<_>>());
                 reload(&ui);
             }
             Err(e) => {

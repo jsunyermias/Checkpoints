@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” లోపాలతో ముగిసింది"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "దీనికి “{package}” ప్యాకేజీ అవసరం, అది స్థాపించబడలేదు."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "స్నాప్‌షాట్ #{n} ఇప్పుడు వ్రాయదగినది"

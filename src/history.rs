@@ -715,11 +715,12 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
                 let Ok(dest) = dialog.save_future(Some(&ui.window)).await else {
                     return;
                 };
+                let _working = crate::window::working(&ui);
                 let Ok(text) = gio::spawn_blocking(move || match dated {
                     Some(rows) => chronological_changelog(&title, &rows),
                     None => changelog(&title, &groups),
                 }).await else {
-                    return ui.toast(tr("Could not save"));
+                    return ui.not_saved(tr("Could not save"));
                 };
                 match dest
                     .replace_contents_future(
@@ -731,7 +732,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
                     .await
                 {
                     Ok(_) => ui.toast(tr("Changelog saved")),
-                    Err((_, e)) => ui.toast(&e.to_string()),
+                    Err((_, e)) => ui.not_saved(&e.to_string()),
                 }
             });
         });

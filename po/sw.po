@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” imeisha na makosa"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Hii inahitaji kifurushi “{package}”, ambacho hakijasakinishwa."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Nakala #{n} sasa inaweza kuandikwa"

@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” غلطیاں نال مکیا"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "ایہدے لئی پیکیج “{package}” دی لوڑ اے، جیہڑا انسٹال نہیں۔"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "سنیپ شاٹ #{n} وچ ہن لکھیا جا سکدا اے"

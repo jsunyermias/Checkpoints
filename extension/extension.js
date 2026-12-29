@@ -172,6 +172,8 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this._icon = Gio.icon_new_for_string(`${path}/icons/checkpoints-symbolic.svg`);
         this.add_child(new St.Icon({gicon: this._icon, style_class: "system-status-icon"}));
         this._generation = 0;
+        /** The last thing that was asked for: see _create(). */
+        this._question = 0;
         this._pending = 0;
         this._shown = new Map();
         this._configs = null; // not read yet
@@ -229,6 +231,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
             const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
             this.menu.actor.style = `max-height: ${Math.floor(height / 2 / scaleFactor)}px;`;
             this.menu.box.width = WIDTH * scaleFactor;
+            this._question++;
             this._shown.clear();
             this._draw(); // what it had, until the answer arrives
             this._load();
@@ -244,6 +247,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
 
     destroy() {
         this._generation++;
+        this._question++;
         if (this._pending)
             GLib.source_remove(this._pending);
         this._pending = 0;
@@ -361,6 +365,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
     /** Asks (without the menu, which would keep the pointer) and then says how it went. */
     _ask(options, work) {
         this.menu.close();
+        this._question++;
         ask({
             ...options,
             action: async values => {
@@ -375,13 +380,18 @@ class CheckpointsIndicator extends PanelMenu.Button {
 
     async _create({name, subvolume, attrs}) {
         this.menu.close();
+        // Whatever is done meanwhile goes first: this one is forgotten
+        const question = ++this._question;
         let snapshots;
         try {
             snapshots = await this._snapper.snapshots(name);
         } catch (error) {
-            failed(error);
+            if (question === this._question)
+                failed(error);
             return;
         }
+        if (question !== this._question)
+            return;
         const form = new CreateForm(snapshots, (attrs.FSTYPE ?? "btrfs") === "btrfs");
         this._ask({title: tr("New snapshot"), description: name, form, accept: tr("_Create")}, async values => {
             if (values.kind === COMMAND) {

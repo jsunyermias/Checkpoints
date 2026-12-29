@@ -1816,3 +1816,6 @@ msgstr "“{arg0}” finish with errors"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Dis one need di package “{package}”, wey dem never install."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Person fit write for snapshot #{n} now"

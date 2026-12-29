@@ -1798,3 +1798,6 @@ msgstr "「{arg0}」はエラーで終了しました"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "これにはパッケージ「{package}」が必要ですが、インストールされていません。"
+
+msgid "Snapshot #{n} is now writable"
+msgstr "スナップショット #{n} は現在書き込み可能です"

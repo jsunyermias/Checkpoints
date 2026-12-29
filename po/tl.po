@@ -1816,3 +1816,6 @@ msgstr "Natapos nang may mga error ang “{arg0}”"
 
 msgid "This needs the package “{package}”, which is not installed."
 msgstr "Kailangan nito ang package na “{package}”, na hindi naka-install."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Maaari nang sulatan ang snapshot #{n}"

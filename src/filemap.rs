@@ -357,7 +357,7 @@ mod tests {
             bits[byte / 8] |= 1 << (byte % 8);
         }
         let mut tally = Tally::new();
-        tally.add(&[&1600u64.to_le_bytes()[..], &1u64.to_le_bytes(), &bits].concat()).unwrap();
+        tally.add(&[&1600u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0; 80], &bits].concat()).unwrap();
         assert_eq!(tally.changed_within(0, 1600), Some((100, 806)));
         assert_eq!(tally.changed_within(130, 800), None);
         let changes = changes(&tally);
@@ -367,7 +367,7 @@ mod tests {
         assert_eq!([0, 89, 115, 141, 1600].map(at), [0, 89, 115, 141, 1600]);
         // Columns of less than a byte: from the 34th on, it is a single change
         let mut tally = Tally::new();
-        tally.add(&[&72u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0, 0, 0, 0, 0xfc, 0xff, 0xff, 0xff, 0xff]].concat()).unwrap();
+        tally.add(&[&72u64.to_le_bytes()[..], &1u64.to_le_bytes(), &[0; 80], &[0, 0, 0, 0, 0xfc, 0xff, 0xff, 0xff, 0xff]].concat()).unwrap();
         assert_eq!(super::changes(&tally), [(34, 72)]);
     }
 

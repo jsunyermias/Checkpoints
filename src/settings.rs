@@ -426,7 +426,9 @@ pub fn config_dialog(ui: &Rc<Ui>) {
                     return;
                 }
                 let (ui, cfg, subvolume) = (ui.clone(), cfg.clone(), config.subvolume.clone());
+                let working = window::working(&ui);
                 glib::spawn_future_local(async move {
+                    let _working = working;
                     match snapper::set_config(&cfg, &subvolume, &changes).await {
                         Ok(()) => {
                             ui.toast(crate::i18n::tr("Settings saved"));
@@ -435,7 +437,7 @@ pub fn config_dialog(ui: &Rc<Ui>) {
                                 window::load_configs(&ui, None);
                             }
                         }
-                        Err(e) => ui.toast(&crate::trf!("Could not save settings: {e}", e = e)),
+                        Err(e) => ui.not_saved(&crate::trf!("Could not save settings: {e}", e = e)),
                     }
                 });
             });
@@ -577,8 +579,11 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
             busy.set(true);
             b.set_sensitive(false);
             sw.set_sensitive(false);
+            let working = window::working(&ui);
             glib::spawn_future_local(async move {
-                match sd.run_now(r.service).await {
+                let started = sd.run_now(r.service).await;
+                drop(working);
+                match started {
                     Ok(()) => {
                         ui.toast(&crate::trf!("“{arg0}” running", arg0 = crate::i18n::tr(r.title)));
                         match sd.ended(r.service).await {
@@ -612,7 +617,9 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
         if let Some(run) = &run {
             run.set_sensitive(false);
         }
+        let working = window::working(&ui);
         glib::spawn_future_local(async move {
+            let _working = working;
             // systemd accepting the command is not enough: wait until it is done
             // (it queues it) and check how it ended up
             let res = match sd.set_enabled(r.timer, want).await {
@@ -623,7 +630,7 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
                 Err(e) => Err(crate::privileged::display_error(&e).to_owned()),
             };
             if let Err(e) = res {
-                ui.toast(&e);
+                ui.not_saved(&e);
             }
             busy.set(false);
             // The switch and the text, as they really are (successful or not)
@@ -694,7 +701,9 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
                     return;
                 }
                 let ui = ui.clone();
+                let working = window::working(&ui);
                 glib::spawn_future_local(async move {
+                    let _working = working;
                     let mut errors = Vec::new();
                     for ((cfg, subvolume), on) in changes {
                         let kv = HashMap::from([(
@@ -708,7 +717,7 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
                     if errors.is_empty() {
                         ui.toast(crate::i18n::tr("Settings saved"));
                     } else {
-                        ui.toast(&errors.join(" · "));
+                        ui.not_saved(&errors.join(" · "));
                     }
                 });
             });
@@ -897,12 +906,17 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
         let p = Some(p.trim_end_matches('/')).filter(|p| !p.is_empty()).unwrap_or("/").to_owned();
         let fstype = std::fs::read("/proc/self/mountinfo").ok().and_then(|m| snapper::lvm_fstype(&m, &p));
         let template = templates.get(template.selected() as usize).map_or("default", String::as_str);
+        let _working;
         let created = match snapper::snapshots_dir(&p) {
-            snapper::SnapshotsDir::Missing => snapper::create_config(&n, &p, template, fstype.as_deref()).await,
+            snapper::SnapshotsDir::Missing => {
+                _working = window::working(&ui);
+                snapper::create_config(&n, &p, template, fstype.as_deref()).await
+            }
             snapper::SnapshotsDir::Adoptable => {
                 if !confirm_adopt(&ui, &p).await {
                     return;
                 }
+                _working = window::working(&ui);
                 snapper::create_config_adopting(&n, &p, template).await
             }
             snapper::SnapshotsDir::Occupied => {
@@ -921,12 +935,12 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
                 let access = access_changes(&users.text(), &groups.text(), files.is_active());
                 if !access.is_empty() {
                     if let Err(e) = snapper::set_config(&n, &p, &access).await {
-                        ui.toast(&crate::trf!("Could not save settings: {e}", e = e));
+                        ui.not_saved(&crate::trf!("Could not save settings: {e}", e = e));
                     }
                 }
                 window::load_configs(&ui, Some(n));
             }
-            Err(e) => ui.toast(&e),
+            Err(e) => ui.not_saved(&e),
         }
     });
 }
@@ -988,19 +1002,30 @@ pub(crate) async fn save_edit(
     }
     // Last, so that nothing else can fail with only some of them unprotected
     if let Some(read_only) = read_only {
-        for (i, (shown, _)) in snaps.iter().enumerate() {
+        // Those changed here: another program may have done it before with the others
+        let mut changed: Vec<&Snapshot> = Vec::new();
+        for (shown, _) in snaps {
             let set = async {
-                snapper::fresh(proxy, cfg, shown).await?;
-                proxy.set_snapshot_read_only(cfg, shown.number, read_only).await
+                if snapper::is_read_only(proxy, cfg, shown).await? != read_only {
+                    proxy.set_snapshot_read_only(cfg, shown.number, read_only).await?;
+                    changed.push(shown);
+                }
+                Ok::<_, zbus::Error>(())
             };
             if let Err(e) = set.await {
-                // The “pre”, which the switch showed, goes back to how it was
-                for (done, _) in &snaps[..i] {
-                    if snapper::fresh(proxy, cfg, done).await.is_ok() {
-                        let _ = proxy.set_snapshot_read_only(cfg, done.number, !read_only).await;
+                let mut message = snapper::describe_error(&e);
+                for done in changed {
+                    let undone = async {
+                        if snapper::is_read_only(proxy, cfg, done).await? == read_only {
+                            proxy.set_snapshot_read_only(cfg, done.number, !read_only).await?;
+                        }
+                        Ok::<_, zbus::Error>(())
+                    };
+                    if undone.await.is_err() && !read_only {
+                        message.push_str(&format!("\n{}", crate::trf!("Snapshot #{n} is now writable", n = done.number)));
                     }
                 }
-                return Err(e);
+                return Err(zbus::Error::Failure(message));
             }
         }
     }
@@ -1202,7 +1227,7 @@ pub(crate) fn snapshot_properties_dialog_for(
             }
             ui.toast(crate::i18n::tr("Snapshot updated"));
             // The open snapshot page shows the old data: back to the updated list
-            ui.close_detail();
+            ui.close_detail_of(&cfg, &std::iter::once(&pre).chain(&post).collect::<Vec<_>>());
             window::reload(&ui);
         });
     });
