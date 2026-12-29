@@ -24,7 +24,8 @@ the helper together with the caller and `data/*.admin.policy.in`.
   Only the snapperd process that gave the lock is called: if another takes its place, the operation stops. The
   application and the extension do the same when they delete or edit snapshots. Those of `snapper` itself
   (`rollback`, `cleanup`, `undochange`, `modify --default`, `create --command`) are the exception, as it connects by
-  itself: the configuration or the snapshot is checked right before. If snapperd is restarted during a rollback of a
+  itself: the configuration or the snapshot is checked right before, for `undochange` and `modify --default` also in the
+  helper, after the authorization and with other programs unable to delete snapshots. If snapperd is restarted during a rollback of a
   subvolume, its lock no longer covers the steps on the disk, and what is deleted is still checked by its identity.
   `LockConfig` is required: without it nothing of this is done.
 - Restoring needs the exact paths. On LVM, the helper first checks that snapperd and itself see that snapshot mounted.

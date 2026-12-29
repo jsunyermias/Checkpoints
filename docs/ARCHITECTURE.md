@@ -43,6 +43,7 @@ it has these operations:
 | `adopt` | Creates a configuration keeping an empty mounted `.snapshots` | yes |
 | `configure` | Saves settings of a configuration, if it still is the one of that subvolume | yes |
 | `cleanup` | Cleans up a configuration, if it still is the one of that subvolume | yes |
+| `shown` | Restores files or sets the default snapshot, if the snapshots and the subvolume are those shown | yes |
 | `unconfigure` | Deletes a configuration and its snapshots, if it still is the one of that subvolume | yes |
 | `swap` | Rolls back a subvolume by exchanging names, if the code is still the same | yes |
 | `rollback` | The same with `snapper rollback`, for “/” in the default subvolume | yes |

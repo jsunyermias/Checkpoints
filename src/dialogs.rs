@@ -13,7 +13,7 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     let ui = ui.clone();
     glib::spawn_future_local(async move {
         // Pre without post, so that a pair can be closed
-        let snaps = proxy.list_snapshots(&cfg).await.unwrap_or_default();
+        let snaps = snapper::list(&proxy, &cfg, &subvolume).await.unwrap_or_default();
         let closed: std::collections::HashSet<u32> = snaps.iter().filter(|s| s.kind == 2).map(|s| s.pre_number).collect();
         let open_pres: Vec<Snapshot> = snaps
             .iter()
@@ -296,7 +296,7 @@ pub(super) fn confirm_default(ui: &Rc<Ui>, cfg: &str, shown: &Snapshot) {
             ui.toast(&snapper::describe_error(&e));
             return reload(&ui);
         }
-        match snapper::set_default(&cfg, number).await {
+        match snapper::set_default(&cfg, &shown).await {
             Ok(()) => ui.toast(tr("Restart to finish")),
             Err(e) => ui.toast(crate::privileged::display_error(&e)),
         }
@@ -365,13 +365,14 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, cfg: &str, shown: &[Snapshot]
     };
     let (proxy, _held) = snapper::hold(cfg).await?;
     let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
-    let list = index(proxy.list_snapshots(cfg).await.map_err(|e| snapper::describe_error(&e))?);
+    let Some(subvolume) = shown.first().map(|s| s.subvolume.clone()) else { return Ok(String::new()) };
+    let list = index(snapper::list(&proxy, cfg, &subvolume).await.map_err(|e| snapper::describe_error(&e))?);
     if !shown.iter().all(|s| list.get(&s.number) == Some(s)) {
         return Err(snapper::explain("refused\0changed"));
     }
     let numbers: Vec<u32> = shown.iter().map(|s| s.number).collect();
     let failed = proxy.delete_snapshots(cfg, &numbers).await.err().map(|e| snapper::describe_error(&e));
-    let Ok(list) = proxy.list_snapshots(cfg).await else {
+    let Ok(list) = snapper::list(&proxy, cfg, &subvolume).await else {
         return match failed {
             Some(e) => Err(e),
             None => Ok(crate::i18n::tr("Snapper accepted the deletion, but the result could not be verified; reload the list").into()),

@@ -72,9 +72,31 @@ pub fn borrowed(map: &HashMap<String, String>) -> HashMap<&str, &str> {
     map.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect()
 }
 
-/// `(uquxussa{ss})`
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize, Type)]
+/// `(uquxussa{ss})`, as snapperd sends it. To do something with it, see [`Snapshot`].
+#[derive(Debug, Clone, Deserialize, Type)]
+pub struct Row {
+    pub number: u32,
+    kind: u16,
+    pre_number: u32,
+    date: i64,
+    user: u32,
+    description: String,
+    cleanup: String,
+    #[serde(deserialize_with = "map_from_wire")]
+    userdata: HashMap<String, String>,
+}
+
+impl Row {
+    fn of(self, subvolume: &str) -> Snapshot {
+        let Row { number, kind, pre_number, date, user, description, cleanup, userdata } = self;
+        Snapshot { subvolume: subvolume.into(), number, kind, pre_number, date, user, description, cleanup, userdata }
+    }
+}
+
+/// A snapshot and the subvolume it is of: the name of its configuration may be given to another one.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
+    pub subvolume: std::sync::Arc<str>,
     pub number: u32,
     /// 0 = single, 1 = pre, 2 = post
     pub kind: u16,
@@ -85,7 +107,6 @@ pub struct Snapshot {
     pub user: u32,
     pub description: String,
     pub cleanup: String,
-    #[serde(deserialize_with = "map_from_wire")]
     pub userdata: HashMap<String, String>,
 }
 
@@ -99,7 +120,7 @@ impl Snapshot {
     /// one again after deleting it.
     pub fn is_same(&self, other: &Snapshot) -> bool {
         let key = |s: &Snapshot| (s.number, s.kind, s.pre_number, s.date, s.user);
-        key(self) == key(other)
+        key(self) == key(other) && self.subvolume == other.subvolume
     }
 
     pub fn kind_label(&self) -> &'static str {
@@ -175,9 +196,9 @@ pub trait Snapper {
         userdata: HashMap<&str, &str>,
     ) -> zbus::Result<()>;
 
-    fn list_snapshots(&self, config: &str) -> zbus::Result<Vec<Snapshot>>;
+    fn list_snapshots(&self, config: &str) -> zbus::Result<Vec<Row>>;
 
-    fn get_snapshot(&self, config: &str, number: u32) -> zbus::Result<Snapshot>;
+    fn get_snapshot(&self, config: &str, number: u32) -> zbus::Result<Row>;
 
     fn create_single_snapshot(
         &self,
@@ -424,9 +445,11 @@ fn has_fixed_subvolume(cmdline: &str) -> bool {
 }
 
 /// `snapper modify --default`: snapperd does not offer it, so it needs an administrator.
-pub async fn set_default(config: &str, number: u32) -> Result<(), String> {
-    let args = ["snapper", "-c", config, "modify", "--default", &number.to_string()].map(String::from);
-    crate::privileged::run_as_admin(&args).await.map(|_| ())
+pub async fn set_default(config: &str, shown: &Snapshot) -> Result<(), String> {
+    let only = Shown::new(&shown.subvolume, false, [shown.clone()]);
+    let mut args = only.for_helper("run");
+    args.extend(["snapper", "-c", config, "modify", "--default", &shown.number.to_string()].map(Into::into));
+    crate::admin::request("shown", &args, |_| {}).await.map(|_| ()).map_err(|e| explain(&e))
 }
 
 /// `snapper create --command`: a snapshot before the command and another after it. The
@@ -518,9 +541,22 @@ impl Drop for Held {
     }
 }
 
-/// The snapshot, only if it still is the one that was shown.
+/// The snapshots of a configuration, if it still is the one of `subvolume`.
+pub async fn list(proxy: &SnapperProxy<'_>, config: &str, subvolume: &str) -> zbus::Result<Vec<Snapshot>> {
+    let rows = proxy.list_snapshots(config).await?;
+    check_config(proxy, config, subvolume).await.map_err(zbus::Error::Failure)?;
+    Ok(rows.into_iter().map(|row| row.of(subvolume)).collect())
+}
+
+/// Whether something was not done because it is not what was shown anymore.
+pub fn is_changed(e: &zbus::Error) -> bool {
+    matches!(e, zbus::Error::Failure(why) if *why == explain("refused\0changed"))
+}
+
+/// The snapshot, only if it still is the one that was shown, and of that subvolume.
 pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapshot) -> zbus::Result<Snapshot> {
-    let fresh = proxy.get_snapshot(config, shown.number).await?;
+    check_config(proxy, config, &shown.subvolume).await.map_err(zbus::Error::Failure)?;
+    let fresh = proxy.get_snapshot(config, shown.number).await?.of(&shown.subvolume);
     if fresh.is_same(shown) { Ok(fresh) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
 }
 
@@ -529,12 +565,14 @@ pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapsho
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Shown {
     pub subvolume: String,
+    /// Its snapshots are separate filesystems, mounted only while they are read
+    pub lvm: bool,
     pub snapshots: Vec<Snapshot>,
 }
 
 impl Shown {
-    pub fn new(subvolume: &str, snapshots: impl IntoIterator<Item = Snapshot>) -> Self {
-        Shown { subvolume: subvolume.to_owned(), snapshots: snapshots.into_iter().collect() }
+    pub fn new(subvolume: &str, lvm: bool, snapshots: impl IntoIterator<Item = Snapshot>) -> Self {
+        Shown { subvolume: subvolume.to_owned(), lvm, snapshots: snapshots.into_iter().collect() }
     }
 
     /// Only those of `numbers` (0, the current system, is not one). It fails if one was not shown.
@@ -542,7 +580,13 @@ impl Shown {
         let row = |n: &u32| self.snapshots.iter().find(|s| s.number == *n).cloned();
         let rows: Option<Vec<Snapshot>> = numbers.iter().filter(|n| **n != 0).map(row).collect();
         let changed = || zbus::Error::Failure(explain("refused\0changed"));
-        Ok(Shown { subvolume: self.subvolume.clone(), snapshots: rows.ok_or_else(changed)? })
+        Ok(Shown { subvolume: self.subvolume.clone(), lvm: self.lvm, snapshots: rows.ok_or_else(changed)? })
+    }
+
+    /// What the helper needs to check it again, once the user is authorized, and `kind`: how to give the paths.
+    fn for_helper(&self, kind: &str) -> Vec<std::ffi::OsString> {
+        let dates: Vec<String> = self.snapshots.iter().map(|s| format!("{}={}", s.number, s.date)).collect();
+        vec![kind.into(), self.subvolume.clone().into(), dates.join(" ").into()]
     }
 
     /// Fails if any of them, or the configuration, is not the same anymore.
@@ -780,14 +824,15 @@ fn in_fstab(fstab: &[u8], dir: &std::path::Path) -> bool {
     })
 }
 
-/// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. `lvm`: it also checks that
+/// Mounts a snapshot (on Btrfs nothing is needed) and returns its folder. On LVM it also checks that
 /// it can be seen from here, as some versions of snapperd mount it only for themselves (bsc#1216191),
 /// and that it is the right one. Otherwise everything would look deleted.
 /// It has to be the one that was `shown` with that number.
 pub async fn mount(
-    proxy: &SnapperProxy<'static>, config: &str, shown: &Shown, number: u32, by_user: bool, lvm: bool,
+    proxy: &SnapperProxy<'static>, config: &str, shown: &Shown, number: u32, by_user: bool,
 ) -> zbus::Result<String> {
     let shown = shown.only(&[number])?;
+    let lvm = shown.lvm;
     // What the user asks for stays: Snapper would even delete one that is mounted
     let held = if by_user && lvm { Some(hold(config).await.map_err(zbus::Error::Failure)?) } else { None };
     let proxy = held.as_ref().map_or(proxy, |(held, _)| held);
@@ -1147,14 +1192,14 @@ fn system_path(subvolume: &str, path: &[u8]) -> Vec<u8> {
 
 pub async fn undo_change(
     config: &str,
-    subvolume: &str,
+    shown: &Shown,
     n1: u32,
     n2: u32,
     items: &[UndoItem],
     mut on_progress: impl FnMut(&UndoProgress),
 ) -> Result<Undone, UndoError> {
     let raw: Vec<(Vec<u8>, bool)> =
-        items.iter().map(|i| (system_path(subvolume, &crate::changes::unescape(&i.path)), i.removes)).collect();
+        items.iter().map(|i| (system_path(&shown.subvolume, &crate::changes::unescape(&i.path)), i.removes)).collect();
     let calls = plan_undo(raw);
     let mut progress = UndoProgress::default();
     if calls.len() > 1 {
@@ -1173,7 +1218,8 @@ pub async fn undo_change(
     };
     for (finished_calls, call) in calls.into_iter().enumerate() {
         let (kind, argv) = undo_argv(config, n1, n2, call);
-        let res = crate::admin::request(kind, &argv, |line| {
+        let argv = [shown.for_helper(kind), argv].concat();
+        let res = crate::admin::request("shown", &argv, |line| {
             if progress.feed(&String::from_utf8_lossy(line)) {
                 on_progress(&progress);
             }
@@ -1452,12 +1498,14 @@ mod tests {
     #[test]
     fn only_what_was_shown() {
         let row = |number| Snapshot {
-            number, kind: 0, pre_number: 0, date: 5, user: 0, description: String::new(), cleanup: String::new(), userdata: HashMap::new(),
+            subvolume: "/srv".into(), number, kind: 0, pre_number: 0, date: 5, user: 0, description: String::new(), cleanup: String::new(), userdata: HashMap::new(),
         };
-        let shown = Shown::new("/srv", [row(6), row(7)]);
-        assert_eq!(shown.only(&[7, 0]).unwrap(), Shown::new("/srv", [row(7)]));
+        let shown = Shown::new("/srv", false, [row(6), row(7)]);
+        assert_eq!(shown.only(&[7, 0]).unwrap(), Shown::new("/srv", false, [row(7)]));
         assert_eq!(shown.only(&[0, 0]).unwrap().snapshots, []);
         assert!(shown.only(&[7, 8]).is_err());
+        assert_eq!(shown.for_helper("list"), ["list", "/srv", "6=5 7=5"]);
+        assert!(!row(7).is_same(&Snapshot { subvolume: "/other".into(), ..row(7) }));
     }
 
     #[test]

@@ -323,7 +323,7 @@ pub(crate) fn open_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, sta
         let s = st.borrow();
         let paths = [s.base_old.as_deref(), s.base_new.as_deref()].map(|base| base.map(|b| changes::join(b, path)));
         // LVM: the snapshots are mounted only while their properties are read
-        (paths, s.separate.then(|| (s.cfg.clone(), s.shown.clone(), [s.a, s.b])))
+        (paths, Some((s.cfg.clone(), s.shown.clone(), [s.a, s.b])))
     };
     let origin = ui.content_nav.visible_page();
     let (ui, st, path) = (ui.clone(), st.clone(), path.to_owned());

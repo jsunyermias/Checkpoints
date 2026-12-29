@@ -842,15 +842,20 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
     let mine = sidebar_read(&ui, &cfg);
     glib::spawn_future_local(async move {
         let started = std::time::Instant::now();
-        let res = proxy.list_snapshots(&cfg).await;
+        let subvolume = ui.subvolume(&cfg).unwrap_or_default();
+        let res = snapper::list(&proxy, &cfg, &subvolume).await;
         glib::g_debug!("snapper-gtk", "ListSnapshots: {:?}", started.elapsed());
         if ui.generation.get() != generation {
             return;
         }
+        if res.as_ref().is_err_and(snapper::is_changed) {
+            return load_configs(&ui, Some(cfg)); // that name is of another one now
+        }
         let timeline = ui.configs.borrow().iter().find(|c| c.name == cfg)
             .and_then(|c| c.attrs.get("TIMELINE_CREATE")).map(|v| v == "yes");
         if is_last_read(&ui, &cfg, mine) {
-            update_sidebar(&ui, &cfg, &res, timeline);
+            let count = res.as_ref().map(|s| s.iter().filter(|s| s.number != 0).count()).map_err(Clone::clone);
+            update_sidebar(&ui, &cfg, &count, timeline);
         }
         match res {
             Ok(snaps) => {
@@ -1198,7 +1203,7 @@ mod tests {
 
     #[test]
     fn a_snapshot_asked_for_brings_its_pair() {
-        let snap = |number, kind, pre_number| Snapshot {
+        let snap = |number, kind, pre_number| Snapshot { subvolume: "/".into(),
             number, kind, pre_number, date: 0, user: 0, description: String::new(), cleanup: String::new(), userdata: Default::default(),
         };
         let snaps = [snap(1, 0, 0), snap(2, 1, 0), snap(3, 2, 2), snap(4, 2, 9)];

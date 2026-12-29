@@ -66,6 +66,15 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.2.15" date="2026-12-29">
+      <description>
+        <ul>
+          <li>Deleting, editing and setting the default snapshot are only done in the subvolume that was shown, also if the name of its configuration is given to another one</li>
+          <li>Compare no longer shows the files of another snapshot that was given the same number</li>
+          <li>Restoring files and setting the default snapshot are checked again after asking for the password</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.14" date="2026-12-28">
       <description>
         <ul>

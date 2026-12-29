@@ -509,6 +509,13 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
             Ok(held) => held,
             Err(e) => return ui.toast(&e),
         };
+        // All of them, before changing any
+        for snapshot in chosen.iter().flat_map(|(pre, post)| std::iter::once(pre).chain(post)) {
+            if let Err(e) = snapper::still_there(&proxy, &cfg, snapshot).await {
+                reload(&ui);
+                return ui.toast(&snapper::describe_error(&e));
+            }
+        }
         let (mut changed, mut skipped) = (0, 0);
         for (pre, post) in &chosen {
             // “Unchanged pre/post pair” does not apply to single snapshots
@@ -734,8 +741,8 @@ pub(super) fn snapshot_actions(
     mounted: &[u32],
 ) -> gio::SimpleActionGroup {
     let group = gio::SimpleActionGroup::new();
-    let subvolume = ui.subvolume(cfg).unwrap_or_default();
-    let shown = snapper::Shown::new(&subvolume, std::iter::once(pre).chain(post.iter()).cloned());
+    let lvm = crate::browser::is_separate(ui, cfg);
+    let shown = snapper::Shown::new(&pre.subvolume, lvm, std::iter::once(pre).chain(post.iter()).cloned());
     let add = |name: &str, f: Box<dyn Fn()>| {
         let a = gio::SimpleAction::new(name, None);
         a.connect_activate(move |_, _| f());
@@ -767,7 +774,7 @@ pub(super) fn snapshot_actions(
     {
         // Of a pair, the earlier one, as when restoring
         let (ui, cfg, pre) = (ui.clone(), cfg.to_string(), pre.clone());
-        let shown = snapper::Shown::new(&shown.subvolume, [pre.clone()]);
+        let shown = snapper::Shown::new(&pre.subvolume, lvm, [pre.clone()]);
         add("rollback", Box::new(move || {
             let undo: Rc<dyn Fn()> = {
                 let (ui, cfg, pre) = (ui.clone(), cfg.clone(), pre.clone());
@@ -871,11 +878,10 @@ pub(crate) fn launch_in_snapshot_for(
     let (ui, cfg, path, shown) = (ui.clone(), cfg.to_string(), path.to_string(), shown.clone());
     let parent = parent.downgrade();
     glib::spawn_future_local(async move {
-        let separate = crate::browser::is_separate(&ui, &cfg);
-        match snapper::mount(&proxy, &cfg, &shown, number, true, separate).await {
+        match snapper::mount(&proxy, &cfg, &shown, number, true).await {
             Ok(base) => {
                 // If snapper had to mount it, make “Unmount” show up
-                if separate && ui.current_config().as_deref() == Some(cfg.as_str()) {
+                if shown.lvm && ui.current_config().as_deref() == Some(cfg.as_str()) {
                     reload(&ui);
                 }
                 let Some(parent) = parent.upgrade() else { return };
