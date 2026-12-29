@@ -569,7 +569,7 @@ def shown(kind, subvolume, dates, *args):
         raise ValueError("Invalid request")
     with locked(name):
         config = known(name)
-        if (config[b"SUBVOLUME"] != subvolume
+        if (config.get(b"SUBVOLUME") != subvolume
                 or any(taken(subvolume, number) != date for number, date in dates.items())):
             raise Refused("changed")
         return execute(args, kind == b"list", config)

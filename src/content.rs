@@ -183,15 +183,24 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                     Err(e) => Err(e.clone()),
                     Ok(_) => loop {
                         let Some(row) = current() else { break Ok(()) };
-                        if let Err(e) = compare_next(&paths, &tally).await {
-                            break Err(e);
-                        }
+                        let from = tally.borrow().next;
+                        let part = match compare_from(&paths, from).await {
+                            Ok(part) => part,
+                            Err(e) => break Err(e),
+                        };
                         // Each part opens the files again
                         if let Some(m) = &mounts {
                             let same = async { m.shown.only(&m.numbers)?.check(&m.proxy, &m.config).await };
                             if let Err(e) = same.await {
                                 break Err(crate::snapper::describe_error(&e));
                             }
+                        }
+                        // Stopped while it was read: what is counted now may be of another run
+                        if current().is_none() {
+                            break Ok(());
+                        }
+                        if tally.borrow_mut().add(&part).is_none() {
+                            break Err(tr("Could not compare").to_string());
                         }
                         let t = tally.borrow();
                         if t.finished() {
@@ -247,12 +256,12 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
     button.connect_clicked(move |_| start());
 }
 
-async fn compare_next(paths: &[PathBuf; 2], tally: &RefCell<Tally>) -> Result<(), String> {
-    let next = tally.borrow().next.to_string();
+async fn compare_from(paths: &[PathBuf; 2], block: u64) -> Result<Vec<u8>, String> {
+    let next = block.to_string();
     let args = [paths[0].as_os_str(), paths[1].as_os_str(), next.as_ref()];
     let mut response = Vec::new();
     crate::admin::request("blocks", &args, |line| response = line.to_vec()).await?;
-    tally.borrow_mut().add(&response).ok_or_else(|| tr("Could not compare").to_string())
+    Ok(response)
 }
 
 #[cfg(test)]

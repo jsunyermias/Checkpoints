@@ -1,7 +1,7 @@
 # Generated from English source messages.
 msgid ""
 msgstr ""
-"Project-Id-Version: snapper-gtk 0.2.16\n"
+"Project-Id-Version: snapper-gtk 0.2.17\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "% of the filesystem"
 msgstr ""
 
-#: src/snapper.rs:1296
+#: src/snapper.rs:1307
 msgid "/boot is not part of this snapshot and will not be rolled back."
 msgstr ""
 
@@ -48,7 +48,7 @@ msgstr ""
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr ""
 
-#: src/snapper.rs:1334
+#: src/snapper.rs:1345
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "Cleaning up “{cfg}”"
 msgstr ""
 
-#: extension/create.js:157 src/dialogs.rs:329 src/dialogs.rs:76 src/settings.rs:1058 src/sidebar.rs:297 src/snapshots.rs:625
+#: extension/create.js:157 src/dialogs.rs:329 src/dialogs.rs:76 src/settings.rs:1081 src/sidebar.rs:297 src/snapshots.rs:625
 msgid "Cleanup"
 msgstr ""
 
@@ -250,7 +250,7 @@ msgstr ""
 msgid "Command"
 msgstr ""
 
-#: src/content.rs:137 src/content.rs:160 src/content.rs:229 src/multicompare.rs:296 src/snapshots.rs:618
+#: src/content.rs:137 src/content.rs:160 src/content.rs:238 src/multicompare.rs:296 src/snapshots.rs:618
 msgid "Compare"
 msgstr ""
 
@@ -272,7 +272,7 @@ msgstr[1] ""
 msgid "Comparing snapshots…"
 msgstr ""
 
-#: src/content.rs:200
+#: src/content.rs:209
 msgid "Comparing…"
 msgstr ""
 
@@ -332,11 +332,11 @@ msgstr ""
 msgid "Copy paths"
 msgstr ""
 
-#: extension/extension.js:462 src/snapper.rs:1331
+#: extension/extension.js:462 src/snapper.rs:1342
 msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
 msgstr ""
 
-#: src/content.rs:255 src/detail.rs:715
+#: src/content.rs:203 src/detail.rs:715
 msgid "Could not compare"
 msgstr ""
 
@@ -400,7 +400,7 @@ msgstr ""
 msgid "Could not verify the resulting status: {e}"
 msgstr ""
 
-#: extension/create.js:163 src/dialogs.rs:82 src/settings.rs:1065
+#: extension/create.js:163 src/dialogs.rs:82 src/settings.rs:1088
 msgid "Counts towards “Maximum important”"
 msgstr ""
 
@@ -436,11 +436,11 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/settings.rs:1036
+#: src/settings.rs:1059
 msgid "Date"
 msgstr ""
 
-#: src/settings.rs:1038
+#: src/settings.rs:1061
 msgid "Date (post)"
 msgstr ""
 
@@ -508,7 +508,7 @@ msgstr ""
 msgid "Deletes excess snapshots according to each configuration's limits"
 msgstr ""
 
-#: extension/create.js:156 src/dialogs.rs:324 src/dialogs.rs:53 src/settings.rs:1044
+#: extension/create.js:156 src/dialogs.rs:324 src/dialogs.rs:53 src/settings.rs:1067
 msgid "Description"
 msgstr ""
 
@@ -524,7 +524,7 @@ msgstr ""
 msgid "Disable to allow modifications later"
 msgstr ""
 
-#: src/settings.rs:1085
+#: src/settings.rs:1108
 msgid "Disable to allow modifications to the snapshot"
 msgstr ""
 
@@ -564,11 +564,11 @@ msgstr ""
 msgid "Entire subvolume"
 msgstr ""
 
-#: src/snapper.rs:668
+#: src/snapper.rs:679
 msgid "Error processing changes"
 msgstr ""
 
-#: src/snapper.rs:705
+#: src/snapper.rs:716
 msgid "Error reading the change list"
 msgstr ""
 
@@ -676,7 +676,7 @@ msgstr ""
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
 msgstr ""
 
-#: extension/create.js:163 src/dialogs.rs:81 src/settings.rs:1064
+#: extension/create.js:163 src/dialogs.rs:81 src/settings.rs:1087
 msgid "Important"
 msgstr ""
 
@@ -704,7 +704,7 @@ msgstr ""
 msgid "Installed. Log out and back in to start using it."
 msgstr ""
 
-#: src/snapper.rs:728
+#: src/snapper.rs:739
 msgid "Invalid line in the change list: {line}"
 msgstr ""
 
@@ -712,7 +712,7 @@ msgstr ""
 msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
 msgstr ""
 
-#: src/snapper.rs:1298
+#: src/snapper.rs:1309
 msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
 msgstr ""
 
@@ -924,7 +924,7 @@ msgstr ""
 msgid "Nothing to show"
 msgstr ""
 
-#: src/settings.rs:1035
+#: src/settings.rs:1058
 msgid "Number"
 msgstr ""
 
@@ -956,7 +956,7 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: src/settings.rs:1053
+#: src/settings.rs:1076
 msgid "Other: {arg0}"
 msgstr ""
 
@@ -984,7 +984,7 @@ msgstr ""
 msgid "Path copied"
 msgstr ""
 
-#: src/snapper.rs:1364
+#: src/snapper.rs:1375
 msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
 msgstr ""
 
@@ -1012,7 +1012,7 @@ msgstr ""
 msgid "Processing changes ({n})…"
 msgstr ""
 
-#: src/browser.rs:421 src/detail.rs:389 src/dialogs.rs:435 src/dialogs.rs:445 src/multicompare.rs:1292 src/multicompare.rs:523 src/props.rs:143 src/props.rs:413 src/props.rs:421 src/settings.rs:1098 src/snapshots.rs:619
+#: src/browser.rs:421 src/detail.rs:389 src/dialogs.rs:435 src/dialogs.rs:445 src/multicompare.rs:1292 src/multicompare.rs:523 src/props.rs:143 src/props.rs:413 src/props.rs:421 src/settings.rs:1121 src/snapshots.rs:619
 msgid "Properties"
 msgstr ""
 
@@ -1028,7 +1028,7 @@ msgstr ""
 msgid "Quota group"
 msgstr ""
 
-#: extension/create.js:165 src/dialogs.rs:86 src/settings.rs:1084
+#: extension/create.js:165 src/dialogs.rs:86 src/settings.rs:1107
 msgid "Read-only"
 msgstr ""
 
@@ -1232,7 +1232,7 @@ msgstr ""
 msgid "Snapshot unmounted"
 msgstr ""
 
-#: src/settings.rs:1180
+#: src/settings.rs:1203
 msgid "Snapshot updated"
 msgstr ""
 
@@ -1248,11 +1248,11 @@ msgstr ""
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
 msgstr ""
 
-#: extension/extension.js:83 src/snapper.rs:1328
+#: extension/extension.js:83 src/snapper.rs:1339
 msgid "Something has changed since you were asked, so nothing has been done. Try again."
 msgstr ""
 
-#: src/snapper.rs:1335
+#: src/snapper.rs:1346
 msgid "Something is mounted inside it: {list}"
 msgstr ""
 
@@ -1312,7 +1312,7 @@ msgstr ""
 msgid "The administrator session has closed"
 msgstr ""
 
-#: src/snapper.rs:680
+#: src/snapper.rs:691
 msgid "The change list was incomplete: {arg0} of {expected} files"
 msgstr ""
 
@@ -1344,7 +1344,7 @@ msgstr ""
 msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
-#: src/snapper.rs:1329
+#: src/snapper.rs:1340
 msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
 msgstr ""
 
@@ -1356,7 +1356,7 @@ msgstr ""
 msgid "The selection was from another configuration and has been discarded"
 msgstr ""
 
-#: src/snapper.rs:1332
+#: src/snapper.rs:1343
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
 msgstr ""
 
@@ -1380,7 +1380,7 @@ msgstr ""
 msgid "There was nothing to delete"
 msgstr ""
 
-#: src/snapper.rs:1336
+#: src/snapper.rs:1347
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
 msgstr ""
 
@@ -1392,11 +1392,11 @@ msgstr ""
 msgid "This folder does not exist in this snapshot"
 msgstr ""
 
-#: src/snapper.rs:1333
+#: src/snapper.rs:1344
 msgid "This needs the package “{package}”, which is not installed."
 msgstr ""
 
-#: src/snapper.rs:1337
+#: src/snapper.rs:1348
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr ""
 
@@ -1404,11 +1404,11 @@ msgstr ""
 msgid "This snapshot is read-only: the system may not start properly from it."
 msgstr ""
 
-#: src/snapper.rs:1338
+#: src/snapper.rs:1349
 msgid "This system is not set up to roll back to a snapshot."
 msgstr ""
 
-#: src/snapper.rs:1330
+#: src/snapper.rs:1341
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr ""
 
@@ -1444,7 +1444,7 @@ msgstr ""
 msgid "Try a different name or remove the filter"
 msgstr ""
 
-#: extension/create.js:147 src/dialogs.rs:41 src/props.rs:281 src/settings.rs:1041
+#: extension/create.js:147 src/dialogs.rs:41 src/props.rs:281 src/settings.rs:1064
 msgid "Type"
 msgstr ""
 
@@ -1468,7 +1468,7 @@ msgstr ""
 msgid "Use the existing subvolume?"
 msgstr ""
 
-#: src/settings.rs:1040
+#: src/settings.rs:1063
 msgid "User"
 msgstr ""
 
@@ -1476,7 +1476,7 @@ msgstr ""
 msgid "User data (key=value, …)"
 msgstr ""
 
-#: src/settings.rs:1074
+#: src/settings.rs:1097
 msgid "User data contains commas; edit it using snapper"
 msgstr ""
 
@@ -1512,7 +1512,7 @@ msgstr ""
 msgid "Weekly"
 msgstr ""
 
-#: src/snapper.rs:1297
+#: src/snapper.rs:1308
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
 msgstr ""
 
@@ -1520,7 +1520,7 @@ msgstr ""
 msgid "Yearly"
 msgstr ""
 
-#: extension/dialogs.js:22 src/browser.rs:273 src/browser.rs:539 src/browser.rs:567 src/browser.rs:673 src/dialogs.rs:121 src/dialogs.rs:217 src/dialogs.rs:288 src/dialogs.rs:336 src/multicompare.rs:111 src/props.rs:447 src/settings.rs:1099 src/settings.rs:302 src/settings.rs:787 src/settings.rs:847 src/sidebar.rs:312 src/sidebar.rs:421 src/snapshots.rs:567
+#: extension/dialogs.js:22 src/browser.rs:273 src/browser.rs:539 src/browser.rs:567 src/browser.rs:673 src/dialogs.rs:121 src/dialogs.rs:217 src/dialogs.rs:288 src/dialogs.rs:336 src/multicompare.rs:111 src/props.rs:447 src/settings.rs:1122 src/settings.rs:302 src/settings.rs:787 src/settings.rs:847 src/sidebar.rs:312 src/sidebar.rs:421 src/snapshots.rs:567
 msgid "_Cancel"
 msgstr ""
 
@@ -1552,7 +1552,7 @@ msgstr ""
 msgid "_Roll back to this snapshot"
 msgstr ""
 
-#: src/settings.rs:1099
+#: src/settings.rs:1122
 msgid "_Save"
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgstr ""
 msgid "no error output"
 msgstr ""
 
-#: src/privileged.rs:120 src/snapper.rs:1356
+#: src/privileged.rs:120 src/snapper.rs:1367
 msgid "no output"
 msgstr ""
 
@@ -1644,7 +1644,7 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: src/snapper.rs:1367
+#: src/snapper.rs:1378
 msgid "snapperd is not available. Is snapper installed?"
 msgstr ""
 

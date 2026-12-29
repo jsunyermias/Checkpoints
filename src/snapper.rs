@@ -560,9 +560,17 @@ pub async fn still_there(proxy: &SnapperProxy<'_>, config: &str, shown: &Snapsho
     fresh(proxy, config, shown).await
 }
 
-/// The same for many of the same subvolume, with only two calls.
+/// The same for several of the same subvolume.
 pub async fn still_those(proxy: &SnapperProxy<'_>, config: &str, shown: &[&Snapshot]) -> zbus::Result<()> {
     let Some(first) = shown.first() else { return Ok(()) };
+    // The whole list may be long: only instead of many calls
+    if shown.len() <= 16 {
+        check_config(proxy, config, &first.subvolume).await.map_err(zbus::Error::Failure)?;
+        for snapshot in shown {
+            fresh(proxy, config, snapshot).await?;
+        }
+        return Ok(());
+    }
     let now: HashMap<u32, Snapshot> = list(proxy, config, &first.subvolume).await?.into_iter().map(|s| (s.number, s)).collect();
     let same = shown.iter().all(|s| now.get(&s.number).is_some_and(|now| now.is_same(s)));
     if same { Ok(()) } else { Err(zbus::Error::Failure(explain("refused\0changed"))) }
@@ -614,6 +622,9 @@ impl Shown {
     pub async fn check(&self, proxy: &SnapperProxy<'_>, config: &str) -> zbus::Result<()> {
         check_config(proxy, config, &self.subvolume).await.map_err(zbus::Error::Failure)?;
         for snapshot in &self.snapshots {
+            if *snapshot.subvolume != *self.subvolume {
+                return Err(zbus::Error::Failure(explain("refused\0changed")));
+            }
             fresh(proxy, config, snapshot).await?;
         }
         Ok(())
