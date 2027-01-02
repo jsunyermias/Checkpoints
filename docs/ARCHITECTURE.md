@@ -28,8 +28,8 @@ operation at a time per configuration.
 
 ## Administrator helper
 
-The helper reads one request at a time from its standard input and ends when the
-application closes it. Besides the Snapper commands and timers that `allowed` accepts,
+The helper reads one request at a time from a private socket, its standard input and output, and ends when the
+application closes it or after five minutes without use. The next request then asks for authorization again. Besides the Snapper commands and timers that `allowed` accepts,
 it has these operations:
 
 | Operation | What it does | Writes |
@@ -47,6 +47,16 @@ it has these operations:
 | `unconfigure` | Deletes a configuration and its snapshots, if it still is the one of that subvolume | yes |
 | `swap` | Rolls back a subvolume by exchanging names, if the code is still the same | yes |
 | `rollback` | The same with `snapper rollback`, for “/” in the default subvolume | yes |
+
+Each change leaves two entries in the system journal, when it starts and when it ends. They share
+`CHECKPOINTS_OPERATION_ID`, and the second one has `CHECKPOINTS_RESULT` (`done`, `failed`,
+`refused`, `halfway` or `interrupted`) and the time it
+took. To read them:
+
+```sh
+journalctl SYSLOG_IDENTIFIER=checkpoints-admin -o verbose
+```
+What snapperd allows the user to do without the helper is not recorded there yet.
 
 `src/elsewhere.rs` restores to another folder. The application writes the copy as the
 user; the helper only reads what the user cannot, through `fetch`.
