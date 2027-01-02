@@ -11,6 +11,7 @@ use crate::browser::Browser;
 use crate::changes::{self, Class, Entry, When};
 use crate::i18n::tr;
 use crate::props::open_props;
+use crate::snapper;
 use crate::window::{info_row, Ui};
 
 /// The row of an item, with its date in the chronological order
@@ -493,24 +494,44 @@ fn scroll_to(row: &adw::ActionRow, target: &Rc<Target>) {
     });
 }
 
-pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String)>) {
-    let (tree, filter, cfg, shown, a, b, generation, base) = {
-        let s = st.borrow();
-        let Some(tree) = s.tree() else {
-            return ui.toast(tr("Wait for the comparison to load"));
-        };
-        (tree, s.filter(), s.cfg.clone(), s.shown.clone(), s.a, s.b, s.generation, s.base_new.clone())
-    };
-    let to = if b == 0 {
-        tr("Current system").to_string()
-    } else {
-        format!("#{b}")
-    };
-    let mut title = format!("{cfg} · #{a} → {to}");
-    if let Some(class) = filter {
-        title.push_str(&format!(" · {} {}", tr("Filter"), heading(class)));
-    }
+/// What the changelog is about: a comparison, as it was when its page was opened.
+struct Subject {
+    cfg: String,
+    shown: Rc<snapper::Shown>,
+    a: u32,
+    b: u32,
+    filter: Option<Class>,
+    generation: u64,
+    base: Option<String>,
+}
 
+impl Subject {
+    fn title(&self) -> String {
+        let to = if self.b == 0 {
+            tr("Current system").to_string()
+        } else {
+            format!("#{}", self.b)
+        };
+        let mut title = format!("{} · #{} → {to}", self.cfg, self.a);
+        if let Some(class) = self.filter {
+            title.push_str(&format!(" · {} {}", tr("Filter"), heading(class)));
+        }
+        title
+    }
+}
+
+/// The page while it loads: its content is added later.
+struct Page {
+    page: adw::NavigationPage,
+    content: adw::PreferencesPage,
+    summary: adw::PreferencesGroup,
+    loading: adw::ActionRow,
+    save: gtk::Button,
+    find: Rc<Find>,
+    search_btn: gtk::ToggleButton,
+}
+
+fn build_page(title: &str) -> Page {
     let content = adw::PreferencesPage::new();
     let summary = adw::PreferencesGroup::builder()
         .title(tr("Information"))
@@ -526,7 +547,7 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
         .build();
     save.update_property(&[gtk::accessible::Property::Label(tr("Save changelog"))]);
     let header = adw::HeaderBar::new();
-    header.set_title_widget(Some(&adw::WindowTitle::new(tr("Changelog"), &title)));
+    header.set_title_widget(Some(&adw::WindowTitle::new(tr("Changelog"), title)));
     header.pack_start(&save);
     let (find, search_bar) = Find::new();
     let search_btn = gtk::ToggleButton::builder()
@@ -541,10 +562,15 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
     view.add_top_bar(&search_bar);
     view.set_content(Some(&content));
     let page = adw::NavigationPage::new(&view, tr("Changelog"));
+    page.add_controller(search_keys(&search_btn, &find));
+    Page { page, content, summary, loading, save, find, search_btn }
+}
+
+fn search_keys(search_btn: &gtk::ToggleButton, find: &Rc<Find>) -> gtk::EventControllerKey {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     {
-        let (button, find) = (search_btn.downgrade(), Rc::downgrade(&find));
+        let (button, find) = (search_btn.downgrade(), Rc::downgrade(find));
         keys.connect_key_pressed(move |_, key, _, mods| {
             use gtk::gdk::{Key, ModifierType};
             let (Some(button), Some(find)) = (button.upgrade(), find.upgrade()) else {
@@ -565,176 +591,223 @@ pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc
             glib::Propagation::Proceed
         });
     }
-    page.add_controller(keys);
-    ui.content_nav.push(&page);
+    keys
+}
 
+fn row_maker(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String)>, generation: u64) -> MakeRow {
     let (ui, st) = (ui.clone(), st.clone());
+    Rc::new(move |e, when| {
+        let row = adw::ActionRow::builder()
+            .title(changes::exact(&e.path))
+            .use_markup(false)
+            .activatable(true)
+            .build();
+        if let Some(when) = when {
+            row.set_subtitle(&date(when));
+        }
+        row.add_prefix(&icon(Class::of(e.status.unwrap_or(0))));
+        row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+        crate::browser::attach_entry_menu(&row, &ui, &st, e, generation, |menu| menu);
+        let (ui, st, go_to_dir, e) = (ui.clone(), st.clone(), go_to_dir.clone(), e.clone());
+        row.connect_activated(move |_| {
+            if e.is_dir {
+                ui.content_nav.pop();
+                go_to_dir(e.path.clone());
+            } else {
+                open_props(&ui, &st, &e.path, e.status, generation);
+            }
+        });
+        row
+    })
+}
+
+/// The two orders, as tabs: half of the width each.
+fn order_tabs() -> (gtk::ToggleButton, gtk::ToggleButton, adw::PreferencesGroup) {
+    let by_kind = gtk::ToggleButton::builder().active(true).build();
+    let by_time = gtk::ToggleButton::builder().group(&by_kind).build();
+    let tabs = gtk::Box::builder()
+        .homogeneous(true)
+        .css_classes(["linked"])
+        .build();
+    for (tab, label) in [(&by_kind, tr("Show by operation")), (&by_time, tr("Show in chronological order"))] {
+        tab.set_child(Some(&gtk::Label::builder().label(label).ellipsize(gtk::pango::EllipsizeMode::End).build()));
+        tab.set_tooltip_text(Some(label));
+        tabs.append(tab);
+    }
+    let tabs_group = adw::PreferencesGroup::new();
+    tabs_group.add(&tabs);
+    (by_kind, by_time, tabs_group)
+}
+
+/// A list for each kind of change, which are seen with that tab.
+fn add_kinds(p: &Page, groups: &Arc<[Vec<Entry>; 3]>, by_kind: &gtk::ToggleButton, make_row: &MakeRow) {
+    for (index, class) in ORDER.into_iter().enumerate() {
+        let count = groups[index].len();
+        if count == 0 {
+            continue;
+        }
+        let group = adw::PreferencesGroup::builder()
+            .title(format!("{} ({count})", heading(class)))
+            .build();
+        by_kind.bind_property("active", &group, "visible").sync_create().build();
+        p.content.add(&group);
+        let (names, groups, make_row) = (names(groups[index].iter()), groups.clone(), make_row.clone());
+        let list = Paged::add_to(&group, index, names, &p.find.target, move |i| make_row(&groups[index][i], None));
+        p.find.lists.borrow_mut().push(list);
+    }
+}
+
+/// All the changes by date, which are read from the disk only when asked for.
+fn add_timeline(
+    ui: &Rc<Ui>,
+    subject: &Rc<Subject>,
+    p: &Page,
+    groups: &Arc<[Vec<Entry>; 3]>,
+    by_time: &gtk::ToggleButton,
+    make_row: &MakeRow,
+) -> Dated {
+    let timeline = adw::PreferencesGroup::builder().visible(false).build();
+    by_time.bind_property("active", &timeline, "visible").build();
+    p.content.add(&timeline);
+    let dated: Dated = Rc::default();
+    let (ui, subject, groups, make_row) = (ui.clone(), subject.clone(), groups.clone(), make_row.clone());
+    let read_rows = dated.clone();
+    // Weak: `save` keeps the search and this tab
+    let (save, find, search_btn) = (p.save.downgrade(), Rc::downgrade(&p.find), p.search_btn.downgrade());
+    let started = Cell::new(false);
+    by_time.connect_toggled(move |tab| {
+        let (Some(save), Some(find)) = (save.upgrade(), find.upgrade()) else { return };
+        save.set_sensitive(!tab.is_active() || read_rows.borrow().is_some());
+        // Each order has its own search: changing closes it and clears the text
+        if let Some(button) = search_btn.upgrade() {
+            button.set_active(false);
+        }
+        find.entry.set_text("");
+        find.chronological.set(tab.is_active());
+        find.update();
+        if !tab.is_active() || started.replace(true) {
+            return;
+        }
+        let loading = info_row(tr("Changelog"), tr("Loading…"));
+        timeline.add(&loading);
+        let (ui, subject, groups, dated) = (ui.clone(), subject.clone(), groups.clone(), read_rows.clone());
+        let (timeline, make_row) = (timeline.clone(), make_row.clone());
+        glib::spawn_future_local(async move {
+            let base = subject.base.clone();
+            let read = move || {
+                let entries = groups.iter().flatten().cloned().collect();
+                changes::chronological(entries, base.as_deref())
+            };
+            let rows = match ui.proxy().filter(|_| subject.b != 0) {
+                // LVM: the snapshot is mounted only while it is read
+                Some(proxy) => crate::browser::with_snapshots(&proxy, &subject.cfg, &subject.shown, &[subject.b], read).await.ok(),
+                None => gio::spawn_blocking(read).await.ok(),
+            };
+            timeline.remove(&loading);
+            let Some(rows) = rows else {
+                timeline.add(&info_row(tr("Changelog"), tr("Could not load changes")));
+                return;
+            };
+            let rows = Arc::new(rows);
+            dated.replace(Some(rows.clone()));
+            save.set_sensitive(true);
+            let names = names(rows.iter().map(|r| &r.0));
+            let list = Paged::add_to(&timeline, TIMELINE, names, &find.target, move |i| make_row(&rows[i].0, Some(rows[i].1)));
+            find.lists.borrow_mut().push(list);
+            if find.chronological.get() {
+                find.update();
+            }
+        });
+    });
+    dated
+}
+
+/// In the order that is being shown: with `dated`, the chronological one.
+async fn save_changelog(ui: &Rc<Ui>, subject: &Subject, groups: Arc<[Vec<Entry>; 3]>, dated: Option<Arc<Vec<(Entry, When)>>>) {
+    let title = subject.title();
+    let dialog = gtk::FileDialog::builder()
+        .title(tr("Save changelog"))
+        .initial_name(format!("changelog-{}-{}-{}.txt", subject.cfg, subject.a, subject.b))
+        .build();
+    let Ok(dest) = dialog.save_future(Some(&ui.window)).await else {
+        return;
+    };
+    let _working = crate::window::working(ui);
+    let Ok(text) = gio::spawn_blocking(move || match dated {
+        Some(rows) => chronological_changelog(&title, &rows),
+        None => changelog(&title, &groups),
+    }).await else {
+        return ui.not_saved(tr("Could not save"));
+    };
+    match dest
+        .replace_contents_future(
+            text.into_bytes(),
+            None,
+            false,
+            gio::FileCreateFlags::PRIVATE | gio::FileCreateFlags::REPLACE_DESTINATION,
+        )
+        .await
+    {
+        Ok(_) => ui.toast(tr("Changelog saved")),
+        Err((_, e)) => ui.not_saved(&e.to_string()),
+    }
+}
+
+pub(crate) fn push_history(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String)>) {
+    let (tree, subject) = {
+        let s = st.borrow();
+        let Some(tree) = s.tree() else {
+            return ui.toast(tr("Wait for the comparison to load"));
+        };
+        let subject = Subject {
+            cfg: s.cfg.clone(),
+            shown: s.shown.clone(),
+            a: s.a,
+            b: s.b,
+            filter: s.filter(),
+            generation: s.generation,
+            base: s.base_new.clone(),
+        };
+        (tree, Rc::new(subject))
+    };
+    let filter = subject.filter;
+    let title = subject.title();
+    let p = build_page(&title);
+    ui.content_nav.push(&p.page);
+
+    let (ui, make_row) = (ui.clone(), row_maker(ui, st, go_to_dir, subject.generation));
     glib::spawn_future_local(async move {
         let result = gio::spawn_blocking(move || sections(&tree, filter)).await;
-        summary.remove(&loading);
+        p.summary.remove(&p.loading);
         let Ok(groups) = result else {
-            summary.add(&info_row(tr("Changelog"), tr("Could not load changes")));
+            p.summary.add(&info_row(tr("Changelog"), tr("Could not load changes")));
             return;
         };
         let groups = Arc::new(groups);
-        summary.add(&info_row(tr("Comparison"), &title));
+        p.summary.add(&info_row(tr("Comparison"), &title));
         let empty = groups.iter().all(Vec::is_empty);
         if empty {
-            summary.add(&adw::ActionRow::builder().title(tr("No changes")).build());
+            p.summary.add(&adw::ActionRow::builder().title(tr("No changes")).build());
         }
         let counts = adw::PreferencesGroup::new();
         counts.add(&totals(&groups, filter));
-        content.add(&counts);
+        p.content.add(&counts);
 
-        let make_row: MakeRow = {
-            let (ui, st) = (ui.clone(), st.clone());
-            Rc::new(move |e, when| {
-                let row = adw::ActionRow::builder()
-                    .title(changes::exact(&e.path))
-                    .use_markup(false)
-                    .activatable(true)
-                    .build();
-                if let Some(when) = when {
-                    row.set_subtitle(&date(when));
-                }
-                row.add_prefix(&icon(Class::of(e.status.unwrap_or(0))));
-                row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-                crate::browser::attach_entry_menu(&row, &ui, &st, e, generation, |menu| menu);
-                let (ui, st, go_to_dir, e) = (ui.clone(), st.clone(), go_to_dir.clone(), e.clone());
-                row.connect_activated(move |_| {
-                    if e.is_dir {
-                        ui.content_nav.pop();
-                        go_to_dir(e.path.clone());
-                    } else {
-                        open_props(&ui, &st, &e.path, e.status, generation);
-                    }
-                });
-                row
-            })
-        };
+        let (by_kind, by_time, tabs) = order_tabs();
+        tabs.set_visible(!empty);
+        p.content.add(&tabs);
+        add_kinds(&p, &groups, &by_kind, &make_row);
+        let dated = add_timeline(&ui, &subject, &p, &groups, &by_time, &make_row);
 
-        // ── The two orders, as tabs: half of the width each ──
-        let by_kind = gtk::ToggleButton::builder().active(true).build();
-        let by_time = gtk::ToggleButton::builder().group(&by_kind).build();
-        let tabs = gtk::Box::builder()
-            .homogeneous(true)
-            .css_classes(["linked"])
-            .build();
-        for (tab, label) in [(&by_kind, tr("Show by operation")), (&by_time, tr("Show in chronological order"))] {
-            tab.set_child(Some(&gtk::Label::builder().label(label).ellipsize(gtk::pango::EllipsizeMode::End).build()));
-            tab.set_tooltip_text(Some(label));
-            tabs.append(tab);
-        }
-        let tabs_group = adw::PreferencesGroup::builder().visible(!empty).build();
-        tabs_group.add(&tabs);
-        content.add(&tabs_group);
-
-        for (index, class) in ORDER.into_iter().enumerate() {
-            let count = groups[index].len();
-            if count == 0 {
-                continue;
-            }
-            let group = adw::PreferencesGroup::builder()
-                .title(format!("{} ({count})", heading(class)))
-                .build();
-            by_kind.bind_property("active", &group, "visible").sync_create().build();
-            content.add(&group);
-            let (names, groups, make_row) = (names(groups[index].iter()), groups.clone(), make_row.clone());
-            let list = Paged::add_to(&group, index, names, &find.target, move |i| make_row(&groups[index][i], None));
-            find.lists.borrow_mut().push(list);
-        }
-
-        let timeline = adw::PreferencesGroup::builder().visible(false).build();
-        by_time.bind_property("active", &timeline, "visible").build();
-        content.add(&timeline);
-        // The dates are read from the disk, only when asked for
-        let dated: Dated = Rc::default();
-        {
-            let (ui, cfg, groups, dated) = (ui.clone(), cfg.clone(), groups.clone(), dated.clone());
-            // Weak: `save` keeps the search and this tab
-            let (save, find, search_btn) = (save.downgrade(), Rc::downgrade(&find), search_btn.downgrade());
-            let started = Cell::new(false);
-            by_time.connect_toggled(move |tab| {
-                let (Some(save), Some(find)) = (save.upgrade(), find.upgrade()) else { return };
-                save.set_sensitive(!tab.is_active() || dated.borrow().is_some());
-                // Each order has its own search: changing closes it and clears the text
-                if let Some(button) = search_btn.upgrade() {
-                    button.set_active(false);
-                }
-                find.entry.set_text("");
-                find.chronological.set(tab.is_active());
-                find.update();
-                if !tab.is_active() || started.replace(true) {
-                    return;
-                }
-                let loading = info_row(tr("Changelog"), tr("Loading…"));
-                timeline.add(&loading);
-                let (ui, cfg, shown, groups, dated) = (ui.clone(), cfg.clone(), shown.clone(), groups.clone(), dated.clone());
-                let (timeline, make_row, base) = (timeline.clone(), make_row.clone(), base.clone());
-                glib::spawn_future_local(async move {
-                    let read = move || {
-                        let entries = groups.iter().flatten().cloned().collect();
-                        changes::chronological(entries, base.as_deref())
-                    };
-                    let rows = match ui.proxy().filter(|_| b != 0) {
-                        // LVM: the snapshot is mounted only while it is read
-                        Some(proxy) => crate::browser::with_snapshots(&proxy, &cfg, &shown, &[b], read).await.ok(),
-                        None => gio::spawn_blocking(read).await.ok(),
-                    };
-                    timeline.remove(&loading);
-                    let Some(rows) = rows else {
-                        timeline.add(&info_row(tr("Changelog"), tr("Could not load changes")));
-                        return;
-                    };
-                    let rows = Arc::new(rows);
-                    dated.replace(Some(rows.clone()));
-                    save.set_sensitive(true);
-                    let names = names(rows.iter().map(|r| &r.0));
-                    let list = Paged::add_to(&timeline, TIMELINE, names, &find.target, move |i| make_row(&rows[i].0, Some(rows[i].1)));
-                    find.lists.borrow_mut().push(list);
-                    if find.chronological.get() {
-                        find.update();
-                    }
-                });
-            });
-        }
-
-        save.set_sensitive(true);
-        search_btn.set_sensitive(!empty);
-        save.connect_clicked(move |_| {
+        p.save.set_sensitive(true);
+        p.search_btn.set_sensitive(!empty);
+        let find = p.find;
+        p.save.connect_clicked(move |_| {
             // The button keeps the search alive as long as the page
             let _ = &find;
-            let (ui, groups, title) = (ui.clone(), groups.clone(), title.clone());
-            // In the order that is being shown
             let dated = dated.borrow().clone().filter(|_| by_time.is_active());
-            let dialog = gtk::FileDialog::builder()
-                .title(tr("Save changelog"))
-                .initial_name(format!("changelog-{cfg}-{a}-{b}.txt"))
-                .build();
-            glib::spawn_future_local(async move {
-                let Ok(dest) = dialog.save_future(Some(&ui.window)).await else {
-                    return;
-                };
-                let _working = crate::window::working(&ui);
-                let Ok(text) = gio::spawn_blocking(move || match dated {
-                    Some(rows) => chronological_changelog(&title, &rows),
-                    None => changelog(&title, &groups),
-                }).await else {
-                    return ui.not_saved(tr("Could not save"));
-                };
-                match dest
-                    .replace_contents_future(
-                        text.into_bytes(),
-                        None,
-                        false,
-                        gio::FileCreateFlags::PRIVATE | gio::FileCreateFlags::REPLACE_DESTINATION,
-                    )
-                    .await
-                {
-                    Ok(_) => ui.toast(tr("Changelog saved")),
-                    Err((_, e)) => ui.not_saved(&e.to_string()),
-                }
-            });
+            let (ui, subject, groups) = (ui.clone(), subject.clone(), groups.clone());
+            glib::spawn_future_local(async move { save_changelog(&ui, &subject, groups, dated).await });
         });
     });
 }

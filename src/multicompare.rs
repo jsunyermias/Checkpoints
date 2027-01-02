@@ -271,6 +271,74 @@ fn window_controls(parent: &adw::ApplicationWindow, window: &adw::Window, header
     });
 }
 
+/// The keys of the window, which are for the active explorer.
+fn connect_keys(comparison: &Rc<Comparison>, window: &adw::Window) {
+    let shortcuts = gtk::EventControllerKey::new();
+    shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(comparison);
+    shortcuts.connect_key_pressed(move |_, key, _, mods| {
+        let Some(state) = weak.upgrade() else {
+            return glib::Propagation::Proceed;
+        };
+        use gtk::gdk::Key;
+        if matches!(key, Key::Tab | Key::ISO_Left_Tab | Key::Up | Key::Down | Key::Left | Key::Right) {
+            state.keyboard.set(true);
+            let keyboard = state.keyboard.clone();
+            glib::idle_add_local_once(move || keyboard.set(false));
+        }
+        if key == Key::F5 || (key == Key::r && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK)) {
+            refresh_all(&state);
+            return glib::Propagation::Stop;
+        }
+        let active = state.active.borrow().upgrade();
+        if let Some(panel) = active {
+            if key == Key::f && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                panel.search.set_visible(true);
+                panel.search.grab_focus();
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::l && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
+                panel.edit.set_active(true);
+                panel.address.grab_focus();
+                panel.address.select_region(0, -1);
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::Up && mods.contains(gtk::gdk::ModifierType::ALT_MASK) {
+                if panel.up.is_sensitive() {
+                    panel.up.emit_clicked();
+                }
+                return glib::Propagation::Stop;
+            }
+            if key == gtk::gdk::Key::Escape && panel.edit.is_active() {
+                panel.edit.set_active(false);
+                panel.edit.grab_focus();
+                return glib::Propagation::Stop;
+            }
+        }
+        glib::Propagation::Proceed
+    });
+    window.add_controller(shortcuts);
+    let weak = Rc::downgrade(comparison);
+    let keys = crate::window::page_keys(move |key, mods| {
+        use gtk::gdk::{Key, ModifierType};
+        let Some(state) = weak.upgrade() else { return false };
+        let (Some(panel), Some(window)) = (state.active.borrow().upgrade(), state.window.upgrade()) else {
+            return false;
+        };
+        let (ctrl, shift) = (mods.contains(ModifierType::CONTROL_MASK), mods.contains(ModifierType::SHIFT_MASK));
+        match key {
+            Key::a | Key::A if ctrl && shift => select_shown(&panel, false),
+            Key::a if ctrl => select_shown(&panel, true),
+            Key::c if ctrl && crate::window::activate_on_focus(&window, "entry.copy") => (),
+            Key::Return if mods.contains(ModifierType::ALT_MASK)
+                && crate::window::activate_on_focus(&window, "entry.props") => (),
+            _ => return false,
+        }
+        true
+    });
+    window.add_controller(keys);
+}
+
 fn show(
     ui: &Rc<Ui>,
     proxy: SnapperProxy<'static>,
@@ -351,70 +419,7 @@ fn show(
         }
     });
     window.add_controller(crate::window::context_menu_keys());
-    let shortcuts = gtk::EventControllerKey::new();
-    shortcuts.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let weak = Rc::downgrade(&comparison);
-    shortcuts.connect_key_pressed(move |_, key, _, mods| {
-        let Some(state) = weak.upgrade() else {
-            return glib::Propagation::Proceed;
-        };
-        use gtk::gdk::Key;
-        if matches!(key, Key::Tab | Key::ISO_Left_Tab | Key::Up | Key::Down | Key::Left | Key::Right) {
-            state.keyboard.set(true);
-            let keyboard = state.keyboard.clone();
-            glib::idle_add_local_once(move || keyboard.set(false));
-        }
-        if key == Key::F5 || (key == Key::r && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK)) {
-            refresh_all(&state);
-            return glib::Propagation::Stop;
-        }
-        let active = state.active.borrow().upgrade();
-        if let Some(panel) = active {
-            if key == Key::f && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
-                panel.search.set_visible(true);
-                panel.search.grab_focus();
-                return glib::Propagation::Stop;
-            }
-            if key == gtk::gdk::Key::l && mods.contains(gtk::gdk::ModifierType::CONTROL_MASK) {
-                panel.edit.set_active(true);
-                panel.address.grab_focus();
-                panel.address.select_region(0, -1);
-                return glib::Propagation::Stop;
-            }
-            if key == gtk::gdk::Key::Up && mods.contains(gtk::gdk::ModifierType::ALT_MASK) {
-                if panel.up.is_sensitive() {
-                    panel.up.emit_clicked();
-                }
-                return glib::Propagation::Stop;
-            }
-            if key == gtk::gdk::Key::Escape && panel.edit.is_active() {
-                panel.edit.set_active(false);
-                panel.edit.grab_focus();
-                return glib::Propagation::Stop;
-            }
-        }
-        glib::Propagation::Proceed
-    });
-    window.add_controller(shortcuts);
-    let weak = Rc::downgrade(&comparison);
-    let keys = crate::window::page_keys(move |key, mods| {
-        use gtk::gdk::{Key, ModifierType};
-        let Some(state) = weak.upgrade() else { return false };
-        let (Some(panel), Some(window)) = (state.active.borrow().upgrade(), state.window.upgrade()) else {
-            return false;
-        };
-        let (ctrl, shift) = (mods.contains(ModifierType::CONTROL_MASK), mods.contains(ModifierType::SHIFT_MASK));
-        match key {
-            Key::a | Key::A if ctrl && shift => select_shown(&panel, false),
-            Key::a if ctrl => select_shown(&panel, true),
-            Key::c if ctrl && crate::window::activate_on_focus(&window, "entry.copy") => (),
-            Key::Return if mods.contains(ModifierType::ALT_MASK)
-                && crate::window::activate_on_focus(&window, "entry.props") => (),
-            _ => return false,
-        }
-        true
-    });
-    window.add_controller(keys);
+    connect_keys(&comparison, &window);
     let state = comparison.clone();
     add.connect_clicked(move |_| {
         if state.panels.borrow().len() >= MAX_PANELS {
@@ -517,16 +522,8 @@ fn layout(state: &Comparison) {
     }
 }
 
-fn add_panel(state: &Rc<Comparison>, index: usize) {
-    let remove = icon("list-remove-symbolic", tr("Remove explorer"));
-    remove.add_css_class("remove-explorer");
-    let properties = icon("document-properties-symbolic", tr("Properties"));
-    properties.set_sensitive(index != 0);
-    let search_button = icon("system-search-symbolic", tr("Search (Ctrl+F)"));
-    let menu = gtk::MenuButton::builder()
-        .icon_name("view-more-symbolic")
-        .tooltip_text(tr("More Options"))
-        .build();
+/// The current system and all the snapshots, with that one selected.
+fn snapshot_selector(state: &Comparison, index: usize) -> gtk::DropDown {
     let labels: Vec<_> = std::iter::once(tr("Current system").to_owned())
         .chain(state.snapshots.iter().map(snapshot_label))
         .collect();
@@ -558,6 +555,20 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         }
     });
     selector.set_factory(Some(&factory));
+    selector
+}
+
+fn add_panel(state: &Rc<Comparison>, index: usize) {
+    let remove = icon("list-remove-symbolic", tr("Remove explorer"));
+    remove.add_css_class("remove-explorer");
+    let properties = icon("document-properties-symbolic", tr("Properties"));
+    properties.set_sensitive(index != 0);
+    let search_button = icon("system-search-symbolic", tr("Search (Ctrl+F)"));
+    let menu = gtk::MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        .tooltip_text(tr("More Options"))
+        .build();
+    let selector = snapshot_selector(state, index);
     for button in [&remove, &properties, &search_button] {
         button.add_css_class("flat");
     }
@@ -712,13 +723,8 @@ fn connect_selection(state: &Rc<Comparison>, panel: &Rc<Panel>) {
     });
 }
 
-fn connect_panel(
-    state: &Rc<Comparison>,
-    panel: &Rc<Panel>,
-    properties: &gtk::Button,
-    search_button: &gtk::Button,
-    menu: &gtk::MenuButton,
-) {
+/// The explorer that is being used is the active one.
+fn connect_activation(state: &Rc<Comparison>, panel: &Rc<Panel>) {
     // Any button: the context menu is also that of the explorer clicked
     let gesture = gtk::GestureClick::builder().button(0).build();
     gesture.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -742,6 +748,54 @@ fn connect_panel(
         }
     });
     panel.frame.add_controller(focus);
+}
+
+fn connect_search(panel: &Rc<Panel>, search_button: &gtk::Button) {
+    let entry = panel.search.downgrade();
+    search_button.connect_clicked(move |_| {
+        if let Some(entry) = entry.upgrade() {
+            entry.set_visible(!entry.is_visible());
+            if entry.is_visible() {
+                entry.grab_focus();
+            } else {
+                entry.set_text("");
+            }
+        }
+    });
+    let list = panel.list.downgrade();
+    let target = Rc::downgrade(panel);
+    panel.search.connect_search_changed(move |_| {
+        if let Some(panel) = target.upgrade() {
+            select_shown(&panel, false);
+        }
+        if let Some(list) = list.upgrade() {
+            list.invalidate_filter();
+        }
+        if let Some(panel) = target.upgrade() {
+            update_selection(&panel);
+        }
+    });
+    let entry = panel.search.downgrade();
+    panel.list.set_filter_func(move |row| {
+        let Some(entry) = entry.upgrade() else {
+            return true;
+        };
+        row.downcast_ref::<adw::ActionRow>().is_some_and(|row| {
+            row.title()
+                .to_lowercase()
+                .contains(&entry.text().to_lowercase())
+        })
+    });
+}
+
+fn connect_panel(
+    state: &Rc<Comparison>,
+    panel: &Rc<Panel>,
+    properties: &gtk::Button,
+    search_button: &gtk::Button,
+    menu: &gtk::MenuButton,
+) {
+    connect_activation(state, panel);
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     panel.remove.connect_clicked(move |_| {
@@ -789,41 +843,7 @@ fn connect_panel(
         }
     });
 
-    let entry = panel.search.downgrade();
-    search_button.connect_clicked(move |_| {
-        if let Some(entry) = entry.upgrade() {
-            entry.set_visible(!entry.is_visible());
-            if entry.is_visible() {
-                entry.grab_focus();
-            } else {
-                entry.set_text("");
-            }
-        }
-    });
-    let list = panel.list.downgrade();
-    let target = Rc::downgrade(panel);
-    panel.search.connect_search_changed(move |_| {
-        if let Some(panel) = target.upgrade() {
-            select_shown(&panel, false);
-        }
-        if let Some(list) = list.upgrade() {
-            list.invalidate_filter();
-        }
-        if let Some(panel) = target.upgrade() {
-            update_selection(&panel);
-        }
-    });
-    let entry = panel.search.downgrade();
-    panel.list.set_filter_func(move |row| {
-        let Some(entry) = entry.upgrade() else {
-            return true;
-        };
-        row.downcast_ref::<adw::ActionRow>().is_some_and(|row| {
-            row.title()
-                .to_lowercase()
-                .contains(&entry.text().to_lowercase())
-        })
-    });
+    connect_search(panel, search_button);
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     properties.connect_clicked(move |_| {
@@ -929,25 +949,68 @@ fn only_changes(
     items
 }
 
-fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matching: bool) {
-    let number = match panel.selector.selected() {
-        0 => 0,
-        index => {
-            let Some(snapshot) = state.snapshots.get(index as usize - 1) else {
-                return;
-            };
-            snapshot.number
-        }
-    };
+/// What an explorer has to read for a folder of a snapshot.
+struct Wanted {
+    number: u32,
+    config: String,
+    shown: snapper::Shown,
+    subvolume: PathBuf,
+    btrfs: bool,
+    filter: Option<Class>,
+    /// Only what changed is listed
+    filtering: bool,
+    /// The comparison, if it was already read
+    known: Option<Arc<Tree>>,
+}
+
+impl Wanted {
+    /// The items, and the comparison if it had to be read.
+    async fn read(&self, proxy: &SnapperProxy<'static>, path: &Path) -> (Result<Vec<Item>, String>, Option<Arc<Tree>>) {
+        let Wanted { number, config, shown, subvolume, btrfs, filter, filtering, known } = self;
+        let entries = read_snapshot(proxy, config, shown, *btrfs, *number, path.to_owned()).await;
+        let mut read = None;
+        let tree = match (*filtering, known) {
+            (false, _) => Ok(None),
+            (true, Some(tree)) => Ok(Some(tree.clone())),
+            (true, None) => snapper::compare(proxy, config, shown, [*number, 0], |_| {}).await
+                .map(|tree| Some(Arc::new(tree))).map_err(|e| snapper::describe_error(&e)),
+        };
+        let absent = || tr("This folder does not exist in this snapshot").to_owned();
+        let result = match (entries, tree) {
+            (Err(e), _) | (_, Err(e)) => Err(e),
+            (Ok(entries), Ok(None)) => entries.map(|e| e.into_iter().map(Item::plain).collect()).ok_or_else(absent),
+            (Ok(entries), Ok(Some(tree))) => {
+                read = Some(tree.clone());
+                // It may have been created later. Not if it could not be read for another reason:
+                // everything would look new
+                let created = || tree.find(&canonical(path)).and_then(|i| tree.node(i).status)
+                    .is_some_and(|s| s & snapper::CREATED != 0);
+                match entries.or_else(|| created().then(Vec::new)) {
+                    Some(entries) => {
+                        let filter = *filter;
+                        let (subvolume, path) = (subvolume.clone(), path.to_owned());
+                        gio::spawn_blocking(move || only_changes(entries, &tree, &subvolume, &path, filter)).await
+                            .map_err(|_| tr("Could not read the snapshot").to_owned())
+                    }
+                    None => Err(absent()),
+                }
+            }
+        };
+        (result, read)
+    }
+}
+
+/// The explorer is emptied and its path bar is that of the new folder. Gives the number of this load.
+fn start_loading(state: &Rc<Comparison>, panel: &Rc<Panel>, path: &Path) -> u64 {
     let generation = panel.generation.get() + 1;
     panel.generation.set(generation);
-    panel.path.replace(path.clone());
+    panel.path.replace(path.to_owned());
     panel.edit.set_active(false);
     while let Some(child) = panel.crumbs.first_child() {
         panel.crumbs.remove(&child);
     }
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-    crate::breadcrumbs::append(&panel.crumbs, &canonical(&path), move |dest| {
+    crate::breadcrumbs::append(&panel.crumbs, &canonical(path), move |dest| {
         if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
             if let Some(path) = edited_path(Path::new(""), dest) {
                 load(&state, &panel, path);
@@ -959,6 +1022,79 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
     panel.up.set_sensitive(!path.as_os_str().is_empty());
     panel.entries.borrow_mut().clear();
     update_selection(panel);
+    generation
+}
+
+/// The row of an item of that folder of the snapshot `number`.
+fn item_row(state: &Rc<Comparison>, panel: &Rc<Panel>, number: u32, path: &Path, item: Item) -> adw::ActionRow {
+    let Item { name, kind, class, summary, missing } = item;
+    let directory = kind.is_dir();
+    // What the snapshot does not have is opened from the current system
+    let from = if missing { 0 } else { number };
+    let display = name.to_string_lossy();
+    let row = adw::ActionRow::builder()
+        .title(display.as_ref())
+        .subtitle(&summary)
+        .use_markup(false)
+        .activatable(directory || kind.is_file())
+        .build();
+    row.add_prefix(&gtk::Image::from_icon_name(if directory {
+        "folder-symbolic"
+    } else {
+        "text-x-generic-symbolic"
+    }));
+    if directory {
+        let path = path.join(&name);
+        let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+        row.connect_activated(move |_| {
+            if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
+                activate(&state, &panel);
+                load(&state, &panel, path.clone());
+            }
+        });
+    }
+    if kind.is_file() {
+        let path = path.join(&name);
+        let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
+        row.connect_activated(move |_| {
+            if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
+                open_file(&state, &panel, from, &path, false);
+            }
+        });
+    }
+    let check = crate::selection::circle(&crate::trf!("Select {arg0}", arg0 = display));
+    if number != 0 {
+        check.set_tooltip_text(Some(tr("Select")));
+        let target = Rc::downgrade(panel);
+        check.connect_toggled(move |_| {
+            if let Some(panel) = target.upgrade().filter(|p| !p.updating.get()) {
+                update_selection(&panel);
+            }
+        });
+        panel.entries.borrow_mut().push((path.join(&name), check.clone()));
+    } else {
+        // Nothing to restore in the current system
+        check.set_sensitive(false);
+    }
+    row.add_prefix(&check);
+    if let Some(class) = class {
+        row.add_suffix(&gtk::Label::builder().label(class.label()).css_classes(["caption-heading", class.css()]).build());
+    }
+    entry_menu(state, panel, &row, number, from, path.join(&name), directory);
+    row
+}
+
+fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matching: bool) {
+    let number = match panel.selector.selected() {
+        0 => 0,
+        index => {
+            let Some(snapshot) = state.snapshots.get(index as usize - 1) else {
+                return;
+            };
+            snapshot.number
+        }
+    };
+    let generation = start_loading(state, panel, &path);
     // The focus stays in this explorer: it goes back to the list once it is filled
     let window = state.window.upgrade();
     let focused = window.as_ref().and_then(gtk::prelude::GtkWindowExt::focus)
@@ -976,46 +1112,22 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
     panel.status.set_visible(true);
 
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-    let btrfs = state.btrfs;
-    let (proxy, config, shown, subvolume) = (
-        state.proxy.clone(),
-        state.config.clone(),
-        state.shown(),
-        state.subvolume.clone(),
-    );
     // Only for snapshots: the current system is what they are compared with
     let filter = panel.filter.get();
     let filtering = number != 0 && (filter.is_some() || !panel.unchanged.get());
-    let known = panel.changes.borrow().as_ref().filter(|(n, _)| *n == number).map(|(_, tree)| tree.clone());
+    let wanted = Wanted {
+        number,
+        config: state.config.clone(),
+        shown: state.shown(),
+        subvolume: state.subvolume.clone(),
+        btrfs: state.btrfs,
+        filter,
+        filtering,
+        known: panel.changes.borrow().as_ref().filter(|(n, _)| *n == number).map(|(_, tree)| tree.clone()),
+    };
+    let proxy = state.proxy.clone();
     glib::spawn_future_local(async move {
-        let entries = read_snapshot(&proxy, &config, &shown, btrfs, number, path.clone()).await;
-        let mut read = None;
-        let tree = match (filtering, known) {
-            (false, _) => Ok(None),
-            (true, Some(tree)) => Ok(Some(tree)),
-            (true, None) => snapper::compare(&proxy, &config, &shown, [number, 0], |_| {}).await
-                .map(|tree| Some(Arc::new(tree))).map_err(|e| snapper::describe_error(&e)),
-        };
-        let absent = || tr("This folder does not exist in this snapshot").to_owned();
-        let result = match (entries, tree) {
-            (Err(e), _) | (_, Err(e)) => Err(e),
-            (Ok(entries), Ok(None)) => entries.map(|e| e.into_iter().map(Item::plain).collect()).ok_or_else(absent),
-            (Ok(entries), Ok(Some(tree))) => {
-                read = Some(tree.clone());
-                // It may have been created later. Not if it could not be read for another reason:
-                // everything would look new
-                let created = || tree.find(&canonical(&path)).and_then(|i| tree.node(i).status)
-                    .is_some_and(|s| s & snapper::CREATED != 0);
-                match entries.or_else(|| created().then(Vec::new)) {
-                    Some(entries) => {
-                        let (subvolume, path) = (subvolume.clone(), path.clone());
-                        gio::spawn_blocking(move || only_changes(entries, &tree, &subvolume, &path, filter)).await
-                            .map_err(|_| tr("Could not read the snapshot").to_owned())
-                    }
-                    None => Err(absent()),
-                }
-            }
-        };
+        let (result, read) = wanted.read(&proxy, &path).await;
         let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) else {
             return;
         };
@@ -1034,7 +1146,7 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
             Ok(entries) => {
                 panel.status.set_visible(false);
                 let mut batch = std::time::Instant::now();
-                for Item { name, kind, class, summary, missing } in entries {
+                for item in entries {
                     if batch.elapsed().as_millis() >= 8 {
                         glib::timeout_future(std::time::Duration::from_millis(1)).await;
                         if panel.generation.get() != generation {
@@ -1042,60 +1154,7 @@ fn load_folder(state: &Rc<Comparison>, panel: &Rc<Panel>, path: PathBuf, matchin
                         }
                         batch = std::time::Instant::now();
                     }
-                    let directory = kind.is_dir();
-                    // What the snapshot does not have is opened from the current system
-                    let from = if missing { 0 } else { number };
-                    let display = name.to_string_lossy();
-                    let row = adw::ActionRow::builder()
-                        .title(display.as_ref())
-                        .subtitle(&summary)
-                        .use_markup(false)
-                        .activatable(directory || kind.is_file())
-                        .build();
-                    row.add_prefix(&gtk::Image::from_icon_name(if directory {
-                        "folder-symbolic"
-                    } else {
-                        "text-x-generic-symbolic"
-                    }));
-                    if directory {
-                        let path = path.join(&name);
-                        let (weak, target) = (Rc::downgrade(&state), Rc::downgrade(&panel));
-                        row.connect_activated(move |_| {
-                            if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-                                activate(&state, &panel);
-                                load(&state, &panel, path.clone());
-                            }
-                        });
-                    }
-                    if kind.is_file() {
-                        let path = path.join(&name);
-                        let (weak, target) = (Rc::downgrade(&state), Rc::downgrade(&panel));
-                        row.connect_activated(move |_| {
-                            if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
-                                open_file(&state, &panel, from, &path, false);
-                            }
-                        });
-                    }
-                    let check = crate::selection::circle(&crate::trf!("Select {arg0}", arg0 = display));
-                    if number != 0 {
-                        check.set_tooltip_text(Some(tr("Select")));
-                        let target = Rc::downgrade(&panel);
-                        check.connect_toggled(move |_| {
-                            if let Some(panel) = target.upgrade().filter(|p| !p.updating.get()) {
-                                update_selection(&panel);
-                            }
-                        });
-                        panel.entries.borrow_mut().push((path.join(&name), check.clone()));
-                    } else {
-                        // Nothing to restore in the current system
-                        check.set_sensitive(false);
-                    }
-                    row.add_prefix(&check);
-                    if let Some(class) = class {
-                        row.add_suffix(&gtk::Label::builder().label(class.label()).css_classes(["caption-heading", class.css()]).build());
-                    }
-                    entry_menu(&state, &panel, &row, number, from, path.join(&name), directory);
-                    panel.list.append(&row);
+                    panel.list.append(&item_row(&state, &panel, number, &path, item));
                 }
                 update_selection(&panel);
             }

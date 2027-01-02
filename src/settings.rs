@@ -496,6 +496,53 @@ fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
     st.installed && st.error.is_none() && st.transient.is_none() && !busy
 }
 
+/// Reads the state again and sets the text and the controls as they really
+/// are. If systemd is still starting or stopping it, checks again
+/// until it finishes (as long as the row is still shown).
+fn routine_refresher(
+    sd: &Systemd,
+    r: &'static systemd::Routine,
+    row: &adw::ActionRow,
+    sw: &gtk::Switch,
+    run: Option<&gtk::Button>,
+    reverting: &Rc<Cell<bool>>,
+    busy: &Rc<Cell<bool>>,
+) -> Rc<dyn Fn()> {
+    let (row, sd, sw, run, reverting, busy) =
+        (row.downgrade(), sd.clone(), sw.downgrade(), run.map(|r| r.downgrade()), reverting.clone(), busy.clone());
+    Rc::new(move || {
+        let (Some(row), Some(sw)) = (row.upgrade(), sw.upgrade()) else { return };
+        let run = run.as_ref().and_then(|r| r.upgrade());
+        let (sd, reverting, busy) = (sd.clone(), reverting.clone(), busy.clone());
+        glib::spawn_future_local(async move {
+            let mut st = sd.status(r.timer).await;
+            for _ in 0..120 {
+                if st.transient.is_none() || row.root().is_none() {
+                    break;
+                }
+                row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
+                sw.set_sensitive(false);
+                if let Some(run) = &run {
+                    run.set_sensitive(false);
+                }
+                glib::timeout_future(std::time::Duration::from_millis(500)).await;
+                st = sd.status(r.timer).await;
+            }
+            row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
+            let on = st.enabled && st.active;
+            reverting.set(true);
+            sw.set_active(on);
+            sw.set_state(on);
+            reverting.set(false);
+            let usable = controls_usable(&st, busy.get());
+            sw.set_sensitive(usable);
+            if let Some(run) = &run {
+                run.set_sensitive(usable);
+            }
+        });
+    })
+}
+
 fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: TimerStatus) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(crate::i18n::tr(r.title))
@@ -523,44 +570,7 @@ fn routine_row(ui: &Rc<Ui>, sd: &Systemd, r: &'static systemd::Routine, st: Time
     // the controls stay locked until it finishes
     let busy = Rc::new(Cell::new(false));
 
-    // Reads the state again and sets the text and the controls as they really
-    // are. If systemd is still starting or stopping it, checks again
-    // until it finishes (as long as the row is still shown).
-    let refresh: Rc<dyn Fn()> = {
-        let (row, sd, sw, run, reverting, busy) =
-            (row.downgrade(), sd.clone(), sw.downgrade(), run.as_ref().map(|r| r.downgrade()), reverting.clone(), busy.clone());
-        Rc::new(move || {
-            let (Some(row), Some(sw)) = (row.upgrade(), sw.upgrade()) else { return };
-            let run = run.as_ref().and_then(|r| r.upgrade());
-            let (sd, reverting, busy) = (sd.clone(), reverting.clone(), busy.clone());
-            glib::spawn_future_local(async move {
-                let mut st = sd.status(r.timer).await;
-                for _ in 0..120 {
-                    if st.transient.is_none() || row.root().is_none() {
-                        break;
-                    }
-                    row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
-                    sw.set_sensitive(false);
-                    if let Some(run) = &run {
-                        run.set_sensitive(false);
-                    }
-                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
-                    st = sd.status(r.timer).await;
-                }
-                row.set_subtitle(&format!("{}\n{}", crate::i18n::tr(r.description), status_text(&st)));
-                let on = st.enabled && st.active;
-                reverting.set(true);
-                sw.set_active(on);
-                sw.set_state(on);
-                reverting.set(false);
-                let usable = controls_usable(&st, busy.get());
-                sw.set_sensitive(usable);
-                if let Some(run) = &run {
-                    run.set_sensitive(usable);
-                }
-            });
-        })
-    };
+    let refresh = routine_refresher(sd, r, &row, &sw, run.as_ref(), &reverting, &busy);
 
     if let Some(run) = &run {
         let (ui, sd, sw, busy, refresh) = (ui.clone(), sd.clone(), sw.downgrade(), busy.clone(), refresh.clone());
@@ -1069,6 +1079,61 @@ pub fn snapshot_properties_dialog(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: 
     snapshot_properties_dialog_for(ui, &ui.window, cfg, pre, post);
 }
 
+/// Reads whether the snapshot is read-only, which may also find out that it is not there anymore.
+fn show_read_only(
+    proxy: &snapper::SnapperProxy<'static>,
+    cfg: &str,
+    pre: &Snapshot,
+    read_only: &adw::SwitchRow,
+    was: &Rc<Cell<Option<bool>>>,
+    dialog: &adw::AlertDialog,
+    fields: &gtk::ListBox,
+) {
+    let (proxy, cfg, shown, read_only, was) = (proxy.clone(), cfg.to_string(), pre.clone(), read_only.clone(), was.clone());
+    let (dialog, fields) = (dialog.downgrade(), fields.downgrade());
+    glib::spawn_future_local(async move {
+        match snapper::is_read_only(&proxy, &cfg, &shown).await {
+            Ok(ro) => {
+                was.set(Some(ro));
+                read_only.set_active(ro);
+                read_only.set_sensitive(true);
+            }
+            Err(e) => {
+                read_only.set_visible(false);
+                // What is shown is not there anymore, so nothing can be saved
+                if let (true, Some(dialog), Some(fields)) = (snapper::is_changed(&e), dialog.upgrade(), fields.upgrade()) {
+                    dialog.set_body(&snapper::describe_error(&e));
+                    fields.set_sensitive(false);
+                    dialog.set_response_enabled("save", false);
+                }
+            }
+        }
+    });
+}
+
+async fn save_properties(
+    ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>, edit: &SnapshotEdit, ro_change: Option<bool>,
+) {
+    // One modification at a time per configuration (also with restoring,
+    // deleting or changing the cleanup): two that read the same data
+    // at the same time would overwrite each other when saving
+    let Some(_lock) = window::lock_config(ui, cfg) else { return };
+    let (proxy, _held) = match snapper::hold(cfg).await {
+        Ok(held) => held,
+        Err(e) => return ui.toast(&e),
+    };
+    let snaps: Vec<(Snapshot, bool)> =
+        std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
+    if let Err(e) = save_edit(&proxy, cfg, &snaps, edit, ro_change).await {
+        window::reload(ui); // one of a pair may have been saved
+        return ui.toast(&snapper::describe_error(&e));
+    }
+    ui.toast(crate::i18n::tr("Snapshot updated"));
+    // The open snapshot page shows the old data: back to the updated list
+    ui.close_detail_of(cfg, &std::iter::once(pre).chain(post).collect::<Vec<_>>());
+    window::reload(ui);
+}
+
 pub(crate) fn snapshot_properties_dialog_for(
     ui: &Rc<Ui>, parent: &impl IsA<gtk::Widget>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>,
 ) {
@@ -1149,28 +1214,7 @@ pub(crate) fn snapshot_properties_dialog_for(
     dialog.set_default_response(Some("save"));
     dialog.set_close_response("cancel");
     dialog.set_extra_child(Some(&fields));
-    {
-        let (proxy, cfg, shown, read_only, was) = (proxy.clone(), cfg.to_string(), pre.clone(), read_only.clone(), was_read_only.clone());
-        let (dialog, fields) = (dialog.downgrade(), fields.downgrade());
-        glib::spawn_future_local(async move {
-            match snapper::is_read_only(&proxy, &cfg, &shown).await {
-                Ok(ro) => {
-                    was.set(Some(ro));
-                    read_only.set_active(ro);
-                    read_only.set_sensitive(true);
-                }
-                Err(e) => {
-                    read_only.set_visible(false);
-                    // What is shown is not there anymore, so nothing can be saved
-                    if let (true, Some(dialog), Some(fields)) = (snapper::is_changed(&e), dialog.upgrade(), fields.upgrade()) {
-                        dialog.set_body(&snapper::describe_error(&e));
-                        fields.set_sensitive(false);
-                        dialog.set_response_enabled("save", false);
-                    }
-                }
-            }
-        });
-    }
+    show_read_only(&proxy, cfg, pre, &read_only, &was_read_only, &dialog, &fields);
     {
         let d = dialog.downgrade();
         userdata.connect_changed(move |r| {
@@ -1211,24 +1255,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         }
         let (cfg, pre, post) = (cfg.clone(), pre.clone(), post.clone());
         glib::spawn_future_local(async move {
-            // One modification at a time per configuration (also with restoring,
-            // deleting or changing the cleanup): two that read the same data
-            // at the same time would overwrite each other when saving
-            let Some(_lock) = window::lock_config(&ui, &cfg) else { return };
-            let (proxy, _held) = match snapper::hold(&cfg).await {
-                Ok(held) => held,
-                Err(e) => return ui.toast(&e),
-            };
-            let snaps: Vec<(Snapshot, bool)> =
-                std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
-            if let Err(e) = save_edit(&proxy, &cfg, &snaps, &edit, ro_change).await {
-                window::reload(&ui); // one of a pair may have been saved
-                return ui.toast(&snapper::describe_error(&e));
-            }
-            ui.toast(crate::i18n::tr("Snapshot updated"));
-            // The open snapshot page shows the old data: back to the updated list
-            ui.close_detail_of(&cfg, &std::iter::once(&pre).chain(&post).collect::<Vec<_>>());
-            window::reload(&ui);
+            save_properties(&ui, &cfg, &pre, &post, &edit, ro_change).await;
         });
     });
     dialog.present(Some(parent));
