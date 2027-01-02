@@ -1821,3 +1821,75 @@ msgstr "ความกว้างเป็นพิกเซล"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "เหมือน GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "ยินดีต้อนรับ"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "สแนปช็อตเหล่านี้เป็นตัวอย่าง ไม่ใช่ของคุณ และไม่มีอะไรที่นี่ที่เปลี่ยนแปลงระบบของคุณ"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "โวลุมย่อย"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "แต่ละส่วนของระบบมีสแนปช็อตของตัวเอง เลือกหนึ่งรายการเพื่อดู"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "แต่ละสแนปช็อตเก็บสภาพของทุกอย่าง ณ ขณะนั้น คลิกเพื่อดูว่ามีอะไรอยู่ข้างใน"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "สร้างไว้ก่อนเปลี่ยนแปลงสิ่งสำคัญ แทบไม่ใช้พื้นที่เลย"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "ลบสแนปช็อตเก่าที่เกินขีดจำกัดในการตั้งค่า โดยจะถามก่อนเสมอ"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "จำนวนสแนปช็อตที่เก็บไว้ ใครใช้ได้บ้าง และจะสร้างโดยอัตโนมัติหรือไม่"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "สิ่งที่เปลี่ยนไป"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "ไฟล์ที่ถูกสร้าง แก้ไข หรือลบ คุณสามารถกู้คืนบางไฟล์หรือทั้งสแนปช็อตได้"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "ที่นี่คุณสามารถตั้งให้สร้างสแนปช็อตอัตโนมัติ เพิ่มโวลุมย่อย และดูการแนะนำนี้อีกครั้ง"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "พร้อมแล้ว"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "ตอนนี้คุณจะเห็นสแนปช็อตของคุณเอง"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "ถัดไป"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "ข้าม"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "เริ่ม"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "แนะนำการใช้งาน"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "แสดงในถาดระบบ"

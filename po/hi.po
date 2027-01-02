@@ -1839,3 +1839,75 @@ msgstr "पिक्सेल में चौड़ाई"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME जैसा"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "आपका स्वागत है"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "ये स्नैपशॉट एक उदाहरण हैं: ये आपके नहीं हैं और यहाँ कुछ भी आपके सिस्टम को नहीं बदलता।"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "सबवॉल्यूम"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "सिस्टम के हर हिस्से के अपने स्नैपशॉट होते हैं। उन्हें देखने के लिए एक चुनें।"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "हर स्नैपशॉट उस पल की पूरी स्थिति सहेजता है। उसमें क्या है यह देखने के लिए किसी पर क्लिक करें।"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "कुछ महत्वपूर्ण बदलने से पहले एक लें। यह लगभग कोई जगह नहीं लेता।"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "सेटिंग की सीमाओं से अधिक पुराने स्नैपशॉट हटाता है। हमेशा पहले पूछता है।"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "कितने स्नैपशॉट रखे जाते हैं, कौन उनका उपयोग कर सकता है और क्या वे अपने आप लिए जाते हैं।"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "क्या बदला है"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "जो फ़ाइलें बनाई, बदली या हटाई गईं। आप उनमें से कुछ या पूरा स्नैपशॉट पुनर्स्थापित कर सकते हैं।"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "यहाँ आप स्नैपशॉट स्वचालित कर सकते हैं, सबवॉल्यूम जोड़ सकते हैं और यह टूर फिर से देख सकते हैं।"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "आप तैयार हैं"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "अब आप अपने स्नैपशॉट देखेंगे।"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "आगे"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "छोड़ें"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "शुरू करें"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "टूर"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "सिस्टम ट्रे में दिखाएँ"

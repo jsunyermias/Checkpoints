@@ -9,7 +9,8 @@ pub(super) fn state_file() -> std::path::PathBuf {
 
 pub(super) fn restore_window_state(window: &adw::ApplicationWindow) {
     let kf = glib::KeyFile::new();
-    if kf.load_from_file(state_file(), glib::KeyFileFlags::NONE).is_err() {
+    // The tour has the usual size, which leaves room for what it says
+    if crate::demo::is_on() || kf.load_from_file(state_file(), glib::KeyFileFlags::NONE).is_err() {
         return;
     }
     let width = kf.integer("window", "width").unwrap_or(960);
@@ -21,6 +22,9 @@ pub(super) fn restore_window_state(window: &adw::ApplicationWindow) {
 }
 
 pub(super) fn save_window_state(window: &adw::ApplicationWindow) {
+    if crate::demo::is_on() {
+        return;
+    }
     let kf = glib::KeyFile::new();
     // default_size() is the unmaximized size, which is the one worth saving
     let (width, height) = window.default_size();
@@ -44,7 +48,7 @@ fn hidden_file() -> std::path::PathBuf {
 /// The hidden configurations and whether to show them anyway.
 pub(super) fn load_hidden() -> (std::collections::BTreeSet<String>, bool) {
     let kf = glib::KeyFile::new();
-    if kf.load_from_file(hidden_file(), glib::KeyFileFlags::NONE).is_err() {
+    if crate::demo::is_on() || kf.load_from_file(hidden_file(), glib::KeyFileFlags::NONE).is_err() {
         return Default::default();
     }
     let names = kf.keys("hidden").map(|keys| {
@@ -54,6 +58,9 @@ pub(super) fn load_hidden() -> (std::collections::BTreeSet<String>, bool) {
 }
 
 pub(super) fn save_hidden(ui: &Ui) {
+    if crate::demo::is_on() {
+        return; // it only has the names of the example
+    }
     let kf = glib::KeyFile::new();
     for (i, name) in ui.hidden_configs.borrow().iter().enumerate() {
         kf.set_string("hidden", &i.to_string(), name);
@@ -407,13 +414,18 @@ pub(super) fn schedule_sidebar_refresh(ui: &Rc<Ui>, cfg: &str) {
 }
 
 /// Confirmation and `snapper cleanup ALGORITHM` on `cfg`.
-pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
-    let Some(subvolume) = ui.subvolume(cfg) else { return };
-    let what = match algo {
+/// What an algorithm deletes, for the question.
+pub(super) fn cleanup_subject(algo: &str) -> &'static str {
+    match algo {
         "number" => crate::i18n::tr("snapshots with “By number” cleanup that exceed the number limits"),
         "timeline" => crate::i18n::tr("timeline snapshots that exceed the hourly, daily, monthly and yearly limits"),
         _ => crate::i18n::tr("pre/post pairs with “If unchanged” cleanup that have no changes"),
-    };
+    }
+}
+
+pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {
+    let Some(subvolume) = ui.subvolume(cfg) else { return };
+    let what = cleanup_subject(algo);
     let dialog = adw::AlertDialog::new(
         Some(crate::i18n::tr("Clean up now?")),
         Some(&crate::trf!("In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone.", cfg = cfg, what = what)),

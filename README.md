@@ -24,7 +24,9 @@ introduce a separate snapshot engine or store additional Snapper data.
 - Search the snapshots by their description.
 - Manage configuration settings, permissions and existing Snapper timers.
 - Adaptive window layout, keyboard shortcuts, operation progress and 33 translations.
-- Optional [extension for GNOME Shell](#checkpoints-extension) with the snapshots in the top bar or in the quick settings.
+- Optional [extension for GNOME Shell](#checkpoints-extension) with the snapshots in the top bar or in the quick settings,
+  and the same panel in the [system tray](docs/GUIDE.md#system-tray) of KDE Plasma, XFCE and LXDE.
+- A short tour with example data the first time.
 
 The application runs as the current user. It uses Snapper's D-Bus API for
 authorized operations and Polkit authentication for operations requiring root.
@@ -93,7 +95,7 @@ See [the LVM thin test environment](docs/ARCHITECTURE.md#lvm-thin-test-environme
 
 ## Checkpoints Extension
 
-An optional companion for GNOME Shell 48, in `extension/`. It puts the snapshots in the top
+An optional companion for GNOME Shell 48 to 51, in `extension/`. It puts the snapshots in the top
 bar or in the quick settings: for each subvolume that is not hidden in Checkpoints it takes, explores and deletes
 snapshots and runs the cleanups that are turned on, and it opens any of them in Checkpoints.
 It uses the permissions of the user in Snapper (`ALLOW_USERS`) and never asks for a password.
@@ -103,9 +105,9 @@ needs Checkpoints, of the same version or newer.
 
 - From Checkpoints, in **About Checkpoints**: its button installs it for the user, without
   a password or downloads, and it starts working in the next session.
-- Debian and derivatives with GNOME 48: the `checkpoints-extension` package,
+- Debian and derivatives with GNOME 48 to 51: the `checkpoints-extension` package,
   `sudo apt install ./checkpoints-extension_X.Y.Z_all.deb`.
-- Any distribution with GNOME 48, for one user, with the `checkpoints-extension` zip of the
+- Any distribution with GNOME 48 to 51, for one user, with the `checkpoints-extension` zip of the
   release or the one that `make extension` leaves in `build/`:
 
 ```sh

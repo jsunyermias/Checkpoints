@@ -1821,3 +1821,75 @@ msgstr "Amba ing piksel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Padha karo GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Sugeng rawuh"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Snapshot iki mung conto: dudu duweké sampeyan lan ora ana sing ngowahi sistem sampeyan ing kéné."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Subvolume"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Saben bagéan sistem nduwèni snapshot dhéwé. Pilih siji kanggo ndeleng."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Saben snapshot nyimpen kahanan kabèh ing wektu iku. Klik siji kanggo ndeleng isiné."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Gawé siji sadurungé ngowahi prakara penting. Mèh ora mbutuhaké papan."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Mbusak snapshot lawas sing ngluwihi wates ing setelan. Tansah takon dhisik."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Pira snapshot sing disimpen, sapa sing bisa nganggo lan apa digawé kanthi otomatis."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Apa sing owah"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Berkas sing digawé, diowahi utawa dibusak. Sampeyan bisa mulihaké sawetara utawa kabèh snapshot."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Ing kéné sampeyan bisa ngotomatisaké snapshot, nambah subvolume lan ndeleng tur iki manèh."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Sampeyan wis siap"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Saiki sampeyan bakal ndeleng snapshot sampeyan dhéwé."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Sabanjuré"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Liwati"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Wiwiti"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Tur"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Tuduhaké ing baki sistem"

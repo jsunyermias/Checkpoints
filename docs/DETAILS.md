@@ -284,7 +284,7 @@ for testing.
 
 ## Checkpoints Extension
 
-An optional extension for GNOME Shell 48, [installed separately](../README.md#checkpoints-extension).
+An optional extension for GNOME Shell 48 to 51, [installed separately](../README.md#checkpoints-extension).
 
 - The menu lists the configurations that are not hidden in Checkpoints and their latest snapshots,
   with pre/post pairs in one row, and can show more. It takes up to half the height of the screen,
@@ -308,6 +308,28 @@ An optional extension for GNOME Shell 48, [installed separately](../README.md#ch
 The button in **About Checkpoints** installs the one of the same version in
 `~/.local/share/gnome-shell/extensions`, without downloads, and turns it on for the next session. It
 does nothing if a package already installed it for the whole system.
+
+## System tray
+
+The same panel for the desktops with a system tray, as a part of the application: `snapper-gtk --tray`.
+It was tested with the one of Debian 13 and newer: KDE Plasma 6.3 to 6.8, XFCE 4.20 and LXDE (lxpanel
+0.11.1).
+
+- The icon uses StatusNotifierItem, as KDE Plasma and XFCE do, and otherwise the tray of X11 (LXDE).
+- The panel has the latest snapshots of each configuration that is not hidden, and opens, explores and
+  deletes them and cleans up. **New snapshot** opens the dialog of the application.
+- It follows the same rules as the extension: it only asks Snapper while it is open, and only with
+  the permissions that Snapper gives to the user.
+- An application can only place its window beside the icon with X11, so in a Wayland session the
+  panel uses XWayland. Without it, the desktop decides where it goes.
+- **Show in the system tray** creates `io.github.jsunyermias.Checkpoints.Tray.desktop` in
+  `~/.config/autostart`, and deleting that file ends it.
+
+## The tour
+
+It is the window of the application in another process (`snapper-gtk --tour`) with a snapperd of its own,
+without the system bus, that only answers what is read. Its example files are in a temporary folder that is
+deleted at the end. `~/.config/snapper-gtk/tour` says that it was already shown.
 
 ## Permissions and preferences
 
@@ -390,6 +412,10 @@ configuration and the routines.
 - `src/multicompare.rs`: the Compare window.
 - `src/breadcrumbs.rs`: path bar of the changes browser.
 - `src/menu.rs`: icons and custom rows of the menus.
+- `src/tour.rs` and `src/demo.rs`: the tour and its example snapperd.
+- `src/tray.rs` and `src/tray_icon.rs`: the panel of the system tray, and its icon.
+- `src/icons.rs`: the symbolic icons for the desktops whose theme does not have them, from
+  `data/fallback-icons`. After a change, `python3 tools/build-icons.py`.
 - `src/appearance.rs`: light, dark or system appearance.
 - `src/related.rs`: opens the other applications of the project from the main menu, if installed.
 - `src/ops.rs`: indicator of operations in progress.

@@ -2,7 +2,7 @@ Package: checkpoints-extension
 Version: @VERSION@
 Architecture: @ARCH@
 Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
-Depends: checkpoints (>= @VERSION@), gnome-shell (>= 48~), gnome-shell (<< 49~)
+Depends: checkpoints (>= @VERSION@), gnome-shell (>= 48~), gnome-shell (<< 52~)
 Section: gnome
 Priority: optional
 Homepage: https://github.com/jsunyermias/Checkpoints

@@ -1839,3 +1839,75 @@ msgstr "Larghezza in pixel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Come GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Ti diamo il benvenuto"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Queste istantanee sono un esempio: non sono tue e nulla qui modifica il tuo sistema."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Sottovolumi"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Ogni parte del sistema ha le proprie istantanee. Scegline una per vederle."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Ogni istantanea conserva com’era tutto in quel momento. Fai clic su una per vedere cosa contiene."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Creane una prima di cambiare qualcosa di importante. Non occupa quasi spazio."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Elimina le vecchie istantanee che superano i limiti delle impostazioni. Chiede sempre prima."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Quante istantanee vengono conservate, chi può usarle e se vengono create automaticamente."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Che cosa è cambiato"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "I file creati, modificati o eliminati. Puoi ripristinarne alcuni o l’intera istantanea."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Qui puoi automatizzare le istantanee, aggiungere sottovolumi e rivedere questa presentazione."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Tutto pronto"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Ora vedrai le tue istantanee."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Avanti"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Salta"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Inizia"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Presentazione"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Mostra nell’area di notifica"

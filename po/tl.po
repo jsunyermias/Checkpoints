@@ -1839,3 +1839,75 @@ msgstr "Lapad sa pixel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Kapareho ng GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Maligayang pagdating"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Halimbawa lang ang mga snapshot na ito: hindi sa iyo ang mga ito at walang binabago rito sa iyong system."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Mga subvolume"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "May sariling mga snapshot ang bawat bahagi ng system. Pumili ng isa para makita ang mga ito."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Iniingatan ng bawat snapshot kung ano ang lahat sa sandaling iyon. I-click ang isa para makita ang laman nito."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Kumuha ng isa bago baguhin ang anumang mahalaga. Halos wala itong kinukuhang espasyo."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Binubura ang mga lumang snapshot na lampas sa mga limitasyon sa settings. Palagi itong nagtatanong muna."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Ilang snapshot ang itinatago, sino ang puwedeng gumamit at kung awtomatiko itong kinukuha."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Ano ang nagbago"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Ang mga file na ginawa, binago o binura. Maibabalik mo ang ilan sa mga ito o ang buong snapshot."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Dito mo magagawang awtomatiko ang mga snapshot, makakapagdagdag ng mga subvolume at makikita muli ang tour na ito."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Handa ka na"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Makikita mo na ngayon ang sarili mong mga snapshot."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Susunod"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Laktawan"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Magsimula"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Tour"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Ipakita sa system tray"

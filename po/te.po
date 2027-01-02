@@ -1839,3 +1839,75 @@ msgstr "పిక్సెళ్లలో వెడల్పు"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME లాగే"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "స్వాగతం"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "ఈ స్నాప్‌షాట్‌లు ఒక ఉదాహరణ: ఇవి మీవి కావు, ఇక్కడ ఏదీ మీ సిస్టమ్‌ను మార్చదు."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "ఉపవాల్యూమ్‌లు"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "సిస్టమ్‌లోని ప్రతి భాగానికి సొంత స్నాప్‌షాట్‌లు ఉంటాయి. వాటిని చూడటానికి ఒకదాన్ని ఎంచుకోండి."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "ప్రతి స్నాప్‌షాట్ ఆ క్షణంలో అన్నీ ఎలా ఉన్నాయో ఉంచుతుంది. అందులో ఏముందో చూడటానికి ఒకదాన్ని క్లిక్ చేయండి."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "ముఖ్యమైనది మార్చే ముందు ఒకటి తీసుకోండి. ఇది దాదాపు స్థలం తీసుకోదు."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "సెట్టింగ్‌లలోని పరిమితులు దాటిన పాత స్నాప్‌షాట్‌లను తొలగిస్తుంది. ఎప్పుడూ ముందుగా అడుగుతుంది."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "ఎన్ని స్నాప్‌షాట్‌లు ఉంచాలి, ఎవరు వాడవచ్చు, అవి స్వయంచాలకంగా తీసుకోబడతాయా అనేవి."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "ఏమి మారింది"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "సృష్టించిన, సవరించిన లేదా తొలగించిన ఫైల్‌లు. వాటిలో కొన్నింటిని లేదా మొత్తం స్నాప్‌షాట్‌ను పునరుద్ధరించవచ్చు."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "ఇక్కడ మీరు స్నాప్‌షాట్‌లను ఆటోమేట్ చేయవచ్చు, ఉపవాల్యూమ్‌లను జోడించవచ్చు, ఈ పర్యటనను మళ్లీ చూడవచ్చు."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "మీరు సిద్ధంగా ఉన్నారు"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "ఇప్పుడు మీ సొంత స్నాప్‌షాట్‌లను చూస్తారు."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "తదుపరి"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "దాటవేయి"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "ప్రారంభించు"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "పర్యటన"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "సిస్టమ్ ట్రేలో చూపించు"

@@ -1821,3 +1821,75 @@ msgstr "너비(픽셀)"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME과 동일"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "환영합니다"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "이 스냅샷은 예시입니다. 사용자의 것이 아니며 여기서는 시스템이 전혀 변경되지 않습니다."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "하위 볼륨"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "시스템의 각 부분에는 자체 스냅샷이 있습니다. 하나를 선택하면 볼 수 있습니다."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "각 스냅샷은 그 순간의 모든 상태를 보관합니다. 클릭하면 내용을 볼 수 있습니다."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "중요한 것을 바꾸기 전에 하나 만드세요. 공간을 거의 차지하지 않습니다."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "설정의 한도를 초과한 오래된 스냅샷을 삭제합니다. 항상 먼저 물어봅니다."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "보관할 스냅샷 수, 사용할 수 있는 사람, 자동 생성 여부를 정합니다."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "변경된 내용"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "생성, 수정 또는 삭제된 파일입니다. 일부만 또는 스냅샷 전체를 복원할 수 있습니다."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "여기에서 스냅샷을 자동화하고, 하위 볼륨을 추가하고, 이 둘러보기를 다시 볼 수 있습니다."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "준비가 끝났습니다"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "이제 사용자의 스냅샷이 표시됩니다."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "다음"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "건너뛰기"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "시작"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "둘러보기"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "시스템 트레이에 표시"
