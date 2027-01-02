@@ -6,6 +6,6 @@ Depends: checkpoints (>= @VERSION@), gnome-shell (>= 48~), gnome-shell (<< 49~)
 Section: gnome
 Priority: optional
 Homepage: https://github.com/jsunyermias/Checkpoints
-Description: Snapper snapshots in the top bar of GNOME
+Description: Snapper snapshots in GNOME Shell
  Checkpoints Extension lists, creates, explores, deletes and cleans up the
  snapshots of each subvolume, and opens them in Checkpoints.

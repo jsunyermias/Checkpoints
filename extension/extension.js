@@ -16,6 +16,7 @@ import {formatTimeSpan} from "resource:///org/gnome/shell/misc/dateUtils.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
+import * as QuickSettings from "resource:///org/gnome/shell/ui/quickSettings.js";
 
 import {COMMAND, CreateForm} from "./create.js";
 import {ask, closeAll} from "./dialogs.js";
@@ -75,9 +76,6 @@ function iconButton(icon, name, action, style = "") {
     button.connect("clicked", action);
     return button;
 }
-
-/** Of the menu, from border to border. The descriptions take what the rest leaves. */
-const WIDTH = 400;
 
 function changed() {
     return new Error(tr("Something has changed since you were asked, so nothing has been done. Try again."));
@@ -164,13 +162,15 @@ class CheckpointsMoreItem extends PopupMenu.PopupMenuItem {
     }
 });
 
-const Indicator = GObject.registerClass(
-class CheckpointsIndicator extends PanelMenu.Button {
-    _init(path) {
-        super._init(0.5, tr("Checkpoints"));
-        this.add_style_class_name("checkpoints-indicator");
-        this._icon = Gio.icon_new_for_string(`${path}/icons/checkpoints-symbolic.svg`);
-        this.add_child(new St.Icon({gicon: this._icon, style_class: "system-status-icon"}));
+/**
+ * What the menu has, wherever it is: `fit` is called when it opens, and `close` closes it with
+ * everything around it.
+ */
+class Contents {
+    constructor(menu, icon, {fit, close}) {
+        this.menu = menu;
+        this._icon = icon;
+        this._close = close;
         this._generation = 0;
         /** The last thing that was asked for: see _create(). */
         this._question = 0;
@@ -195,16 +195,16 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this._scroll._delegate = this._list;
 
         const row = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false, style_class: "checkpoints-open-row"});
-        const icon = new St.Icon({icon_name: "view-refresh-symbolic"});
-        icon.set_pivot_point(0.5, 0.5);
+        const arrow = new St.Icon({icon_name: "view-refresh-symbolic"});
+        arrow.set_pivot_point(0.5, 0.5);
         const refresh = new St.Button({
-            style_class: "button checkpoints-refresh", child: icon, accessible_name: tr("Refresh"), can_focus: true,
+            style_class: "button checkpoints-refresh", child: arrow, accessible_name: tr("Refresh"), can_focus: true,
         });
         refresh.connect("clicked", () => {
             // Reading is so quick that nothing else would tell that it was done
-            icon.remove_all_transitions();
-            icon.rotation_angle_z = 0;
-            icon.ease({rotation_angle_z: 360, duration: 500, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD});
+            arrow.remove_all_transitions();
+            arrow.rotation_angle_z = 0;
+            arrow.ease({rotation_angle_z: 360, duration: 500, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD});
             this._load();
         });
         row.add_child(refresh);
@@ -212,7 +212,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
             style_class: "button default checkpoints-open", label: tr("Open Checkpoints"), can_focus: true, x_expand: true,
         });
         open.connect("clicked", () => {
-            this.menu.close();
+            this._close();
             openApp();
         });
         row.add_child(open);
@@ -226,23 +226,14 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this.menu.connect("open-state-changed", (_, isOpen) => {
             if (!isOpen)
                 return;
-            // Up to half of the screen: the list scrolls. The panel has just set its own limit
-            const {height} = Main.layoutManager.findMonitorForActor(this) ?? Main.layoutManager.primaryMonitor;
+            const {width, height} = Main.layoutManager.findMonitorForActor(menu.sourceActor) ?? Main.layoutManager.primaryMonitor;
             const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-            this.menu.actor.style = `max-height: ${Math.floor(height / 2 / scaleFactor)}px;`;
-            this.menu.box.width = WIDTH * scaleFactor;
+            fit(this._scroll, width, height, scaleFactor);
             this._question++;
             this._shown.clear();
             this._draw(); // what it had, until the answer arrives
             this._load();
         });
-    }
-
-    /** As wide as the bar is high: a circle. */
-    vfunc_get_preferred_width(forHeight) {
-        // That of the theme: asking for the actual one would ask for this width again
-        const height = forHeight > 0 ? forHeight : Main.panel.get_theme_node().get_height();
-        return height > 0 ? [height, height] : super.vfunc_get_preferred_width(forHeight);
     }
 
     destroy() {
@@ -253,7 +244,6 @@ class CheckpointsIndicator extends PanelMenu.Button {
         this._pending = 0;
         this._monitor.cancel();
         this._snapper.destroy();
-        super.destroy();
     }
 
     /** Several signals in a row are one reading. */
@@ -329,7 +319,10 @@ class CheckpointsIndicator extends PanelMenu.Button {
             this._list.addMenuItem(new Header(name, []));
             const item = new PopupMenu.PopupImageMenuItem(
                 denied(error) ? tr("No permission") : describe(error), "changes-prevent-symbolic", {style_class: "checkpoints-snapshot"});
-            item.connect("activate", () => openApp(name));
+            item.connect("activate", () => {
+                this._close();
+                openApp(name);
+            });
             this._list.addMenuItem(item);
             return;
         }
@@ -348,7 +341,10 @@ class CheckpointsIndicator extends PanelMenu.Button {
         const shown = this._shown.get(name) ?? SHOWN;
         for (const entry of entries.slice(0, shown)) {
             this._list.addMenuItem(new SnapshotItem(entry, {
-                open: () => openApp(name, entry.number),
+                open: () => {
+                    this._close();
+                    openApp(name, entry.number);
+                },
                 explore: () => this._explore(config, entry),
                 remove: () => this._delete(config, entry),
             }));
@@ -364,7 +360,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
 
     /** Asks (without the menu, which would keep the pointer) and then says how it went. */
     _ask(options, work) {
-        this.menu.close();
+        this._close();
         this._question++;
         ask({
             ...options,
@@ -379,7 +375,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
     }
 
     async _create({name, subvolume, attrs}) {
-        this.menu.close();
+        this._close();
         // Whatever is done meanwhile goes first: this one is forgotten
         const question = ++this._question;
         let snapshots;
@@ -460,7 +456,7 @@ class CheckpointsIndicator extends PanelMenu.Button {
     }
 
     async _explore({name, subvolume}, entry) {
-        this.menu.close();
+        this._close();
         try {
             // Of a pair, the later one, as in Checkpoints
             const snapshot = entry.shown.at(-1);
@@ -477,17 +473,99 @@ class CheckpointsIndicator extends PanelMenu.Button {
             failed(error);
         }
     }
+}
+
+const PanelButton = GObject.registerClass(
+class CheckpointsPanelButton extends PanelMenu.Button {
+    _init(icon, settings) {
+        super._init(0.5, tr("Checkpoints"));
+        this.add_style_class_name("checkpoints-indicator");
+        this.add_child(new St.Icon({gicon: icon, style_class: "system-status-icon"}));
+        const {menu} = this;
+        this._contents = new Contents(menu, icon, {
+            fit: (scroll, width, height, scaleFactor) => {
+                // Up to half of the screen: the list scrolls. The panel has just set its own limit
+                menu.actor.style = `max-height: ${Math.floor(height / 2 / scaleFactor)}px;`;
+                // From border to border. The descriptions take what the rest leaves
+                menu.box.width = Math.min(settings.get_int("width") * scaleFactor, width);
+                const appearance = settings.get_string("appearance");
+                for (const style of ["light", "dark"])
+                    menu.actor[style === appearance ? "add_style_class_name" : "remove_style_class_name"](`checkpoints-${style}`);
+            },
+            close: () => menu.close(),
+        });
+    }
+
+    /** As wide as the bar is high: a circle. */
+    vfunc_get_preferred_width(forHeight) {
+        // That of the theme: asking for the actual one would ask for this width again
+        const height = forHeight > 0 ? forHeight : Main.panel.get_theme_node().get_height();
+        return height > 0 ? [height, height] : super.vfunc_get_preferred_width(forHeight);
+    }
+
+    destroy() {
+        this._contents.destroy();
+        super.destroy();
+    }
+});
+
+/** One of the quick settings, without an icon in the bar: there is nothing for it to tell. */
+const QuickIndicator = GObject.registerClass(
+class CheckpointsQuickIndicator extends QuickSettings.SystemIndicator {
+    _init(icon) {
+        super._init();
+        const toggle = new QuickSettings.QuickMenuToggle({title: tr("Checkpoints"), gicon: icon});
+        const {menu} = toggle;
+        // There is nothing to turn on or off
+        toggle.connect("clicked", () => menu.open());
+        menu.setHeader(icon, tr("Checkpoints"));
+        this._contents = new Contents(menu, icon, {
+            // The rest of the quick settings is above
+            fit: (scroll, width, height, scaleFactor) => {
+                scroll.style = `max-height: ${Math.floor(height / 3 / scaleFactor)}px;`;
+            },
+            close: () => Main.panel.closeQuickSettings(),
+        });
+        this.quickSettingsItems.push(toggle);
+    }
+
+    destroy() {
+        this._contents.destroy();
+        for (const item of this.quickSettingsItems) {
+            item.menu.destroy(); // it is not inside the item
+            item.destroy();
+        }
+        super.destroy();
+    }
 });
 
 export default class CheckpointsExtension extends Extension {
     enable() {
-        this._indicator = new Indicator(this.path);
-        Main.panel.addToStatusArea(this.uuid, this._indicator);
+        this._icon = Gio.icon_new_for_string(`${this.path}/icons/checkpoints-symbolic.svg`);
+        this._settings = this.getSettings();
+        this._settings.connectObject("changed::location", () => this._place(), this);
+        this._place();
+    }
+
+    /** Where the preferences say (see prefs.js). */
+    _place() {
+        closeAll();
+        this._indicator?.destroy();
+        if (this._settings.get_string("location") === "quick-settings") {
+            this._indicator = new QuickIndicator(this._icon);
+            Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
+        } else {
+            this._indicator = new PanelButton(this._icon, this._settings);
+            Main.panel.addToStatusArea(this.uuid, this._indicator);
+        }
     }
 
     disable() {
+        this._settings?.disconnectObject(this);
+        this._settings = null;
         closeAll();
         this._indicator?.destroy();
         this._indicator = null;
+        this._icon = null;
     }
 }

@@ -1819,3 +1819,23 @@ msgstr "Questa operazione richiede il pacchetto “{package}”, che non è inst
 
 msgid "Snapshot #{n} is now writable"
 msgstr "L'istantanea #{n} ora è scrivibile"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Mostra in"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Barra superiore"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Impostazioni rapide"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Larghezza in pixel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Come GNOME"

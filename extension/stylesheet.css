@@ -35,6 +35,10 @@
 .checkpoints-open { height: 2.6em; padding: 0 16px; border-radius: 99px; font-weight: bold; }
 .checkpoints-refresh { width: 2.6em; height: 2.6em; padding: 0; border-radius: 99px; }
 .checkpoints-refresh StIcon { icon-size: 16px; }
+/* Its colour is also that of the menu in the quick settings */
+.quick-toggle-menu .checkpoints-refresh { background-color: rgba(128, 128, 128, 0.35); }
+.quick-toggle-menu .checkpoints-refresh:hover, .quick-toggle-menu .checkpoints-refresh:focus { background-color: rgba(128, 128, 128, 0.5); }
+.quick-toggle-menu .checkpoints-refresh:active { background-color: rgba(128, 128, 128, 0.65); }
 
 /* The rows of the form, as those of the application */
 .checkpoints-form { max-height: 34em; }
@@ -52,3 +56,43 @@
 .checkpoints-choices { max-height: 22em; }
 .modal-dialog .modal-dialog-button-box .modal-dialog-button.checkpoints-suggested { background-color: -st-accent-color; color: -st-accent-fg-color; }
 .checkpoints-destructive { color: #f0453c; }
+
+/* Chosen in the preferences, whatever the style of the shell: the colours of its menus in GNOME 48 */
+
+.checkpoints-dark.popup-menu { color: #ffffff; }
+.checkpoints-dark .popup-menu-content { background-color: #36363a; border-color: #424247; }
+.checkpoints-dark .popup-menu-item:hover, .checkpoints-dark .popup-menu-item:selected { color: #ffffff; background-color: st-lighten(#424247, 7%); }
+.checkpoints-dark .popup-menu-item:active { color: #ffffff; background-color: st-lighten(#424247, 9%); }
+.checkpoints-dark .popup-menu-item:active:hover { background-color: st-lighten(st-lighten(#424247, 9%), 7%); }
+.checkpoints-dark .popup-menu-item:active:focus { background-color: st-mix(st-mix(-st-accent-color, #ffffff, 60%), st-lighten(#424247, 9%), 5%); }
+.checkpoints-dark .popup-menu-item:insensitive { color: st-transparentize(#ffffff, 0.5); }
+.checkpoints-dark .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: rgba(255, 255, 255, 0.1); }
+.checkpoints-dark StScrollBar StButton#vhandle { background-color: #727275; }
+.checkpoints-dark StScrollBar StButton#vhandle:hover { background-color: #9b9b9d; }
+.checkpoints-dark StScrollBar StButton#vhandle:active { background-color: #868689; }
+.checkpoints-dark .checkpoints-refresh { color: #ffffff; background-color: st-mix(#ffffff, #36363a, 9%); }
+.checkpoints-dark .checkpoints-refresh:focus { color: #ffffff; background-color: st-mix(st-mix(-st-accent-color, #ffffff, 60%), st-mix(#ffffff, #36363a, 9%), 5%); }
+.checkpoints-dark .checkpoints-refresh:hover { color: #ffffff; background-color: st-lighten(st-mix(#ffffff, #36363a, 9%), 4%); }
+.checkpoints-dark .checkpoints-refresh:active { color: #ffffff; background-color: st-lighten(st-mix(#ffffff, #36363a, 9%), 9%); }
+.checkpoints-dark .checkpoints-header .checkpoints-button { color: #ffffff; }
+.checkpoints-dark .checkpoints-delete:hover, .checkpoints-dark .checkpoints-delete:focus { color: #f0453c; }
+.checkpoints-dark .checkpoints-delete:active { color: #ffffff; }
+
+.checkpoints-light.popup-menu { color: #222226; }
+.checkpoints-light .popup-menu-content { background-color: #fafafb; border-color: #e6e6eb; }
+.checkpoints-light .popup-menu-item:hover, .checkpoints-light .popup-menu-item:selected { color: #222226; background-color: st-darken(#ececf0, 7%); }
+.checkpoints-light .popup-menu-item:active { color: #222226; background-color: st-darken(#ececf0, 9%); }
+.checkpoints-light .popup-menu-item:active:hover { background-color: st-darken(st-darken(#ececf0, 9%), 7%); }
+.checkpoints-light .popup-menu-item:active:focus { background-color: st-mix(-st-accent-color, st-darken(#ececf0, 9%), 5%); }
+.checkpoints-light .popup-menu-item:insensitive { color: st-transparentize(#222226, 0.6); }
+.checkpoints-light .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: rgba(34, 34, 38, 0.15); }
+.checkpoints-light StScrollBar StButton#vhandle { background-color: #b9b9bb; }
+.checkpoints-light StScrollBar StButton#vhandle:hover { background-color: #8e8e91; }
+.checkpoints-light StScrollBar StButton#vhandle:active { background-color: #a4a4a6; }
+.checkpoints-light .checkpoints-refresh { color: #222226; background-color: st-mix(#222226, #fafafb, 12%); }
+.checkpoints-light .checkpoints-refresh:focus { color: #222226; background-color: st-mix(-st-accent-color, st-mix(#222226, #fafafb, 12%), 5%); }
+.checkpoints-light .checkpoints-refresh:hover { color: #222226; background-color: st-darken(st-mix(#222226, #fafafb, 12%), 4%); }
+.checkpoints-light .checkpoints-refresh:active { color: #222226; background-color: st-darken(st-mix(#222226, #fafafb, 12%), 9%); }
+.checkpoints-light .checkpoints-header .checkpoints-button { color: #222226; }
+.checkpoints-light .checkpoints-delete:hover, .checkpoints-light .checkpoints-delete:focus { color: #c01c28; }
+.checkpoints-light .checkpoints-delete:active { color: #ffffff; }

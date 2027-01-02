@@ -19,7 +19,7 @@ diff -r build/extension/checkpoints@jsunyermias.github.io "build/relative-$$/usr
 rm -rf "build/relative-$$"
 mkdir "$stage/tree"
 cp -R Makefile LICENSE Cargo.toml extension po tools data src "$stage/tree"
-for file in snapper.js extension.js stylesheet-light.css icons/checkpoints-symbolic.svg; do
+for file in snapper.js extension.js prefs.js schemas/gschemas.compiled stylesheet-light.css icons/checkpoints-symbolic.svg; do
     mv "$stage/tree/extension/$file" "$stage/moved"
     for target in extension install-extension; do
         if make -C "$stage/tree" "$target" DESTDIR="$stage/part" >/dev/null 2>&1; then echo "make $target did not notice that $file is missing" >&2; exit 1; fi

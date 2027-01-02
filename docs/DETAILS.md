@@ -289,6 +289,10 @@ An optional extension for GNOME Shell 48, [installed separately](../README.md#ch
 - The menu lists the configurations that are not hidden in Checkpoints and their latest snapshots,
   with pre/post pairs in one row, and can show more. It takes up to half the height of the screen,
   and then scrolls.
+- It is in the top bar or in the quick settings. There its list takes up to a third of the height of
+  the screen, and the width and the style are those of GNOME.
+- In the top bar, its menu is as wide as its preferences say, between 300 and 1000 pixels, and has
+  the style of GNOME Shell, light or dark. The questions always have that of GNOME Shell.
 - It opens a snapshot in Checkpoints or in Files, and deletes it.
 - **New snapshot** has the same options as in Checkpoints: type, description, cleanup, important,
   user data, read-only, copy of another one and command.
@@ -322,7 +326,8 @@ applications.
 
 **Preferences.** Hidden subvolumes, language, appearance and window size belong to each user. They are
 in `~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`) and nothing of them needs an administrator. The
-extension reads the hidden subvolumes of the user of the session. The previews (`make preview`)
+extension reads the hidden subvolumes of the user of the session, and its own preferences are in
+GSettings (`org.gnome.shell.extensions.checkpoints`). The previews (`make preview`)
 have their own, in `.preview`. What applies to everyone are the settings of each Snapper
 configuration and the routines.
 
@@ -364,7 +369,9 @@ configuration and the routines.
 - `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of
   the application depends on it, and without the application it only says so. `snapper.js` talks
   to snapperd, `extension.js` is the menu, `dialogs.js` asks before changing anything and
-  `create.js` is the form of a new snapshot, which has to offer the same as `src/dialogs.rs`. It
+  `create.js` is the form of a new snapshot, which has to offer the same as `src/dialogs.rs`.
+  `prefs.js` is the window of preferences, whose keys are in `schemas/`, with their compiled form: after a
+  change, `glib-compile-schemas extension/schemas`. It
   uses the permissions of the user (`ALLOW_USERS`), never the administrator helper, and the texts
   of the application.
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.

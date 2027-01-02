@@ -1819,3 +1819,23 @@ msgstr "این کار به بستهٔ «{package}» نیاز دارد که نص�
 
 msgid "Snapshot #{n} is now writable"
 msgstr "تصویر لحظه‌ای #{n} اکنون قابل نوشتن است"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "نمایش در"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "نوار بالا"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "تنظیمات سریع"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "پهنا به پیکسل"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "مانند GNOME"

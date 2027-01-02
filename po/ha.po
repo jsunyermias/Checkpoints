@@ -1819,3 +1819,23 @@ msgstr "Wannan yana buƙatar kunshin “{package}”, wanda ba a shigar da shi b
 
 msgid "Snapshot #{n} is now writable"
 msgstr "Yanzu ana iya rubutu a hoton lokaci #{n}"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Nuna a"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Sandar sama"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Saitunan gaggawa"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Faɗi a pikisel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Kamar GNOME"

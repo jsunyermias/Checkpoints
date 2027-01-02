@@ -1819,3 +1819,23 @@ msgstr "దీనికి “{package}” ప్యాకేజీ అవసర
 
 msgid "Snapshot #{n} is now writable"
 msgstr "స్నాప్‌షాట్ #{n} ఇప్పుడు వ్రాయదగినది"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "ఇక్కడ చూపించు"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "పై పట్టీ"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "త్వరిత సెట్టింగ్‌లు"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "పిక్సెళ్లలో వెడల్పు"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "GNOME లాగే"

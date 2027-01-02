@@ -1801,3 +1801,23 @@ msgstr "Iki mbutuhake paket “{package}”, sing durung dipasang."
 
 msgid "Snapshot #{n} is now writable"
 msgstr "Snapshot #{n} saiki bisa ditulisi"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Tuduhaké ing"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Bilah ndhuwur"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Setelan Cepet"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Amba ing piksel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Padha karo GNOME"
