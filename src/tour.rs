@@ -238,7 +238,7 @@ fn lit(
                 near(from.x(), to.x()), near(from.y(), to.y()), near(from.width(), to.width()), near(from.height(), to.height())))
         }
         (None, hole) => hole,
-        (Some(from), None) => Some(from).filter(|_| clear > 0.0),
+        (Some(from), None) => (clear > 0.0).then_some(from),
     };
     (rect, clear)
 }
