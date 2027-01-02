@@ -66,6 +66,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.0" date="2027-01-02">
+      <description>
+        <ul>
+          <li>A tour the first time it is opened, with example data</li>
+          <li>An icon in the system tray of KDE Plasma, XFCE and LXDE, which opens a panel like that of the GNOME extension. It is in two new packages, one with Qt and one with GTK 3</li>
+          <li>The GNOME extension works with GNOME 48 to 51, and has preferences: in the top bar or in the quick settings, its width and its appearance</li>
+          <li>Labels with spaces in fstab no longer end the administrator session</li>
+          <li>Other programs of the user can no longer write in the administrator session, which ends after five minutes without use</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.2.18" date="2026-12-29">
       <description>
         <ul>

@@ -1,7 +1,7 @@
 # RPM package of Checkpoints. Builds from the release archive of the tag;
 # the release workflow (.github/workflows/packages.yml) puts it in SOURCES.
 Name:           checkpoints
-Version:        0.2.18
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Browse, compare and restore Snapper snapshots
 License:        GPL-3.0-or-later
@@ -93,6 +93,9 @@ make install-tray-qt install-tray-gtk LIBEXECDIR=%{_libexecdir} DESTDIR=%{buildr
 %{_libexecdir}/checkpoints-tray-gtk
 
 %changelog
+* Sat Jan 02 2027 jsunyermias - 0.3.0-1
+- Version 0.3.0
+
 * Tue Dec 29 2026 jsunyermias - 0.2.18-1
 - Version 0.2.18
 
