@@ -7,6 +7,8 @@ use futures_util::StreamExt;
 use gtk::{gio, glib};
 
 use crate::browser::push_detail;
+use crate::edit::delete_shown;
+use crate::listing::*;
 use crate::settings;
 use crate::snapper::{self, Config, Snapshot, SnapperProxy};
 
@@ -745,15 +747,6 @@ pub(crate) fn reload(ui: &Rc<Ui>) {
     });
 }
 
-/// The snapshot `number` as the list shows it: a pre and its post together.
-fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot, Option<Snapshot>)> {
-    let find = |number: u32| snaps.iter().find(|s| s.number == number);
-    let asked = find(number)?;
-    let pre = if asked.kind == 2 { find(asked.pre_number).unwrap_or(asked) } else { asked };
-    let post = snaps.iter().find(|s| pre.kind == 1 && s.kind == 2 && s.pre_number == pre.number);
-    Some((pre.clone(), post.cloned()))
-}
-
 /// Shows a configuration and, if `number` is not 0, one of its snapshots.
 fn open_from_outside(ui: &Rc<Ui>, config: String, number: u32) {
     ui.wanted.replace(Some((config.clone(), number)));
@@ -806,11 +799,6 @@ fn when_loaded(ui: &Rc<Ui>, name: String) {
 
 /// Those of data/*.desktop: actions of the window that open a dialog.
 const LAUNCHER_ACTIONS: [&str; 3] = ["new-snapshot", "routines", "new-config"];
-
-/// Are they the same configurations (name and subvolume, in the same order)?
-fn same_configs(old: &[snapper::Config], new: &[snapper::Config]) -> bool {
-    old.len() == new.len() && old.iter().zip(new).all(|(a, b)| a.name == b.name && a.subvolume == b.subvolume)
-}
 
 /// F5: reads the configurations again and, if they are the same, updates
 /// the panel in place (snapshot count, permissions, timeline) and the
@@ -1074,16 +1062,6 @@ mod tests {
     }
 
     #[test]
-    fn a_snapshot_asked_for_brings_its_pair() {
-        let snap = |number, kind, pre_number| Snapshot { subvolume: "/".into(),
-            number, kind, pre_number, date: 0, user: 0, description: String::new(), cleanup: String::new(), userdata: Default::default(),
-        };
-        let snaps = [snap(1, 0, 0), snap(2, 1, 0), snap(3, 2, 2), snap(4, 2, 9)];
-        let numbers = |n| with_its_pair(&snaps, n).map(|(pre, post)| (pre.number, post.map(|p| p.number)));
-        assert_eq!([1, 2, 3, 4, 5].map(numbers), [Some((1, None)), Some((2, Some(3))), Some((2, Some(3))), Some((4, None)), None]);
-    }
-
-    #[test]
     fn sidebar_shows_the_configured_filesystem_without_guessing() {
         let mut c = Config { name: "home".into(), subvolume: "/home".into(), attrs: Default::default() };
         assert_eq!(sidebar_summary(&c, "…"), "…");
@@ -1152,28 +1130,6 @@ mod tests {
         assert_eq!(c.get(), second);
     }
 
-    #[test]
-    fn f5_rebuilds_the_panel_only_if_configs_changed() {
-        let c = |n: &str, sub: &str| snapper::Config { name: n.into(), subvolume: sub.into(), attrs: Default::default() };
-        let a = vec![c("root", "/"), c("home", "/home")];
-        assert!(same_configs(&a, &[c("root", "/"), c("home", "/home")]));
-        assert!(!same_configs(&a, &[c("root", "/")]));
-        assert!(!same_configs(&a, &[c("root", "/"), c("data", "/srv")]));
-        assert!(!same_configs(&a, &[c("root", "/"), c("home", "/other")]));
-    }
-
     use super::*;
 
-    #[test]
-    fn mounted_snapshot_detection() {
-        let info = b"36 25 0:32 / / rw - btrfs /dev/sda2 rw\n\
-90 36 253:3 / /srv/my\\040data/.snapshots/5/snapshot ro - ext4 /dev/vg/snap5 ro\n\
-91 36 253:4 / /srv/my\\040data/.snapshots/7/other ro - ext4 /dev/vg/x ro\n\
-92 36 253:5 / /srv/my\\040data/.snapshots/x/snapshot ro - ext4 /dev/vg/y ro\n";
-        let mounts = parse_mount_points(info);
-        assert!(mounts.contains(std::path::Path::new("/srv/my data/.snapshots/5/snapshot")));
-        let found = snapshots_in("/srv/my data", &mounts);
-        assert_eq!(found.into_iter().collect::<Vec<_>>(), vec![5]);
-        assert!(snapshots_in("/", &mounts).is_empty());
-    }
 }

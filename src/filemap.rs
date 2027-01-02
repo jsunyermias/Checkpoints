@@ -7,7 +7,7 @@ use adw::prelude::*;
 use adw::subclass::prelude::*;
 use gtk::{gdk, glib, graphene, gsk, pango};
 
-use crate::content::Tally;
+use crate::tally::Tally;
 
 /// Columns of the bar.
 const COLUMNS: usize = 160;
