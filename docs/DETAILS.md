@@ -408,15 +408,19 @@ configuration and the routines.
   (how much of a file changed) and `src/changelog.rs` (the changelog as text).
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
 - `src/changes.rs`: changes tree, folder listing and search (with tests).
-- `src/window.rs`: main window, configuration loading, D-Bus signals and actions. Its submodules
-  hold the rest: `src/sidebar.rs` (configuration sidebar and saved window size),
+- `src/window.rs`: main window and its actions. Its submodules hold the rest: `src/loading.rs`
+  (reading the configurations and the list, D-Bus signals), `src/locks.rs` (one operation at a time
+  per configuration), `src/sidebar.rs` (configuration sidebar and saved window size),
   `src/snapshots.rs` (snapshot list, selection and menus) and `src/dialogs.rs` (create, delete,
   shortcuts and About).
 - `src/panes.rs`: how the parts of that window are built.
-- `src/browser.rs`: comparison state and folder operations.
+- `src/widgets.rs`: rows, menus and keys that several windows use.
+- `src/detail.rs`: the changes page of a snapshot. Each of these depends only on those after it, and on
+  the window: `src/history.rs` (changelog and path export), `src/entry.rs` (an item in the lists, and
+  its menu), `src/props.rs` (properties of a file in both versions), `src/restore.rs` (restoring and
+  going back to a snapshot) and `src/comparison.rs` (what is being compared, with tests).
+- `src/versions.rs`: the lists to choose which two versions are compared.
 - `src/elsewhere.rs`: restore to another folder (with tests).
-- `src/detail.rs`: comparison widgets, actions, navigation and selection.
-- `src/props.rs`: properties of a file in both versions.
 - `src/content.rs`: how much of a file changed, and where.
 - `src/filemap.rs`: the bar that shows it, with its ruler and indicator.
 - `src/selection.rs`: selection circles and counter shared by the lists.
@@ -430,7 +434,6 @@ configuration and the routines.
 - `src/appearance.rs`: light, dark or system appearance.
 - `src/related.rs`: opens the other applications of the project from the main menu, if installed.
 - `src/ops.rs`: indicator of operations in progress.
-- `src/history.rs`: changelog and path export.
 - `src/i18n.rs`: external gettext catalogs and the language menu.
 - `src/main.rs`: AdwApplication and shortcuts.
 

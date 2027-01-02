@@ -7,10 +7,11 @@ use adw::prelude::*;
 use gtk::glib;
 use crate::attributes::{attribute_value, attributes, id_name, mode_string, props_admin, Attributes, Lookup, Props};
 
-use crate::browser::Browser;
+use crate::comparison::Browser;
 use crate::changes;
 use crate::snapper;
-use crate::window::{info_row, Ui};
+use crate::widgets::{info_row, mark_changed};
+use crate::window::Ui;
 
 // ── Properties of a file or folder in both versions ───────
 
@@ -111,16 +112,6 @@ fn add_property(group: &adw::PreferencesGroup, title: &str, value: &str, changed
         mark_changed(&row);
     }
     group.add(&row);
-}
-
-pub(crate) fn mark_changed(row: &adw::ActionRow) {
-    row.add_suffix(
-        &gtk::Label::builder()
-            .label(crate::i18n::tr("Changed"))
-            .valign(gtk::Align::Center)
-            .css_classes(["caption-heading", "warning"])
-            .build(),
-    );
 }
 
 fn fill_props(
@@ -292,13 +283,13 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
             let (ui, cfg, path, on_restored, st) = (ui.clone(), cfg.clone(), path.clone(), on_restored.clone(), st.clone());
             let panel = panel.clone();
             glib::spawn_future_local(async move {
-                let body = crate::trf!("The current system in the {arg0} will be modified: {arg1} {arg2}.", arg0 = crate::browser::volume_label(&ui, &cfg), arg1 = changes::exact(&path), arg2 = if b == 0 {
+                let body = crate::trf!("The current system in the {arg0} will be modified: {arg1} {arg2}.", arg0 = crate::restore::volume_label(&ui, &cfg), arg1 = changes::exact(&path), arg2 = if b == 0 {
                         crate::trf!("will return to its state in #{a}", a = a)
                     } else {
                         crate::trf!("will return to its state in #{a} (its changes between #{a} and #{b} will be undone)", a = a, b = b)
                     });
                 let Some(shown) = st.borrow().tree().map(|t| t.shown.clone()) else { return };
-                let body = body + &crate::browser::writable_note(&ui, &cfg, &shown).await;
+                let body = body + &crate::restore::writable_note(&ui, &cfg, &shown).await;
                 let dialog = adw::AlertDialog::new(Some(crate::i18n::tr("Restore?")), Some(&body));
                 dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("restore", crate::i18n::tr("_Restore"))]);
                 dialog.set_response_appearance("restore", adw::ResponseAppearance::Destructive);
@@ -312,8 +303,8 @@ fn show_props(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, path: &str, status: Option
                     return ui.toast(msg);
                 }
                 // A single path: it goes in one call and snapper decides the order
-                let result = crate::browser::restore_with_progress(&ui, &cfg, a, b, &shown, &[path], |_| false).await;
-                if result == crate::browser::Restored::Done {
+                let result = crate::restore::restore_with_progress(&ui, &cfg, a, b, &shown, &[path], |_| false).await;
+                if result == crate::restore::Restored::Done {
                     if let Some(panel) = panel.upgrade() {
                         panel.close();
                     }
