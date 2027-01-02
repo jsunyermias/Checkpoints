@@ -1,7 +1,7 @@
 #!/bin/bash
 # Build the .deb packages from this tree, the application and its extension: make, make install
 # into a staging directory, then dpkg-deb with packaging/debian-control*. Run from the top folder.
-# With the argument `tray`, only the panel of the system tray, which needs newer libraries.
+# With the argument `tray`, only the panels of the system tray, as the one with Qt needs newer libraries.
 set -euo pipefail
 umask 022
 version=$(python3 -B tools/version.py)
@@ -21,14 +21,16 @@ package() {
 }
 
 if [ "${1:-}" = tray ]; then
-    make check-tray
-    make install-tray LIBEXECDIR=/usr/libexec DESTDIR="$stage/tray"
-    strip "$stage/tray/usr/libexec/checkpoints-tray"
     mkdir "$stage/debian"
     touch "$stage/debian/control"
-    libraries=$(cd "$stage" && dpkg-shlibdeps -O tray/usr/libexec/checkpoints-tray | sed -n 's/^shlibs:Depends=//p')
-    test -n "$libraries"
-    package checkpoints-tray "$stage/tray" "$arch" packaging/debian-control-tray "$libraries"
+    for kit in qt gtk; do
+        make "check-tray-$kit"
+        make "install-tray-$kit" LIBEXECDIR=/usr/libexec DESTDIR="$stage/$kit"
+        strip "$stage/$kit/usr/libexec/checkpoints-tray-$kit"
+        libraries=$(cd "$stage" && dpkg-shlibdeps -O "$kit/usr/libexec/checkpoints-tray-$kit" | sed -n 's/^shlibs:Depends=//p')
+        test -n "$libraries"
+        package "checkpoints-tray-$kit" "$stage/$kit" "$arch" "packaging/debian-control-tray-$kit" "$libraries"
+    done
     exit
 fi
 

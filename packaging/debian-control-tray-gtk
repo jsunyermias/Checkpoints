@@ -1,0 +1,13 @@
+Package: checkpoints-tray-gtk
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
+Depends: checkpoints (>= @VERSION@), @SHLIBS@
+Recommends: adwaita-icon-theme
+Section: xfce
+Priority: optional
+Homepage: https://github.com/jsunyermias/Checkpoints
+Description: Snapper snapshots in the system tray of XFCE and LXDE
+ The panel of Checkpoints for XFCE and LXDE, with GTK 3: it lists, explores,
+ deletes and cleans up the snapshots of each subvolume, and opens them in
+ Checkpoints.

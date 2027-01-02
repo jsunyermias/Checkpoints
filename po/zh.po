@@ -1894,5 +1894,5 @@ msgstr "导览"
 msgid "Show in the system tray"
 msgstr "在系统托盘中显示"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "未安装“checkpoints-tray”软件包"
+msgid "The package “{name}” is not installed"
+msgstr "未安装“{name}”软件包"

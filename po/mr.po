@@ -1912,5 +1912,5 @@ msgstr "सफर"
 msgid "Show in the system tray"
 msgstr "सिस्टम ट्रेमध्ये दाखवा"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "“checkpoints-tray” पॅकेज स्थापित केलेले नाही"
+msgid "The package “{name}” is not installed"
+msgstr "“{name}” पॅकेज स्थापित केलेले नाही"

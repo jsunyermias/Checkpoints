@@ -170,8 +170,8 @@ subvolumes that you hide in Checkpoints.
 
 ## System tray
 
-For KDE Plasma, XFCE and LXDE, install the package [`checkpoints-tray`](../README.md#system-tray). Then **Show in the system tray**, in the main menu, puts
-there an icon that opens the same panel. It also appears when the session starts, until you turn it
+Install the package of your desktop: [`checkpoints-tray-qt`](../README.md#system-tray) for KDE Plasma, or
+`checkpoints-tray-gtk` for XFCE and LXDE. Then **Show in the system tray**, in the main menu, puts there an icon that opens the same panel. It also appears when the session starts, until you turn it
 off in the same place. GNOME has no system tray; there, use the extension.
 
 ## Command line
@@ -235,7 +235,8 @@ Snapper then finds no snapshots, or a folder with `.checkpoints-` in its name is
 **The extension does not appear.** It needs GNOME Shell 48 to 51 (`gnome-shell --version`), a new session
 after installing it, and to be on: `gnome-extensions enable checkpoints@jsunyermias.github.io`.
 
-**The icon of the system tray does not appear.** Install `checkpoints-tray` and turn it on in the main menu. If the panel of your
+**The icon of the system tray does not appear.** Install `checkpoints-tray-qt` (KDE Plasma)
+or `checkpoints-tray-gtk` (XFCE and LXDE) and turn it on in the main menu. If the panel of your
 desktop has no system tray (in XFCE and LXDE it can be removed), add it to the panel.
 
 **The language is not mine.** Choose it in **Language**, in the main menu, and restart Checkpoints. To

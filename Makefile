@@ -7,10 +7,11 @@
 #   make extension           package it, to be installed by each user
 #   make install-extension   install it under PREFIX, for every user
 #   make uninstall-extension
-# The panel of the system tray, for KDE Plasma, XFCE and LXDE, is another program, with Qt:
-#   make tray                build it (and check-tray)
-#   make install-tray        install it under PREFIX
-#   make uninstall-tray
+# The panel of the system tray is another program, with Qt for KDE Plasma and with GTK 3 for XFCE and LXDE:
+#   make tray-qt             build it (and check-tray-qt)
+#   make install-tray-qt     install it under PREFIX
+#   make uninstall-tray-qt
+#   make tray-gtk, check-tray-gtk, install-tray-gtk, uninstall-tray-gtk
 # Packages: make PREFIX=/usr && make install PREFIX=/usr DESTDIR="$pkgdir"
 # PREFIX, LIBEXECDIR and LOCALEDIR are built into the program: give the same
 # values to make and to make install.
@@ -149,25 +150,35 @@ preview-extension: extension
 		XDG_DATA_DIRS="$(SHARE):$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
 		dbus-run-session -- gnome-shell $$(gnome-shell --help | grep -q -e --devkit && echo --devkit || echo --nested) --wayland
 
-# The panel of the system tray (tray/), which `snapper-gtk --tray` looks for in LIBEXECDIR
+# The panels of the system tray (tray/), which `snapper-gtk --tray` looks for in LIBEXECDIR
 CMAKE ?= cmake
+CC ?= cc
 TRAY := checkpoints-tray
+TRAY_GTK_LIBRARIES := gtk+-3.0 json-glib-1.0 gio-unix-2.0 gtk-layer-shell-0
+TRAY_GTK_CFLAGS = -std=gnu11 -O2 -Wall -Wextra $$(pkg-config --cflags $(TRAY_GTK_LIBRARIES)) $(CPPFLAGS) $(CFLAGS)
+TRAY_GTK_LDLIBS = $(LDFLAGS) $$(pkg-config --libs $(TRAY_GTK_LIBRARIES))
 
-tray:
-	$(CMAKE) -S tray -B build/tray $(CMAKEFLAGS)
-	$(CMAKE) --build build/tray
+tray-qt:
+	$(CMAKE) -S tray/qt -B build/tray-qt $(CMAKEFLAGS)
+	$(CMAKE) --build build/tray-qt
 
-check-tray: tray
-	build/tray/$(TRAY)-test
+tray-gtk:
+	@pkg-config --exists --print-errors $(TRAY_GTK_LIBRARIES)
+	mkdir -p build/tray-gtk
+	$(CC) $(TRAY_GTK_CFLAGS) -o build/tray-gtk/$(TRAY)-gtk $(addprefix tray/gtk/,main.c icon.c menu.c place.c) $(TRAY_GTK_LDLIBS)
+	$(CC) $(TRAY_GTK_CFLAGS) -o build/tray-gtk/$(TRAY)-gtk-test $(addprefix tray/gtk/,test.c place.c) $(TRAY_GTK_LDLIBS)
 
-install-tray:
-	@test -x build/tray/$(TRAY) || { echo 'Run make tray first' >&2; exit 1; }
-	install -Dm755 build/tray/$(TRAY) $(DESTDIR)$(LIBEXECDIR)/$(TRAY)
+check-tray-qt check-tray-gtk: check-tray-%: tray-%
+	build/tray-$*/$(TRAY)-$*-test
 
-uninstall-tray:
-	rm -f $(DESTDIR)$(LIBEXECDIR)/$(TRAY)
+install-tray-qt install-tray-gtk: install-tray-%:
+	@test -x build/tray-$*/$(TRAY)-$* || { echo 'Run make tray-$* first' >&2; exit 1; }
+	install -Dm755 build/tray-$*/$(TRAY)-$* $(DESTDIR)$(LIBEXECDIR)/$(TRAY)-$*
 
-.PHONY: tray check-tray install-tray uninstall-tray
+uninstall-tray-qt uninstall-tray-gtk: uninstall-tray-%:
+	rm -f $(DESTDIR)$(LIBEXECDIR)/$(TRAY)-$*
+
+.PHONY: $(foreach target,tray check-tray install-tray uninstall-tray,$(target)-qt $(target)-gtk)
 
 # Not for a user: `make extension` and `gnome-extensions install` do that
 SYSTEM_EXTENSION = $(DESTDIR)$(DATADIR)/gnome-shell/extensions/$(UUID)

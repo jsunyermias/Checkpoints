@@ -1894,5 +1894,5 @@ msgstr "Tur"
 msgid "Show in the system tray"
 msgstr "Tampilkan di baki sistem"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Paket “checkpoints-tray” belum terpasang"
+msgid "The package “{name}” is not installed"
+msgstr "Paket “{name}” belum terpasang"

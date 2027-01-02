@@ -1984,5 +1984,5 @@ msgstr "جولة"
 msgid "Show in the system tray"
 msgstr "الإظهار في علبة النظام"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "الحزمة “checkpoints-tray” غير مثبتة"
+msgid "The package “{name}” is not installed"
+msgstr "الحزمة “{name}” غير مثبتة"

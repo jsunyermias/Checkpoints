@@ -1912,5 +1912,5 @@ msgstr "Ìrìn-àjò"
 msgid "Show in the system tray"
 msgstr "Fi hàn nínú àtẹ ètò"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "A kò tíì fi àkópọ̀ “checkpoints-tray” sori ẹrọ"
+msgid "The package “{name}” is not installed"
+msgstr "A kò tíì fi àkópọ̀ “{name}” sori ẹrọ"

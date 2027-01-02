@@ -128,11 +128,17 @@ Its look is based on [Wisp](https://github.com/epogonii/wisp).
 
 ## System tray
 
-For KDE Plasma, XFCE and LXDE, the same panel in the system tray, made with Qt and the Breeze style. It
-is a separate package, `checkpoints-tray`, which needs Qt 6.8 and KDE Frameworks 6: Debian 13 or newer, Fedora and Arch
-Linux. From the sources, `make tray && sudo make install-tray`; it needs CMake and the development packages
-of Qt 6, KStatusNotifierItem, KWindowSystem, LayerShellQt and Wayland. Then turn on **Show in the system
-tray** in the main menu of Checkpoints.
+For the other desktops, the same panel in the system tray, with the look of each one. Install the package of yours:
+
+- **KDE Plasma:** `checkpoints-tray-qt`, made with Qt. It needs Qt 6.8 and KDE Frameworks 6: Debian 13 or newer, Fedora
+  and Arch Linux.
+- **XFCE and LXDE:** `checkpoints-tray-gtk`, made with GTK 3, as those desktops. It follows your GTK theme.
+
+Then turn on **Show in the system tray** in the main menu of Checkpoints.
+
+From the sources, `make tray-qt && sudo make install-tray-qt`, with CMake and the development packages of Qt 6,
+KStatusNotifierItem, KWindowSystem, LayerShellQt and Wayland; or `make tray-gtk && sudo make install-tray-gtk`, with a
+C compiler and those of GTK 3, JSON-GLib and gtk-layer-shell.
 
 ## Language support
 

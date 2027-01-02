@@ -1,9 +1,8 @@
-// The icon and the panel of Checkpoints in the system tray, for KDE Plasma, XFCE and LXDE.
+// The icon and the panel of Checkpoints in the system tray, for KDE Plasma.
 // `snapper-gtk --tray` starts it and does what is asked for here (see src/tray.rs): what one says to
 // the other are lines of JSON, in the standard input and output.
 #include "panel.h"
 #include "place.h"
-#include "style.h"
 
 #include <KStatusNotifierItem>
 #include <KWindowSystem>
@@ -36,7 +35,6 @@ public:
         QGuiApplication::setApplicationDisplayName(text("name"));
         QGuiApplication::setDesktopFileName(text("id"));
         QGuiApplication::setLayoutDirection(texts[QLatin1String("rtl")].toBool() ? Qt::RightToLeft : Qt::LeftToRight);
-        applyStyle(text("appearance"));
         m_panel = std::make_unique<Panel>(texts);
         connect(m_panel.get(), &Panel::used, this, tell);
 
@@ -81,7 +79,7 @@ private:
         if (KWindowSystem::isPlatformX11()) {
             return m_panel->toggle(QCursor::pos());
         }
-        if (!isPlasma()) {
+        if (!qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(u':').contains(QLatin1String("KDE"), Qt::CaseInsensitive)) {
             return m_panel->toggle(at);
         }
         QList<Output> outputs;
@@ -102,7 +100,7 @@ private:
 int main(int argc, char **argv)
 {
     QApplication app(argc, argv);
-    QApplication::setApplicationName(QStringLiteral("checkpoints-tray"));
+    QApplication::setApplicationName(QStringLiteral("checkpoints-tray-qt"));
     QApplication::setQuitOnLastWindowClosed(false);
     std::unique_ptr<Tray> tray;
     QByteArray pending;
