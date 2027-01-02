@@ -8,8 +8,10 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 
+use crate::edit::{is_important, save_edit, SnapshotEdit};
 use crate::snapper::{self, Snapshot};
-use crate::systemd::{self, Systemd, TimerStatus};
+use crate::systemd::{self, controls_usable, status_text, Systemd, TimerStatus};
+use crate::values::{access_changes, can_create, clean_path, config_name, snapshots_path, valid_limit, valid_size};
 use crate::window::{self, Ui};
 
 type Pending = Rc<RefCell<HashMap<String, String>>>;
@@ -110,30 +112,6 @@ const GROUPS: &[(&str, &str, &[Field])] = &[
         )],
     ),
 ];
-
-fn valid_limit(s: &str) -> bool {
-    let num = |p: &str| p.parse::<u64>().ok().filter(|_| p.bytes().all(|c| c.is_ascii_digit()));
-    match s.split_once('-') {
-        Some((a, b)) => matches!((num(a), num(b)), (Some(a), Some(b)) if a <= b),
-        None => num(s).is_some(),
-    }
-}
-
-/// A fraction of the filesystem, or a size with its unit (`20GiB`, `1.5 T`) that fits in 64 bits.
-fn valid_size(s: &str) -> bool {
-    let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
-    let (number, unit) = (s[..end].parse::<f64>(), s[end..].trim().to_ascii_lowercase());
-    let Ok(number) = number else { return false };
-    if unit.is_empty() {
-        return number <= 1.0;
-    }
-    let power = unit.chars().next().and_then(|c| "bkmgtpe".find(c)).filter(|p| match &unit[1..] {
-        "" => true,
-        "b" | "ib" => *p > 0,
-        _ => false,
-    });
-    power.is_some_and(|p| number * 1024f64.powi(p as i32) < 18_446_744_073_709_551_616.0)
-}
 
 fn spin_row(field: &Field, min: f64, max: f64, digits: u32, value: f64) -> adw::SpinRow {
     let row = adw::SpinRow::with_range(min, max, 1.0);
@@ -449,53 +427,6 @@ pub fn config_dialog(ui: &Rc<Ui>) {
 
 // ── Routines ────────────────────────────────────────────────────────
 
-pub fn fmt_relative(ts: i64) -> String {
-    let now = glib::real_time() / 1_000_000;
-    let d = ts - now;
-    let a = d.abs();
-    let s = if a < 60 {
-        return if d >= 0 { crate::i18n::tr("now").into() } else { crate::i18n::tr("a moment ago").into() };
-    } else if a < 3600 {
-        format!("{} min", a / 60)
-    } else if a < 86_400 {
-        format!("{} h", a / 3600)
-    } else {
-        crate::trf!("{arg0} days", arg0 = a / 86_400)
-    };
-    if d >= 0 { crate::trf!("in {s}", s = s) } else { crate::trf!("{s} ago", s = s) }
-}
-
-fn status_text(st: &TimerStatus) -> String {
-    if st.error.is_some() {
-        return crate::i18n::tr("Could not read its status").into();
-    }
-    if !st.installed {
-        return crate::i18n::tr("Not installed").into();
-    }
-    match st.transient.as_deref() {
-        Some("deactivating") => return crate::i18n::tr("Stopping…").into(),
-        Some(_) => return crate::i18n::tr("Starting…").into(),
-        None => {}
-    }
-    // “Enabled” (starts with the system) and “running” are different things
-    match (st.enabled, st.active) {
-        (false, false) => return crate::i18n::tr("Disabled").into(),
-        (true, false) => return crate::i18n::tr("Enabled, but currently stopped").into(),
-        (false, true) => return crate::i18n::tr("Running, but will not start at boot").into(),
-        (true, true) => {}
-    }
-    let next = st.next.map(fmt_relative).unwrap_or_else(|| "—".into());
-    let last = st.last.map(fmt_relative).unwrap_or_else(|| crate::i18n::tr("never").into());
-    crate::trf!("Next: {next} · Last: {last}", next = next, last = last)
-}
-
-/// Can the switch and “Run now” be used? Not while the state is
-/// unknown, systemd is halfway through starting or stopping it, or a command
-/// from the row is already running.
-fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
-    st.installed && st.error.is_none() && st.transient.is_none() && !busy
-}
-
 /// Reads the state again and sets the text and the controls as they really
 /// are. If systemd is still starting or stopping it, checks again
 /// until it finishes (as long as the row is still shown).
@@ -740,10 +671,6 @@ pub fn routines_dialog(ui: &Rc<Ui>) {
 
 // ── New configuration ───────────────────────────────────────────────
 
-fn snapshots_path(subvolume: &str) -> String {
-    format!("{}/.snapshots", subvolume.trim_end_matches('/'))
-}
-
 /// Lists the subvolumes; choosing one fills in the path and, if it was not typed, the name.
 fn subvolume_button(subvolumes: &[String], path: &adw::EntryRow, name: &adw::EntryRow) -> gtk::MenuButton {
     let menu = gio::Menu::new();
@@ -778,25 +705,6 @@ fn subvolume_button(subvolumes: &[String], path: &adw::EntryRow, name: &adw::Ent
     button
 }
 
-/// “root” for “/”: Debian's and others' package managers look for that name. Otherwise, the
-/// last folder.
-fn config_name(subvolume: &str) -> String {
-    let name = match subvolume.trim_end_matches('/').rsplit('/').next() {
-        None | Some("") => return "root".into(),
-        Some("root") => return "root-home".into(),
-        Some(last) => last,
-    };
-    let name: String = name.chars().map(|c| if c.is_ascii_alphanumeric() || matches!(c, '_' | '.') { c } else { '-' }).collect();
-    // Nothing is left of a name in another alphabet: it is up to the user
-    name.trim_matches(['.', '-']).to_owned()
-}
-
-/// Those the helper accepts (NAME).
-fn valid_name(name: &str) -> bool {
-    name.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
-        && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-}
-
 async fn confirm_adopt(ui: &Rc<Ui>, subvolume: &str) -> bool {
     use crate::i18n::tr;
     let dialog = adw::AlertDialog::new(
@@ -808,24 +716,6 @@ async fn confirm_adopt(ui: &Rc<Ui>, subvolume: &str) -> bool {
     dialog.set_default_response(Some("create"));
     dialog.set_close_response("cancel");
     dialog.choose_future(Some(&ui.window)).await == "create"
-}
-
-/// Names as snapper takes them: separated by spaces (also accepted: commas).
-fn name_list(text: &str) -> String {
-    text.replace(',', " ").split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-/// Access of a new configuration. Without users or groups, that of the template stays.
-fn access_changes(users: &str, groups: &str, files: bool) -> HashMap<String, String> {
-    let mut changes: HashMap<String, String> = [("ALLOW_USERS", users), ("ALLOW_GROUPS", groups)]
-        .into_iter()
-        .map(|(key, text)| (key.to_owned(), name_list(text)))
-        .filter(|(_, names)| !names.is_empty())
-        .collect();
-    if !changes.is_empty() {
-        changes.insert("SYNC_ACL".into(), if files { "yes" } else { "no" }.into());
-    }
-    changes
 }
 
 pub fn new_config_dialog(ui: &Rc<Ui>) {
@@ -898,7 +788,7 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
         let (dialog, name, path) = (dialog.downgrade(), name.downgrade(), path.downgrade());
         move || {
             let (Some(dialog), Some(name), Some(path)) = (dialog.upgrade(), name.upgrade(), path.upgrade()) else { return };
-            dialog.set_response_enabled("create", valid_name(&name.text()) && path.text().starts_with('/'));
+            dialog.set_response_enabled("create", can_create(&name.text(), &path.text()));
         }
     };
     {
@@ -912,8 +802,7 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
         if dialog.choose_future(Some(&ui.window)).await != "create" {
             return;
         }
-        let (n, p) = (name.text().to_string(), path.text().to_string());
-        let p = Some(p.trim_end_matches('/')).filter(|p| !p.is_empty()).unwrap_or("/").to_owned();
+        let (n, p) = (name.text().to_string(), clean_path(&path.text()).to_owned());
         let fstype = std::fs::read("/proc/self/mountinfo").ok().and_then(|m| snapper::lvm_fstype(&m, &p));
         let template = templates.get(template.selected() as usize).map_or("default", String::as_str);
         let _working;
@@ -956,120 +845,6 @@ pub fn new_config_dialog(ui: &Rc<Ui>) {
 }
 
 // ── Edit snapshot ───────────────────────────────────────────────────
-
-/// What the user changed in “Edit snapshot” (`None`: not
-/// touched). The description and the user data belong to the “pre”; the
-/// cleanup and “Important”, to both snapshots of a pair.
-#[derive(Default)]
-pub(crate) struct SnapshotEdit {
-    pub description: Option<String>,
-    pub cleanup: Option<String>,
-    pub important: Option<bool>,
-    /// Only the keys that were changed. `None`: deleted.
-    pub userdata: Option<HashMap<String, Option<String>>>,
-}
-
-/// What to change in `old` to have `new`.
-fn userdata_changes(old: &HashMap<String, String>, new: &HashMap<String, String>) -> HashMap<String, Option<String>> {
-    let gone = old.keys().filter(|k| !new.contains_key(*k)).map(|k| (k.clone(), None));
-    let set = new.iter().filter(|(k, v)| old.get(*k) != Some(*v)).map(|(k, v)| (k.clone(), Some(v.clone())));
-    gone.chain(set).collect()
-}
-
-impl SnapshotEdit {
-    pub fn is_empty(&self) -> bool {
-        self.description.is_none() && self.cleanup.is_none() && self.important.is_none() && self.userdata.is_none()
-    }
-}
-
-/// Saves `edit`, and whether they are `read_only`, on each snapshot (as it was shown and whether it is the
-/// “pre”): once all are known to be the same, reads each again right before and changes only what was edited. Used by the “Edit”
-/// dialog and by the cleanup change (of one or several), which hold the configuration meanwhile.
-pub(crate) async fn save_edit(
-    proxy: &snapper::SnapperProxy<'static>,
-    cfg: &str,
-    snaps: &[(Snapshot, bool)],
-    edit: &SnapshotEdit,
-    read_only: Option<bool>,
-) -> zbus::Result<()> {
-    let mut only = None;
-    if let [(shown, _)] = snaps {
-        only = Some(snapper::still_there(proxy, cfg, shown).await?);
-    } else {
-        let all: Vec<&Snapshot> = snaps.iter().map(|(shown, _)| shown).collect();
-        snapper::still_those(proxy, cfg, &all).await?;
-    }
-    for (shown, is_pre) in snaps {
-        let fresh = match only.take() {
-            Some(fresh) => fresh,
-            None => snapper::fresh(proxy, cfg, shown).await?,
-        };
-        let (d, c, userdata) = merge_edit(&fresh, edit, *is_pre);
-        if (&d, &c, &userdata) != (&fresh.description, &fresh.cleanup, &fresh.userdata) {
-            let userdata = snapper::to_wire(&userdata);
-            proxy.set_snapshot(cfg, shown.number, &d, &c, snapper::borrowed(&userdata)).await?;
-        }
-    }
-    // Last, so that nothing else can fail with only some of them unprotected
-    if let Some(read_only) = read_only {
-        // Those changed here: another program may have done it before with the others
-        let mut changed: Vec<&Snapshot> = Vec::new();
-        for (shown, _) in snaps {
-            let set = async {
-                if snapper::is_read_only(proxy, cfg, shown).await? != read_only {
-                    proxy.set_snapshot_read_only(cfg, shown.number, read_only).await?;
-                    changed.push(shown);
-                }
-                Ok::<_, zbus::Error>(())
-            };
-            if let Err(e) = set.await {
-                let mut message = snapper::describe_error(&e);
-                for done in changed {
-                    let undone = async {
-                        if snapper::is_read_only(proxy, cfg, done).await? == read_only {
-                            proxy.set_snapshot_read_only(cfg, done.number, !read_only).await?;
-                        }
-                        Ok::<_, zbus::Error>(())
-                    };
-                    if undone.await.is_err() && !read_only {
-                        message.push_str(&format!("\n{}", crate::trf!("Snapshot #{n} is now writable", n = done.number)));
-                    }
-                }
-                return Err(zbus::Error::Failure(message));
-            }
-        }
-    }
-    Ok(())
-}
-
-/// What is saved on a freshly read snapshot (`fresh`): what the
-/// user changed and, for the rest, what it has now (not what it had when
-/// the dialog opened, which may have changed elsewhere). Returns description, cleanup
-/// and user data.
-pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) -> (String, String, HashMap<String, String>) {
-    let description = match (&edit.description, is_pre) {
-        (Some(d), true) => d.clone(),
-        _ => fresh.description.clone(),
-    };
-    let cleanup = edit.cleanup.clone().unwrap_or_else(|| fresh.cleanup.clone());
-    let mut userdata = fresh.userdata.clone();
-    for (key, value) in edit.userdata.iter().filter(|_| is_pre).flatten() {
-        match value {
-            Some(value) => userdata.insert(key.clone(), value.clone()),
-            None => userdata.remove(key),
-        };
-    }
-    match edit.important {
-        Some(true) => {
-            userdata.insert("important".into(), "yes".into());
-        }
-        Some(false) => {
-            userdata.remove("important");
-        }
-        None => {}
-    }
-    (description, cleanup, userdata)
-}
 
 
 /// Snapshot properties: what cannot be changed (number, dates, user, type)
@@ -1145,12 +920,12 @@ pub(crate) fn snapshot_properties_dialog_for(
         .css_classes(["boxed-list"])
         .build();
     let info = |title: &str, value: &str| fields.append(&window::info_row(title, value));
-    info(crate::i18n::tr("Number"), &window::numbers_label(pre, post));
-    info(crate::i18n::tr("Date"), &window::fmt_date(pre.date));
+    info(crate::i18n::tr("Number"), &crate::listing::numbers_label(pre, post));
+    info(crate::i18n::tr("Date"), &crate::listing::fmt_date(pre.date));
     if let Some(p) = post {
-        info(crate::i18n::tr("Date (post)"), &window::fmt_date(p.date));
+        info(crate::i18n::tr("Date (post)"), &crate::listing::fmt_date(p.date));
     }
-    info(crate::i18n::tr("User"), &window::fmt_user(pre.user));
+    info(crate::i18n::tr("User"), &crate::listing::fmt_user(pre.user));
     info(crate::i18n::tr("Type"), if post.is_some() { snapper::pair_label() } else { pre.kind_label() });
 
     let desc = adw::EntryRow::builder()
@@ -1172,7 +947,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         .model(&gtk::StringList::new(&labels))
         .selected(initial_cleanup)
         .build();
-    let initial_important = pre.userdata.get("important").is_some_and(|v| v == "yes");
+    let initial_important = is_important(pre);
     let important = adw::SwitchRow::builder()
         .title(crate::i18n::tr("Important"))
         .subtitle(crate::i18n::tr("Counts towards “Maximum important”"))
@@ -1227,27 +1002,9 @@ pub(crate) fn snapshot_properties_dialog_for(
     let (ui2, cfg, pre, post) = (ui.clone(), cfg.to_string(), pre.clone(), post.clone());
     dialog.connect_response(Some("save"), move |_, _| {
         let ui = ui2.clone();
-        // If the field was not touched, the data stays as is (without
-        // going through the text, which would trim spaces at the ends)
-        let edited_ud = if userdata.is_sensitive() && Some(userdata.text().as_str()) != ud_text.as_deref() {
-            let shown = ud_text.as_deref().and_then(|t| snapper::parse_userdata(t).ok()).unwrap_or_default();
-            match snapper::parse_userdata(&userdata.text()) {
-                Ok(u) => Some(userdata_changes(&shown, &u)),
-                Err(_) => return,
-            }
-        } else {
-            None
-        };
-        // Only what the user changed; the rest is taken from the snapshot
-        // as it is now (it may have changed elsewhere while the dialog was open).
-        // Snapper expects escaped text (like file names).
-        let edit = SnapshotEdit {
-            description: (desc.text() != crate::changes::display(&pre.description))
-                .then(|| crate::changes::escape(desc.text().as_bytes())),
-            cleanup: (cleanup.selected() != initial_cleanup).then(|| values[cleanup.selected() as usize].clone()),
-            important: (important.is_active() != initial_important).then(|| important.is_active()),
-            userdata: edited_ud,
-        };
+        let typed = userdata.is_sensitive().then(|| userdata.text());
+        let cleanup = values[cleanup.selected() as usize].as_str();
+        let Some(edit) = SnapshotEdit::of(&pre, &desc.text(), cleanup, important.is_active(), typed.as_deref()) else { return };
         let ro_change = was_read_only.get().filter(|was| *was != read_only.is_active()).map(|_| read_only.is_active());
         // Nothing changed: just close, staying where the user was
         if edit.is_empty() && ro_change.is_none() {
@@ -1259,120 +1016,4 @@ pub(crate) fn snapshot_properties_dialog_for(
         });
     });
     dialog.present(Some(parent));
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn suggested_names() {
-        assert_eq!(["/", "/root", "/home", "/var/log", "/srv/my data", "/home/me/.cache", "/data/", "/srv/ñu.x", "/srv/数据"].map(config_name),
-            ["root", "root-home", "home", "log", "my-data", "cache", "data", "u.x", ""]);
-        assert!(["root", "my-data", "a.b", "_x"].iter().all(|n| valid_name(n)));
-        assert!(["", "-x", ".x", "a b", "a/b", "ñu"].iter().all(|n| !valid_name(n)));
-    }
-
-    #[test]
-    fn limits_that_snapper_understands() {
-        assert!(["0", "10", "2-10", "5-5"].iter().all(|l| valid_limit(l)));
-        assert!(["", "-", "10-2", "a", "+1", "1-", "18446744073709551616", "18446744073709551616-1"].iter().all(|l| !valid_limit(l)));
-        assert!(["0.5", "1", "20GiB", "1.5 TiB", "300 mb", "15.9 E", "5 B"].iter().all(|l| valid_size(l)));
-        assert!(["", "a lot", "GiB", "20 apples", "1000", "-1", "nan", "16EiB", "20000 PB", "1 i", "1 bb", "1 ñ"].iter().all(|l| !valid_size(l)));
-    }
-
-    #[test]
-    fn access_of_a_new_configuration() {
-        use super::access_changes;
-        assert!(access_changes("", " , ", true).is_empty());
-        let changes = access_changes(" jo,maria  ana ", "", true);
-        assert_eq!(changes.len(), 2);
-        assert_eq!(changes["ALLOW_USERS"], "jo maria ana");
-        assert_eq!(changes["SYNC_ACL"], "yes");
-        let changes = access_changes("", "wheel", false);
-        assert_eq!((changes["ALLOW_GROUPS"].as_str(), changes["SYNC_ACL"].as_str()), ("wheel", "no"));
-    }
-
-    #[test]
-    fn routine_controls_wait_for_systemd() {
-        let ok = TimerStatus { installed: true, enabled: true, active: true, ..Default::default() };
-        assert!(controls_usable(&ok, false));
-        // With a command from the row running, locked
-        assert!(!controls_usable(&ok, true));
-        // Halfway through stopping or starting: neither switch nor “Run now”
-        let stopping = TimerStatus { transient: Some("deactivating".into()), ..ok.clone() };
-        assert!(!controls_usable(&stopping, false));
-        assert_eq!(status_text(&stopping), "Stopping…");
-        let unknown = TimerStatus { error: Some("x".into()), ..ok };
-        assert!(!controls_usable(&unknown, false));
-    }
-
-    fn snap(number: u32, description: &str, cleanup: &str, ud: &[(&str, &str)]) -> Snapshot {
-        Snapshot {
-            subvolume: "/".into(),
-            number,
-            kind: 0,
-            pre_number: 0,
-            date: 0,
-            user: 0,
-            description: description.into(),
-            cleanup: cleanup.into(),
-            userdata: ud.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(),
-        }
-    }
-
-    #[test]
-    fn editing_the_data_keeps_important() {
-        let fresh = snap(1, "", "number", &[("important", "yes"), ("tag", "one")]);
-        let shown = snapper::parse_userdata("tag=one").unwrap();
-        let edit = |important, text| SnapshotEdit {
-            important, userdata: Some(userdata_changes(&shown, &snapper::parse_userdata(text).unwrap())), ..Default::default()
-        };
-        let after = |edit| merge_edit(&fresh, &edit, true).2;
-        assert_eq!(after(edit(None, "tag=two")), snap(1, "", "", &[("important", "yes"), ("tag", "two")]).userdata);
-        assert!(!after(edit(Some(false), "tag=two")).contains_key("important"));
-        assert_eq!(after(edit(None, "important=no"))["important"], "no");
-        // Someone else added a key and changed another meanwhile
-        let fresh = snap(1, "", "", &[("by", "zypper"), ("old", "2"), ("tag", "one")]);
-        let edit = SnapshotEdit { userdata: Some(userdata_changes(&shown, &HashMap::new())), ..Default::default() };
-        assert_eq!(merge_edit(&fresh, &edit, true).2, snap(1, "", "", &[("by", "zypper"), ("old", "2")]).userdata);
-    }
-
-    #[test]
-    fn edit_keeps_what_was_not_touched() {
-        // Changed elsewhere while the dialog was open: another description on the “post”,
-        // another cleanup and other user data
-        let post = snap(8, "new post", "timeline", &[("by", "zypper")]);
-        // Only “Important” was touched
-        let edit = SnapshotEdit { important: Some(true), ..Default::default() };
-        let (d, c, ud) = merge_edit(&post, &edit, false);
-        assert_eq!((d.as_str(), c.as_str()), ("new post", "timeline"));
-        assert_eq!(ud.get("by").map(String::as_str), Some("zypper"));
-        assert_eq!(ud.get("important").map(String::as_str), Some("yes"));
-        // The edited description and data belong to the “pre”; the cleanup, to both
-        let pre = snap(7, "before", "number", &[("a", "1")]);
-        let edit = SnapshotEdit {
-            description: Some("other".into()),
-            cleanup: Some("timeline".into()),
-            userdata: Some([("b".to_string(), Some("2".to_string())), ("a".to_string(), None)].into()),
-            ..Default::default()
-        };
-        let (d, c, ud) = merge_edit(&pre, &edit, true);
-        assert_eq!((d.as_str(), c.as_str()), ("other", "timeline"));
-        assert_eq!(ud.keys().collect::<Vec<_>>(), ["b"]);
-        let (d, c, ud) = merge_edit(&post, &edit, false);
-        assert_eq!((d.as_str(), c.as_str()), ("new post", "timeline"));
-        assert_eq!(ud.get("by").map(String::as_str), Some("zypper"));
-        // Changing only the cleanup (context menu, or several at once): the rest,
-        // as it is now
-        let edit = SnapshotEdit { cleanup: Some("number".into()), ..Default::default() };
-        let (d, c, ud) = merge_edit(&post, &edit, false);
-        assert_eq!((d.as_str(), c.as_str()), ("new post", "number"));
-        assert_eq!(ud, post.userdata);
-        let (d, _, ud) = merge_edit(&pre, &edit, true);
-        assert_eq!(d, "before");
-        assert_eq!(ud, pre.userdata);
-        // With nothing touched, nothing is saved
-        assert!(SnapshotEdit::default().is_empty());
-    }
 }

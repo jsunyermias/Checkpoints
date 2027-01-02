@@ -2,6 +2,8 @@
 use super::*;
 
 
+use crate::edit::From;
+
 pub(super) fn create_dialog(ui: &Rc<Ui>) {
     create_dialog_from(ui, 0);
 }
@@ -164,12 +166,7 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     glib::spawn_future_local(async move {
         // Pre without post, so that a pair can be closed
         let snaps = snapper::list(&proxy, &cfg, &subvolume).await.unwrap_or_default();
-        let closed: std::collections::HashSet<u32> = snaps.iter().filter(|s| s.kind == 2).map(|s| s.pre_number).collect();
-        let open_pres: Vec<Snapshot> = snaps
-            .iter()
-            .filter(|s| s.kind == 1 && !closed.contains(&s.number))
-            .cloned()
-            .collect();
+        let open_pres = open_pres(&snaps);
 
         let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.is_btrfs());
         let new = new_snapshot_fields(&snaps, &open_pres, source, btrfs);
@@ -200,43 +197,26 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
             run_between(&ui, &cfg, new.command.text().trim(), &text, algo, &ud).await;
             return reload(&ui);
         }
-        let ud = snapper::to_wire(&ud);
-        let ud = snapper::borrowed(&ud);
-        let text = crate::changes::escape(new.desc.text().as_bytes());
         let source = if btrfs { new.sources.get(new.source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
-        let pre = open_pres.iter().rev().nth(new.pre_row.selected() as usize).filter(|_| chosen == POST);
-        // The configuration and the snapshot that is used have to be those that were shown
-        let (proxy, _held) = match snapper::hold(&cfg).await {
-            Ok(held) => held,
-            Err(e) => return ui.toast(&e),
-        };
-        if let Err(e) = snapper::check_config(&proxy, &cfg, &subvolume).await {
-            return ui.toast(&e);
-        }
-        if let Some(used) = pre.or(snaps.iter().find(|s| chosen == SINGLE && s.number == source && source != 0)) {
-            if let Err(e) = snapper::still_there(&proxy, &cfg, used).await {
-                return ui.toast(&snapper::describe_error(&e));
-            }
-        }
-        let res = match chosen {
-            PRE => proxy.create_pre_snapshot(&cfg, &text, algo, ud).await,
+        let read_only = new.read_only.is_active();
+        let from = match chosen {
+            PRE => From::Before,
             POST => {
-                let Some(pre) = pre else { return };
-                proxy.create_post_snapshot(&cfg, pre.number, &text, algo, ud).await
+                let Some(pre) = open_pres.iter().rev().nth(new.pre_row.selected() as usize) else { return };
+                From::After { pre }
             }
-            // The usual call, which old versions of snapperd also have
-            _ if source == 0 && new.read_only.is_active() => proxy.create_single_snapshot(&cfg, &text, algo, ud).await,
-            _ => proxy.create_single_snapshot_v2(&cfg, source, new.read_only.is_active(), &text, algo, ud).await,
+            _ if source == 0 => From::Now { read_only },
+            _ => {
+                let Some(source) = snaps.iter().find(|s| s.number == source) else { return };
+                From::Snapshot { source, read_only }
+            }
         };
-        match res {
+        match crate::edit::create(&cfg, &subvolume, from, &new.desc.text(), algo, &ud).await {
             Ok(n) => {
                 ui.toast(&crate::trf!("Snapshot #{n} created", n = n));
                 reload(&ui);
             }
-            Err(e) if snapper::is_unknown_method(&e) && source == 0 => {
-                ui.toast(crate::i18n::tr("This version of snapper does not support creating writable snapshots"))
-            }
-            Err(e) => ui.toast(&snapper::describe_error(&e)),
+            Err(e) => ui.toast(&e),
         }
     });
 }
@@ -404,37 +384,6 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, cfg: &str, shown: &[Snapshot]
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
     delete_shown(cfg, shown).await
-}
-
-/// The same without a window that could be doing something else with them.
-pub(super) async fn delete_shown(cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
-    let (proxy, _held) = snapper::hold(cfg).await?;
-    let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
-    let Some(subvolume) = shown.first().map(|s| s.subvolume.clone()) else { return Ok(String::new()) };
-    let list = index(snapper::list(&proxy, cfg, &subvolume).await.map_err(|e| snapper::describe_error(&e))?);
-    if !shown.iter().all(|s| list.get(&s.number) == Some(s)) {
-        return Err(snapper::explain("refused\0changed"));
-    }
-    let numbers: Vec<u32> = shown.iter().map(|s| s.number).collect();
-    let failed = proxy.delete_snapshots(cfg, &numbers).await.err().map(|e| snapper::describe_error(&e));
-    let Ok(list) = snapper::list(&proxy, cfg, &subvolume).await else {
-        return match failed {
-            Some(e) => Err(e),
-            None => Ok(crate::i18n::tr("Snapper accepted the deletion, but the result could not be verified; reload the list").into()),
-        };
-    };
-    let list = index(list);
-    let remaining: Vec<String> = shown.iter().filter(|s| list.get(&s.number).is_some_and(|l| l.is_same(s))).map(|s| format!("#{}", s.number)).collect();
-    let deleted = shown.len() - remaining.len();
-    if remaining.is_empty() {
-        return Ok(crate::trnf!("{n} snapshot deleted", "{n} snapshots deleted", deleted, n = deleted));
-    }
-    let partly = crate::trf!("Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)", deleted = deleted, arg0 = shown.len(), arg1 = remaining.join(", "));
-    match failed {
-        Some(e) if deleted == 0 => Err(e),
-        Some(e) => Ok(format!("{partly}: {e}")),
-        None => Ok(partly),
-    }
 }
 
 // ── Window actions ──────────────────────────────────────────────

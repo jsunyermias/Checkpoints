@@ -259,6 +259,53 @@ impl Systemd {
 }
 
 
+pub(crate) fn fmt_relative(ts: i64) -> String {
+    let now = gtk::glib::real_time() / 1_000_000;
+    let d = ts - now;
+    let a = d.abs();
+    let s = if a < 60 {
+        return if d >= 0 { crate::i18n::tr("now").into() } else { crate::i18n::tr("a moment ago").into() };
+    } else if a < 3600 {
+        format!("{} min", a / 60)
+    } else if a < 86_400 {
+        format!("{} h", a / 3600)
+    } else {
+        crate::trf!("{arg0} days", arg0 = a / 86_400)
+    };
+    if d >= 0 { crate::trf!("in {s}", s = s) } else { crate::trf!("{s} ago", s = s) }
+}
+
+pub(crate) fn status_text(st: &TimerStatus) -> String {
+    if st.error.is_some() {
+        return crate::i18n::tr("Could not read its status").into();
+    }
+    if !st.installed {
+        return crate::i18n::tr("Not installed").into();
+    }
+    match st.transient.as_deref() {
+        Some("deactivating") => return crate::i18n::tr("Stopping…").into(),
+        Some(_) => return crate::i18n::tr("Starting…").into(),
+        None => {}
+    }
+    // “Enabled” (starts with the system) and “running” are different things
+    match (st.enabled, st.active) {
+        (false, false) => return crate::i18n::tr("Disabled").into(),
+        (true, false) => return crate::i18n::tr("Enabled, but currently stopped").into(),
+        (false, true) => return crate::i18n::tr("Running, but will not start at boot").into(),
+        (true, true) => {}
+    }
+    let next = st.next.map(fmt_relative).unwrap_or_else(|| "—".into());
+    let last = st.last.map(fmt_relative).unwrap_or_else(|| crate::i18n::tr("never").into());
+    crate::trf!("Next: {next} · Last: {last}", next = next, last = last)
+}
+
+/// Can the switch and “Run now” be used? Not while the state is
+/// unknown, systemd is halfway through starting or stopping it, or a command
+/// from the row is already running.
+pub(crate) fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
+    st.installed && st.error.is_none() && st.transient.is_none() && !busy
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -340,5 +387,19 @@ mod tests {
         assert!(not_installed(&e("org.freedesktop.DBus.Error.FileNotFound")));
         assert!(!not_installed(&e("org.freedesktop.DBus.Error.NoReply")));
         assert!(!not_installed(&zbus::Error::InvalidReply));
+    }
+
+    #[test]
+    fn routine_controls_wait_for_systemd() {
+        let ok = TimerStatus { installed: true, enabled: true, active: true, ..Default::default() };
+        assert!(controls_usable(&ok, false));
+        // With a command from the row running, locked
+        assert!(!controls_usable(&ok, true));
+        // Halfway through stopping or starting: neither switch nor “Run now”
+        let stopping = TimerStatus { transient: Some("deactivating".into()), ..ok.clone() };
+        assert!(!controls_usable(&stopping, false));
+        assert_eq!(status_text(&stopping), "Stopping…");
+        let unknown = TimerStatus { error: Some("x".into()), ..ok };
+        assert!(!controls_usable(&unknown, false));
     }
 }

@@ -1,88 +1,6 @@
 //! The snapshot list: grouping, mounted snapshots, used space, selection and menus.
 use super::*;
 
-/// Groups pre/post into a single entry, as `snapper list` does.
-pub(super) fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
-    let numbers: std::collections::HashSet<u32> = snaps.iter().map(|s| s.number).collect();
-    let mut posts: HashMap<u32, Snapshot> = snaps
-        .iter()
-        .filter(|s| s.kind == 2 && numbers.contains(&s.pre_number))
-        .map(|s| (s.pre_number, s.clone()))
-        .collect();
-
-    let mut out: Vec<_> = snaps
-        .into_iter()
-        .filter(|s| s.number != 0) // 0 = current system
-        .filter(|s| !(s.kind == 2 && numbers.contains(&s.pre_number)))
-        .map(|s| {
-            let post = if s.kind == 1 { posts.remove(&s.number) } else { None };
-            (s, post)
-        })
-        .collect();
-    out.sort_by_key(|(snapshot, _)| std::cmp::Reverse(snapshot.number));
-    out
-}
-
-pub(crate) fn fmt_date(ts: i64) -> String {
-    glib::DateTime::from_unix_local(ts)
-        .ok()
-        .and_then(|d| d.format("%e %b %Y, %H:%M").ok())
-        .map(|s| s.trim().to_string())
-        .unwrap_or_default()
-}
-
-pub(crate) fn fmt_user(uid: u32) -> String {
-    if uid == 0 { "root".into() } else { format!("uid {uid}") }
-}
-
-pub(crate) fn numbers_label(pre: &Snapshot, post: &Option<Snapshot>) -> String {
-    match post {
-        Some(p) => format!("#{} → #{}", pre.number, p.number),
-        None => format!("#{}", pre.number),
-    }
-}
-
-pub(crate) fn title_of(pre: &Snapshot, post: &Option<Snapshot>) -> String {
-    let d = if pre.description.is_empty() {
-        post.as_ref().map(|p| p.description.as_str()).unwrap_or("")
-    } else {
-        pre.description.as_str()
-    };
-    if d.is_empty() { crate::i18n::tr("No description").into() } else { crate::changes::display(d) }
-}
-
-/// System mount points (from /proc/self/mountinfo, with the kernel's
-/// octal escapes undone).
-pub(super) fn system_mount_points() -> std::collections::HashSet<std::path::PathBuf> {
-    std::fs::read("/proc/self/mountinfo").map(|t| parse_mount_points(&t)).unwrap_or_default()
-}
-
-pub(super) fn parse_mount_points(text: &[u8]) -> std::collections::HashSet<std::path::PathBuf> {
-    text.split(|b| *b == b'\n')
-        .filter_map(|line| line.split(|b| *b == b' ').nth(4))
-        .map(snapper::mount_field)
-        .collect()
-}
-
-/// Snapshots mounted as a separate filesystem (LVM, for example).
-/// On Btrfs they do not need to be mounted, so they never show up here.
-pub(super) fn mounted_snapshots(subvolume: &str) -> std::collections::HashSet<u32> {
-    snapshots_in(subvolume, &system_mount_points())
-}
-
-pub(super) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<std::path::PathBuf>) -> std::collections::HashSet<u32> {
-    let base = std::path::Path::new(subvolume).join(".snapshots");
-    mounts
-        .iter()
-        .filter_map(|m| {
-            let rest = m.strip_prefix(&base).ok()?;
-            let mut parts = rest.iter();
-            let n = parts.next()?.to_str()?.parse().ok()?;
-            (parts.next()? == "snapshot" && parts.next().is_none()).then_some(n)
-        })
-        .collect()
-}
-
 /// Selected items that no longer exist leave the selection
 /// and the rest are updated with the new data (it may have changed elsewhere)
 fn keep_selected(ui: &Ui, entries: &[(Snapshot, Option<Snapshot>)]) {
@@ -253,25 +171,6 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     show_used_space(ui, cfg, used_rows, generation).await;
 }
 
-/// Text and explanation for the row of these snapshots, if the system starts from one.
-fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String, String)> {
-    use crate::i18n::tr;
-    let has = |n: Option<u32>| n.is_some_and(|n| numbers.contains(&n));
-    let marks: Vec<(&'static str, &'static str)> = [
-        (has(boot.active), tr("Active"), tr("The system is running from this snapshot")),
-        (has(boot.default), tr("Default"), tr("The system will start from this snapshot after restarting")),
-    ]
-    .into_iter().filter(|m| m.0).map(|m| (m.1, m.2)).collect();
-    let join = |f: fn(&(&'static str, &'static str)) -> &'static str, by: &str| marks.iter().map(f).collect::<Vec<_>>().join(by);
-    (!marks.is_empty()).then(|| (join(|m| m.0, " · "), join(|m| m.1, "\n")))
-}
-
-/// Only with Btrfs quotas set up (QGROUP), the only case where snapper can tell it.
-pub(super) fn has_quota(config: &snapper::Config) -> bool {
-    config.is_btrfs()
-        && config.attrs.get("QGROUP").is_some_and(|q| !q.trim().is_empty())
-}
-
 /// Adds to each row the space only its snapshots take (both for a pre/post pair).
 pub(super) async fn show_used_space(ui: &Rc<Ui>, cfg: &str, rows: Vec<(Vec<u32>, adw::ActionRow, String)>, generation: u64) {
     let quota = ui.configs.borrow().iter().find(|c| c.name == cfg).is_some_and(has_quota);
@@ -355,11 +254,6 @@ fn clear_done(ui: &Rc<Ui>, cfg: &str, done: &[(Snapshot, Option<Snapshot>)]) {
     if same {
         clear_selection(ui);
     }
-}
-
-/// Whether the description of a snapshot has the text that is being searched.
-fn found(query: &str, title: &str) -> bool {
-    title.to_lowercase().contains(&query.trim().to_lowercase())
 }
 
 /// Leaves in the list only what is being searched, while it is typed.
@@ -535,10 +429,10 @@ pub(super) fn cleanup_selected(ui: &Rc<Ui>, value: String) {
         let (valid, single): (Vec<_>, Vec<_>) = chosen.iter().cloned().partition(|(_, post)| value != "empty-pre-post" || post.is_some());
         let skipped = single.len();
         // Only the cleanup: the rest is read again (it may have changed elsewhere)
-        let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
+        let edit = crate::edit::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
         let snaps: Vec<(Snapshot, bool)> =
             valid.into_iter().flat_map(|(pre, post)| std::iter::once((pre, true)).chain(post.map(|p| (p, false)))).collect();
-        if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
+        if let Err(e) = crate::edit::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
             ui.toast(&snapper::describe_error(&e));
             reload(&ui);
             return;
@@ -856,10 +750,10 @@ pub(super) fn snapshot_actions(
                 }
             };
             // Only the cleanup: the rest is read again (it may have changed elsewhere)
-            let edit = settings::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
+            let edit = crate::edit::SnapshotEdit { cleanup: Some(value.clone()), ..Default::default() };
             let snaps: Vec<(Snapshot, bool)> =
                 std::iter::once((pre.clone(), true)).chain(post.iter().map(|p| (p.clone(), false))).collect();
-            if let Err(e) = settings::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
+            if let Err(e) = crate::edit::save_edit(&proxy, &cfg, &snaps, &edit, None).await {
                 reload(&ui);
                 return ui.toast(&snapper::describe_error(&e));
             }
