@@ -1,4 +1,4 @@
-"""Checkpoints session. Only explicit operations are accepted. Invoked with isolated Python and private pipes."""
+"""Checkpoints session. Only explicit operations are accepted. Invoked with isolated Python and a private socket."""
 import collections
 import contextlib
 import ctypes
@@ -8,12 +8,14 @@ import json
 import os
 import re
 import secrets
+import select
 import socket
 import stat
 import struct
 import subprocess
 import sys
 import tempfile
+import time
 
 roots = tuple(os.fsencode(r).rstrip(b"/") + b"/" for r in sys.argv[1:] if r.startswith("/"))
 flags = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW
@@ -592,7 +594,6 @@ def checked(args):
 def taken(subvolume, number):
     """When a snapshot was taken (time_t), or None."""
     import calendar
-    import time
     try:
         with open(subvolume.rstrip(b"/") + b"/.snapshots/" + number + b"/info.xml", "rb") as f:
             date = re.search(rb"<date>([-0-9]+ [0-9:]+)</date>", f.read(1 << 20))
@@ -652,7 +653,7 @@ def disk_of(source):
         return value.lower()
     if folder:
         # udev escapes them in the names of the links
-        value = re.sub(rb"[^A-Za-z0-9#+.:=@_\x80-\xff-]", lambda m: b"\\x%02x" % m[0], value)
+        value = re.sub(rb"[^A-Za-z0-9#+.:=@_\x80-\xff-]", lambda m: b"\\x%02x" % m[0][0], value)
         source = b"/dev/disk/by-" + folder + b"/" + value
     if not source.startswith(b"/dev/") or not os.path.exists(source):
         return None
@@ -1126,73 +1127,195 @@ def swap(name, number, token, *given):
     yield b"\0".join((kept, b"now" if live else b"restart", left))
 
 
-def serve():
+# ── The session ──
+
+IDLE = 300  # seconds without a request after which the authorization ends
+# They may be read again without the user doing anything: they do not keep the session open
+PASSIVE = (b"settings", b"roots")
+
+
+def private():
+    """Whether both ends are sockets. Any process of the user could open a pipe again through
+    /proc/PID/fd of the application, and write requests in it."""
+    return all(stat.S_ISSOCK(os.fstat(fd).st_mode) for fd in (0, 1))
+
+
+def requests(idle):
+    """Each request, until the application closes or nothing is asked for in `idle` seconds. What a
+    request takes does not count: the next one is not waited for until it ends."""
+    def now():  # also counts while the computer is suspended
+        return time.clock_gettime(time.CLOCK_BOOTTIME)
+    pending, end = bytearray(), now() + idle
+    while (left := end - now()) > 0:
+        # Not all at once, as this wait does not count the time suspended
+        if not select.select([0], [], [], min(left, 5))[0]:
+            continue
+        chunk = os.read(0, 1 << 16)
+        if not chunk:
+            return
+        pending += chunk
+        if b"\n" not in chunk:
+            continue
+        *lines, rest = bytes(pending).split(b"\n")
+        pending = bytearray(rest)
+        for line in lines:
+            yield line
+            if line.partition(b":")[0] not in PASSIVE:
+                end = now() + idle
+
+
+CHANGES = (b"rollback", b"swap", b"configure", b"cleanup", b"unconfigure", b"adopt", b"shown", b"run")
+
+
+def described(op, args):
+    """What is recorded of a change: what it does, and the configuration and the snapshot, if any. Only
+    known words and checked names: never paths, values nor the command."""
+    command = {b"run": args, b"shown": args[3:], b"cleanup": args[1:]}.get(op)
+    name = number = None
+    action = op
+    if command is None:
+        name = args[0] if args else None
+        number = args[1] if op in (b"rollback", b"swap") and len(args) > 1 else None
+    elif allowed(command):
+        if command[0] == b"systemctl":
+            action, name = command[1] + b" " + command[3], None
+        elif command[1] == b"-v":
+            action, name, number = command[4], command[3], command[5].split(b"..")[0]
+        else:
+            action, name = command[3], command[2]
+            number = command[5] if action == b"modify" else None
+    return (action.decode(), name.decode() if name and re.fullmatch(NAME, name) else None,
+            number.decode() if number and re.fullmatch(rb"[0-9]{1,10}", number) else None)
+
+
+def journal(message, priority=6, **fields):
+    """Adds an entry to the system journal. Whatever happens with it, the operation goes on."""
+    entry = {"MESSAGE": message, "PRIORITY": priority, "SYSLOG_IDENTIFIER": "checkpoints-admin",
+             "CHECKPOINTS_APP_ID": "io.github.jsunyermias.Checkpoints", **fields}
+    data = "".join(f"{key}={value}\n" for key, value in entry.items() if value is not None)
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as log:
+            log.setblocking(False)
+            log.sendto(data.encode(), "/run/systemd/journal/socket")
+    except Exception:
+        pass
+
+
+def caller():
+    """The user that made the socket, according to the kernel."""
+    with socket.socket(fileno=os.dup(0)) as peer:
+        return struct.unpack("3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))[1]
+
+
+@contextlib.contextmanager
+def recorded(op, args, uid):
+    """Records that a change starts and how it ends: the caller says it in the list it is given."""
+    if op not in CHANGES:
+        yield []
+        return
+    action, name, number = described(op, args)
+    fields = {"CHECKPOINTS_OPERATION_ID": secrets.token_hex(16), "CHECKPOINTS_ACTION": action, "CHECKPOINTS_UID": uid,
+              "CHECKPOINTS_CONFIG": name, "CHECKPOINTS_SNAPSHOT": number, "CHECKPOINTS_ORIGIN": "helper"}
+    journal(f"{action}: started", CHECKPOINTS_EVENT="start", **fields)
+    start, outcome = time.monotonic(), []
+    try:
+        yield outcome
+    finally:
+        result = outcome[0] if outcome else "interrupted"
+        journal(f"{action}: {result}", 6 if result == "done" else 4, CHECKPOINTS_EVENT="outcome",
+                CHECKPOINTS_RESULT=result, CHECKPOINTS_DURATION_MS=int((time.monotonic() - start) * 1000), **fields)
+
+
+def answer(op, args):
+    """Does what is asked, writing its output. Returns 0 if it went well, and the detail."""
     global roots
+    if op == b"props" and len(args) == 2:
+        for path in args:
+            try:
+                value = lookup(path)
+            except FileNotFoundError:
+                value = "MISSING"
+            except (ValueError, OSError):
+                value = "DENIED"
+            print("OUT " + value.encode().hex())
+        result, detail = 0, b""
+    elif op == b"xattrs" and len(args) == 1:
+        for entry in attributes(args[0]):
+            print("OUT " + entry.hex())
+        result, detail = 0, b""
+    elif op == b"blocks" and len(args) == 3:
+        print("OUT " + changed_blocks(args[0], args[1], int(args[2])).hex())
+        result, detail = 0, b""
+    elif op == b"fetch" and len(args) == 1:
+        for entry in fetch(args[0]):
+            print("OUT " + entry.hex())
+        result, detail = 0, b""
+    elif op == b"directory" and len(args) == 1:
+        for entry in directory(args[0]):
+            print("OUT " + entry.hex())
+        result, detail = 0, b""
+    elif op == b"settings" and len(args) == 1:
+        for entry in settings(args[0]):
+            print("OUT " + entry.hex())
+        result, detail = 0, b""
+    elif op == b"roots" and not args:
+        roots = configured()
+        result, detail = 0, b""
+    elif op == b"rollback" and len(args) >= 3:
+        result, detail = rollback(*args)
+    elif op == b"plan" and len(args) == 2 or op == b"swap" and len(args) >= 3:
+        for entry in (plan if op == b"plan" else swap)(*args):
+            print("OUT " + entry.hex())
+        result, detail = 0, b""
+    elif op == b"configure" and len(args) >= 3:
+        result, detail = configure(*args)
+    elif op == b"cleanup" and len(args) > 4:
+        result, detail = cleanup(args[0], *args[1:])
+    elif op == b"unconfigure" and len(args) == 2:
+        result, detail = unconfigure(*args)
+    elif op == b"adopt" and len(args) == 3:
+        result, detail = adopt(*args)
+        if result == 0:
+            roots += (args[-1].rstrip(b"/") + b"/",)
+    elif op == b"shown" and len(args) > 5:
+        result, detail = shown(*args)
+    elif op == b"run" and args[3:4] != [b"cleanup"] and not checked(args):
+        result, detail = execute(args, False)
+        if result == 0 and args[3:4] == [b"create-config"]:
+            roots += (args[-1].rstrip(b"/") + b"/",)
+    else:
+        raise ValueError("Invalid operation")
+    return result, detail
+
+
+def serve(idle=IDLE):
+    if not private():
+        sys.exit("The administrator session needs a private socket")
+    uid = caller()
     print("READY", flush=True)
-    for request in sys.stdin.buffer:
+    for request in requests(idle):
         try:
-            op, *fields = request.rstrip(b"\n").split(b":")
+            op, *fields = request.split(b":")
             args = [bytes.fromhex(f.decode("ascii")) for f in fields]
-            if op == b"props" and len(args) == 2:
-                for path in args:
-                    try:
-                        value = lookup(path)
-                    except FileNotFoundError:
-                        value = "MISSING"
-                    except (ValueError, OSError):
-                        value = "DENIED"
-                    print("OUT " + value.encode().hex())
-                result, detail = 0, b""
-            elif op == b"xattrs" and len(args) == 1:
-                for entry in attributes(args[0]):
-                    print("OUT " + entry.hex())
-                result, detail = 0, b""
-            elif op == b"blocks" and len(args) == 3:
-                print("OUT " + changed_blocks(args[0], args[1], int(args[2])).hex())
-                result, detail = 0, b""
-            elif op == b"fetch" and len(args) == 1:
-                for entry in fetch(args[0]):
-                    print("OUT " + entry.hex())
-                result, detail = 0, b""
-            elif op == b"directory" and len(args) == 1:
-                for entry in directory(args[0]):
-                    print("OUT " + entry.hex())
-                result, detail = 0, b""
-            elif op == b"settings" and len(args) == 1:
-                for entry in settings(args[0]):
-                    print("OUT " + entry.hex())
-                result, detail = 0, b""
-            elif op == b"roots" and not args:
-                roots = configured()
-                result, detail = 0, b""
-            elif op == b"rollback" and len(args) >= 3:
-                result, detail = rollback(*args)
-            elif op == b"plan" and len(args) == 2 or op == b"swap" and len(args) >= 3:
-                for entry in (plan if op == b"plan" else swap)(*args):
-                    print("OUT " + entry.hex())
-                result, detail = 0, b""
-            elif op == b"configure" and len(args) >= 3:
-                result, detail = configure(*args)
-            elif op == b"cleanup" and len(args) > 4:
-                result, detail = cleanup(args[0], *args[1:])
-            elif op == b"unconfigure" and len(args) == 2:
-                result, detail = unconfigure(*args)
-            elif op == b"adopt" and len(args) == 3:
-                result, detail = adopt(*args)
-                if result == 0:
-                    roots += (args[-1].rstrip(b"/") + b"/",)
-            elif op == b"shown" and len(args) > 5:
-                result, detail = shown(*args)
-            elif op == b"run" and args[3:4] != [b"cleanup"] and not checked(args):
-                result, detail = execute(args, False)
-                if result == 0 and args[3:4] == [b"create-config"]:
-                    roots += (args[-1].rstrip(b"/") + b"/",)
-            else:
-                raise ValueError("Invalid operation")
+            with recorded(op, args, uid) as outcome:
+                try:
+                    result, detail = answer(op, args)
+                    outcome.append("failed" if result else "done")
+                except Refused as reason:
+                    outcome.append("halfway" if reason.args[0] == "halfway" else "refused")
+                    raise
+                except ValueError:
+                    outcome.append("refused")
+                    raise
+                except Exception:
+                    outcome.append("failed")
+                    raise
         except Refused as reason:
             result, detail = 1, bytes(reason)
         except (ValueError, OSError) as exc:
             result, detail = 1, str(exc).encode(errors="replace")
+        except Exception as exc:  # a mistake here: the session goes on, and the user knows
+            result, detail = 1, f"{type(exc).__name__}: {exc}".encode(errors="replace")
         print(("ERR " if result else "OK ") + detail.hex(), flush=True)
 
 

@@ -1,10 +1,15 @@
 """Exercise the private protocol without invoking Polkit, Snapper or systemd."""
 import contextlib
 import io
+import json
 import os
 from pathlib import Path
 import runpy
+import socket
+import subprocess
+import sys
 import tempfile
+import time
 import types
 import unittest
 from unittest.mock import patch
@@ -179,6 +184,20 @@ class Operations(unittest.TestCase):
                 self.assertIs(check(target), False, "another filesystem")
                 files["/proc/self/mountinfo"] = files["/proc/self/mountinfo"].replace(b"0:43", b"0:42").replace(b".snapshots rw", b".snapshots ro,noatime")
                 self.assertIs(check(target), False, "read-only now")
+
+    def test_disk_of_a_label(self):
+        # As udev names the links: https://github.com/jsunyermias/Checkpoints/issues/6
+        disk_of = helper["disk_of"]
+        seen = []
+        with patch("os.path.exists", side_effect=lambda p: seen.append(p)):
+            for source in (b"LABEL=My Disk", b'LABEL="My Disk"', helper["unescape"](b"LABEL=My\\040Disk"),
+                           b"PARTLABEL=a/b\\c", "LABEL=año+1".encode(), b"PARTUUID=12-ab"):
+                self.assertIsNone(disk_of(source))
+        self.assertEqual(seen, [rb"/dev/disk/by-label/My\x20Disk"] * 3 + [
+            rb"/dev/disk/by-partlabel/a\x2fb\x5cc", "/dev/disk/by-label/año+1".encode(), b"/dev/disk/by-partuuid/12-ab"])
+        with patch("os.path.exists", return_value=True), patch("os.path.realpath", return_value=b"/dev/sdx1"), \
+                patch("os.listdir", return_value=[b"ABC-1"]):
+            self.assertEqual(disk_of(b"LABEL=My Disk"), b"abc-1")
 
     def test_change_only_the_configuration_shown(self):
         change, delete, done = helper["configure"], helper["unconfigure"], []
@@ -631,6 +650,103 @@ class Operations(unittest.TestCase):
         args = b"systemctl enable --now snapper-cleanup.timer".split()
         self.assertEqual(helper["execute"](args, False)[0], 1)
         self.assertEqual(popen.call_args.args[0], [b"/usr/bin/systemctl", *args[1:]])
+
+
+
+class Session(unittest.TestCase):
+    """The loop that reads the requests, in another process with a socket as the application does."""
+
+    def start(self, changes=""):
+        ours, theirs = socket.socketpair()
+        ours.settimeout(20)
+        source = Path(__file__).resolve().parents[1] / "src/admin_helper.py"
+        # The journal goes to the error output, one entry per line
+        code = (f"import json, runpy, sys\nh = runpy.run_path({str(source)!r})\ng = h['serve'].__globals__\n"
+                "g['journal'] = lambda m, p=6, **f: print(json.dumps({'MESSAGE': m, **f}), file=sys.stderr, flush=True)\n"
+                f"{changes}\nh['serve'](*map(float, sys.argv[1:]))")
+        self.errors = tempfile.TemporaryFile()
+        self.addCleanup(self.errors.close)
+        proc = subprocess.Popen([sys.executable, "-B", "-c", code, "1"], stdin=theirs, stdout=theirs, stderr=self.errors)
+        theirs.close()
+        self.addCleanup(lambda: (ours.close(), proc.kill(), proc.wait()))
+        self.stream = ours.makefile("rb")
+        self.addCleanup(self.stream.close)
+        self.assertEqual(self.stream.readline(), b"READY\n")
+        return ours, proc
+
+    def ask(self, sock, op, *args):
+        sock.sendall(b":".join([op, *(a.hex().encode() for a in args)]) + b"\n")
+        while (line := self.stream.readline()).startswith(b"OUT "):
+            pass
+        kind, _, detail = line.rstrip(b"\n").partition(b" ")
+        return kind, bytes.fromhex(detail.decode())
+
+    def entries(self):
+        self.errors.seek(0)
+        return [json.loads(line) for line in self.errors]
+
+    def test_unexpected_errors_do_not_end_it(self):
+        sock, _ = self.start("def bad(*a): raise TypeError('oops')\ng['adopt'] = bad")
+        self.assertEqual(self.ask(sock, b"adopt", b"home", b"default", b"/secret"), (b"ERR", b"TypeError: oops"))
+        self.assertEqual(self.ask(sock, b"nothing")[0], b"ERR")
+        sock.sendall(b"run:zz\n")
+        self.assertTrue(self.stream.readline().startswith(b"ERR "))
+        first, last = self.entries()
+        self.assertEqual((last["CHECKPOINTS_RESULT"], last["CHECKPOINTS_CONFIG"], last["CHECKPOINTS_UID"]), ("failed", "home", os.getuid()))
+        self.assertEqual(first["CHECKPOINTS_OPERATION_ID"], last["CHECKPOINTS_OPERATION_ID"])
+        self.assertNotIn("secret", str((first, last)))
+        self.assertNotIn("oops", str((first, last)))
+
+    def test_it_expires_without_use(self):
+        slow = "import time\ndef slow(*a): time.sleep(1.5); return 0, b''\ng['configure'] = slow\ng['settings'] = lambda n: ()"
+        sock, proc = self.start(slow)
+        # It takes longer than that, and the time starts to count afterwards
+        self.assertEqual(self.ask(sock, b"configure", b"a", b"/", b"X=1")[0], b"OK")
+        start = time.monotonic()
+        with self.assertRaises((BrokenPipeError, ConnectionResetError)):
+            while time.monotonic() - start < 10:  # what may be read by itself does not extend it
+                time.sleep(0.1)
+                if self.ask(sock, b"settings", b"a")[0] != b"OK":
+                    raise BrokenPipeError
+        self.assertLess(time.monotonic() - start, 5)
+        self.assertEqual(proc.wait(10), 0)
+
+    def test_it_ends_with_the_application(self):
+        sock, proc = self.start()
+        sock.shutdown(socket.SHUT_WR)
+        self.assertEqual(proc.wait(10), 0)
+
+    def test_what_is_recorded(self):
+        described = helper["described"]
+        for op, args, expected in [
+                ("rollback", "home 12 token", ("rollback", "home", "12")),
+                ("configure", "home /home ALLOW_USERS=alice", ("configure", "home", None)),
+                ("configure", "../x /home A=1", ("configure", None, None)),
+                ("cleanup", "/home snapper -c home cleanup --path /secret number", ("cleanup", "home", None)),
+                ("shown", "run /home 3=1 snapper -v -c home undochange 3..0 /home/secret", ("undochange", "home", "3")),
+                ("shown", "run /home 3=1 snapper -c home modify --default 3", ("modify", "home", "3")),
+                ("run", "systemctl enable --now snapper-boot.timer", ("enable snapper-boot.timer", None, None)),
+                ("run", "sh -c secret", ("run", None, None)), ("run", "", ("run", None, None)),
+                ("shown", "", ("shown", None, None)), ("swap", "", ("swap", None, None))]:
+            self.assertEqual(described(op.encode(), args.encode().split()), expected, (op, args))
+
+    def test_the_journal_never_stops_an_operation(self):
+        with patch.dict(helper["journal"].__globals__, socket=None):
+            helper["journal"]("x", A="b")
+        with tempfile.TemporaryDirectory() as folder, socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as log:
+            log.bind(folder + "/log")
+            real = socket.socket
+
+            class Redirected(real):
+                def sendto(self, data, path):
+                    return super().sendto(data, folder + "/log")
+            fake = types.SimpleNamespace(socket=Redirected, AF_UNIX=socket.AF_UNIX, SOCK_DGRAM=socket.SOCK_DGRAM)
+            with patch.dict(helper["journal"].__globals__, socket=fake):
+                helper["journal"]("rollback: done", CHECKPOINTS_CONFIG="home", CHECKPOINTS_SNAPSHOT=None)
+            lines = log.recv(4096).decode().splitlines()
+        self.assertIn("MESSAGE=rollback: done", lines)
+        self.assertIn("CHECKPOINTS_CONFIG=home", lines)
+        self.assertFalse(any("SNAPSHOT" in line for line in lines))
 
 
 if __name__ == "__main__":

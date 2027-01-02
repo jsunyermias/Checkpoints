@@ -9,6 +9,18 @@ the helper together with the caller and `data/*.admin.policy.in`.
   filesystem names, translated text and subprocess diagnostics as data.
 - Install a matched binary, policy and helper in administrator-controlled paths.
   Rebuild as a regular user. Close old sessions after replacing the helper.
+- The helper and the application talk over a private socket pair, and the helper refuses to start with
+  anything else. Never use pipes: any process of the user could open them again through
+  `/proc/PID/fd` of the application, and write requests in an authorized session.
+- This does not separate the application from the rest of the account. Where Yama is disabled or
+  `kernel.yama.ptrace_scope` is 0, a process of the same user can trace the application or take
+  its socket (`pidfd_getfd`), and so use an open session. There, the session is as strong as the account.
+- The helper ends by itself after five minutes without requests, also counting the time suspended. What is
+  being done is never interrupted, and the time starts to count when it ends. Reading settings does
+  not count as use, as the application may do it by itself.
+- Every change is recorded in the system journal when it starts and when it ends, with an operation ID, the user that
+  opened the socket according to the kernel, the configuration and the snapshot. Never record paths, hosts, labels, settings, commands nor
+  their output. An error of the journal never changes the result of an operation.
 - Reading for a restore to another folder (`fetch`) is limited to regular files, folders and links
   inside `.snapshots/N/snapshot`. The application writes the copy as the user, without following
   links or replacing anything, and without owners or special permissions. The folder it creates is new
