@@ -7,13 +7,14 @@ use std::sync::Arc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 
-use crate::browser::Browser;
+use crate::comparison::Browser;
 use crate::changes::{self, Class, Entry, When};
-use crate::changelog::{changelog, changes_text, chronological_changelog, date, heading, sections, ORDER};
+use crate::changelog::{changelog, chronological_changelog, date, heading, sections, ORDER};
 use crate::i18n::tr;
 use crate::props::open_props;
 use crate::snapper;
-use crate::window::{info_row, Ui};
+use crate::widgets::info_row;
+use crate::window::Ui;
 
 /// The row of an item, with its date in the chronological order
 type MakeRow = Rc<dyn Fn(&Entry, Option<When>) -> adw::ActionRow>;
@@ -29,31 +30,6 @@ fn icon(class: Class) -> gtk::Image {
     });
     icon.add_css_class(class.css());
     icon
-}
-
-/// Box with the changes that a restore will undo, for its confirmation.
-pub(crate) async fn changes_box(tree: Arc<changes::Tree>, paths: Option<Vec<String>>) -> gtk::ScrolledWindow {
-    let text = gio::spawn_blocking(move || changes_text(&tree, paths.as_deref())).await.unwrap_or_default();
-    let view = gtk::TextView::builder()
-        .editable(false)
-        .cursor_visible(false)
-        .accepts_tab(false)
-        .justification(gtk::Justification::Left)
-        .top_margin(9)
-        .bottom_margin(9)
-        .left_margin(12)
-        .right_margin(12)
-        .build();
-    view.update_property(&[gtk::accessible::Property::Label(tr("Changelog"))]);
-    view.buffer().set_text(&text);
-    gtk::ScrolledWindow::builder()
-        .child(&view)
-        .min_content_height(72)
-        .max_content_height(240)
-        .propagate_natural_height(true)
-        .css_classes(["card"])
-        .overflow(gtk::Overflow::Hidden)
-        .build()
 }
 
 /// Totals side by side, each with the same width.
@@ -518,7 +494,7 @@ fn row_maker(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, go_to_dir: Rc<dyn Fn(String
         }
         row.add_prefix(&icon(Class::of(e.status.unwrap_or(0))));
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        crate::browser::attach_entry_menu(&row, &ui, &st, e, generation, |menu| menu);
+        crate::entry::attach_entry_menu(&row, &ui, &st, e, generation, |menu| menu);
         let (ui, st, go_to_dir, e) = (ui.clone(), st.clone(), go_to_dir.clone(), e.clone());
         row.connect_activated(move |_| {
             if e.is_dir {

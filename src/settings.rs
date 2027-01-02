@@ -919,7 +919,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         .selection_mode(gtk::SelectionMode::None)
         .css_classes(["boxed-list"])
         .build();
-    let info = |title: &str, value: &str| fields.append(&window::info_row(title, value));
+    let info = |title: &str, value: &str| fields.append(&crate::widgets::info_row(title, value));
     info(crate::i18n::tr("Number"), &crate::listing::numbers_label(pre, post));
     info(crate::i18n::tr("Date"), &crate::listing::fmt_date(pre.date));
     if let Some(p) = post {
@@ -955,7 +955,7 @@ pub(crate) fn snapshot_properties_dialog_for(
         .build();
     // User data (that of the “pre” in a pair), as in `snapper modify --userdata`
     let ud_text = snapper::editable_userdata(&pre.userdata);
-    let userdata = window::userdata_row(ud_text.as_deref().unwrap_or(""));
+    let userdata = crate::widgets::userdata_row(ud_text.as_deref().unwrap_or(""));
     if ud_text.is_none() {
         // With commas or “=” in the keys they cannot be written on one line without
         // breaking them: the row is locked and the values are shown above

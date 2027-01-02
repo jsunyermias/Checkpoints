@@ -14,8 +14,8 @@ validator restricts Snapper arguments and timer names. Keep paths as bytes until
 display, and revalidate the comparison before restoring anything.
 
 `src/window.rs` owns the window and list actions. `src/detail.rs` assembles the
-comparison page and connects navigation, selection and actions. `src/browser.rs`
-and `src/changes.rs` manage folder state and the tree. `src/multicompare.rs` is the Compare window, `src/history.rs` the
+comparison page and connects navigation, selection and actions. `src/comparison.rs`
+and `src/changes.rs` manage folder state and the tree, and `src/restore.rs` restores. `src/multicompare.rs` is the Compare window, `src/history.rs` the
 changelog and `src/props.rs` the properties of an item. Reject stale background
 results. A failed mount must clear the old listing. Check Btrfs and LVM thin
 separately, especially temporary mounts and deletion while a comparison is open.

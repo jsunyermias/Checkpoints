@@ -405,7 +405,7 @@ pub(super) fn changelog_selected(ui: &Rc<Ui>) {
     let chosen: Vec<(Snapshot, Option<Snapshot>)> = ui.selected.borrow().values().cloned().collect();
     let [(old, _), (pre, post)] = chosen.as_slice() else { return };
     let new = post.as_ref().unwrap_or(pre).clone();
-    crate::browser::push_detail_at(ui, &cfg, old, &Some(new), Some(("/".into(), crate::browser::ExplorerAction::Action("history"))));
+    crate::detail::push_detail_at(ui, &cfg, old, &Some(new), Some(("/".into(), crate::detail::ExplorerAction::Action("history"))));
 }
 
 /// Changes the cleanup algorithm of the selected snapshots.
@@ -645,7 +645,7 @@ pub(super) fn snapshot_actions(
     mounted: &[u32],
 ) -> gio::SimpleActionGroup {
     let group = gio::SimpleActionGroup::new();
-    let lvm = crate::browser::is_separate(ui, cfg);
+    let lvm = crate::restore::is_separate(ui, cfg);
     let shown = snapper::Shown::new(&pre.subvolume, lvm, std::iter::once(pre).chain(post.iter()).cloned());
     let add = |name: &str, f: Box<dyn Fn()>| {
         let a = gio::SimpleAction::new(name, None);
@@ -668,7 +668,7 @@ pub(super) fn snapshot_actions(
     {
         let (ui, cfg, shown) = (ui.clone(), cfg.to_string(), shown.clone());
         let number = post.as_ref().map(|p| p.number).unwrap_or(pre.number);
-        add("explore", Box::new(move || launch_in_snapshot(&ui, &cfg, &shown, number, "/", crate::browser::Launch::Open)));
+        add("explore", Box::new(move || launch_in_snapshot(&ui, &cfg, &shown, number, "/", crate::entry::Launch::Open)));
     }
     {
         // Of a pair, the later one, as when exploring
@@ -684,11 +684,11 @@ pub(super) fn snapshot_actions(
                 let (ui, cfg, pre) = (ui.clone(), cfg.clone(), pre.clone());
                 // It needs the comparison: its page opens and asks there
                 Rc::new(move || {
-                    let action = crate::browser::ExplorerAction::Action("undo-all");
-                    crate::browser::push_detail_at(&ui, &cfg, &pre, &None, Some(("/".into(), action)));
+                    let action = crate::detail::ExplorerAction::Action("undo-all");
+                    crate::detail::push_detail_at(&ui, &cfg, &pre, &None, Some(("/".into(), action)));
                 })
             };
-            crate::browser::go_back(&ui, &cfg, (pre.number, shown.clone()), None, undo);
+            crate::restore::go_back(&ui, &cfg, (pre.number, shown.clone()), None, undo);
         }));
     }
     {
@@ -768,7 +768,7 @@ pub(super) fn snapshot_actions(
 /// Opens `path` of snapshot `number` with snapper's “mount” (a user request:
 /// it stays mounted until “Unmount”, as with `snapper mount`), if it still is the one `shown`.
 pub(crate) fn launch_in_snapshot(
-    ui: &Rc<Ui>, cfg: &str, shown: &snapper::Shown, number: u32, path: &str, how: crate::browser::Launch,
+    ui: &Rc<Ui>, cfg: &str, shown: &snapper::Shown, number: u32, path: &str, how: crate::entry::Launch,
 ) {
     let weak = Rc::downgrade(ui);
     let failed = move |e: &str| if let Some(ui) = weak.upgrade() { ui.toast(e) };
@@ -778,7 +778,7 @@ pub(crate) fn launch_in_snapshot(
 /// `failed`: says it in the window of `parent`.
 pub(crate) fn launch_in_snapshot_for(
     ui: &Rc<Ui>, parent: &gtk::Window, cfg: &str, shown: &snapper::Shown, (number, path): (u32, &str),
-    how: crate::browser::Launch, failed: impl Fn(&str) + 'static,
+    how: crate::entry::Launch, failed: impl Fn(&str) + 'static,
 ) {
     let Some(proxy) = ui.proxy() else { return };
     let (ui, cfg, path, shown) = (ui.clone(), cfg.to_string(), path.to_string(), shown.clone());
@@ -794,8 +794,8 @@ pub(crate) fn launch_in_snapshot_for(
                 let file = gio::File::for_path(crate::changes::join(&base, &path));
                 let launcher = gtk::FileLauncher::new(Some(&file));
                 let res = match how {
-                    crate::browser::Launch::Open => launcher.launch_future(Some(&parent)).await,
-                    crate::browser::Launch::Containing => launcher.open_containing_folder_future(Some(&parent)).await,
+                    crate::entry::Launch::Open => launcher.launch_future(Some(&parent)).await,
+                    crate::entry::Launch::Containing => launcher.open_containing_folder_future(Some(&parent)).await,
                 };
                 if let Err(e) = res {
                     failed(&e.to_string());

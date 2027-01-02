@@ -1,6 +1,26 @@
 //! The changes view of a snapshot: built by `push_detail` from small parts
 //! that share the browser state (`Browser`) and the widgets of the page (`View`).
-use super::*;
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use adw::prelude::*;
+use gtk::{gio, glib};
+
+use crate::changes;
+use crate::comparison::{Browser, WeakRefresh};
+use crate::entry::{attach_entry_menu, entry_widget, Launch};
+use crate::listing::numbers_label;
+use crate::mounting::with_snapshots;
+use crate::props::open_props;
+use crate::restore::{confirm_restore, confirm_restore_then, go_back, undo_all_dialog};
+use crate::settings;
+use crate::snapper::{self, Snapshot, SnapperProxy};
+use crate::versions::{close_on_outside_click, comparison_label, ordered_versions, version_selector};
+use crate::window::{confirm_delete, Ui};
+
+/// Maximum number of search results.
+const MAX_RESULTS: usize = 2000;
 
 /// The widgets the parts of the page share. GTK objects: cloning is cheap.
 #[derive(Clone)]
@@ -56,7 +76,7 @@ pub(crate) fn push_detail_at(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Opti
     let subvolume = pre.subvolume.to_string();
     // LVM snapshots are separate filesystems that snapper mounts on request:
     // mounted only while they are read (see with_snapshots).
-    let separate_mounts = crate::browser::is_separate(ui, cfg);
+    let separate_mounts = crate::restore::is_separate(ui, cfg);
     let (a, b) = match post {
         Some(p) => (pre.number, p.number),
         None => (pre.number, 0),
@@ -386,7 +406,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
     let (versions, names) = versions_button(&header, &source, &compare);
     header.set_title_widget(Some(&versions));
     let weak = Rc::downgrade(ui);
-    crate::window::back_button(&header, move || {
+    crate::widgets::back_button(&header, move || {
         if let Some(ui) = weak.upgrade() {
             ui.close_detail();
         }
@@ -823,7 +843,7 @@ fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, v:
 
     // The empty space of the list, and an empty folder
     let weak = Rc::downgrade(st);
-    crate::window::attach_context_menu(&v.stack, move || {
+    crate::widgets::attach_context_menu(&v.stack, move || {
         let Some(st) = weak.upgrade() else { return gio::Menu::new() };
         let s = st.borrow();
         if !s.selected.is_empty() {
@@ -836,15 +856,15 @@ fn connect_selection(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, v:
     });
 
     let (page, window) = (v.page.downgrade(), ui.window.downgrade());
-    let keys = crate::window::page_keys(move |key, mods| {
+    let keys = crate::widgets::page_keys(move |key, mods| {
         use gtk::gdk::{Key, ModifierType};
         let (Some(page), Some(window)) = (page.upgrade(), window.upgrade()) else { return false };
         let (ctrl, shift) = (mods.contains(ModifierType::CONTROL_MASK), mods.contains(ModifierType::SHIFT_MASK));
         match key {
             Key::a | Key::A if ctrl && shift => page.activate_action("sel.none", None).is_ok(),
             Key::a if ctrl => page.activate_action("sel.all", None).is_ok(),
-            Key::c if ctrl => crate::window::activate_on_focus(&window, "entry.copy"),
-            Key::Return if mods.contains(ModifierType::ALT_MASK) => crate::window::activate_on_focus(&window, "entry.props"),
+            Key::c if ctrl => crate::widgets::activate_on_focus(&window, "entry.copy"),
+            Key::Return if mods.contains(ModifierType::ALT_MASK) => crate::widgets::activate_on_focus(&window, "entry.props"),
             _ => false,
         }
     });
@@ -1189,59 +1209,7 @@ fn detail_actions(
 
 const SELECTOR_WIDTH: i32 = 280;
 
-/// Once the list of a dropdown inside `popover` closes, GTK no longer closes the
-/// popover with a click outside, but still keeps the clicks from the window.
-/// They reach the popover, as it holds the input.
-fn close_on_outside_click(popover: &gtk::Popover) {
-    let clicks = gtk::EventControllerLegacy::new();
-    clicks.set_propagation_phase(gtk::PropagationPhase::Capture);
-    clicks.connect_event(|controller, event| {
-        let pressed = matches!(event.event_type(), gtk::gdk::EventType::ButtonPress | gtk::gdk::EventType::TouchBegin);
-        let popover = controller.widget().and_downcast::<gtk::Popover>();
-        let window = popover.as_ref().and_then(|p| p.root()).and_then(|r| r.surface());
-        if let Some(popover) = popover.filter(|_| pressed && window.is_some() && event.surface() == window) {
-            popover.popdown();
-            return glib::Propagation::Stop;
-        }
-        glib::Propagation::Proceed
-    });
-    popover.add_controller(clicks);
-}
-
-fn version_selector(label: &str) -> gtk::DropDown {
-    let compare = gtk::DropDown::builder()
-        .factory(&comparison_factory(false))
-        .list_factory(&comparison_factory(true))
-        .tooltip_text(label)
-        .hexpand(true)
-        .build();
-    // Take the real size when opening, also after resizing the window.
-    let mut child = compare.first_child();
-    while let Some(widget) = child {
-        // Adwaita draws the dropdown background on its toggle button.
-        if widget.is::<gtk::ToggleButton>() {
-            widget.add_css_class("flat");
-        }
-        if let Some(popup) = widget.downcast_ref::<gtk::Popover>() {
-            let selector = compare.downgrade();
-            popup.connect_show(move |popup| {
-                if let Some(selector) = selector.upgrade() {
-                    popup.set_width_request(selector.width());
-                }
-            });
-        }
-        child = widget.next_sibling();
-    }
-    compare.update_property(&[gtk::accessible::Property::Label(label)]);
-    compare
-}
-
 // Snapper undo runs from the old version to the new one. Zero is the live system.
-fn ordered_versions(left: u32, right: u32) -> Option<(u32, u32)> {
-    if left == right || left == 0 { return None; }
-    Some(if right != 0 && right < left { (right, left) } else { (left, right) })
-}
-
 fn comparison_selectors(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, recompare: &Rc<dyn Fn()>, snapshots: &[Snapshot]) {
     let labels: Vec<_> = snapshots.iter().map(comparison_label).collect();
     let mut names: Vec<_> = labels.iter().map(String::as_str).collect();
@@ -1296,17 +1264,4 @@ fn comparison_selectors(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, recomp
     };
     v.source.connect_selected_notify(changed.clone());
     v.compare.connect_selected_notify(changed);
-}
-
-#[cfg(test)]
-mod selector_tests {
-    #[test]
-    fn compares_distinct_snapshots_in_time_order() {
-        use super::ordered_versions;
-        assert_eq!(ordered_versions(12, 0), Some((12, 0)));
-        assert_eq!(ordered_versions(12, 13), Some((12, 13)));
-        assert_eq!(ordered_versions(13, 12), Some((12, 13)));
-        assert_eq!(ordered_versions(12, 12), None);
-        assert_eq!(ordered_versions(0, 12), None);
-    }
 }
