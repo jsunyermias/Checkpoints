@@ -12,6 +12,10 @@ use crate::snapper::{SnapperProxy, CONTENT, CREATED, DELETED};
 /// connection to Snapper of this process is to the example.
 static FOLDER: OnceLock<PathBuf> = OnceLock::new();
 
+/// When it was first read. The dates have to be the same each time: a snapshot with another date is
+/// another one, and would not be compared.
+static START: OnceLock<i64> = OnceLock::new();
+
 pub fn is_on() -> bool {
     FOLDER.get().is_some()
 }
@@ -93,7 +97,7 @@ fn snapshots(config: &str) -> Vec<Row> {
         ],
         _ => &[(3, 0, 0, 24 * 20, "", "")],
     };
-    let now = gtk::glib::real_time() / 1_000_000;
+    let now = *START.get_or_init(|| gtk::glib::real_time() / 1_000_000);
     let row = |number, kind, pre, hours: i64, description: &str, cleanup: &str| -> Row {
         (number, kind, pre, now - hours * HOUR, 0, description.into(), cleanup.into(), HashMap::new())
     };
@@ -178,6 +182,8 @@ mod tests {
             let list = crate::snapper::list(&proxy, config, subvolume).await.unwrap();
             assert!(list.iter().any(|s| s.number == number + 1 && s.pre_number == number));
             let shown = crate::snapper::Shown::new(subvolume, false, list);
+            // The tour is read at its own pace
+            std::thread::sleep(std::time::Duration::from_millis(1100));
             let tree = crate::snapper::compare(&proxy, config, &shown, [number, number + 1], |_| {}).await.unwrap();
             assert_eq!(tree.total, 5);
             let folder = crate::snapper::mount_point(&proxy, config, number + 1).await.unwrap();
