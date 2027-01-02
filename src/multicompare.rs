@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use crate::breadcrumbs::{canonical, edited_path};
-use crate::browser::ExplorerAction;
+use crate::detail::ExplorerAction;
 use crate::changes::{Class, Tree};
 use crate::folders::{match_failure, Item, Wanted};
 use crate::i18n::tr;
@@ -319,7 +319,7 @@ fn connect_keys(comparison: &Rc<Comparison>, window: &adw::Window) {
     });
     window.add_controller(shortcuts);
     let weak = Rc::downgrade(comparison);
-    let keys = crate::window::page_keys(move |key, mods| {
+    let keys = crate::widgets::page_keys(move |key, mods| {
         use gtk::gdk::{Key, ModifierType};
         let Some(state) = weak.upgrade() else { return false };
         let (Some(panel), Some(window)) = (state.active.borrow().upgrade(), state.window.upgrade()) else {
@@ -329,9 +329,9 @@ fn connect_keys(comparison: &Rc<Comparison>, window: &adw::Window) {
         match key {
             Key::a | Key::A if ctrl && shift => select_shown(&panel, false),
             Key::a if ctrl => select_shown(&panel, true),
-            Key::c if ctrl && crate::window::activate_on_focus(&window, "entry.copy") => (),
+            Key::c if ctrl && crate::widgets::activate_on_focus(&window, "entry.copy") => (),
             Key::Return if mods.contains(ModifierType::ALT_MASK)
-                && crate::window::activate_on_focus(&window, "entry.props") => (),
+                && crate::widgets::activate_on_focus(&window, "entry.props") => (),
             _ => return false,
         }
         true
@@ -418,7 +418,7 @@ fn show(
             refresh_all(&state);
         }
     });
-    window.add_controller(crate::window::context_menu_keys());
+    window.add_controller(crate::widgets::context_menu_keys());
     connect_keys(&comparison, &window);
     let state = comparison.clone();
     add.connect_clicked(move |_| {
@@ -712,7 +712,7 @@ fn connect_selection(state: &Rc<Comparison>, panel: &Rc<Panel>) {
     // The empty space of the list
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
     let Some(area) = panel.list.ancestor(gtk::ScrolledWindow::static_type()) else { return };
-    crate::window::attach_context_menu(&area, move || {
+    crate::widgets::attach_context_menu(&area, move || {
         let menu = gio::Menu::new();
         let (Some(_), Some(panel)) = (weak.upgrade(), target.upgrade()) else { return menu };
         match selected_paths(&panel, false).len() {
@@ -1121,7 +1121,7 @@ fn detail(state: &Rc<Comparison>, panel: &Panel, action: ExplorerAction) {
     };
     let folder = canonical(&panel.path.borrow());
     let origin = ui.content_nav.visible_page();
-    crate::browser::push_detail_at(&ui, &state.config, snapshot, &None, Some((folder, action)));
+    crate::detail::push_detail_at(&ui, &state.config, snapshot, &None, Some((folder, action)));
     let Some(page) = ui
         .content_nav
         .visible_page()
@@ -1281,7 +1281,7 @@ fn entry_menu(
     }
     row.insert_action_group("entry", Some(&group));
     let target = Rc::downgrade(panel);
-    crate::window::attach_context_menu(row, move || {
+    crate::widgets::attach_context_menu(row, move || {
         let menu = gio::Menu::new();
         let Some(panel) = target.upgrade() else { return menu };
         let entries = panel.entries.borrow();
@@ -1421,7 +1421,7 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, contai
         use std::os::unix::ffi::OsStrExt;
         if let Some(ui) = state.ui.upgrade() {
             let path = crate::changes::escape(Path::new("/").join(path).as_os_str().as_bytes());
-            let how = if containing { crate::browser::Launch::Containing } else { crate::browser::Launch::Open };
+            let how = if containing { crate::entry::Launch::Containing } else { crate::entry::Launch::Open };
             crate::window::launch_in_snapshot_for(&ui, window.upcast_ref(), &state.config, &state.shown(), (number, &path), how, failed);
         }
         return;

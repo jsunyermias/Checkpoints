@@ -6,15 +6,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/browser.rs:473 src/browser.rs:625
+#: src/restore.rs:259 src/restore.rs:411
 msgid "\n\nDoing this on “/” while the system is running can make it unstable."
 msgstr ""
 
-#: src/browser.rs:230
+#: src/restore.rs:143
 msgid "\n\nSnapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
 msgstr ""
 
-#: src/browser.rs:231
+#: src/restore.rs:144
 msgid "\n\nSnapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
 msgstr ""
 
@@ -28,11 +28,11 @@ msgstr[1] ""
 msgid " ({skipped} unchanged: not pre/post pairs)"
 msgstr ""
 
-#: src/browser.rs:231
+#: src/restore.rs:144
 msgid " and "
 msgstr ""
 
-#: src/detail.rs:666
+#: src/detail.rs:686
 msgid "#{a} → current"
 msgstr ""
 
@@ -44,7 +44,7 @@ msgstr ""
 msgid "/boot is not part of this snapshot and will not be rolled back."
 msgstr ""
 
-#: src/browser.rs:475
+#: src/restore.rs:261
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr ""
 
@@ -108,7 +108,7 @@ msgstr ""
 msgid "An operation failed"
 msgstr ""
 
-#: src/window.rs:256
+#: src/locks.rs:26
 msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
 msgstr ""
 
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Automatic routines"
 msgstr ""
 
-#: src/tour.rs:87 src/window.rs:286
+#: src/tour.rs:87 src/widgets.rs:20
 msgid "Back"
 msgstr ""
 
@@ -136,11 +136,11 @@ msgstr ""
 msgid "Before and after a command"
 msgstr ""
 
-#: src/browser.rs:563
+#: src/restore.rs:349
 msgid "Before rolling back to #{n}"
 msgstr ""
 
-#: src/detail.rs:491
+#: src/detail.rs:511
 msgid "Both versions are identical"
 msgstr ""
 
@@ -160,7 +160,7 @@ msgstr ""
 msgid "By number"
 msgstr ""
 
-#: src/browser.rs:383
+#: src/entry.rs:81
 msgid "Cannot access the snapshot"
 msgstr ""
 
@@ -168,27 +168,27 @@ msgstr ""
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
 msgstr ""
 
-#: src/detail.rs:586 src/props.rs:220 src/props.rs:64
+#: src/detail.rs:606 src/props.rs:211 src/props.rs:65
 msgid "Cannot read the snapshots."
 msgstr ""
 
-#: src/props.rs:257
+#: src/props.rs:248
 msgid "Change"
 msgstr ""
 
-#: src/filemap.rs:84 src/props.rs:119
+#: src/filemap.rs:84 src/widgets.rs:153
 msgid "Changed"
 msgstr ""
 
-#: src/changelog.rs:47 src/changelog.rs:87 src/detail.rs:427 src/history.rs:461 src/history.rs:47 src/history.rs:475 src/history.rs:602 src/history.rs:619 src/history.rs:694 src/snapshots.rs:530
+#: src/changelog.rs:47 src/changelog.rs:87 src/detail.rs:447 src/history.rs:437 src/history.rs:451 src/history.rs:578 src/history.rs:595 src/history.rs:670 src/snapshots.rs:530 src/widgets.rs:173
 msgid "Changelog"
 msgstr ""
 
-#: src/history.rs:662
+#: src/history.rs:638
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:292 extension/extension.js:38 extension/extension.js:467 extension/extension.js:481 extension/extension.js:50 extension/extension.js:517 extension/extension.js:521 src/main.rs:42
+#: extension/extension.js:292 extension/extension.js:38 extension/extension.js:467 extension/extension.js:481 extension/extension.js:50 extension/extension.js:517 extension/extension.js:521 src/main.rs:47
 msgid "Checkpoints"
 msgstr ""
 
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Compare in the background"
 msgstr ""
 
-#: src/detail.rs:268 src/detail.rs:337
+#: src/detail.rs:288 src/detail.rs:357
 msgid "Compare with"
 msgstr ""
 
@@ -268,7 +268,7 @@ msgid_plural "Compare {n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:669
+#: src/detail.rs:689
 msgid "Comparing snapshots…"
 msgstr ""
 
@@ -276,7 +276,7 @@ msgstr ""
 msgid "Comparing…"
 msgstr ""
 
-#: src/detail.rs:279 src/history.rs:450 src/history.rs:698 src/props.rs:262
+#: src/detail.rs:299 src/history.rs:426 src/history.rs:674 src/props.rs:253
 msgid "Comparison"
 msgstr ""
 
@@ -324,11 +324,11 @@ msgstr ""
 msgid "Copy of"
 msgstr ""
 
-#: src/browser.rs:431 src/detail.rs:177 src/dialogs.rs:435 src/multicompare.rs:1250 src/multicompare.rs:1312
+#: src/detail.rs:197 src/dialogs.rs:435 src/entry.rs:129 src/multicompare.rs:1250 src/multicompare.rs:1312
 msgid "Copy path"
 msgstr ""
 
-#: src/detail.rs:177 src/multicompare.rs:1312
+#: src/detail.rs:197 src/multicompare.rs:1312
 msgid "Copy paths"
 msgstr ""
 
@@ -336,15 +336,15 @@ msgstr ""
 msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
 msgstr ""
 
-#: src/detail.rs:736
+#: src/detail.rs:756
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:294 src/tray.rs:279 src/window.rs:539
+#: extension/extension.js:294 src/loading.rs:12 src/tray.rs:279
 msgid "Could not connect to snapperd"
 msgstr ""
 
-#: src/history.rs:619 src/history.rs:694
+#: src/history.rs:595 src/history.rs:670
 msgid "Could not load changes"
 msgstr ""
 
@@ -356,7 +356,7 @@ msgstr ""
 msgid "Could not open folder: {error}"
 msgstr ""
 
-#: src/window.rs:567
+#: src/loading.rs:40
 msgid "Could not read configurations"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 msgid "Could not read its status"
 msgstr ""
 
-#: src/browser.rs:167 src/window.rs:744
+#: src/loading.rs:217 src/restore.rs:80
 msgid "Could not read snapshots"
 msgstr ""
 
@@ -372,11 +372,11 @@ msgstr ""
 msgid "Could not read the response: {e}"
 msgstr ""
 
-#: src/elsewhere.rs:273 src/folders.rs:116 src/folders.rs:211 src/window.rs:734
+#: src/elsewhere.rs:273 src/folders.rs:116 src/folders.rs:211 src/loading.rs:207
 msgid "Could not read the snapshot"
 msgstr ""
 
-#: src/history.rs:651
+#: src/history.rs:627
 msgid "Could not save"
 msgstr ""
 
@@ -388,7 +388,7 @@ msgstr ""
 msgid "Could not save language: {error}"
 msgstr ""
 
-#: src/settings.rs:418 src/settings.rs:837 src/sidebar.rs:74 src/window.rs:1029
+#: src/settings.rs:418 src/settings.rs:837 src/sidebar.rs:74 src/window.rs:552
 msgid "Could not save settings: {e}"
 msgstr ""
 
@@ -404,7 +404,7 @@ msgstr ""
 msgid "Counts towards “Maximum important”"
 msgstr ""
 
-#: src/window.rs:590
+#: src/loading.rs:63
 msgid "Create one from the main menu → “New configuration…”"
 msgstr ""
 
@@ -424,7 +424,7 @@ msgstr ""
 msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
 msgstr ""
 
-#: extension/create.js:155 src/detail.rs:1249 src/dialogs.rs:67 src/folders.rs:16 src/history.rs:422 src/multicompare.rs:1184 src/multicompare.rs:527 src/props.rs:244 src/props.rs:67
+#: extension/create.js:155 src/detail.rs:1217 src/dialogs.rs:67 src/folders.rs:16 src/history.rs:398 src/multicompare.rs:1184 src/multicompare.rs:527 src/props.rs:235 src/props.rs:68
 msgid "Current system"
 msgstr ""
 
@@ -464,7 +464,7 @@ msgstr ""
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:113 src/detail.rs:446 src/multicompare.rs:1343 src/tray.rs:199
+#: extension/extension.js:113 src/detail.rs:466 src/multicompare.rs:1343 src/tray.rs:199
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -540,11 +540,11 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/props.rs:170
+#: src/props.rs:161
 msgid "Does not exist in either version"
 msgstr ""
 
-#: src/browser.rs:556
+#: src/restore.rs:342
 msgid "Done. Restart to boot from the snapshot."
 msgstr ""
 
@@ -572,7 +572,7 @@ msgstr ""
 msgid "Enabled, but currently stopped"
 msgstr ""
 
-#: src/browser.rs:476
+#: src/restore.rs:262
 msgid "Entire subvolume"
 msgstr ""
 
@@ -584,23 +584,23 @@ msgstr ""
 msgid "Error reading the change list"
 msgstr ""
 
-#: src/props.rs:162
+#: src/props.rs:153
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:112 src/browser.rs:430 src/detail.rs:431 src/multicompare.rs:1249 src/multicompare.rs:1333 src/snapshots.rs:545 src/tray.rs:199
+#: extension/extension.js:112 src/detail.rs:451 src/entry.rs:128 src/multicompare.rs:1249 src/multicompare.rs:1333 src/snapshots.rs:545 src/tray.rs:199
 msgid "Explore in Files"
 msgstr ""
 
-#: src/props.rs:20
+#: src/props.rs:21
 msgid "Extended attributes"
 msgstr ""
 
-#: src/attributes.rs:92 src/props.rs:52
+#: src/attributes.rs:92 src/props.rs:53
 msgid "File"
 msgstr ""
 
-#: src/browser.rs:476 src/browser.rs:523
+#: src/restore.rs:262 src/restore.rs:309
 msgid "File by file"
 msgstr ""
 
@@ -608,11 +608,11 @@ msgstr ""
 msgid "File explorer"
 msgstr ""
 
-#: src/browser.rs:272
+#: src/restore.rs:185
 msgid "Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
 msgstr ""
 
-#: src/browser.rs:619
+#: src/restore.rs:405
 msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
 msgstr ""
 
@@ -620,7 +620,7 @@ msgstr ""
 msgid "Filesystem"
 msgstr ""
 
-#: src/history.rs:428
+#: src/history.rs:404
 msgid "Filter"
 msgstr ""
 
@@ -656,7 +656,7 @@ msgstr ""
 msgid "Graphical interface for Snapper"
 msgstr ""
 
-#: src/props.rs:142
+#: src/props.rs:133
 msgid "Group"
 msgstr ""
 
@@ -672,7 +672,7 @@ msgstr ""
 msgid "Hide"
 msgstr ""
 
-#: src/window.rs:294
+#: src/window.rs:243
 msgid "Hide subvolumes again"
 msgstr ""
 
@@ -688,11 +688,11 @@ msgstr ""
 msgid "If unchanged"
 msgstr ""
 
-#: src/window.rs:506
+#: src/window.rs:455
 msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
 msgstr ""
 
-#: src/browser.rs:540
+#: src/restore.rs:326
 msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
 msgstr ""
 
@@ -708,7 +708,7 @@ msgstr ""
 msgid "Include the other configurations on this filesystem"
 msgstr ""
 
-#: src/history.rs:448
+#: src/history.rs:424
 msgid "Information"
 msgstr ""
 
@@ -764,7 +764,7 @@ msgstr ""
 msgid "Language saved. Restart the application to apply it."
 msgstr ""
 
-#: src/props.rs:143
+#: src/props.rs:134
 msgid "Last modified"
 msgstr ""
 
@@ -772,15 +772,15 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: src/props.rs:138
+#: src/props.rs:129
 msgid "Link to"
 msgstr ""
 
-#: src/detail.rs:726
+#: src/detail.rs:746
 msgid "Loading folder…"
 msgstr ""
 
-#: src/history.rs:450 src/history.rs:602 src/multicompare.rs:999
+#: src/history.rs:426 src/history.rs:578 src/multicompare.rs:999
 msgid "Loading…"
 msgstr ""
 
@@ -816,7 +816,7 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-#: src/browser.rs:692 src/changes.rs:44 src/snapper.rs:170
+#: src/changes.rs:44 src/entry.rs:180 src/snapper.rs:170
 msgid "Modified"
 msgstr ""
 
@@ -832,7 +832,7 @@ msgstr ""
 msgid "Monthly"
 msgstr ""
 
-#: src/detail.rs:365 src/dialogs.rs:438 src/multicompare.rs:569
+#: src/detail.rs:385 src/dialogs.rs:438 src/multicompare.rs:569
 msgid "More Options"
 msgstr ""
 
@@ -868,7 +868,7 @@ msgstr ""
 msgid "Next"
 msgstr ""
 
-#: src/history.rs:277
+#: src/history.rs:253
 msgid "Next match"
 msgstr ""
 
@@ -876,23 +876,23 @@ msgstr ""
 msgid "Next: {next} · Last: {last}"
 msgstr ""
 
-#: src/changelog.rs:58 src/changelog.rs:93 src/detail.rs:490 src/history.rs:701 src/multicompare.rs:1032
+#: src/changelog.rs:58 src/changelog.rs:93 src/detail.rs:510 src/history.rs:677 src/multicompare.rs:1032
 msgid "No changes"
 msgstr ""
 
-#: src/detail.rs:498
+#: src/detail.rs:518
 msgid "No changes of this kind in this folder"
 msgstr ""
 
-#: src/props.rs:260 src/tally.rs:110
+#: src/props.rs:251 src/tally.rs:110
 msgid "No changes to this item"
 msgstr ""
 
-#: src/browser.rs:608
+#: src/restore.rs:394
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:298 src/tray.rs:272 src/window.rs:589
+#: extension/extension.js:298 src/loading.rs:62 src/tray.rs:272
 msgid "No configurations"
 msgstr ""
 
@@ -912,7 +912,7 @@ msgstr ""
 msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
 msgstr ""
 
-#: src/detail.rs:468 src/detail.rs:494 src/history.rs:361 src/panes.rs:219
+#: src/detail.rs:488 src/detail.rs:514 src/history.rs:337 src/panes.rs:219
 msgid "No results"
 msgstr ""
 
@@ -932,7 +932,7 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#: src/browser.rs:192
+#: src/restore.rs:105
 msgid "Not restored: {failed} of {done}"
 msgstr ""
 
@@ -944,7 +944,7 @@ msgstr ""
 msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
 msgstr ""
 
-#: src/detail.rs:494
+#: src/detail.rs:514
 msgid "Nothing to show"
 msgstr ""
 
@@ -976,7 +976,7 @@ msgstr ""
 msgid "Operation in progress"
 msgstr ""
 
-#: src/window.rs:505
+#: src/window.rs:454
 msgid "Operations are in progress"
 msgstr ""
 
@@ -988,7 +988,7 @@ msgstr ""
 msgid "Other: {arg0}"
 msgstr ""
 
-#: src/props.rs:141
+#: src/props.rs:132
 msgid "Owner"
 msgstr ""
 
@@ -996,11 +996,11 @@ msgstr ""
 msgid "Parent folder"
 msgstr ""
 
-#: src/detail.rs:332 src/multicompare.rs:589
+#: src/detail.rs:352 src/multicompare.rs:589
 msgid "Parent folder (Alt+↑)"
 msgstr ""
 
-#: src/breadcrumbs.rs:73 src/breadcrumbs.rs:78 src/dialogs.rs:432 src/props.rs:255
+#: src/breadcrumbs.rs:73 src/breadcrumbs.rs:78 src/dialogs.rs:432 src/props.rs:246
 msgid "Path"
 msgstr ""
 
@@ -1008,7 +1008,7 @@ msgstr ""
 msgid "Path (e.g. /home)"
 msgstr ""
 
-#: src/browser.rs:409
+#: src/entry.rs:107
 msgid "Path copied"
 msgstr ""
 
@@ -1016,7 +1016,7 @@ msgstr ""
 msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
 msgstr ""
 
-#: src/props.rs:140
+#: src/props.rs:131
 msgid "Permissions"
 msgstr ""
 
@@ -1032,19 +1032,19 @@ msgstr ""
 msgid "Press + to create the first one."
 msgstr ""
 
-#: src/history.rs:276
+#: src/history.rs:252
 msgid "Previous match"
 msgstr ""
 
-#: src/detail.rs:690
+#: src/detail.rs:710
 msgid "Processing changes ({n})…"
 msgstr ""
 
-#: src/browser.rs:423 src/detail.rs:396 src/dialogs.rs:424 src/dialogs.rs:434 src/multicompare.rs:1239 src/multicompare.rs:564 src/props.rs:269 src/props.rs:277 src/props.rs:87 src/settings.rs:986 src/snapshots.rs:535
+#: src/detail.rs:416 src/dialogs.rs:424 src/dialogs.rs:434 src/entry.rs:121 src/multicompare.rs:1239 src/multicompare.rs:564 src/props.rs:260 src/props.rs:268 src/props.rs:88 src/settings.rs:986 src/snapshots.rs:535
 msgid "Properties"
 msgstr ""
 
-#: src/detail.rs:430 src/multicompare.rs:1332
+#: src/detail.rs:450 src/multicompare.rs:1332
 msgid "Properties of this folder"
 msgstr ""
 
@@ -1080,55 +1080,55 @@ msgstr ""
 msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
 msgstr ""
 
-#: src/browser.rs:557 src/browser.rs:577 src/browser.rs:578 src/dialogs.rs:320
+#: src/dialogs.rs:320 src/restore.rs:343 src/restore.rs:363 src/restore.rs:364
 msgid "Restart to finish"
 msgstr ""
 
-#: src/browser.rs:205
+#: src/restore.rs:118
 msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
 msgstr ""
 
-#: src/props.rs:282
+#: src/props.rs:273
 msgid "Restore as it was in {old_label}"
 msgstr ""
 
-#: src/browser.rs:425 src/multicompare.rs:1243
+#: src/entry.rs:123 src/multicompare.rs:1243
 msgid "Restore everything inside…"
 msgstr ""
 
-#: src/detail.rs:439 src/multicompare.rs:1341
+#: src/detail.rs:459 src/multicompare.rs:1341
 msgid "Restore items shown…"
 msgstr ""
 
-#: src/browser.rs:275 src/elsewhere.rs:214
+#: src/elsewhere.rs:214 src/restore.rs:188
 msgid "Restore to another folder…"
 msgstr ""
 
-#: src/browser.rs:269
+#: src/restore.rs:182
 msgid "Restore {n} item?"
 msgid_plural "Restore {n} items?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:176 src/multicompare.rs:1311
+#: src/detail.rs:196 src/multicompare.rs:1311
 msgid "Restore {n} item…"
 msgid_plural "Restore {n} items…"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/props.rs:302
+#: src/props.rs:293
 msgid "Restore?"
 msgstr ""
 
-#: src/browser.rs:425 src/multicompare.rs:1245
+#: src/entry.rs:123 src/multicompare.rs:1245
 msgid "Restore…"
 msgstr ""
 
-#: src/browser.rs:155
+#: src/restore.rs:68
 msgid "Restoring {arg0}"
 msgstr ""
 
-#: src/browser.rs:157
+#: src/restore.rs:70
 msgid "Restoring {arg0} items to #{a}"
 msgstr ""
 
@@ -1136,7 +1136,7 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: src/browser.rs:550
+#: src/restore.rs:336
 msgid "Rolling back to #{n}"
 msgstr ""
 
@@ -1152,7 +1152,7 @@ msgstr ""
 msgid "Same as GNOME"
 msgstr ""
 
-#: src/history.rs:456 src/history.rs:459 src/history.rs:640
+#: src/history.rs:432 src/history.rs:435 src/history.rs:616
 msgid "Save changelog"
 msgstr ""
 
@@ -1160,11 +1160,11 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-#: src/detail.rs:378 src/history.rs:466 src/multicompare.rs:566 src/panes.rs:180
+#: src/detail.rs:398 src/history.rs:442 src/multicompare.rs:566 src/panes.rs:180
 msgid "Search (Ctrl+F)"
 msgstr ""
 
-#: src/detail.rs:353 src/history.rs:274
+#: src/detail.rs:373 src/history.rs:250
 msgid "Search changes"
 msgstr ""
 
@@ -1172,7 +1172,7 @@ msgstr ""
 msgid "Search snapshots"
 msgstr ""
 
-#: src/detail.rs:221 src/multicompare.rs:955 src/snapshots.rs:39
+#: src/detail.rs:241 src/multicompare.rs:955 src/snapshots.rs:39
 msgid "Select"
 msgstr ""
 
@@ -1180,11 +1180,11 @@ msgstr ""
 msgid "Select a snapshot to explore it"
 msgstr ""
 
-#: src/detail.rs:144 src/dialogs.rs:426 src/dialogs.rs:436 src/multicompare.rs:590 src/selection.rs:73 src/snapshots.rs:513
+#: src/detail.rs:164 src/dialogs.rs:426 src/dialogs.rs:436 src/multicompare.rs:590 src/selection.rs:73 src/snapshots.rs:513
 msgid "Select all"
 msgstr ""
 
-#: src/detail.rs:219 src/multicompare.rs:953
+#: src/detail.rs:239 src/multicompare.rs:953
 msgid "Select {arg0}"
 msgstr ""
 
@@ -1208,15 +1208,15 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: src/detail.rs:437 src/multicompare.rs:1339 src/sidebar.rs:175
+#: src/detail.rs:457 src/multicompare.rs:1339 src/sidebar.rs:175
 msgid "Show"
 msgstr ""
 
-#: src/history.rs:543
+#: src/history.rs:519
 msgid "Show by operation"
 msgstr ""
 
-#: src/sidebar.rs:112 src/window.rs:294
+#: src/sidebar.rs:112 src/window.rs:243
 msgid "Show hidden subvolumes"
 msgstr ""
 
@@ -1224,7 +1224,7 @@ msgstr ""
 msgid "Show in"
 msgstr ""
 
-#: src/history.rs:543
+#: src/history.rs:519
 msgid "Show in chronological order"
 msgstr ""
 
@@ -1232,15 +1232,15 @@ msgstr ""
 msgid "Show in the system tray"
 msgstr ""
 
-#: src/detail.rs:436 src/multicompare.rs:1338
+#: src/detail.rs:456 src/multicompare.rs:1338
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:354 src/history.rs:183 src/tray.rs:178
+#: extension/extension.js:354 src/history.rs:159 src/tray.rs:178
 msgid "Show {arg0} more"
 msgstr ""
 
-#: src/detail.rs:469
+#: src/detail.rs:489
 msgid "Showing {n} of {f} results; refine the search"
 msgstr ""
 
@@ -1248,7 +1248,7 @@ msgstr ""
 msgid "Single"
 msgstr ""
 
-#: src/props.rs:139
+#: src/props.rs:130
 msgid "Size"
 msgstr ""
 
@@ -1260,7 +1260,7 @@ msgstr ""
 msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
 msgstr ""
 
-#: src/browser.rs:557
+#: src/restore.rs:343
 msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
 msgstr ""
 
@@ -1276,7 +1276,7 @@ msgstr ""
 msgid "Snapshot at boot"
 msgstr ""
 
-#: src/detail.rs:268 src/detail.rs:336 src/multicompare.rs:535
+#: src/detail.rs:288 src/detail.rs:356 src/multicompare.rs:535
 msgid "Snapshot to display"
 msgstr ""
 
@@ -1288,11 +1288,11 @@ msgstr ""
 msgid "Snapshot updated"
 msgstr ""
 
-#: src/dialogs.rs:420 src/panes.rs:111 src/panes.rs:254 src/tour.rs:31 src/window.rs:303
+#: src/dialogs.rs:420 src/panes.rs:111 src/panes.rs:254 src/tour.rs:31 src/window.rs:252
 msgid "Snapshots"
 msgstr ""
 
-#: src/browser.rs:99
+#: src/comparison.rs:91
 msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
 msgstr ""
 
@@ -1320,7 +1320,7 @@ msgstr ""
 msgid "Starting…"
 msgstr ""
 
-#: src/props.rs:170
+#: src/props.rs:161
 msgid "Status"
 msgstr ""
 
@@ -1380,7 +1380,7 @@ msgstr ""
 msgid "The change list was incomplete: {arg0} of {expected} files"
 msgstr ""
 
-#: src/browser.rs:82
+#: src/comparison.rs:74
 msgid "The comparison has changed; open it again"
 msgstr ""
 
@@ -1388,15 +1388,15 @@ msgstr ""
 msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
 msgstr ""
 
-#: src/browser.rs:539
+#: src/restore.rs:325
 msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
 msgstr ""
 
-#: src/props.rs:295
+#: src/props.rs:286
 msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
 msgstr ""
 
-#: src/browser.rs:533
+#: src/restore.rs:319
 msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
 msgstr ""
 
@@ -1444,7 +1444,7 @@ msgstr ""
 msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
-#: src/browser.rs:260 src/detail.rs:1044
+#: src/detail.rs:1064 src/restore.rs:173
 msgid "There are no changes to restore here"
 msgstr ""
 
@@ -1524,11 +1524,11 @@ msgstr ""
 msgid "Tour"
 msgstr ""
 
-#: src/detail.rs:496
+#: src/detail.rs:516
 msgid "Try a different name or remove the filter"
 msgstr ""
 
-#: extension/create.js:147 src/dialogs.rs:52 src/props.rs:137 src/settings.rs:929
+#: extension/create.js:147 src/dialogs.rs:52 src/props.rs:128 src/settings.rs:929
 msgid "Type"
 msgstr ""
 
@@ -1540,7 +1540,7 @@ msgstr ""
 msgid "Unchanged pre/post pairs"
 msgstr ""
 
-#: src/browser.rs:470
+#: src/restore.rs:256
 msgid "Undoes each change right away, without restarting. What is there now is not kept."
 msgstr ""
 
@@ -1556,7 +1556,7 @@ msgstr ""
 msgid "User"
 msgstr ""
 
-#: extension/create.js:164 src/window.rs:945
+#: extension/create.js:164 src/widgets.rs:137
 msgid "User data (key=value, …)"
 msgstr ""
 
@@ -1572,11 +1572,11 @@ msgstr ""
 msgid "Users and groups that can use this configuration without being root"
 msgstr ""
 
-#: src/browser.rs:346 src/browser.rs:79 src/detail.rs:1076 src/detail.rs:1130 src/detail.rs:1157 src/detail.rs:803 src/history.rs:671
+#: src/comparison.rs:71 src/detail.rs:1096 src/detail.rs:1150 src/detail.rs:1177 src/detail.rs:823 src/entry.rs:44 src/history.rs:647
 msgid "Wait for the comparison to load"
 msgstr ""
 
-#: src/browser.rs:88
+#: src/comparison.rs:80
 msgid "Wait for the list to update"
 msgstr ""
 
@@ -1620,7 +1620,7 @@ msgstr ""
 msgid "You are ready"
 msgstr ""
 
-#: extension/dialogs.js:22 src/browser.rs:275 src/browser.rs:495 src/browser.rs:523 src/browser.rs:629 src/dialogs.rs:175 src/dialogs.rs:232 src/dialogs.rs:303 src/dialogs.rs:351 src/multicompare.rs:111 src/props.rs:303 src/settings.rs:280 src/settings.rs:714 src/settings.rs:756 src/settings.rs:987 src/sidebar.rs:319 src/sidebar.rs:433 src/snapshots.rs:483 src/tray.rs:200
+#: extension/dialogs.js:22 src/dialogs.rs:175 src/dialogs.rs:232 src/dialogs.rs:303 src/dialogs.rs:351 src/multicompare.rs:111 src/props.rs:294 src/restore.rs:188 src/restore.rs:281 src/restore.rs:309 src/restore.rs:415 src/settings.rs:280 src/settings.rs:714 src/settings.rs:756 src/settings.rs:987 src/sidebar.rs:319 src/sidebar.rs:433 src/snapshots.rs:483 src/tray.rs:200
 msgid "_Cancel"
 msgstr ""
 
@@ -1628,7 +1628,7 @@ msgstr ""
 msgid "_Clean up"
 msgstr ""
 
-#: src/window.rs:508
+#: src/window.rs:457
 msgid "_Close when finished"
 msgstr ""
 
@@ -1640,15 +1640,15 @@ msgstr ""
 msgid "_Delete"
 msgstr ""
 
-#: src/browser.rs:516 src/settings.rs:826
+#: src/restore.rs:302 src/settings.rs:826
 msgid "_OK"
 msgstr ""
 
-#: src/browser.rs:275 src/props.rs:303
+#: src/props.rs:294 src/restore.rs:188
 msgid "_Restore"
 msgstr ""
 
-#: src/browser.rs:467 src/dialogs.rs:349 src/dialogs.rs:351 src/snapshots.rs:554
+#: src/dialogs.rs:349 src/dialogs.rs:351 src/restore.rs:253 src/snapshots.rs:554
 msgid "_Roll back to this snapshot"
 msgstr ""
 
@@ -1656,11 +1656,11 @@ msgstr ""
 msgid "_Save"
 msgstr ""
 
-#: src/window.rs:508
+#: src/window.rs:457
 msgid "_Stay here"
 msgstr ""
 
-#: src/browser.rs:627 src/browser.rs:630 src/detail.rs:443
+#: src/detail.rs:463 src/restore.rs:413 src/restore.rs:416
 msgid "_Undo all changes"
 msgstr ""
 
@@ -1668,7 +1668,7 @@ msgstr ""
 msgid "a moment ago"
 msgstr ""
 
-#: src/browser.rs:617
+#: src/restore.rs:403
 msgid "between #{a} and #{b}"
 msgstr ""
 
@@ -1676,11 +1676,11 @@ msgstr ""
 msgid "btrfs settings"
 msgstr ""
 
-#: src/browser.rs:590
+#: src/restore.rs:376
 msgid "configuration “{cfg}”"
 msgstr ""
 
-#: src/browser.rs:589
+#: src/restore.rs:375
 msgid "configuration “{cfg}” ({arg0})"
 msgstr ""
 
@@ -1688,11 +1688,11 @@ msgstr ""
 msgid "content"
 msgstr ""
 
-#: src/browser.rs:615
+#: src/restore.rs:401
 msgid "from #{a} until now"
 msgstr ""
 
-#: src/browser.rs:354
+#: src/entry.rs:52
 msgid "from {arg0}"
 msgstr ""
 
@@ -1700,7 +1700,7 @@ msgstr ""
 msgid "group"
 msgstr ""
 
-#: src/browser.rs:352 src/detail.rs:1047 src/detail.rs:130
+#: src/detail.rs:1067 src/detail.rs:150 src/entry.rs:50
 msgid "in {arg0}"
 msgstr ""
 
@@ -1708,7 +1708,7 @@ msgstr ""
 msgid "in {s}"
 msgstr ""
 
-#: src/detail.rs:1049
+#: src/detail.rs:1069
 msgid "matching “{arg0}”"
 msgstr ""
 
@@ -1740,7 +1740,7 @@ msgstr ""
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
-#: src/detail.rs:817
+#: src/detail.rs:837
 msgid "selected"
 msgstr ""
 
@@ -1784,19 +1784,19 @@ msgstr ""
 msgid "type"
 msgstr ""
 
-#: src/props.rs:296
+#: src/props.rs:287
 msgid "will return to its state in #{a}"
 msgstr ""
 
-#: src/props.rs:298
+#: src/props.rs:289
 msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
 msgstr ""
 
-#: src/browser.rs:265
+#: src/restore.rs:178
 msgid "will return to their state in #{a}"
 msgstr ""
 
-#: src/browser.rs:267
+#: src/restore.rs:180
 msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
 msgstr ""
 
@@ -1828,11 +1828,11 @@ msgstr ""
 msgid "{arg0}: cleanup “{arg1}”"
 msgstr ""
 
-#: src/browser.rs:196 src/elsewhere.rs:301
+#: src/elsewhere.rs:301 src/restore.rs:109
 msgid "{done} items restored"
 msgstr ""
 
-#: src/browser.rs:200 src/elsewhere.rs:303
+#: src/elsewhere.rs:303 src/restore.rs:113
 msgid "{done} items restored, with warnings"
 msgstr ""
 
@@ -1852,7 +1852,7 @@ msgstr ""
 msgid "{label} will be permanently deleted."
 msgstr ""
 
-#: src/history.rs:184
+#: src/history.rs:160
 msgid "{left} of {arg0} remaining"
 msgstr ""
 
@@ -1866,7 +1866,7 @@ msgid_plural "{n} deleted items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/detail.rs:165 src/multicompare.rs:699
+#: src/detail.rs:185 src/multicompare.rs:699
 msgid "{n} item selected"
 msgid_plural "{n} items selected"
 msgstr[0] ""
@@ -1888,7 +1888,7 @@ msgstr[1] ""
 msgid "{n} operations in progress"
 msgstr ""
 
-#: src/detail.rs:470
+#: src/detail.rs:490
 msgid "{n} result"
 msgid_plural "{n} results"
 msgstr[0] ""
@@ -1912,15 +1912,15 @@ msgid_plural "{n} snapshots selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/browser.rs:521
+#: src/restore.rs:307
 msgid "{path} cannot be rolled back"
 msgstr ""
 
-#: src/browser.rs:571
+#: src/restore.rs:357
 msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
 msgstr ""
 
-#: src/browser.rs:578
+#: src/restore.rs:364
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
 msgstr ""
 

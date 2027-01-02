@@ -122,7 +122,7 @@ pub(crate) fn add_row(group: &adw::PreferencesGroup, paths: [PathBuf; 2], size: 
                         row.set_subtitle(&t.summary());
                         button.set_visible(false);
                         if t.changed > 0 {
-                            crate::props::mark_changed(&row);
+                            crate::widgets::mark_changed(&row);
                         }
                         bar_row.set_visible(t.changed > 0);
                         bar.queue_draw();
