@@ -1819,3 +1819,23 @@ msgstr "આ માટે “{package}” પેકેજ જરૂરી છે,
 
 msgid "Snapshot #{n} is now writable"
 msgstr "સ્નૅપશૉટ #{n} હવે લખી શકાય તેવો છે"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "અહીં બતાવો"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "ઉપરની પટ્ટી"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "ઝડપી સેટિંગ્સ"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "પિક્સેલમાં પહોળાઈ"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "GNOME જેવું"

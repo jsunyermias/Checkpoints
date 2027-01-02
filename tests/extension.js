@@ -1,5 +1,6 @@
 // What the GNOME Shell extension does with the answers of snapperd: gjs -m tests/extension.js
 import Gio from "gi://Gio";
+import GLib from "gi://GLib";
 import System from "system";
 import {cleanups, denied, entries, escape, hiddenNames, isLvm, isMounted, openPres, parse, parseUserdata, run, Snapper, unescape} from "../extension/snapper.js";
 
@@ -165,6 +166,35 @@ file.replace_contents("[hidden]\n0=home\n1=my data\n\n[sidebar]\nshow-hidden=tru
 same("hidden", hiddenNames(file.get_path()), ["home", "my data"]);
 file.delete(null);
 same("nothing hidden", hiddenNames(file.get_path()), []);
+
+// What only runs inside GNOME Shell, or in its window of preferences, can at least be read
+const extension = Gio.File.new_for_uri(import.meta.url).resolve_relative_path("../../extension");
+for (const info of extension.enumerate_children("standard::name", Gio.FileQueryInfoFlags.NONE, null)) {
+    const name = info.get_name();
+    if (!name.endsWith(".js"))
+        continue;
+    try {
+        Reflect.parse(new TextDecoder().decode(extension.get_child(name).load_contents(null)[1]), {target: "module"});
+    } catch (error) {
+        same(name, error.message, null);
+    }
+}
+
+// The compiled preferences are those of the source
+function preferences(folder) {
+    const {"settings-schema": id} = JSON.parse(new TextDecoder().decode(extension.get_child("metadata.json").load_contents(null)[1]));
+    const schema = Gio.SettingsSchemaSource.new_from_directory(folder, null, false).lookup(id, false);
+    return schema.list_keys().sort().map(key => [key, schema.get_key(key).get_default_value().print(true), schema.get_key(key).get_range().print(true)]);
+}
+const schemas = extension.get_child("schemas").get_path();
+same("preferences", preferences(schemas).map(([key, value]) => [key, value]), [["appearance", "'default'"], ["location", "'top-bar'"], ["width", "400"]]);
+if (GLib.find_program_in_path("glib-compile-schemas")) {
+    const compiled = GLib.Dir.make_tmp(null);
+    await run(["glib-compile-schemas", "--strict", `--targetdir=${compiled}`, schemas]);
+    same("compiled preferences", preferences(schemas), preferences(compiled));
+    Gio.File.new_for_path(`${compiled}/gschemas.compiled`).delete(null);
+    Gio.File.new_for_path(compiled).delete(null);
+}
 
 print(failures ? `extension: ${failures} failed` : "extension: OK");
 System.exit(failures ? 1 : 0);

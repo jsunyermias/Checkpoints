@@ -1801,3 +1801,23 @@ msgstr "Ini memerlukan paket “{package}”, yang tidak terpasang."
 
 msgid "Snapshot #{n} is now writable"
 msgstr "Rekam jepret #{n} sekarang dapat ditulisi"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Tampilkan di"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Bilah atas"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Pengaturan Cepat"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Lebar dalam piksel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Sama seperti GNOME"

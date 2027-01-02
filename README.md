@@ -24,7 +24,7 @@ introduce a separate snapshot engine or store additional Snapper data.
 - Search the snapshots by their description.
 - Manage configuration settings, permissions and existing Snapper timers.
 - Adaptive window layout, keyboard shortcuts, operation progress and 33 translations.
-- Optional [extension for GNOME Shell](#checkpoints-extension) with the snapshots in the top bar.
+- Optional [extension for GNOME Shell](#checkpoints-extension) with the snapshots in the top bar or in the quick settings.
 
 The application runs as the current user. It uses Snapper's D-Bus API for
 authorized operations and Polkit authentication for operations requiring root.
@@ -94,7 +94,7 @@ See [the LVM thin test environment](docs/ARCHITECTURE.md#lvm-thin-test-environme
 ## Checkpoints Extension
 
 An optional companion for GNOME Shell 48, in `extension/`. It puts the snapshots in the top
-bar: for each subvolume that is not hidden in Checkpoints it takes, explores and deletes
+bar or in the quick settings: for each subvolume that is not hidden in Checkpoints it takes, explores and deletes
 snapshots and runs the cleanups that are turned on, and it opens any of them in Checkpoints.
 It uses the permissions of the user in Snapper (`ALLOW_USERS`) and never asks for a password.
 
@@ -116,6 +116,9 @@ gnome-extensions enable checkpoints@jsunyermias.github.io
 
 - For every user, from the sources: `make extension && sudo make install-extension`. For
   removal use `sudo make uninstall-extension`.
+
+Its preferences, in the Extensions application of GNOME, choose where it appears and, in the top
+bar, the width and the light or dark style of its menu.
 
 `make preview-extension` tries it in a window, without installing anything.
 

@@ -148,7 +148,7 @@ It is asked once and lasts until Checkpoints closes.
 
 ## Checkpoints Extension
 
-It puts the snapshots in the top bar of GNOME Shell 48. It is optional and is
+It puts the snapshots in the top bar of GNOME Shell 48, or in its quick settings. It is optional and is
 [installed separately](../README.md#checkpoints-extension); the simplest way is its button in
 **About Checkpoints**. Log out and in again to start using it.
 
@@ -156,6 +156,10 @@ For each subvolume, the menu has its latest snapshots and two buttons: a new sna
 cleanup with the algorithms turned on in its settings. On a snapshot, a click opens it in
 Checkpoints, and its buttons explore it in Files or delete it. Creating, deleting and cleaning
 always ask first.
+
+To change where it appears, open the **Extensions** application of GNOME and then the settings of
+Checkpoints Extension. **Show in** chooses the top bar or the quick settings. In the top bar you can
+also choose the width of the menu and whether it is light, dark or the same as GNOME. The changes apply at once.
 
 It never asks for the administrator password, so it needs
 [access to the configuration](#use-it-without-the-administrator-password). It does not show the

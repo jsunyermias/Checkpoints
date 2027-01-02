@@ -100,7 +100,7 @@ msgstr ""
 msgid "All its snapshots will also be deleted"
 msgstr ""
 
-#: extension/extension.js:308 src/sidebar.rs:104
+#: extension/extension.js:298 src/sidebar.rs:104
 msgid "All subvolumes are hidden"
 msgstr ""
 
@@ -112,7 +112,7 @@ msgstr ""
 msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
 msgstr ""
 
-#: src/window.rs:302
+#: extension/prefs.js:43 src/window.rs:302
 msgid "Appearance"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:170 extension/extension.js:302 extension/extension.js:37 extension/extension.js:471 extension/extension.js:49 src/main.rs:28
+#: extension/extension.js:292 extension/extension.js:38 extension/extension.js:467 extension/extension.js:481 extension/extension.js:50 extension/extension.js:517 extension/extension.js:521 src/main.rs:28
 msgid "Checkpoints"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: extension/extension.js:337 src/window.rs:367
+#: extension/extension.js:330 src/window.rs:367
 msgid "Clean up now"
 msgstr ""
 
-#: extension/extension.js:450 src/sidebar.rs:418
+#: extension/extension.js:446 src/sidebar.rs:418
 msgid "Clean up now?"
 msgstr ""
 
@@ -332,7 +332,7 @@ msgstr ""
 msgid "Copy paths"
 msgstr ""
 
-#: extension/extension.js:472 src/snapper.rs:1345
+#: extension/extension.js:468 src/snapper.rs:1345
 msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:304 src/window.rs:727
+#: extension/extension.js:294 src/window.rs:727
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Daily"
 msgstr ""
 
-#: src/appearance.rs:18
+#: extension/prefs.js:46 src/appearance.rs:18
 msgid "Dark"
 msgstr ""
 
@@ -460,11 +460,11 @@ msgstr ""
 msgid "Delete configuration"
 msgstr ""
 
-#: extension/extension.js:421 src/dialogs.rs:215
+#: extension/extension.js:417 src/dialogs.rs:215
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:115 src/detail.rs:439 src/multicompare.rs:1396
+#: extension/extension.js:113 src/detail.rs:439 src/multicompare.rs:1396
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -500,7 +500,7 @@ msgstr ""
 msgid "Deleted only"
 msgstr ""
 
-#: extension/extension.js:435 src/dialogs.rs:393
+#: extension/extension.js:431 src/dialogs.rs:393
 msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
 msgstr ""
 
@@ -576,7 +576,7 @@ msgstr ""
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:114 src/browser.rs:428 src/detail.rs:424 src/multicompare.rs:1302 src/multicompare.rs:1386 src/snapshots.rs:642
+#: extension/extension.js:112 src/browser.rs:428 src/detail.rs:424 src/multicompare.rs:1302 src/multicompare.rs:1386 src/snapshots.rs:642
 msgid "Explore in Files"
 msgstr ""
 
@@ -680,7 +680,7 @@ msgstr ""
 msgid "Important"
 msgstr ""
 
-#: extension/extension.js:451 src/sidebar.rs:419
+#: extension/extension.js:447 src/sidebar.rs:419
 msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
 msgstr ""
 
@@ -692,15 +692,15 @@ msgstr ""
 msgid "Information"
 msgstr ""
 
-#: src/companion.rs:203
+#: src/companion.rs:207
 msgid "Install"
 msgstr ""
 
-#: src/companion.rs:184
+#: src/companion.rs:188
 msgid "Installed"
 msgstr ""
 
-#: src/companion.rs:182
+#: src/companion.rs:186
 msgid "Installed. Log out and back in to start using it."
 msgstr ""
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
 msgstr ""
 
-#: src/companion.rs:178
+#: src/companion.rs:182
 msgid "It needs GNOME Shell {version}"
 msgstr ""
 
@@ -748,7 +748,7 @@ msgstr ""
 msgid "Last modified"
 msgstr ""
 
-#: src/appearance.rs:17
+#: extension/prefs.js:45 src/appearance.rs:17
 msgid "Light"
 msgstr ""
 
@@ -836,7 +836,7 @@ msgstr ""
 msgid "New only"
 msgstr ""
 
-#: extension/extension.js:343 extension/extension.js:396 src/dialogs.rs:120 src/dialogs.rs:433 src/window.rs:334 src/window.rs:425
+#: extension/extension.js:336 extension/extension.js:392 src/dialogs.rs:120 src/dialogs.rs:433 src/window.rs:334 src/window.rs:425
 msgid "New snapshot"
 msgstr ""
 
@@ -868,11 +868,11 @@ msgstr ""
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:308 src/window.rs:777
+#: extension/extension.js:298 src/window.rs:777
 msgid "No configurations"
 msgstr ""
 
-#: extension/extension.js:110 src/snapshots.rs:51
+#: extension/extension.js:108 src/snapshots.rs:51
 msgid "No description"
 msgstr ""
 
@@ -880,7 +880,7 @@ msgstr ""
 msgid "No later than {date}"
 msgstr ""
 
-#: extension/extension.js:331 extension/extension.js:37 src/sidebar.rs:246 src/sidebar.rs:384
+#: extension/extension.js:321 extension/extension.js:38 src/sidebar.rs:246 src/sidebar.rs:384
 msgid "No permission"
 msgstr ""
 
@@ -896,7 +896,7 @@ msgstr ""
 msgid "No selected snapshots are available"
 msgstr ""
 
-#: extension/extension.js:347 src/snapshots.rs:109
+#: extension/extension.js:340 src/snapshots.rs:109
 msgid "No snapshots"
 msgstr ""
 
@@ -904,7 +904,7 @@ msgstr ""
 msgid "Not authorized"
 msgstr ""
 
-#: extension/extension.js:302 extension/extension.js:49 src/settings.rs:473
+#: extension/extension.js:292 extension/extension.js:50 src/settings.rs:473
 msgid "Not installed"
 msgstr ""
 
@@ -1024,6 +1024,10 @@ msgstr ""
 msgid "Quarterly"
 msgstr ""
 
+#: extension/prefs.js:30
+msgid "Quick Settings"
+msgstr ""
+
 #: src/settings.rs:342
 msgid "Quota group"
 msgstr ""
@@ -1116,6 +1120,10 @@ msgstr ""
 msgid "Running, but will not start at boot"
 msgstr ""
 
+#: extension/prefs.js:44
+msgid "Same as GNOME"
+msgstr ""
+
 #: src/history.rs:524 src/history.rs:527 src/history.rs:711
 msgid "Save changelog"
 msgstr ""
@@ -1184,6 +1192,10 @@ msgstr ""
 msgid "Show hidden subvolumes"
 msgstr ""
 
+#: extension/prefs.js:28
+msgid "Show in"
+msgstr ""
+
 #: src/history.rs:623
 msgid "Show in chronological order"
 msgstr ""
@@ -1192,7 +1204,7 @@ msgstr ""
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:358 src/history.rs:271
+#: extension/extension.js:354 src/history.rs:271
 msgid "Show {arg0} more"
 msgstr ""
 
@@ -1216,7 +1228,7 @@ msgstr ""
 msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
 msgstr ""
 
-#: extension/extension.js:410 src/dialogs.rs:199
+#: extension/extension.js:406 src/dialogs.rs:199
 msgid "Snapshot #{n} created"
 msgstr ""
 
@@ -1252,7 +1264,7 @@ msgstr ""
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
 msgstr ""
 
-#: extension/extension.js:83 src/snapper.rs:1342
+#: extension/extension.js:81 src/snapper.rs:1342
 msgid "Something has changed since you were asked, so nothing has been done. Try again."
 msgstr ""
 
@@ -1300,7 +1312,7 @@ msgstr ""
 msgid "System language"
 msgstr ""
 
-#: src/companion.rs:186 src/companion.rs:200
+#: src/companion.rs:190 src/companion.rs:204
 msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
 msgstr ""
 
@@ -1312,7 +1324,7 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
-#: src/admin.rs:26
+#: src/admin.rs:28
 msgid "The administrator session has closed"
 msgstr ""
 
@@ -1380,7 +1392,7 @@ msgstr ""
 msgid "There are no changes to restore here"
 msgstr ""
 
-#: extension/extension.js:458 src/sidebar.rs:468
+#: extension/extension.js:454 src/sidebar.rs:468
 msgid "There was nothing to delete"
 msgstr ""
 
@@ -1416,7 +1428,7 @@ msgstr ""
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr ""
 
-#: extension/extension.js:413 src/dialogs.rs:203
+#: extension/extension.js:409 src/dialogs.rs:203
 msgid "This version of snapper does not support creating writable snapshots"
 msgstr ""
 
@@ -1442,6 +1454,10 @@ msgstr ""
 
 #: src/settings.rs:652
 msgid "Timers"
+msgstr ""
+
+#: extension/prefs.js:29 extension/prefs.js:35
+msgid "Top bar"
 msgstr ""
 
 #: src/detail.rs:604
@@ -1520,6 +1536,10 @@ msgstr ""
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
 msgstr ""
 
+#: extension/prefs.js:38
+msgid "Width in pixels"
+msgstr ""
+
 #: src/settings.rs:56
 msgid "Yearly"
 msgstr ""
@@ -1528,7 +1548,7 @@ msgstr ""
 msgid "_Cancel"
 msgstr ""
 
-#: extension/extension.js:453 src/sidebar.rs:312 src/sidebar.rs:421
+#: extension/extension.js:449 src/sidebar.rs:312 src/sidebar.rs:421
 msgid "_Clean up"
 msgstr ""
 
@@ -1536,11 +1556,11 @@ msgstr ""
 msgid "_Close when finished"
 msgstr ""
 
-#: extension/extension.js:396 src/dialogs.rs:121 src/settings.rs:796 src/settings.rs:856
+#: extension/extension.js:392 src/dialogs.rs:121 src/settings.rs:796 src/settings.rs:856
 msgid "_Create"
 msgstr ""
 
-#: extension/extension.js:426 src/dialogs.rs:218 src/settings.rs:302 src/snapshots.rs:580
+#: extension/extension.js:422 src/dialogs.rs:218 src/settings.rs:302 src/snapshots.rs:580
 msgid "_Delete"
 msgstr ""
 
@@ -1640,7 +1660,7 @@ msgstr ""
 msgid "permissions"
 msgstr ""
 
-#: extension/extension.js:447 src/sidebar.rs:415
+#: extension/extension.js:443 src/sidebar.rs:415
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
@@ -1652,7 +1672,7 @@ msgstr ""
 msgid "snapperd is not available. Is snapper installed?"
 msgstr ""
 
-#: extension/extension.js:445 src/sidebar.rs:413
+#: extension/extension.js:441 src/sidebar.rs:413
 msgid "snapshots with “By number” cleanup that exceed the number limits"
 msgstr ""
 
@@ -1680,7 +1700,7 @@ msgstr ""
 msgid "systemd routines. They apply to all configurations."
 msgstr ""
 
-#: extension/extension.js:446 src/sidebar.rs:414
+#: extension/extension.js:442 src/sidebar.rs:414
 msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
 msgstr ""
 
@@ -1752,7 +1772,7 @@ msgstr ""
 msgid "{label} (pairs only)"
 msgstr ""
 
-#: extension/extension.js:423 src/dialogs.rs:216
+#: extension/extension.js:419 src/dialogs.rs:216
 msgid "{label} will be permanently deleted."
 msgstr ""
 
@@ -1804,7 +1824,7 @@ msgid_plural "{n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:434 extension/extension.js:458 src/dialogs.rs:391 src/sidebar.rs:469
+#: extension/extension.js:430 extension/extension.js:454 src/dialogs.rs:391 src/sidebar.rs:469
 msgid "{n} snapshot deleted"
 msgid_plural "{n} snapshots deleted"
 msgstr[0] ""

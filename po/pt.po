@@ -1819,3 +1819,23 @@ msgstr "Isto precisa do pacote “{package}”, que não está instalado."
 
 msgid "Snapshot #{n} is now writable"
 msgstr "O instantâneo #{n} agora permite escrita"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Mostrar em"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Barra superior"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Configurações rápidas"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Largura em pixels"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Igual ao GNOME"

@@ -12,15 +12,19 @@ use crate::i18n::tr;
 
 const UUID: &str = "checkpoints@jsunyermias.github.io";
 const METADATA: &str = include_str!("../extension/metadata.json");
-const FILES: [(&str, &[u8]); 9] = [
+const FILES: [(&str, &[u8]); 12] = [
     ("metadata.json", METADATA.as_bytes()),
     ("extension.js", include_bytes!("../extension/extension.js")),
     ("create.js", include_bytes!("../extension/create.js")),
     ("dialogs.js", include_bytes!("../extension/dialogs.js")),
+    ("prefs.js", include_bytes!("../extension/prefs.js")),
     ("snapper.js", include_bytes!("../extension/snapper.js")),
     ("stylesheet.css", include_bytes!("../extension/stylesheet.css")),
     ("stylesheet-light.css", include_bytes!("../extension/stylesheet-light.css")),
     ("icons/checkpoints-symbolic.svg", include_bytes!("../extension/icons/checkpoints-symbolic.svg")),
+    ("schemas/org.gnome.shell.extensions.checkpoints.gschema.xml",
+        include_bytes!("../extension/schemas/org.gnome.shell.extensions.checkpoints.gschema.xml")),
+    ("schemas/gschemas.compiled", include_bytes!("../extension/schemas/gschemas.compiled")),
     ("LICENSE", include_bytes!("../LICENSE")),
 ];
 

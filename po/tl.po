@@ -1819,3 +1819,23 @@ msgstr "Kailangan nito ang package na “{package}”, na hindi naka-install."
 
 msgid "Snapshot #{n} is now writable"
 msgstr "Maaari nang sulatan ang snapshot #{n}"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Ipakita sa"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Bar sa itaas"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Mabilisang Setting"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Lapad sa pixel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Kapareho ng GNOME"
