@@ -319,7 +319,7 @@ impl Ops {
             n if n > 1 => (crate::trf!("{n} operations in progress", n = n), None),
             _ if failed > 0 => (crate::i18n::tr("An operation failed").to_string(), Some("dialog-error-symbolic")),
             _ if warned > 0 => (crate::i18n::tr("Completed with warnings").to_string(), Some("dialog-warning-symbolic")),
-            _ => (crate::i18n::tr("Completed").to_string(), Some("emblem-ok-symbolic")),
+            _ => (crate::i18n::tr("Completed").to_string(), Some("object-select-symbolic")),
         };
         self.title.set_text(&text);
         self.circle.set_visible(icon.is_none());

@@ -1821,3 +1821,75 @@ msgstr "Lebar dalam piksel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Sama seperti GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Selamat datang"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Rekam jepret ini hanya contoh: bukan milik Anda dan tidak ada yang mengubah sistem Anda di sini."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Subvolume"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Setiap bagian sistem memiliki rekam jepret sendiri. Pilih satu untuk melihatnya."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Setiap rekam jepret menyimpan keadaan semuanya pada saat itu. Klik salah satu untuk melihat isinya."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Ambil satu sebelum mengubah sesuatu yang penting. Hampir tidak memakan ruang."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Menghapus rekam jepret lama yang melebihi batas di pengaturan. Selalu bertanya dahulu."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Berapa banyak rekam jepret yang disimpan, siapa yang dapat memakainya, dan apakah diambil secara otomatis."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Apa yang berubah"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Berkas yang dibuat, diubah, atau dihapus. Anda dapat memulihkan sebagian atau seluruh rekam jepret."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Di sini Anda dapat mengotomatiskan rekam jepret, menambahkan subvolume, dan melihat tur ini lagi."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Anda siap"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Sekarang Anda akan melihat rekam jepret Anda sendiri."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Berikutnya"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Lewati"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Mulai"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Tur"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Tampilkan di baki sistem"

@@ -1839,3 +1839,75 @@ msgstr "ስፋት በፒክሰል"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "እንደ GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "እንኳን ደህና መጡ"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "እነዚህ ቅጽበታዊ ቅጂዎች ምሳሌ ናቸው፦ የእርስዎ አይደሉም፣ እዚህ ያለ ምንም ነገር ስርዓትዎን አይቀይርም።"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "ንዑስ ክፍሎች"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "እያንዳንዱ የስርዓቱ ክፍል የራሱ ቅጽበታዊ ቅጂዎች አሉት። ለማየት አንዱን ይምረጡ።"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "እያንዳንዱ ቅጽበታዊ ቅጂ በዚያ ጊዜ ሁሉም ነገር እንዴት እንደነበር ያስቀምጣል። የያዘውን ለማየት አንዱን ጠቅ ያድርጉ።"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "አስፈላጊ ነገር ከመቀየርዎ በፊት አንድ ይውሰዱ። ቦታ አይወስድም ማለት ይቻላል።"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "በቅንብሮቹ ውስጥ ካሉት ገደቦች የሚያልፉ አሮጌ ቅጽበታዊ ቅጂዎችን ይሰርዛል። ሁልጊዜ መጀመሪያ ይጠይቃል።"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "ስንት ቅጽበታዊ ቅጂዎች እንደሚቀመጡ፣ ማን ሊጠቀምባቸው እንደሚችል እና በራስ-ሰር እንደሚወሰዱ።"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "ምን ተቀይሯል"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "የተፈጠሩ፣ የተሻሻሉ ወይም የተሰረዙ ፋይሎች። አንዳንዶቹን ወይም ሙሉውን ቅጽበታዊ ቅጂ ወደነበረበት መመለስ ይችላሉ።"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "እዚህ ቅጽበታዊ ቅጂዎችን በራስ-ሰር ማድረግ፣ ንዑስ ክፍሎችን ማከል እና ይህን ጉብኝት እንደገና ማየት ይችላሉ።"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "ዝግጁ ነዎት"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "አሁን የራስዎን ቅጽበታዊ ቅጂዎች ያያሉ።"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "ቀጣይ"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "ዝለል"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "ጀምር"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "ጉብኝት"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "በስርዓት ትሪ ውስጥ አሳይ"

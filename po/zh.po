@@ -1821,3 +1821,75 @@ msgstr "宽度（像素）"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "与 GNOME 相同"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "欢迎"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "这些快照只是示例：它们不是您的，这里的任何操作都不会更改您的系统。"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "子卷"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "系统的每个部分都有自己的快照。选择一个即可查看。"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "每个快照都保存了当时的全部状态。点击一个可查看其内容。"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "在更改重要内容之前创建一个。它几乎不占用空间。"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "删除超出设置中限制的旧快照。总是会先询问。"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "保留多少快照、谁可以使用它们，以及是否自动创建。"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "更改内容"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "已创建、修改或删除的文件。您可以恢复其中一些或整个快照。"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "您可以在这里自动创建快照、添加子卷，并再次查看此导览。"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "准备就绪"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "现在您将看到自己的快照。"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "下一步"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "跳过"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "开始"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "导览"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "在系统托盘中显示"

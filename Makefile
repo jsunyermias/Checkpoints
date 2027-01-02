@@ -125,7 +125,7 @@ extension: translations
 	mv $(EXTENSION).new $(EXTENSION) # only what is complete can be installed
 	cd $(EXTENSION) && python3 -m zipfile -c ../../$(UUID).shell-extension.zip *
 
-# Tries it, with the development build, in a GNOME Shell inside a window (GNOME 48): neither the
+# Tries it, with the development build, in a GNOME Shell inside a window (GNOME 48; from 49 on with mutter-devkit): neither the
 # extension nor the application is installed, and the settings of the session are not touched.
 SHARE = $(CURDIR)/.preview/share
 
@@ -143,7 +143,7 @@ preview-extension: extension
 		"enabled-extensions=['$(UUID)']" "welcome-dialog-last-shown-version='99'" > .preview/glib-2.0/settings/keyfile
 	XDG_CONFIG_HOME="$(CURDIR)/.preview" GSETTINGS_BACKEND=keyfile MUTTER_DEBUG_DUMMY_MODE_SPECS=1280x800 \
 		XDG_DATA_DIRS="$(SHARE):$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
-		dbus-run-session -- gnome-shell --nested --wayland
+		dbus-run-session -- gnome-shell $$(gnome-shell --help | grep -q -e --devkit && echo --devkit || echo --nested) --wayland
 
 # Not for a user: `make extension` and `gnome-extensions install` do that
 SYSTEM_EXTENSION = $(DESTDIR)$(DATADIR)/gnome-shell/extensions/$(UUID)

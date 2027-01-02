@@ -1839,3 +1839,75 @@ msgstr "பிக்சல்களில் அகலம்"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME போலவே"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "வரவேற்கிறோம்"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "இந்த நிலைநகல்கள் ஓர் எடுத்துக்காட்டு: இவை உங்களுடையவை அல்ல, இங்குள்ள எதுவும் உங்கள் கணினியை மாற்றாது."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "துணைத்தொகுதிகள்"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "கணினியின் ஒவ்வொரு பகுதிக்கும் சொந்த நிலைநகல்கள் உள்ளன. அவற்றைக் காண ஒன்றைத் தேர்ந்தெடுக்கவும்."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "ஒவ்வொரு நிலைநகலும் அந்த நேரத்தில் எல்லாம் எப்படி இருந்தது என்பதைச் சேமிக்கிறது. உள்ளடக்கத்தைக் காண ஒன்றைச் சொடுக்கவும்."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "முக்கியமான ஒன்றை மாற்றும் முன் ஒன்றை எடுக்கவும். இது மிகக் குறைந்த இடத்தையே எடுக்கும்."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "அமைப்புகளின் வரம்புகளை மீறும் பழைய நிலைநகல்களை நீக்குகிறது. எப்போதும் முதலில் கேட்கும்."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "எத்தனை நிலைநகல்கள் வைக்கப்படும், யார் பயன்படுத்தலாம், அவை தானாக எடுக்கப்படுமா என்பவை."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "என்ன மாறியுள்ளது"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "உருவாக்கப்பட்ட, மாற்றப்பட்ட அல்லது நீக்கப்பட்ட கோப்புகள். சிலவற்றையோ முழு நிலைநகலையோ மீட்டெடுக்கலாம்."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "இங்கே நிலைநகல்களைத் தானியங்கியாக்கலாம், துணைத்தொகுதிகளைச் சேர்க்கலாம், இந்தச் சுற்றுலாவை மீண்டும் காணலாம்."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "நீங்கள் தயார்"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "இப்போது உங்கள் சொந்த நிலைநகல்களைக் காண்பீர்கள்."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "அடுத்து"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "தவிர்"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "தொடங்கு"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "சுற்றுலா"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "கணினித் தட்டில் காட்டு"

@@ -1839,3 +1839,75 @@ msgstr "How e wide for pixel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Same as GNOME own"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Welcome"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Dis snapshots na example: dem no be your own and nothing for here go change your system."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Subvolumes"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Every part of di system get im own snapshots. Choose one make you see dem."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Every snapshot dey keep how everything be dat time. Click one make you see wetin dey inside."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Take one before you change anything wey important. E no dey take plenty space."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "E dey delete old snapshots wey pass di limit for settings. E go always ask first."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "How many snapshots to keep, who fit use dem and whether dem go dey take dem by demself."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Wetin don change"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Di files wey dem create, change or delete. You fit bring back some of dem or di whole snapshot."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "For here you fit make snapshots dey run by demself, add subvolumes and see dis tour again."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "You don ready"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Now you go see your own snapshots."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Next"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Skip"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Start"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Tour"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Show am for system tray"

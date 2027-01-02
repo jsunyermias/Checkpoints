@@ -1839,3 +1839,75 @@ msgstr "पिक्सेल में चौड़ाई"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME जइसन"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "राउर स्वागत बा"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "ई स्नैपशॉट खाली उदाहरण बा: ई राउर नइखे आ इहाँ कुछुओ राउर सिस्टम के ना बदली।"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "सबवॉल्यूम"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "सिस्टम के हर हिस्सा के आपन स्नैपशॉट होला। देखे खातिर एगो चुनीं।"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "हर स्नैपशॉट ओह घरी के सब कुछ के हालत सहेज के रखेला। ओह में का बा देखे खातिर एगो पर क्लिक करीं।"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "कुछ जरूरी बदले से पहिले एगो ले लीं। ई ना के बराबर जगह लेला।"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "सेटिंग में दिहल सीमा से बेसी पुरान स्नैपशॉट मिटावेला। हमेशा पहिले पूछेला।"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "कतना स्नैपशॉट राखल जाई, के इस्तेमाल कर सकेला आ ऊ अपने आप लिहल जाई कि ना।"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "का बदलल"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "जवन फाइल बनावल, बदलल भा मिटावल गइल। रउआ कुछ के भा पूरा स्नैपशॉट के बहाल कर सकीलें।"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "इहाँ रउआ स्नैपशॉट के स्वचालित कर सकीलें, सबवॉल्यूम जोड़ सकीलें आ ई टूर फेर से देख सकीलें।"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "रउआ तइयार बानी"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "अब रउआ आपन स्नैपशॉट देखब।"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "आगे"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "छोड़ीं"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "शुरू करीं"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "टूर"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "सिस्टम ट्रे में देखाईं"

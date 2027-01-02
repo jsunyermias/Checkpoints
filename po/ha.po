@@ -1839,3 +1839,75 @@ msgstr "Faɗi a pikisel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Kamar GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Barka da zuwa"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Waɗannan hotunan lokaci misali ne: ba naka ba ne kuma babu abin da ke nan da yake canza tsarinka."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Ƙananan ɓangarori"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Kowane sashe na tsarin yana da nasa hotunan lokaci. Zaɓi ɗaya don ganin su."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Kowane hoton lokaci yana adana yadda komai yake a wannan lokacin. Danna ɗaya don ganin abin da ya ƙunsa."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Ɗauki ɗaya kafin ka canza wani abu mai muhimmanci. Da ƙyar yake ɗaukar sarari."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Yana goge tsofaffin hotunan lokaci da suka wuce iyakokin saituna. Kullum yana tambaya da farko."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Hotunan lokaci nawa ake adanawa, wa zai iya amfani da su kuma ko ana ɗaukar su ta atomatik."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Abin da ya canza"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Fayilolin da aka ƙirƙira, aka gyara ko aka goge. Za ka iya maido da wasu ko dukan hoton lokacin."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "A nan za ka iya sanya hotunan lokaci su zama na atomatik, ƙara ƙananan ɓangarori kuma ka sake ganin wannan yawon."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Ka shirya"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Yanzu za ka ga naka hotunan lokaci."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Na gaba"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Tsallake"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Fara"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Yawon gani"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Nuna a tiren tsarin"

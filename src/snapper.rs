@@ -496,6 +496,9 @@ pub fn cleanup_info(value: &str) -> (&'static str, &'static str, &'static str) {
 }
 
 pub async fn connect() -> zbus::Result<SnapperProxy<'static>> {
+    if crate::demo::is_on() {
+        return crate::demo::connect().await;
+    }
     let conn = zbus::Connection::system().await?;
     SnapperProxy::new(&conn).await
 }

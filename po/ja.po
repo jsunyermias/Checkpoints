@@ -1821,3 +1821,75 @@ msgstr "幅 (ピクセル)"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME と同じ"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "ようこそ"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "ここのスナップショットは見本です。あなたのものではなく、ここでの操作でシステムが変わることはありません。"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "サブボリューム"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "システムの各部分にはそれぞれのスナップショットがあります。選ぶと表示されます。"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "各スナップショットは、その時点のすべての状態を保存しています。クリックすると内容を確認できます。"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "大事な変更の前に作成しましょう。容量はほとんど使いません。"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "設定の上限を超えた古いスナップショットを削除します。必ず事前に確認します。"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "保持するスナップショットの数、使用できる人、自動で作成するかどうかを決めます。"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "変更された内容"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "作成、変更、削除されたファイルです。一部だけ、またはスナップショット全体を復元できます。"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "ここでは、スナップショットの自動化、サブボリュームの追加、このツアーの再表示ができます。"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "準備ができました"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "これからあなた自身のスナップショットが表示されます。"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "次へ"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "スキップ"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "開始"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "ツアー"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "システムトレイに表示"

@@ -1821,3 +1821,75 @@ msgstr "Chiều rộng theo pixel"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Giống GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Chào mừng"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Các bản chụp nhanh này chỉ là ví dụ: chúng không phải của bạn và không có gì ở đây thay đổi hệ thống của bạn."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Ổ đĩa con"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Mỗi phần của hệ thống có bản chụp nhanh riêng. Chọn một phần để xem."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Mỗi bản chụp nhanh giữ lại trạng thái của mọi thứ tại thời điểm đó. Nhấp vào một bản để xem nội dung."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Hãy tạo một bản trước khi thay đổi điều gì quan trọng. Nó hầu như không tốn dung lượng."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Xóa các bản chụp nhanh cũ vượt quá giới hạn trong cài đặt. Luôn hỏi trước."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Giữ bao nhiêu bản chụp nhanh, ai có thể dùng chúng và chúng có được tạo tự động hay không."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Những gì đã thay đổi"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Các tệp đã được tạo, sửa đổi hoặc xóa. Bạn có thể khôi phục một số tệp hoặc toàn bộ bản chụp nhanh."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Tại đây bạn có thể tự động hóa bản chụp nhanh, thêm ổ đĩa con và xem lại phần giới thiệu này."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Bạn đã sẵn sàng"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Bây giờ bạn sẽ thấy bản chụp nhanh của chính mình."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Tiếp"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Bỏ qua"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Bắt đầu"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Giới thiệu"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Hiện trong khay hệ thống"

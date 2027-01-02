@@ -1839,3 +1839,75 @@ msgstr "پکسل میں چوڑائی"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME جیسا"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "خوش آمدید"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "یہ اسنیپ شاٹ ایک مثال ہیں: یہ آپ کے نہیں اور یہاں کچھ بھی آپ کے سسٹم کو نہیں بدلتا۔"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "ذیلی والیوم"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "سسٹم کے ہر حصے کے اپنے اسنیپ شاٹ ہیں۔ انہیں دیکھنے کے لیے ایک منتخب کریں۔"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "ہر اسنیپ شاٹ اس لمحے کی مکمل حالت محفوظ رکھتا ہے۔ اس میں کیا ہے دیکھنے کے لیے کسی پر کلک کریں۔"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "کچھ اہم بدلنے سے پہلے ایک لیں۔ یہ تقریباً کوئی جگہ نہیں لیتا۔"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "ترتیبات کی حدود سے زیادہ پرانے اسنیپ شاٹ حذف کرتا ہے۔ ہمیشہ پہلے پوچھتا ہے۔"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "کتنے اسنیپ شاٹ رکھے جائیں، کون انہیں استعمال کر سکتا ہے اور کیا وہ خودکار طور پر لیے جائیں۔"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "کیا بدلا ہے"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "جو فائلیں بنائی، تبدیل یا حذف کی گئیں۔ آپ ان میں سے کچھ یا پورا اسنیپ شاٹ بحال کر سکتے ہیں۔"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "یہاں آپ اسنیپ شاٹ خودکار کر سکتے ہیں، ذیلی والیوم شامل کر سکتے ہیں اور یہ ٹور دوبارہ دیکھ سکتے ہیں۔"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "آپ تیار ہیں"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "اب آپ اپنے اسنیپ شاٹ دیکھیں گے۔"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "اگلا"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "چھوڑیں"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "شروع کریں"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "ٹور"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "سسٹم ٹرے میں دکھائیں"

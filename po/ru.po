@@ -1857,3 +1857,75 @@ msgstr "Ширина в пикселях"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Как в GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Добро пожаловать"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Эти снимки — пример: они не ваши, и ничто здесь не меняет вашу систему."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Подтома"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "У каждой части системы свои снимки. Выберите одну, чтобы увидеть их."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Каждый снимок хранит состояние всего на тот момент. Нажмите на снимок, чтобы увидеть его содержимое."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Сделайте снимок, прежде чем менять что-то важное. Он почти не занимает места."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Удаляет старые снимки сверх ограничений из настроек. Всегда сначала спрашивает."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Сколько снимков хранить, кто может ими пользоваться и создаются ли они автоматически."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Что изменилось"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Созданные, изменённые и удалённые файлы. Можно восстановить некоторые из них или весь снимок."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Здесь можно автоматизировать снимки, добавить подтома и снова посмотреть этот обзор."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Всё готово"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Теперь вы увидите собственные снимки."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Далее"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Пропустить"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Начать"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Обзор"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Показывать в системном лотке"
