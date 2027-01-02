@@ -6,6 +6,156 @@ pub(super) fn create_dialog(ui: &Rc<Ui>) {
     create_dialog_from(ui, 0);
 }
 
+const SINGLE: u32 = 0;
+const PRE: u32 = 1;
+const POST: u32 = 2;
+const COMMAND: u32 = 3;
+
+/// The fields of a new snapshot, with what each one can be.
+struct NewSnapshot {
+    fields: gtk::ListBox,
+    kind: adw::ComboRow,
+    kinds: Rc<[u32]>,
+    pre_row: adw::ComboRow,
+    command: adw::EntryRow,
+    source_row: adw::ComboRow,
+    /// Number and label of what can be copied
+    sources: Vec<(u32, String)>,
+    desc: adw::EntryRow,
+    cleanup: adw::ComboRow,
+    important: adw::SwitchRow,
+    userdata: adw::EntryRow,
+    read_only: adw::SwitchRow,
+}
+
+fn kind_of(kinds: &[u32], row: &adw::ComboRow) -> u32 {
+    kinds.get(row.selected() as usize).copied().unwrap_or(SINGLE)
+}
+
+/// `open_pres`: those without a post, so that a pair can be closed. Only Btrfs can copy another snapshot.
+fn new_snapshot_fields(snaps: &[Snapshot], open_pres: &[Snapshot], source: u32, btrfs: bool) -> NewSnapshot {
+    let (single, pre_label, post_label) = (
+        crate::i18n::tr("Single"),
+        crate::i18n::trc("snapshot type", "Pre"),
+        crate::i18n::trc("snapshot type", "Post"),
+    );
+    let mut kinds = vec![(SINGLE, single), (PRE, pre_label)];
+    if !open_pres.is_empty() {
+        kinds.push((POST, post_label));
+    }
+    kinds.push((COMMAND, crate::i18n::tr("Command")));
+    let kind_labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
+    let kinds: Rc<[u32]> = kinds.iter().map(|k| k.0).collect();
+    let kind = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Type"))
+        .model(&gtk::StringList::new(&kind_labels))
+        .build();
+    let pre_labels: Vec<String> =
+        open_pres.iter().rev().map(|p| format!("#{} {}", p.number, crate::changes::display(&p.description))).collect();
+    let pre_labels: Vec<&str> = pre_labels.iter().map(String::as_str).collect();
+    let pre_row = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Closes the pair started by"))
+        .model(&gtk::StringList::new(&pre_labels))
+        .visible(false)
+        .build();
+    let desc = adw::EntryRow::builder()
+        .title(crate::i18n::tr("Description"))
+        .activates_default(true)
+        .build();
+    let mut sources = vec![(0, crate::i18n::tr("Current system").to_owned())];
+    sources.extend(snaps.iter().rev().filter(|s| s.number != 0)
+        .map(|s| (s.number, format!("#{} {}", s.number, crate::changes::display(&s.description)))));
+    let source_labels: Vec<&str> = sources.iter().map(|s| s.1.trim_end()).collect();
+    let source_row = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Copy of"))
+        .model(&gtk::StringList::new(&source_labels))
+        .selected(sources.iter().position(|s| s.0 == source).unwrap_or(0) as u32)
+        .visible(btrfs)
+        .build();
+    let command = adw::EntryRow::builder()
+        .title(crate::i18n::tr("Command"))
+        .tooltip_text(crate::i18n::tr("It runs as your user and without a terminal"))
+        .activates_default(true)
+        .visible(false)
+        .build();
+    let cleanup_labels: Vec<&str> = snapper::CLEANUP_ALGORITHMS.iter().map(|c| crate::i18n::tr(c.2)).collect();
+    let cleanup = adw::ComboRow::builder()
+        .title(crate::i18n::tr("Cleanup"))
+        .model(&gtk::StringList::new(&cleanup_labels))
+        .selected(snapper::CLEANUP_ALGORITHMS.iter().position(|c| c.0 == "number").unwrap_or(0) as u32)
+        .build();
+    let important = adw::SwitchRow::builder()
+        .title(crate::i18n::tr("Important"))
+        .subtitle(crate::i18n::tr("Counts towards “Maximum important”"))
+        .build();
+    let userdata = userdata_row("");
+    let read_only = adw::SwitchRow::builder()
+        .title(crate::i18n::tr("Read-only"))
+        .subtitle(crate::i18n::tr("Disable to allow modifications later"))
+        .active(true)
+        .build();
+    let fields = gtk::ListBox::builder()
+        .selection_mode(gtk::SelectionMode::None)
+        .css_classes(["boxed-list"])
+        .build();
+    for w in [
+        kind.upcast_ref::<gtk::Widget>(),
+        pre_row.upcast_ref(),
+        command.upcast_ref(),
+        source_row.upcast_ref(),
+        desc.upcast_ref(),
+        cleanup.upcast_ref(),
+        important.upcast_ref(),
+        userdata.upcast_ref(),
+        read_only.upcast_ref(),
+    ] {
+        fields.append(w);
+    }
+    {
+        // Pre and post are always read-only in snapper
+        let (pre_row, read_only, command, source_row) = (pre_row.clone(), read_only.clone(), command.clone(), source_row.clone());
+        let kinds = kinds.clone();
+        kind.connect_selected_notify(move |k| {
+            let kind = kind_of(&kinds, k);
+            pre_row.set_visible(kind == POST);
+            command.set_visible(kind == COMMAND);
+            source_row.set_visible(kind == SINGLE && btrfs);
+            read_only.set_visible(kind == SINGLE);
+        });
+    }
+    NewSnapshot { fields, kind, kinds, pre_row, command, source_row, sources, desc, cleanup, important, userdata, read_only }
+}
+
+/// It can only be created with valid user data and, before and after a command, with one.
+fn check_new_snapshot(dialog: &adw::AlertDialog, new: &NewSnapshot) {
+    let check = {
+        let (d, userdata, command, kind) = (dialog.downgrade(), new.userdata.downgrade(), new.command.downgrade(), new.kind.downgrade());
+        let kinds = new.kinds.clone();
+        move || {
+            let (Some(d), Some(userdata), Some(command), Some(kind)) =
+                (d.upgrade(), userdata.upgrade(), command.upgrade(), kind.upgrade()) else { return };
+            let ready = kind_of(&kinds, &kind) != COMMAND || !command.text().trim().is_empty();
+            d.set_response_enabled("create", ready && snapper::parse_userdata(&userdata.text()).is_ok());
+        }
+    };
+    let (on_command, on_kind) = (check.clone(), check.clone());
+    new.userdata.connect_changed(move |_| check());
+    new.command.connect_changed(move |_| on_command());
+    new.kind.connect_selected_notify(move |_| on_kind());
+}
+
+async fn run_between(ui: &Ui, cfg: &str, command: &str, text: &str, algo: &str, ud: &HashMap<String, String>) {
+    // Without the lock: it may take long, and it only creates snapshots
+    let op = ui.ops.start(crate::i18n::tr("Before and after a command"));
+    let res = snapper::create_around(cfg, command, text, algo, ud, |line| op.progress(0, 0, &String::from_utf8_lossy(line))).await;
+    match res {
+        Ok(w) if w.trim().is_empty() => op.done(command),
+        // What the command wrote as errors: snapper does not say if it failed
+        Ok(w) => op.warning(command, &w),
+        Err(e) => op.failed(&e),
+    }
+}
+
 /// `source`: the snapshot to copy (0 = the current system).
 pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
     let (Some(proxy), Some(cfg)) = (ui.proxy(), ui.current_config()) else { return };
@@ -21,156 +171,40 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
             .cloned()
             .collect();
 
-        let (single, pre_label, post_label) = (
-            crate::i18n::tr("Single"),
-            crate::i18n::trc("snapshot type", "Pre"),
-            crate::i18n::trc("snapshot type", "Post"),
-        );
-        const SINGLE: u32 = 0;
-        const PRE: u32 = 1;
-        const POST: u32 = 2;
-        const COMMAND: u32 = 3;
-        let mut kinds = vec![(SINGLE, single), (PRE, pre_label)];
-        if !open_pres.is_empty() {
-            kinds.push((POST, post_label));
-        }
-        kinds.push((COMMAND, crate::i18n::tr("Command")));
-        let kind_labels: Vec<&str> = kinds.iter().map(|k| k.1).collect();
-        let kind_of = move |row: &adw::ComboRow| kinds.get(row.selected() as usize).map_or(SINGLE, |k| k.0);
-        let kind = adw::ComboRow::builder()
-            .title(crate::i18n::tr("Type"))
-            .model(&gtk::StringList::new(&kind_labels))
-            .build();
-        let pre_labels: Vec<String> =
-            open_pres.iter().rev().map(|p| format!("#{} {}", p.number, crate::changes::display(&p.description))).collect();
-        let pre_labels: Vec<&str> = pre_labels.iter().map(String::as_str).collect();
-        let pre_row = adw::ComboRow::builder()
-            .title(crate::i18n::tr("Closes the pair started by"))
-            .model(&gtk::StringList::new(&pre_labels))
-            .visible(false)
-            .build();
-        let desc = adw::EntryRow::builder()
-            .title(crate::i18n::tr("Description"))
-            .activates_default(true)
-            .build();
-        // Only Btrfs can copy another snapshot
         let btrfs = ui.configs.borrow().iter().any(|c| c.name == cfg && c.is_btrfs());
-        let mut sources = vec![(0, crate::i18n::tr("Current system").to_owned())];
-        sources.extend(snaps.iter().rev().filter(|s| s.number != 0)
-            .map(|s| (s.number, format!("#{} {}", s.number, crate::changes::display(&s.description)))));
-        let source_labels: Vec<&str> = sources.iter().map(|s| s.1.trim_end()).collect();
-        let source_row = adw::ComboRow::builder()
-            .title(crate::i18n::tr("Copy of"))
-            .model(&gtk::StringList::new(&source_labels))
-            .selected(sources.iter().position(|s| s.0 == source).unwrap_or(0) as u32)
-            .visible(btrfs)
-            .build();
-        let command = adw::EntryRow::builder()
-            .title(crate::i18n::tr("Command"))
-            .tooltip_text(crate::i18n::tr("It runs as your user and without a terminal"))
-            .activates_default(true)
-            .visible(false)
-            .build();
-        let cleanup_labels: Vec<&str> = snapper::CLEANUP_ALGORITHMS.iter().map(|c| crate::i18n::tr(c.2)).collect();
-        let cleanup = adw::ComboRow::builder()
-            .title(crate::i18n::tr("Cleanup"))
-            .model(&gtk::StringList::new(&cleanup_labels))
-            .selected(snapper::CLEANUP_ALGORITHMS.iter().position(|c| c.0 == "number").unwrap_or(0) as u32)
-            .build();
-        let important = adw::SwitchRow::builder()
-            .title(crate::i18n::tr("Important"))
-            .subtitle(crate::i18n::tr("Counts towards “Maximum important”"))
-            .build();
-        let userdata = userdata_row("");
-        let read_only = adw::SwitchRow::builder()
-            .title(crate::i18n::tr("Read-only"))
-            .subtitle(crate::i18n::tr("Disable to allow modifications later"))
-            .active(true)
-            .build();
-        let fields = gtk::ListBox::builder()
-            .selection_mode(gtk::SelectionMode::None)
-            .css_classes(["boxed-list"])
-            .build();
-        for w in [
-            kind.upcast_ref::<gtk::Widget>(),
-            pre_row.upcast_ref(),
-            command.upcast_ref(),
-            source_row.upcast_ref(),
-            desc.upcast_ref(),
-            cleanup.upcast_ref(),
-            important.upcast_ref(),
-            userdata.upcast_ref(),
-            read_only.upcast_ref(),
-        ] {
-            fields.append(w);
-        }
-        {
-            // Pre and post are always read-only in snapper
-            let (pre_row, read_only, command, source_row) = (pre_row.clone(), read_only.clone(), command.clone(), source_row.clone());
-            let kind_of = kind_of.clone();
-            kind.connect_selected_notify(move |k| {
-                let kind = kind_of(k);
-                pre_row.set_visible(kind == POST);
-                command.set_visible(kind == COMMAND);
-                source_row.set_visible(kind == SINGLE && btrfs);
-                read_only.set_visible(kind == SINGLE);
-            });
-        }
+        let new = new_snapshot_fields(&snaps, &open_pres, source, btrfs);
 
         let dialog = adw::AlertDialog::new(Some(crate::i18n::tr("New snapshot")), None);
         dialog.add_responses(&[("cancel", crate::i18n::tr("_Cancel")), ("create", crate::i18n::tr("_Create"))]);
         dialog.set_response_appearance("create", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("create"));
         dialog.set_close_response("cancel");
-        dialog.set_extra_child(Some(&fields));
-        {
-            let check = {
-                let (d, userdata, command, kind) = (dialog.downgrade(), userdata.downgrade(), command.downgrade(), kind.downgrade());
-                let kind_of = kind_of.clone();
-                move || {
-                    let (Some(d), Some(userdata), Some(command), Some(kind)) =
-                        (d.upgrade(), userdata.upgrade(), command.upgrade(), kind.upgrade()) else { return };
-                    let ready = kind_of(&kind) != COMMAND || !command.text().trim().is_empty();
-                    d.set_response_enabled("create", ready && snapper::parse_userdata(&userdata.text()).is_ok());
-                }
-            };
-            let (on_command, on_kind) = (check.clone(), check.clone());
-            userdata.connect_changed(move |_| check());
-            command.connect_changed(move |_| on_command());
-            kind.connect_selected_notify(move |_| on_kind());
-        }
+        dialog.set_extra_child(Some(&new.fields));
+        check_new_snapshot(&dialog, &new);
 
         if dialog.choose_future(Some(&ui.window)).await != "create" {
             return;
         }
-        let Ok(mut ud) = snapper::parse_userdata(&userdata.text()) else { return };
+        let Ok(mut ud) = snapper::parse_userdata(&new.userdata.text()) else { return };
         let _working = working(&ui);
-        if important.is_active() {
+        if new.important.is_active() {
             ud.insert("important".into(), "yes".into());
         }
-        let algo = snapper::CLEANUP_ALGORITHMS[cleanup.selected() as usize].0;
-        let chosen = kind_of(&kind);
+        let algo = snapper::CLEANUP_ALGORITHMS[new.cleanup.selected() as usize].0;
+        let chosen = kind_of(&new.kinds, &new.kind);
         if chosen == COMMAND {
             if let Err(e) = snapper::check_config(&proxy, &cfg, &subvolume).await {
                 return ui.toast(&e);
             }
-            // Without the lock: it may take long, and it only creates snapshots
-            let command = command.text().trim().to_owned();
-            let op = ui.ops.start(crate::i18n::tr("Before and after a command"));
-            let res = snapper::create_around(&cfg, &command, &desc.text(), algo, &ud, |line| op.progress(0, 0, &String::from_utf8_lossy(line))).await;
-            match res {
-                Ok(w) if w.trim().is_empty() => op.done(&command),
-                // What the command wrote as errors: snapper does not say if it failed
-                Ok(w) => op.warning(&command, &w),
-                Err(e) => op.failed(&e),
-            }
+            let text = new.desc.text();
+            run_between(&ui, &cfg, new.command.text().trim(), &text, algo, &ud).await;
             return reload(&ui);
         }
         let ud = snapper::to_wire(&ud);
         let ud = snapper::borrowed(&ud);
-        let text = crate::changes::escape(desc.text().as_bytes());
-        let source = if btrfs { sources.get(source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
-        let pre = open_pres.iter().rev().nth(pre_row.selected() as usize).filter(|_| chosen == POST);
+        let text = crate::changes::escape(new.desc.text().as_bytes());
+        let source = if btrfs { new.sources.get(new.source_row.selected() as usize).map_or(0, |s| s.0) } else { 0 };
+        let pre = open_pres.iter().rev().nth(new.pre_row.selected() as usize).filter(|_| chosen == POST);
         // The configuration and the snapshot that is used have to be those that were shown
         let (proxy, _held) = match snapper::hold(&cfg).await {
             Ok(held) => held,
@@ -191,8 +225,8 @@ pub(super) fn create_dialog_from(ui: &Rc<Ui>, source: u32) {
                 proxy.create_post_snapshot(&cfg, pre.number, &text, algo, ud).await
             }
             // The usual call, which old versions of snapperd also have
-            _ if source == 0 && read_only.is_active() => proxy.create_single_snapshot(&cfg, &text, algo, ud).await,
-            _ => proxy.create_single_snapshot_v2(&cfg, source, read_only.is_active(), &text, algo, ud).await,
+            _ if source == 0 && new.read_only.is_active() => proxy.create_single_snapshot(&cfg, &text, algo, ud).await,
+            _ => proxy.create_single_snapshot_v2(&cfg, source, new.read_only.is_active(), &text, algo, ud).await,
         };
         match res {
             Ok(n) => {

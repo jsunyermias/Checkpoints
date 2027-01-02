@@ -27,6 +27,8 @@ mod dialogs;
 #[allow(unused_imports)]
 pub(crate) use dialogs::*;
 
+#[path = "panes.rs"]
+mod panes;
 #[path = "tour.rs"]
 mod tour;
 #[path = "tray.rs"]
@@ -291,233 +293,34 @@ fn hidden_label(shown: bool) -> &'static str {
 }
 
 pub fn build(app: &adw::Application) {
-    // ── Sidebar: configurations ─────────────────────────────────────
-    let config_list = gtk::ListBox::new();
-    config_list.add_css_class("navigation-sidebar");
-
-    let sidebar_view = adw::ToolbarView::new();
-    let menu = gio::Menu::new();
-    menu.append(Some(crate::i18n::tr("New configuration…")), Some("win.new-config"));
-    menu.append(Some(crate::i18n::tr("Automatic routines")), Some("win.routines"));
-    // Only what does not depend on the open configuration: its actions are in
-    // the ⋮ menu of the snapshot list, whose header shows its name
-    let about_section = gio::Menu::new();
     let (hidden, show_hidden) = load_hidden();
-    about_section.append(Some(hidden_label(show_hidden)), Some("win.show-hidden"));
-    about_section.append_submenu(Some(crate::i18n::tr("Appearance")), &crate::appearance::menu());
-    about_section.append_submenu(Some(crate::i18n::tr("Language")), &crate::i18n::language_menu());
-    if tray::offered() {
-        about_section.append(Some(crate::i18n::tr("Show in the system tray")), Some("win.tray"));
-    }
-    about_section.append(Some(crate::i18n::tr("Tour")), Some("win.tour"));
-    about_section.append(Some(crate::i18n::tr("Keyboard shortcuts")), Some("win.shortcuts"));
-    about_section.append(Some(crate::i18n::tr("About Checkpoints")), Some("win.about"));
-    menu.append_section(None, &about_section);
-    let main_menu = crate::menu::popover(&menu);
-    crate::menu::limit_submenu(&main_menu, crate::i18n::tr("Language"), 13);
-    let menu_btn = gtk::MenuButton::builder()
-        .icon_name("open-menu-symbolic")
-        .tooltip_text(crate::i18n::tr("Main menu"))
-        .popover(&main_menu)
-        .primary(true)
-        .build();
-    let sidebar_header = adw::HeaderBar::new();
-    // Main menu on the right of the panel
-    sidebar_header.pack_end(&menu_btn);
-    sidebar_view.add_top_bar(&sidebar_header);
-    // The operations indicator goes over the sidebar (without overflowing it)
-    let sidebar_overlay = gtk::Overlay::new();
-    sidebar_overlay.set_child(Some(
-        &gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .vexpand(true)
-            .child(&config_list)
-            .build(),
-    ));
-    sidebar_view.set_content(Some(&sidebar_overlay));
-    let sidebar_page = adw::NavigationPage::new(&sidebar_view, crate::app_name());
-
-    // ── Content: snapshot list ──────────────────────────────────────
-    let new_btn = gtk::Button::builder()
-        .icon_name("list-add-symbolic")
-        .tooltip_text(crate::i18n::tr("New snapshot"))
-        .sensitive(false)
-        .css_classes(["flat"])
-        .valign(gtk::Align::Center)
-        .build();
-    // Settings of the open configuration: in the main menu (and Ctrl+,)
-    let settings_action = gio::SimpleAction::new("config-settings", None);
-    settings_action.set_enabled(false);
-
-    let header = adw::HeaderBar::new();
-    // Settings of the open configuration (disabled with its action when none is open)
-    let settings_btn = gtk::Button::builder()
-        .icon_name("applications-system-symbolic")
-        .tooltip_text(crate::i18n::tr("Configuration settings…").trim_end_matches(['…', '.']))
-        .action_name("win.config-settings")
-        .build();
-
-    let snap_list = gtk::ListBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .valign(gtk::Align::Start)
-        .css_classes(["boxed-list"])
-        .build();
-
-    // Heading above the list (outside its scroll, so it stays visible), so it is
-    // clear what the rows are, with “New snapshot” beside it and “Clean up now” for this configuration on the right
-    let snap_heading = gtk::Label::builder()
-        .label(crate::i18n::tr("Snapshots"))
-        .xalign(0.0)
-        .css_classes(["heading"])
-        .build();
-    let cleanup_now_btn = gtk::MenuButton::builder()
-        .child(&adw::ButtonContent::builder()
-            .icon_name("user-trash-symbolic")
-            .label(crate::i18n::tr("Clean up now"))
-            .build())
-        .menu_model(&cleanup_now_items("win"))
-        .css_classes(["flat"])
-        .hexpand(true)
-        .halign(gtk::Align::End)
-        .build();
-    settings_action.bind_property("enabled", &cleanup_now_btn, "sensitive").sync_create().build();
-    let heading_row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    heading_row.append(&snap_heading);
-    heading_row.append(&new_btn);
-    heading_row.append(&cleanup_now_btn);
-    // Same width and side margins as the list, so the button lines up with its rows
-    let clamp = |child: &gtk::Widget, top: i32, bottom: i32| {
-        adw::Clamp::builder()
-            .maximum_size(800)
-            .margin_top(top)
-            .margin_bottom(bottom)
-            .margin_start(12)
-            .margin_end(12)
-            .child(child)
-            .build()
-    };
-    let list_scroller = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .vexpand(true)
-        .child(&clamp(snap_list.upcast_ref(), 0, 18))
-        .build();
-    let list_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    // The same height as the path bar of the explorer, which may be beside it
-    list_page.append(&clamp(heading_row.upcast_ref(), 6, 6));
-    list_page.append(&list_scroller);
-    let not_found = adw::StatusPage::builder()
-        .icon_name("system-search-symbolic")
-        .title(crate::i18n::tr("No results"))
-        .vexpand(true)
-        .visible(false)
-        .build();
-    not_found.bind_property("visible", &list_scroller, "visible").invert_boolean().build();
-    list_page.append(&not_found);
-
-    let spinner = gtk::Spinner::builder()
-        .spinning(true)
-        .width_request(32)
-        .height_request(32)
-        .halign(gtk::Align::Center)
-        .valign(gtk::Align::Center)
-        .build();
-
-    let status = adw::StatusPage::new();
-    let retry = gtk::Button::builder()
-        .label(crate::i18n::tr("Retry"))
-        .action_name("win.refresh")
-        .halign(gtk::Align::Center)
-        .css_classes(["pill"])
-        .build();
-    let first_btn = gtk::Button::builder()
-        .icon_name("list-add-symbolic")
-        .tooltip_text(crate::i18n::tr("New snapshot"))
-        .action_name("win.new-snapshot")
-        .halign(gtk::Align::Center)
-        .width_request(48)
-        .height_request(48)
-        .css_classes(["circular", "suggested-action"])
-        .visible(false)
-        .build();
-    let status_buttons = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    status_buttons.append(&retry);
-    status_buttons.append(&first_btn);
-    status.set_child(Some(&status_buttons));
-
-    let stack = gtk::Stack::builder()
-        .transition_type(gtk::StackTransitionType::Crossfade)
-        .build();
-    stack.add_named(&spinner, Some("loading"));
-    stack.add_named(&status, Some("status"));
-    stack.add_named(&list_page, Some("list"));
-
-    let sel_count = crate::selection::counter();
-
-    let snap_overlay = gtk::Overlay::new();
-    snap_overlay.set_child(Some(&stack));
-    snap_overlay.add_overlay(&sel_count);
-    let search_entry = gtk::SearchEntry::builder()
-        .placeholder_text(crate::i18n::tr("Search snapshots"))
-        .hexpand(true)
-        .build();
-    let search_bar = gtk::SearchBar::builder()
-        .child(&adw::Clamp::builder().maximum_size(500).child(&search_entry).build())
-        .build();
-    search_bar.connect_entry(&search_entry);
-    let search_btn = gtk::ToggleButton::builder()
-        .icon_name("system-search-symbolic")
-        .tooltip_text(crate::i18n::tr("Search (Ctrl+F)"))
-        .build();
-    search_btn.bind_property("active", &search_bar, "search-mode-enabled").bidirectional().build();
-    settings_action.bind_property("enabled", &search_btn, "sensitive").sync_create().build();
-    header.pack_end(&search_btn);
-    let snap_view = adw::ToolbarView::new();
-    snap_view.add_top_bar(&header);
-    snap_view.add_top_bar(&search_bar);
-    snap_view.set_content(Some(&snap_overlay));
-    let snap_page = adw::NavigationPage::new(&snap_view, crate::i18n::tr("Snapshots"));
-
-    // ── Content: the open snapshot ──────────────────────────────────
-    let empty_view = adw::ToolbarView::new();
-    empty_view.add_top_bar(&adw::HeaderBar::builder().show_title(false).build());
-    empty_view.set_content(Some(
-        &adw::StatusPage::builder()
-            .icon_name("folder-symbolic")
-            .title(crate::i18n::tr("Select a snapshot to explore it"))
-            .css_classes(["compact"])
-            .build(),
-    ));
-    let empty_page = adw::NavigationPage::new(&empty_view, crate::app_name());
-    let content_nav = adw::NavigationView::new();
-    content_nav.add(&empty_page);
-    let detail_page = adw::NavigationPage::new(&content_nav, crate::app_name());
-    let columns = adw::NavigationSplitView::builder()
-        .collapsed(true)
-        .min_sidebar_width(360.0)
-        .max_sidebar_width(480.0)
-        .sidebar_width_fraction(0.36)
-        .sidebar(&snap_page)
-        .content(&detail_page)
-        .build();
+    let sidebar = panes::sidebar(show_hidden);
+    let snapshots = panes::snapshots();
+    let (content_nav, empty_page) = panes::opened();
+    let columns = panes::columns(&snapshots.page, &content_nav);
     let content_page = adw::NavigationPage::new(&columns, crate::i18n::tr("Snapshots"));
 
     let split = adw::NavigationSplitView::new();
     let weak_split = split.downgrade();
-    let back = back_button(&header, move || {
+    let back = back_button(&snapshots.header, move || {
         if let Some(split) = weak_split.upgrade() {
             split.set_show_content(false);
         }
     });
     split.bind_property("collapsed", &back, "visible").sync_create().build();
-    header.pack_start(&settings_btn);
-    let places = tour::Places { cleanup: cleanup_now_btn.upcast(), settings: settings_btn.upcast(), menu: menu_btn.clone().upcast() };
-    split.set_sidebar(Some(&sidebar_page));
+    snapshots.header.pack_start(&snapshots.settings_btn);
+    let places = tour::Places {
+        cleanup: snapshots.cleanup_btn.upcast(),
+        settings: snapshots.settings_btn.upcast(),
+        menu: sidebar.menu_btn.upcast(),
+    };
+    split.set_sidebar(Some(&sidebar.page));
     split.set_content(Some(&content_page));
 
     let ops = crate::ops::Ops::new();
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&split));
-    sidebar_overlay.add_overlay(ops.widget());
+    sidebar.overlay.add_overlay(ops.widget());
     let toasts = adw::ToastOverlay::new();
     toasts.set_child(Some(&overlay));
 
@@ -532,48 +335,33 @@ pub fn build(app: &adw::Application) {
         .build();
     // The other applications of the project, before the section of this one
     if let Some(related) = crate::related::install(&window, crate::APP_ID) {
-        menu.insert_section(2, None, &related);
+        sidebar.menu.insert_section(2, None, &related);
     }
 
-    // Beside the sidebar, the content also has its minimum width
-    let bp = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-        adw::BreakpointConditionLengthType::MaxWidth,
-        660.0,
-        adw::LengthUnit::Sp,
-    ));
-    bp.add_setter(&split, "collapsed", Some(&true.to_value()));
-    window.add_breakpoint(bp);
-    // Subvolumes, snapshots and explorer side by side
-    let wide = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
-        adw::BreakpointConditionLengthType::MinWidth,
-        1300.0,
-        adw::LengthUnit::Sp,
-    ));
-    wide.add_setter(&columns, "collapsed", Some(&false.to_value()));
-    window.add_breakpoint(wide);
+    panes::breakpoints(&window, &split, &columns);
 
     let ui = Rc::new(Ui {
         window,
         ops,
-        sidebar_overlay,
+        sidebar_overlay: sidebar.overlay,
         window_overlay: overlay,
         toasts,
         split,
-        config_list,
+        config_list: sidebar.list,
         content_nav,
         columns,
         empty_page,
         replacing_detail: Cell::new(false),
         open_snapshot: Cell::new(None),
-        snap_page,
-        snap_list,
-        stack,
-        status,
-        retry_btn: retry,
-        first_btn,
-        new_btn,
-        settings_action,
-        sel_count,
+        snap_page: snapshots.page,
+        snap_list: snapshots.list,
+        stack: snapshots.stack,
+        status: snapshots.status.page,
+        retry_btn: snapshots.status.retry,
+        first_btn: snapshots.status.first_btn,
+        new_btn: snapshots.new_btn,
+        settings_action: snapshots.settings_action,
+        sel_count: snapshots.sel_count,
         selected: RefCell::default(),
         selected_cfg: RefCell::default(),
         listed_snapshots: RefCell::default(),
@@ -585,12 +373,12 @@ pub fn build(app: &adw::Application) {
         row_refresh_pending: RefCell::default(),
         reload_pending: Cell::new(false),
         list_rows: RefCell::default(),
-        search_bar,
-        search_entry,
-        not_found,
+        search_bar: snapshots.search_bar,
+        search_entry: snapshots.search_entry,
+        not_found: snapshots.not_found,
         hidden_configs: RefCell::new(hidden),
         show_hidden: Cell::new(show_hidden),
-        hidden_menu: about_section,
+        hidden_menu: sidebar.about_section,
         boot: Cell::default(),
         selection_group: gio::SimpleActionGroup::new(),
         proxy: RefCell::new(None),
@@ -602,44 +390,7 @@ pub fn build(app: &adw::Application) {
     });
 
     // ── Widget signals ──────────────────────────────────────────────
-    {
-        let ui2 = ui.clone();
-        let last = glib::WeakRef::<gtk::ListBoxRow>::new();
-        ui.config_list.connect_row_selected(move |_, row| {
-            mark_current(&ui2);
-            let Some(row) = row else { return };
-            let same_row = last.upgrade().as_ref() == Some(row);
-            last.set(Some(row));
-            let name = ui2
-                .configs
-                .borrow()
-                .get(row.index() as usize)
-                .map(|c| c.name.clone());
-            // Resizing the window selects the open row again: nothing to reload
-            if same_row && name == ui2.current_config() {
-                return;
-            }
-            if let Some(name) = name {
-                ui2.snap_page.set_title(&name);
-                ui2.config.replace(Some(name));
-                ui2.new_btn.set_sensitive(true);
-                ui2.settings_action.set_enabled(true);
-                let btrfs = ui2.configs.borrow().get(row.index() as usize).is_some_and(|c| c.is_btrfs());
-                if let Some(action) = ui2.window.lookup_action("free-space").and_downcast::<gio::SimpleAction>() {
-                    action.set_enabled(btrfs);
-                }
-                // The list of the previous configuration disappears right away: that way
-                // nothing from it can be selected (or deleted) with the new one active.
-                clear_selection(&ui2);
-                ui2.search_bar.set_search_mode(false);
-                ui2.snap_list.remove_all();
-                ui2.list_rows.borrow_mut().clear();
-                ui2.show_loading();
-                ui2.close_detail();
-                reload(&ui2);
-            }
-        });
-    }
+    connect_configs(&ui);
     {
         let ui2 = ui.clone();
         ui.config_list
@@ -655,24 +406,10 @@ pub fn build(app: &adw::Application) {
         ui.window.add_action(&ui.settings_action);
     }
     add_actions(&ui);
-    selection_actions(&ui, &snap_view, &list_scroller);
+    selection_actions(&ui, &snapshots.view, &snapshots.scroller);
     snapshot_search(&ui);
     ui.search_bar.set_key_capture_widget(Some(&ui.snap_page));
-    {
-        let weak = Rc::downgrade(&ui);
-        ui.columns.connect_show_content_notify(move |columns| {
-            if columns.shows_content() || !columns.is_collapsed() {
-                return;
-            }
-            let weak = weak.clone();
-            // Longer than the transition, during which the page is still seen
-            glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
-                if let Some(ui) = weak.upgrade().filter(|ui| !ui.columns.shows_content()) {
-                    ui.drop_detail();
-                }
-            });
-        });
-    }
+    drop_hidden_detail(&ui);
     ui.window.add_controller(context_menu_keys());
     // Resizing does not need to query Snapper again.
     {
@@ -683,51 +420,111 @@ pub fn build(app: &adw::Application) {
         });
     }
     restore_window_state(&ui.window);
-    {
-        let ui2 = ui.clone();
-        let confirmed = Rc::new(Cell::new(false));
-        ui.window.connect_close_request(move |w| {
-            save_window_state(w);
-            // Warn if restores or deletions are running
-            if ui2.is_idle() || confirmed.get() {
-                return glib::Propagation::Proceed;
-            }
-            // If the application exited now, snapper (its child) would have nobody
-            // to write its progress to and could die halfway. That is why only the
-            // window is hidden and the application keeps running until everything finishes.
-            let dialog = adw::AlertDialog::new(
-                Some(crate::i18n::tr("Operations are in progress")),
-                Some(crate::i18n::tr("If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings.")),
-            );
-            dialog.add_responses(&[("cancel", crate::i18n::tr("_Stay here")), ("close", crate::i18n::tr("_Close when finished"))]);
-            dialog.set_default_response(Some("cancel"));
-            dialog.set_close_response("cancel");
-            let (w, confirmed, ui3) = (w.clone(), confirmed.clone(), ui2.clone());
-            glib::spawn_future_local(async move {
-                if dialog.choose_future(Some(&w)).await != "close" {
-                    return;
-                }
-                let hold = w.application().map(|app| app.hold());
-                w.set_visible(false);
-                while !ui3.is_idle() {
-                    glib::timeout_future(std::time::Duration::from_millis(500)).await;
-                }
-                if ui3.keep_open.take() {
-                    return;
-                }
-                confirmed.set(true);
-                w.close();
-                drop(hold);
-            });
-            glib::Propagation::Stop
-        });
-    }
+    connect_close(&ui);
 
     if crate::demo::is_on() {
         tour::start(&ui, places);
     }
     ui.window.present();
     connect(&ui);
+}
+
+/// Choosing a configuration opens its list.
+fn connect_configs(ui: &Rc<Ui>) {
+    let ui2 = ui.clone();
+    let last = glib::WeakRef::<gtk::ListBoxRow>::new();
+    ui.config_list.connect_row_selected(move |_, row| {
+        mark_current(&ui2);
+        let Some(row) = row else { return };
+        let same_row = last.upgrade().as_ref() == Some(row);
+        last.set(Some(row));
+        let name = ui2
+            .configs
+            .borrow()
+            .get(row.index() as usize)
+            .map(|c| c.name.clone());
+        // Resizing the window selects the open row again: nothing to reload
+        if same_row && name == ui2.current_config() {
+            return;
+        }
+        if let Some(name) = name {
+            ui2.snap_page.set_title(&name);
+            ui2.config.replace(Some(name));
+            ui2.new_btn.set_sensitive(true);
+            ui2.settings_action.set_enabled(true);
+            let btrfs = ui2.configs.borrow().get(row.index() as usize).is_some_and(|c| c.is_btrfs());
+            if let Some(action) = ui2.window.lookup_action("free-space").and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(btrfs);
+            }
+            // The list of the previous configuration disappears right away: that way
+            // nothing from it can be selected (or deleted) with the new one active.
+            clear_selection(&ui2);
+            ui2.search_bar.set_search_mode(false);
+            ui2.snap_list.remove_all();
+            ui2.list_rows.borrow_mut().clear();
+            ui2.show_loading();
+            ui2.close_detail();
+            reload(&ui2);
+        }
+    });
+}
+
+/// The open snapshot is closed once the list is back in its place.
+fn drop_hidden_detail(ui: &Rc<Ui>) {
+    let weak = Rc::downgrade(ui);
+    ui.columns.connect_show_content_notify(move |columns| {
+        if columns.shows_content() || !columns.is_collapsed() {
+            return;
+        }
+        let weak = weak.clone();
+        // Longer than the transition, during which the page is still seen
+        glib::timeout_add_local_once(std::time::Duration::from_millis(400), move || {
+            if let Some(ui) = weak.upgrade().filter(|ui| !ui.columns.shows_content()) {
+                ui.drop_detail();
+            }
+        });
+    });
+}
+
+/// The window does not close in the middle of an operation: it only hides.
+fn connect_close(ui: &Rc<Ui>) {
+    let ui2 = ui.clone();
+    let confirmed = Rc::new(Cell::new(false));
+    ui.window.connect_close_request(move |w| {
+        save_window_state(w);
+        // Warn if restores or deletions are running
+        if ui2.is_idle() || confirmed.get() {
+            return glib::Propagation::Proceed;
+        }
+        // If the application exited now, snapper (its child) would have nobody
+        // to write its progress to and could die halfway. That is why only the
+        // window is hidden and the application keeps running until everything finishes.
+        let dialog = adw::AlertDialog::new(
+            Some(crate::i18n::tr("Operations are in progress")),
+            Some(crate::i18n::tr("If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings.")),
+        );
+        dialog.add_responses(&[("cancel", crate::i18n::tr("_Stay here")), ("close", crate::i18n::tr("_Close when finished"))]);
+        dialog.set_default_response(Some("cancel"));
+        dialog.set_close_response("cancel");
+        let (w, confirmed, ui3) = (w.clone(), confirmed.clone(), ui2.clone());
+        glib::spawn_future_local(async move {
+            if dialog.choose_future(Some(&w)).await != "close" {
+                return;
+            }
+            let hold = w.application().map(|app| app.hold());
+            w.set_visible(false);
+            while !ui3.is_idle() {
+                glib::timeout_future(std::time::Duration::from_millis(500)).await;
+            }
+            if ui3.keep_open.take() {
+                return;
+            }
+            confirmed.set(true);
+            w.close();
+            drop(hold);
+        });
+        glib::Propagation::Stop
+    });
 }
 
 fn connect(ui: &Rc<Ui>) {

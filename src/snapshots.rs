@@ -83,6 +83,59 @@ pub(super) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<s
         .collect()
 }
 
+/// Selected items that no longer exist leave the selection
+/// and the rest are updated with the new data (it may have changed elsewhere)
+fn keep_selected(ui: &Ui, entries: &[(Snapshot, Option<Snapshot>)]) {
+    let fresh: HashMap<u32, (Snapshot, Option<Snapshot>)> =
+        entries.iter().map(|(p, q)| (p.number, (p.clone(), q.clone()))).collect();
+    let mut sel = ui.selected.borrow_mut();
+    sel.retain(|n, _| fresh.contains_key(n));
+    for (n, v) in sel.iter_mut() {
+        *v = fresh[n].clone();
+    }
+}
+
+fn connect_row_menu(ui: &Rc<Ui>, row: &adw::ActionRow, pre: &Snapshot, post: Option<&Snapshot>, btrfs: bool) {
+    let (weak, number, pair) = (Rc::downgrade(ui), pre.number, post.is_some() || pre.cleanup == "empty-pre-post");
+    let single = post.is_none();
+    attach_context_menu(row, move || {
+        let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
+        let selected = ui.selected.borrow();
+        // On one of several selected snapshots, the menu is for all of them
+        if selected.len() > 1 && selected.contains_key(&number) {
+            let pairs = selected.values().any(|(_, post)| post.is_some());
+            snapshot_context_menu(selected.len(), count(&selected), pairs)
+        } else {
+            let menu = snapshot_context_menu(selected.len(), 0, pair);
+            // Only if the system starts from the default snapshot, and it is another one
+            let default = single && ui.boot.get().default.is_some_and(|d| d != number);
+            menu.insert_section(1, None, &whole_items(btrfs, default));
+            menu
+        }
+    });
+}
+
+/// Selection circle, always on the left of the row.
+fn row_circle(ui: &Rc<Ui>, cfg: &str, pre: &Snapshot, post: &Option<Snapshot>) -> gtk::CheckButton {
+    let check = crate::selection::circle(&crate::trf!("Select {arg0} {arg1}", arg0 = numbers_label(pre, post), arg1 = title_of(pre, post)));
+    check.set_tooltip_text(Some(crate::i18n::tr("Select")));
+    check.set_active(ui.selected.borrow().contains_key(&pre.number));
+    {
+        let (ui, pre, post) = (ui.clone(), pre.clone(), post.clone());
+        let cfg = cfg.to_string();
+        check.connect_toggled(move |c| {
+            if c.is_active() {
+                ui.selected_cfg.replace(Some(cfg.clone()));
+                ui.selected.borrow_mut().insert(pre.number, (pre.clone(), post.clone()));
+            } else {
+                ui.selected.borrow_mut().remove(&pre.number);
+            }
+            update_selection(&ui);
+        });
+    }
+    check
+}
+
 pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>, generation: u64) {
     ui.snap_list.remove_all();
     ui.list_rows.borrow_mut().clear();
@@ -90,17 +143,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
     ui.boot.set(snapper::Boot::default());
     let entries = group(snaps);
-    // Selected items that no longer exist leave the selection
-    // and the rest are updated with the new data (it may have changed elsewhere)
-    {
-        let fresh: HashMap<u32, (Snapshot, Option<Snapshot>)> =
-            entries.iter().map(|(p, q)| (p.number, (p.clone(), q.clone()))).collect();
-        let mut sel = ui.selected.borrow_mut();
-        sel.retain(|n, _| fresh.contains_key(n));
-        for (n, v) in sel.iter_mut() {
-            *v = fresh[n].clone();
-        }
-    }
+    keep_selected(ui, &entries);
     update_selection(ui);
 
     if entries.is_empty() {
@@ -116,6 +159,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     let subvolume = ui.configs.borrow().iter().find(|c| c.name == cfg).map(|c| c.subvolume.clone());
     let mounted = subvolume.map(|s| mounted_snapshots(&s)).unwrap_or_default();
     let config = ui.configs.borrow().iter().find(|c| c.name == cfg).cloned();
+    let btrfs = config.as_ref().is_some_and(|c| c.is_btrfs());
     let mut marks = Vec::new();
     // Rows to add the used space to, as `snapper list` does with quotas
     let mut used_rows = Vec::new();
@@ -170,45 +214,10 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                 .build());
         }
         row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-        {
-            let (weak, number, pair) = (Rc::downgrade(ui), pre.number, post.is_some() || pre.cleanup == "empty-pre-post");
-            let single = post.is_none();
-            let btrfs = config.as_ref().is_some_and(|c| c.is_btrfs());
-            attach_context_menu(&row, move || {
-                let Some(ui) = weak.upgrade() else { return gio::Menu::new() };
-                let selected = ui.selected.borrow();
-                // On one of several selected snapshots, the menu is for all of them
-                if selected.len() > 1 && selected.contains_key(&number) {
-                    let pairs = selected.values().any(|(_, post)| post.is_some());
-                    snapshot_context_menu(selected.len(), count(&selected), pairs)
-                } else {
-                    let menu = snapshot_context_menu(selected.len(), 0, pair);
-                    // Only if the system starts from the default snapshot, and it is another one
-                    let default = single && ui.boot.get().default.is_some_and(|d| d != number);
-                    menu.insert_section(1, None, &whole_items(btrfs, default));
-                    menu
-                }
-            });
-        }
+        connect_row_menu(ui, &row, &pre, post.as_ref(), btrfs);
 
-        // Selection circle, always on the left of the row
-        let check = crate::selection::circle(&crate::trf!("Select {arg0} {arg1}", arg0 = numbers_label(&pre, &post), arg1 = title_of(&pre, &post)));
-        check.set_tooltip_text(Some(crate::i18n::tr("Select")));
-        check.set_active(ui.selected.borrow().contains_key(&pre.number));
+        let check = row_circle(ui, cfg, &pre, &post);
         row.add_prefix(&check);
-        {
-            let (ui, pre, post) = (ui.clone(), pre.clone(), post.clone());
-            let cfg = cfg.to_string();
-            check.connect_toggled(move |c| {
-                if c.is_active() {
-                    ui.selected_cfg.replace(Some(cfg.clone()));
-                    ui.selected.borrow_mut().insert(pre.number, (pre.clone(), post.clone()));
-                } else {
-                    ui.selected.borrow_mut().remove(&pre.number);
-                }
-                update_selection(&ui);
-            });
-        }
         let list_row = ListRow { number: pre.number, post: post.as_ref().map(|p| p.number), check, row: row.clone() };
         list_row.mark(ui.open_snapshot.get());
         ui.list_rows.borrow_mut().push(list_row);
