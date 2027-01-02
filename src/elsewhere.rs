@@ -229,7 +229,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     let op = ui.ops.start(title);
 
     let mounted = match ui.proxy().filter(|_| source.separate) {
-        Some(proxy) => match crate::browser::mount_for_read(&proxy, &source.config, &source.shown, &[source.number]).await {
+        Some(proxy) => match crate::mounting::mount_for_read(&proxy, &source.config, &source.shown, &[source.number]).await {
             Ok(mounted) => Some((proxy, mounted)),
             Err(e) => return op.failed(&crate::snapper::describe_error(&e)),
         },
@@ -250,7 +250,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
         Ok(top) => top,
         Err(e) => {
             if let Some((proxy, mounted)) = mounted {
-                crate::browser::release(&proxy, &source.config, mounted).await;
+                crate::mounting::release(&proxy, &source.config, mounted).await;
             }
             return op.failed(&e.to_string());
         }
@@ -293,7 +293,7 @@ pub(crate) async fn restore(ui: &Rc<Ui>, source: Source, mut paths: Vec<String>)
     }
     problems.extend(finish_folders(folders));
     if let Some((proxy, mounted)) = mounted {
-        crate::browser::release(&proxy, &source.config, mounted).await;
+        crate::mounting::release(&proxy, &source.config, mounted).await;
     }
 
     let top = top.display();

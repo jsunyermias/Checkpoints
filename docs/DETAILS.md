@@ -401,6 +401,11 @@ configuration and the routines.
   change, `glib-compile-schemas extension/schemas`. It
   uses the permissions of the user (`ALLOW_USERS`), never the administrator helper, and the texts
   of the application.
+- Without interface, each with its tests: `src/listing.rs` (what the list says of a snapshot),
+  `src/edit.rs` (creating, changing and deleting snapshots), `src/values.rs` (what can be written in
+  the settings), `src/folders.rs` (the folders of the Compare window), `src/mounting.rs` (mounting
+  snapshots only while they are read), `src/attributes.rs` (properties of a file), `src/tally.rs`
+  (how much of a file changed) and `src/changelog.rs` (the changelog as text).
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
 - `src/changes.rs`: changes tree, folder listing and search (with tests).
 - `src/window.rs`: main window, configuration loading, D-Bus signals and actions. Its submodules
