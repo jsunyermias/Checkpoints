@@ -1,6 +1,7 @@
 # Arch Linux package of Checkpoints. Builds from the release archive of the tag;
 # the release workflow puts it next to this file before running makepkg.
-pkgname=checkpoints
+pkgbase=checkpoints
+pkgname=(checkpoints checkpoints-tray)
 pkgver=0.2.18
 pkgrel=1
 pkgdesc='Browse, compare and restore Snapper snapshots'
@@ -9,8 +10,9 @@ url='https://github.com/jsunyermias/Checkpoints'
 license=('GPL-3.0-or-later')
 depends=('gtk4' 'libadwaita' 'snapper' 'python' 'polkit')
 optdepends=('btrfs-progs: roll back an entire Btrfs subvolume'
+            'checkpoints-tray: the snapshots in the system tray of KDE Plasma, XFCE and LXDE'
             'lvm2: snapshots of thin-provisioned LVM volumes')
-makedepends=('cargo' 'gettext' 'python')
+makedepends=('cargo' 'gettext' 'python' 'cmake' 'qt6-base' 'kstatusnotifieritem' 'kwindowsystem' 'layer-shell-qt' 'wayland')
 source=("Checkpoints-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 options=('!debug')
@@ -18,15 +20,25 @@ options=('!debug')
 build() {
   cd "Checkpoints-$pkgver"
   make PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale
+  make tray
 }
 
 check() {
   cd "Checkpoints-$pkgver"
-  make check PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale
+  make check check-tray PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale
 }
 
-package() {
+package_checkpoints() {
   cd "Checkpoints-$pkgver"
   make install PREFIX=/usr LIBEXECDIR=/usr/lib/checkpoints LOCALEDIR=/usr/share/locale DESTDIR="$pkgdir"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+
+package_checkpoints-tray() {
+  pkgdesc='Snapper snapshots in the system tray of KDE Plasma, XFCE and LXDE'
+  depends=("checkpoints=$pkgver" 'qt6-base' 'qt6-svg' 'kstatusnotifieritem' 'kwindowsystem' 'layer-shell-qt' 'wayland' 'breeze' 'breeze-icons')
+  optdepends=()
+  cd "Checkpoints-$pkgver"
+  make install-tray LIBEXECDIR=/usr/lib/checkpoints DESTDIR="$pkgdir"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

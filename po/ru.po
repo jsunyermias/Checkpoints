@@ -1929,3 +1929,6 @@ msgstr "Обзор"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Показывать в системном лотке"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Пакет «checkpoints-tray» не установлен"

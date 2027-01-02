@@ -7,6 +7,10 @@
 #   make extension           package it, to be installed by each user
 #   make install-extension   install it under PREFIX, for every user
 #   make uninstall-extension
+# The panel of the system tray, for KDE Plasma, XFCE and LXDE, is another program, with Qt:
+#   make tray                build it (and check-tray)
+#   make install-tray        install it under PREFIX
+#   make uninstall-tray
 # Packages: make PREFIX=/usr && make install PREFIX=/usr DESTDIR="$pkgdir"
 # PREFIX, LIBEXECDIR and LOCALEDIR are built into the program: give the same
 # values to make and to make install.
@@ -144,6 +148,26 @@ preview-extension: extension
 	XDG_CONFIG_HOME="$(CURDIR)/.preview" GSETTINGS_BACKEND=keyfile MUTTER_DEBUG_DUMMY_MODE_SPECS=1280x800 \
 		XDG_DATA_DIRS="$(SHARE):$${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" \
 		dbus-run-session -- gnome-shell $$(gnome-shell --help | grep -q -e --devkit && echo --devkit || echo --nested) --wayland
+
+# The panel of the system tray (tray/), which `snapper-gtk --tray` looks for in LIBEXECDIR
+CMAKE ?= cmake
+TRAY := checkpoints-tray
+
+tray:
+	$(CMAKE) -S tray -B build/tray $(CMAKEFLAGS)
+	$(CMAKE) --build build/tray
+
+check-tray: tray
+	build/tray/$(TRAY)-test
+
+install-tray:
+	@test -x build/tray/$(TRAY) || { echo 'Run make tray first' >&2; exit 1; }
+	install -Dm755 build/tray/$(TRAY) $(DESTDIR)$(LIBEXECDIR)/$(TRAY)
+
+uninstall-tray:
+	rm -f $(DESTDIR)$(LIBEXECDIR)/$(TRAY)
+
+.PHONY: tray check-tray install-tray uninstall-tray
 
 # Not for a user: `make extension` and `gnome-extensions install` do that
 SYSTEM_EXTENSION = $(DESTDIR)$(DATADIR)/gnome-shell/extensions/$(UUID)

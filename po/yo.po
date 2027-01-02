@@ -1911,3 +1911,6 @@ msgstr "Ìrìn-àjò"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Fi hàn nínú àtẹ ètò"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "A kò tíì fi àkópọ̀ “checkpoints-tray” sori ẹrọ"

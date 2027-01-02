@@ -99,7 +99,7 @@ pub(super) fn start(ui: &Rc<Ui>, places: Places) {
         .build();
     card.append(&title);
     card.append(&text);
-    let tray = crate::tray::offered().then(|| {
+    let tray = (crate::tray::offered() && crate::tray::is_installed()).then(|| {
         let check = gtk::CheckButton::builder().label(tr("Show in the system tray")).active(true).visible(false).build();
         card.append(&check);
         check

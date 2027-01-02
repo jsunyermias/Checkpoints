@@ -1911,3 +1911,6 @@ msgstr "ট্যুর"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "সিস্টেম ট্রেতে দেখান"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "“checkpoints-tray” প্যাকেজটি ইনস্টল করা নেই"

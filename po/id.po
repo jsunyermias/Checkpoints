@@ -1893,3 +1893,6 @@ msgstr "Tur"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Tampilkan di baki sistem"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Paket “checkpoints-tray” belum terpasang"

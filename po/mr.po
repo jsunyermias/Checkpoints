@@ -1911,3 +1911,6 @@ msgstr "सफर"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "सिस्टम ट्रेमध्ये दाखवा"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "“checkpoints-tray” पॅकेज स्थापित केलेले नाही"

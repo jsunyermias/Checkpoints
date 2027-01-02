@@ -16,6 +16,13 @@ BuildRequires:  gettext
 BuildRequires:  python3
 BuildRequires:  pkgconfig(gtk4) >= 4.14
 BuildRequires:  pkgconfig(libadwaita-1) >= 1.5
+BuildRequires:  gcc-c++
+BuildRequires:  cmake
+BuildRequires:  cmake(Qt6Widgets) >= 6.8
+BuildRequires:  cmake(KF6StatusNotifierItem)
+BuildRequires:  cmake(KF6WindowSystem)
+BuildRequires:  cmake(LayerShellQt)
+BuildRequires:  pkgconfig(wayland-client)
 Requires:       gtk4 >= 4.14
 Requires:       libadwaita >= 1.5
 Requires:       snapper
@@ -28,6 +35,18 @@ Suggests:       lvm2
 Browse, compare and restore Snapper snapshots. A GNOME application; administrative operations go through
 a Polkit helper.
 
+%package tray
+Summary:        Snapper snapshots in the system tray
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Requires:       plasma-breeze-qt6
+Requires:       breeze-icon-theme
+Requires:       qt6-qtsvg
+Recommends:     qt6-qtwayland
+
+%description tray
+The panel of Checkpoints for KDE Plasma, XFCE and LXDE: it lists, explores, deletes and cleans up the
+snapshots of each subvolume, and opens them in Checkpoints.
+
 # Cargo builds an already stripped binary
 %global debug_package %{nil}
 
@@ -36,9 +55,11 @@ a Polkit helper.
 
 %build
 %make_build PREFIX=%{_prefix} LIBEXECDIR=%{_libexecdir} LOCALEDIR=%{_datadir}/locale
+make check-tray
 
 %install
 %make_install PREFIX=%{_prefix} LIBEXECDIR=%{_libexecdir} LOCALEDIR=%{_datadir}/locale
+make install-tray LIBEXECDIR=%{_libexecdir} DESTDIR=%{buildroot}
 %find_lang snapper-gtk
 
 %files -f snapper-gtk.lang
@@ -50,6 +71,10 @@ a Polkit helper.
 %{_datadir}/applications/io.github.jsunyermias.Checkpoints.desktop
 %{_datadir}/metainfo/io.github.jsunyermias.Checkpoints.metainfo.xml
 %{_datadir}/icons/hicolor/*/*/*.*
+
+%files tray
+%license LICENSE
+%{_libexecdir}/checkpoints-tray
 
 %changelog
 * Tue Dec 29 2026 jsunyermias - 0.2.18-1

@@ -26,9 +26,9 @@ fn saved() -> (std::path::PathBuf, String) {
     (path, if scheme(id).is_some() { id } else { "system" }.to_owned())
 }
 
-/// For what has no menu to choose it.
-pub fn apply_saved() {
-    adw::StyleManager::default().set_color_scheme(scheme(&saved().1).unwrap());
+/// For the panel of the system tray: system, light or dark.
+pub fn chosen() -> String {
+    saved().1
 }
 
 pub fn install(window: &adw::ApplicationWindow, toasts: &adw::ToastOverlay) {

@@ -311,17 +311,20 @@ does nothing if a package already installed it for the whole system.
 
 ## System tray
 
-The same panel for the desktops with a system tray, as a part of the application: `snapper-gtk --tray`.
-It was tested with the one of Debian 13 and newer: KDE Plasma 6.3 to 6.8, XFCE 4.20 and LXDE (lxpanel
-0.11.1).
+The same panel for the desktops with a system tray. It was tested with the versions of Debian 13 and newer:
+KDE Plasma 6.3 to 6.8, XFCE 4.20 and LXDE (lxpanel 0.11.1).
 
-- The icon uses StatusNotifierItem, as KDE Plasma and XFCE do, and otherwise the tray of X11 (LXDE).
+- They are two programs. `snapper-gtk --tray` reads Snapper and does what is asked for. It starts `checkpoints-tray`,
+  the icon and the panel, made with Qt. What one says to the other are lines of JSON.
+- In KDE Plasma it has the style, the colors and the icons of the user. In the other desktops, those of
+  Breeze, light or dark as chosen in **Appearance**.
 - The panel has the latest snapshots of each configuration that is not hidden, and opens, explores and
-  deletes them and cleans up. **New snapshot** opens the dialog of the application.
+  deletes them and cleans up. It asks inside the panel. **New snapshot** opens the dialog of the application.
 - It follows the same rules as the extension: it only asks Snapper while it is open, and only with
   the permissions that Snapper gives to the user.
-- An application can only place its window beside the icon with X11, so in a Wayland session the
-  panel uses XWayland. Without it, the desktop decides where it goes.
+- It opens beside the icon, next to the bar, whichever side it is on. In Wayland it is a layer-shell surface,
+  outside the space of the bars. Plasma gives the position of the icon multiplied by the scale of its
+  screen, so it is undone with the real scale of each one (`tray/place.cpp`).
 - **Show in the system tray** creates `io.github.jsunyermias.Checkpoints.Tray.desktop` in
   `~/.config/autostart`, and deleting that file ends it.
 
@@ -413,7 +416,7 @@ configuration and the routines.
 - `src/breadcrumbs.rs`: path bar of the changes browser.
 - `src/menu.rs`: icons and custom rows of the menus.
 - `src/tour.rs` and `src/demo.rs`: the tour and its example snapperd.
-- `src/tray.rs` and `src/tray_icon.rs`: the panel of the system tray, and its icon.
+- `src/tray.rs`: what the panel of the system tray shows and does. `tray/`: its icon and its window, with Qt.
 - `src/icons.rs`: the symbolic icons for the desktops whose theme does not have them, from
   `data/fallback-icons`. After a change, `python3 tools/build-icons.py`.
 - `src/appearance.rs`: light, dark or system appearance.

@@ -1911,3 +1911,6 @@ msgstr "ጉብኝት"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "በስርዓት ትሪ ውስጥ አሳይ"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "የ“checkpoints-tray” ጥቅል አልተጫነም"

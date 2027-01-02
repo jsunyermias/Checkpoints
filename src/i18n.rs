@@ -174,12 +174,16 @@ fn right_to_left(ids: &[String]) -> bool {
     ids.first().is_some_and(|id| RIGHT_TO_LEFT.contains(&id.as_str()))
 }
 
+/// Whether the language shown is written right to left.
+pub fn is_rtl() -> bool {
+    I18N.get().is_some_and(|t| right_to_left(&t.ids))
+}
+
 /// GTK takes the text direction from the process locale; the interface follows
 /// the language actually shown (English if there is no catalog). Call once GTK
 /// is initialized, before building windows.
 pub fn apply_direction() {
-    let rtl = I18N.get().is_some_and(|t| right_to_left(&t.ids));
-    gtk::Widget::set_default_direction(if rtl { gtk::TextDirection::Rtl } else { gtk::TextDirection::Ltr });
+    gtk::Widget::set_default_direction(if is_rtl() { gtk::TextDirection::Rtl } else { gtk::TextDirection::Ltr });
 }
 
 /// Initialize before constructing any widgets. The selected language is immutable
