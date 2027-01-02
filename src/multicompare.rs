@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use crate::breadcrumbs::{canonical, edited_path};
+use crate::changes::{canonical_path, edited_path};
 use crate::detail::ExplorerAction;
 use crate::changes::{Class, Tree};
 use crate::folders::{match_failure, Item, Wanted};
@@ -674,7 +674,7 @@ fn selected_paths(panel: &Panel, all: bool) -> Vec<String> {
         .borrow()
         .iter()
         .filter(|(path, check)| found(panel, path) && (all || check.is_active()))
-        .map(|(path, _)| canonical(path))
+        .map(|(path, _)| canonical_path(path))
         .collect()
 }
 
@@ -898,7 +898,7 @@ fn start_loading(state: &Rc<Comparison>, panel: &Rc<Panel>, path: &Path) -> u64 
         panel.crumbs.remove(&child);
     }
     let (weak, target) = (Rc::downgrade(state), Rc::downgrade(panel));
-    crate::breadcrumbs::append(&panel.crumbs, &canonical(path), move |dest| {
+    crate::breadcrumbs::append(&panel.crumbs, &canonical_path(path), move |dest| {
         if let (Some(state), Some(panel)) = (weak.upgrade(), target.upgrade()) {
             if let Some(path) = edited_path(Path::new(""), dest) {
                 load(&state, &panel, path);
@@ -1077,7 +1077,7 @@ fn connect_address(state: &Rc<Comparison>, panel: &Rc<Panel>) {
         panel.scroll_path.set_visible(!editing);
         panel.address.set_visible(editing);
         if editing {
-            panel.address.set_text(&canonical(&panel.path.borrow()));
+            panel.address.set_text(&canonical_path(&panel.path.borrow()));
             panel.address.grab_focus();
             panel.address.select_region(0, -1);
         }
@@ -1119,7 +1119,7 @@ fn detail(state: &Rc<Comparison>, panel: &Panel, action: ExplorerAction) {
     ) else {
         return;
     };
-    let folder = canonical(&panel.path.borrow());
+    let folder = canonical_path(&panel.path.borrow());
     let origin = ui.content_nav.visible_page();
     crate::detail::push_detail_at(&ui, &state.config, snapshot, &None, Some((folder, action)));
     let Some(page) = ui
@@ -1268,13 +1268,13 @@ fn entry_menu(
                 "restore" => detail(
                     &state,
                     &panel,
-                    ExplorerAction::Restore(vec![canonical(&path)], None),
+                    ExplorerAction::Restore(vec![canonical_path(&path)], None),
                 ),
                 "open" => open_file(&state, &panel, from, &path, !directory),
                 _ => panel
                     .frame
                     .clipboard()
-                    .set_text(&crate::changes::display(&canonical(&path))),
+                    .set_text(&crate::changes::display(&canonical_path(&path))),
             }
         });
         group.add_action(&action);
@@ -1447,26 +1447,6 @@ fn open_file(state: &Comparison, panel: &Panel, number: u32, path: &Path, contai
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::ffi::OsString;
-    use std::os::unix::ffi::OsStringExt;
-
-    #[test]
-    fn address_stays_inside_the_panel_root() {
-        let base = Path::new("one/two");
-        assert_eq!(
-            edited_path(base, "/abc//./def").unwrap(),
-            Path::new("abc/def")
-        );
-        assert_eq!(
-            edited_path(base, "../three").unwrap(),
-            Path::new("one/three")
-        );
-        assert_eq!(edited_path(base, "../../../../").unwrap(), Path::new(""));
-        assert_eq!(edited_path(base, r"/a/\x2e\x2e/b").unwrap(), Path::new("b"));
-        assert!(edited_path(base, r"/a\x00b").is_none());
-        let raw = PathBuf::from(OsString::from_vec(b"foo/\\x41/\xff".to_vec()));
-        assert_eq!(edited_path(base, &canonical(&raw)).unwrap(), raw);
-    }
 
     #[test]
     fn only_four_explorers_wrap() {

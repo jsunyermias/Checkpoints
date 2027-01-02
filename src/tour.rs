@@ -1,4 +1,4 @@
-//! The tour of the first time: the window itself, with example data (see src/demo.rs), and what each
+//! The tour of the first time: the window itself, with example data (see core/src/demo.rs), and what each
 //! part is for. It is another process, so that the window that opens afterwards has nothing of it,
 //! and it only shows: whatever could be done in the window is out of reach under the explanations.
 use super::*;

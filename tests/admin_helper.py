@@ -14,7 +14,7 @@ import types
 import unittest
 from unittest.mock import patch
 
-helper = runpy.run_path(str(Path(__file__).resolve().parents[1] / "src/admin_helper.py"))
+helper = runpy.run_path(str(Path(__file__).resolve().parents[1] / "core/src/admin_helper.py"))
 # No test may reach the snapperd of this computer
 helper["swap"].__globals__["socket"] = None
 
@@ -659,7 +659,7 @@ class Session(unittest.TestCase):
     def start(self, changes=""):
         ours, theirs = socket.socketpair()
         ours.settimeout(20)
-        source = Path(__file__).resolve().parents[1] / "src/admin_helper.py"
+        source = Path(__file__).resolve().parents[1] / "core/src/admin_helper.py"
         # The journal goes to the error output, one entry per line
         code = (f"import json, runpy, sys\nh = runpy.run_path({str(source)!r})\ng = h['serve'].__globals__\n"
                 "g['journal'] = lambda m, p=6, **f: print(json.dumps({'MESSAGE': m, **f}), file=sys.stderr, flush=True)\n"

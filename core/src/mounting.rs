@@ -1,6 +1,5 @@
 //! Mounting snapshots only while they are read.
 
-use gtk::{gio, glib};
 
 use crate::snapper::{self, SnapperProxy};
 
@@ -10,7 +9,7 @@ use crate::snapper::{self, SnapperProxy};
 /// once nobody uses them. Returns the ones mounted, for [`release`]; if snapper
 /// cannot mount one, its error (and nothing stays mounted), since reading the
 /// empty mount point would show the versions as missing. Also if it cannot be seen from here.
-pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, shown: &snapper::Shown, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
+pub async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, shown: &snapper::Shown, numbers: &[u32]) -> zbus::Result<Vec<u32>> {
     if !shown.lvm {
         shown.only(numbers)?.check(proxy, cfg).await?;
         return Ok(Vec::new());
@@ -26,7 +25,7 @@ pub(crate) async fn mount_for_read(proxy: &SnapperProxy<'static>, cfg: &str, sho
     Ok(mounted)
 }
 
-pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: Vec<u32>) {
+pub async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: Vec<u32>) {
     for n in mounted {
         if let Err(e) = proxy.umount_snapshot(cfg, n, false).await {
             glib::g_debug!("snapper-gtk", "UmountSnapshot {n}: {e}");
@@ -36,7 +35,7 @@ pub(crate) async fn release(proxy: &SnapperProxy<'static>, cfg: &str, mounted: V
 
 /// Runs `read` (in a thread) with the snapshots mounted only meanwhile. It fails if they are not those
 /// `shown` anymore, also if they were replaced while reading.
-pub(crate) async fn with_snapshots<T: Send + 'static>(
+pub async fn with_snapshots<T: Send + 'static>(
     proxy: &SnapperProxy<'static>,
     cfg: &str,
     shown: &snapper::Shown,

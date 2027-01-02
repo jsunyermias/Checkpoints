@@ -1,13 +1,11 @@
 //! The changelog as text, and its parts.
 
-use gtk::glib;
-
 use crate::changes::{self, Class, Entry, When};
 use crate::i18n::tr;
 
-pub(crate) const ORDER: [Class; 3] = [Class::Created, Class::Modified, Class::Deleted];
+pub const ORDER: [Class; 3] = [Class::Created, Class::Modified, Class::Deleted];
 
-pub(crate) fn heading(class: Class) -> &'static str {
+pub fn heading(class: Class) -> &'static str {
     match class {
         Class::Created => tr("Added items"),
         Class::Modified => tr("Modified items"),
@@ -15,7 +13,7 @@ pub(crate) fn heading(class: Class) -> &'static str {
     }
 }
 
-pub(crate) fn sections(tree: &changes::Tree, filter: Option<Class>) -> [Vec<Entry>; 3] {
+pub fn sections(tree: &changes::Tree, filter: Option<Class>) -> [Vec<Entry>; 3] {
     let mut groups = [Vec::new(), Vec::new(), Vec::new()];
     for entry in changes::all_changes(tree, filter) {
         let index = match Class::of(entry.status.unwrap_or(0)) {
@@ -28,7 +26,7 @@ pub(crate) fn sections(tree: &changes::Tree, filter: Option<Class>) -> [Vec<Entr
     groups
 }
 
-pub(crate) fn date(when: When) -> String {
+pub fn date(when: When) -> String {
     let text = |t| {
         glib::DateTime::from_unix_local(t)
             .and_then(|d| d.format("%e %b %Y, %H:%M:%S"))
@@ -42,7 +40,7 @@ pub(crate) fn date(when: When) -> String {
     }
 }
 
-pub(crate) fn changelog(title: &str, groups: &[Vec<Entry>; 3]) -> String {
+pub fn changelog(title: &str, groups: &[Vec<Entry>; 3]) -> String {
     use std::fmt::Write;
     let mut out = format!("{} · {}\n", tr("Changelog"), changes::exact(title));
     for (class, rows) in ORDER.into_iter().zip(groups) {
@@ -61,7 +59,7 @@ pub(crate) fn changelog(title: &str, groups: &[Vec<Entry>; 3]) -> String {
 }
 
 /// The changes of `paths`, or all of them, grouped as in the changelog.
-pub(crate) fn changes_text(tree: &changes::Tree, paths: Option<&[String]>) -> String {
+pub fn changes_text(tree: &changes::Tree, paths: Option<&[String]>) -> String {
     let all;
     let paths = match paths {
         Some(paths) => paths,
@@ -82,7 +80,7 @@ pub(crate) fn changes_text(tree: &changes::Tree, paths: Option<&[String]>) -> St
         .collect::<Vec<_>>().join("\n\n")
 }
 
-pub(crate) fn chronological_changelog(title: &str, rows: &[(Entry, When)]) -> String {
+pub fn chronological_changelog(title: &str, rows: &[(Entry, When)]) -> String {
     use std::fmt::Write;
     let mut out = format!("{} · {}\n\n", tr("Changelog"), changes::exact(title));
     for (entry, when) in rows {

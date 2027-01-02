@@ -8,16 +8,16 @@ use crate::snapper::{self, Snapshot};
 /// touched). The description and the user data belong to the “pre”; the
 /// cleanup and “Important”, to both snapshots of a pair.
 #[derive(Default)]
-pub(crate) struct SnapshotEdit {
-    pub(crate) description: Option<String>,
-    pub(crate) cleanup: Option<String>,
-    pub(crate) important: Option<bool>,
+pub struct SnapshotEdit {
+    pub description: Option<String>,
+    pub cleanup: Option<String>,
+    pub important: Option<bool>,
     /// Only the keys that were changed. `None`: deleted.
-    pub(crate) userdata: Option<HashMap<String, Option<String>>>,
+    pub userdata: Option<HashMap<String, Option<String>>>,
 }
 
 /// What to change in `old` to have `new`.
-pub(crate) fn userdata_changes(old: &HashMap<String, String>, new: &HashMap<String, String>) -> HashMap<String, Option<String>> {
+pub fn userdata_changes(old: &HashMap<String, String>, new: &HashMap<String, String>) -> HashMap<String, Option<String>> {
     let gone = old.keys().filter(|k| !new.contains_key(*k)).map(|k| (k.clone(), None));
     let set = new.iter().filter(|(k, v)| old.get(*k) != Some(*v)).map(|(k, v)| (k.clone(), Some(v.clone())));
     gone.chain(set).collect()
@@ -27,7 +27,7 @@ impl SnapshotEdit {
     /// Only what the user changed; the rest is taken from the snapshot
     /// as it is now (it may have changed elsewhere while the dialog was open).
     /// `userdata` is the text, if it could be edited. Nothing if it is not valid.
-    pub(crate) fn of(shown: &Snapshot, description: &str, cleanup: &str, important: bool, userdata: Option<&str>) -> Option<Self> {
+    pub fn of(shown: &Snapshot, description: &str, cleanup: &str, important: bool, userdata: Option<&str>) -> Option<Self> {
         // If the field was not touched, the data stays as is (without
         // going through the text, which would trim spaces at the ends)
         let before = snapper::editable_userdata(&shown.userdata);
@@ -48,7 +48,7 @@ impl SnapshotEdit {
         })
     }
 
-    pub(crate) fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.description.is_none() && self.cleanup.is_none() && self.important.is_none() && self.userdata.is_none()
     }
 }
@@ -56,7 +56,7 @@ impl SnapshotEdit {
 /// Saves `edit`, and whether they are `read_only`, on each snapshot (as it was shown and whether it is the
 /// “pre”): once all are known to be the same, reads each again right before and changes only what was edited. Used by the “Edit”
 /// dialog and by the cleanup change (of one or several), which hold the configuration meanwhile.
-pub(crate) async fn save_edit(
+pub async fn save_edit(
     proxy: &snapper::SnapperProxy<'static>,
     cfg: &str,
     snaps: &[(Snapshot, bool)],
@@ -117,7 +117,7 @@ pub(crate) async fn save_edit(
 /// user changed and, for the rest, what it has now (not what it had when
 /// the dialog opened, which may have changed elsewhere). Returns description, cleanup
 /// and user data.
-pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) -> (String, String, HashMap<String, String>) {
+pub fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) -> (String, String, HashMap<String, String>) {
     let description = match (&edit.description, is_pre) {
         (Some(d), true) => d.clone(),
         _ => fresh.description.clone(),
@@ -143,7 +143,7 @@ pub(crate) fn merge_edit(fresh: &Snapshot, edit: &SnapshotEdit, is_pre: bool) ->
 }
 
 /// The same without a window that could be doing something else with them.
-pub(crate) async fn delete_shown(cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
+pub async fn delete_shown(cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
     let (proxy, _held) = snapper::hold(cfg).await?;
     let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
     let Some(subvolume) = shown.first().map(|s| s.subvolume.clone()) else { return Ok(String::new()) };
@@ -173,12 +173,12 @@ pub(crate) async fn delete_shown(cfg: &str, shown: &[Snapshot]) -> Result<String
     }
 }
 
-pub(crate) fn is_important(snapshot: &Snapshot) -> bool {
+pub fn is_important(snapshot: &Snapshot) -> bool {
     snapshot.userdata.get("important").is_some_and(|v| v == "yes")
 }
 
 /// What a new snapshot is made from.
-pub(crate) enum From<'a> {
+pub enum From<'a> {
     /// The system as it is now, read-only or not
     Now { read_only: bool },
     Snapshot { source: &'a Snapshot, read_only: bool },
@@ -188,7 +188,7 @@ pub(crate) enum From<'a> {
 }
 
 /// Creates a snapshot, if the configuration and the snapshot that is used still are those that were shown.
-pub(crate) async fn create(
+pub async fn create(
     cfg: &str, subvolume: &str, from: From<'_>, description: &str, algo: &str, userdata: &HashMap<String, String>,
 ) -> Result<u32, String> {
     let describe = |e| snapper::describe_error(&e);

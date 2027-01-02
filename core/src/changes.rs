@@ -4,7 +4,7 @@
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 #[cfg(test)]
 use crate::snapper::FileChange;
@@ -269,6 +269,12 @@ pub fn read_cache(tree: &Tree, bases: &Bases) -> MetaCache {
 impl Bases {
     fn all(&self) -> Vec<String> {
         self.new.iter().chain(self.old.iter()).cloned().collect()
+    }
+}
+
+impl Default for Tree {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -617,6 +623,36 @@ pub fn all_changes(tree: &Tree, filter: Option<Class>) -> Vec<Entry> {
         .collect()
 }
 
+/// Keeps paths relative to the root of an explorer, including after decoding byte escapes.
+pub fn edited_path(current: &Path, text: &str) -> Option<PathBuf> {
+    use std::os::unix::ffi::OsStringExt;
+    use std::path::Component;
+    let bytes = unescape(text);
+    if bytes.is_empty() || bytes.contains(&0) {
+        return None;
+    }
+    let input = PathBuf::from(std::ffi::OsString::from_vec(bytes));
+    let mut result = current.to_owned();
+    for component in input.components() {
+        match component {
+            Component::RootDir => result.clear(),
+            Component::Normal(name) => result.push(name),
+            Component::CurDir => (),
+            Component::ParentDir => {
+                result.pop();
+            }
+            Component::Prefix(_) => return None,
+        }
+    }
+    Some(result)
+}
+
+/// The canonical form of a path relative to that root.
+pub fn canonical_path(path: &Path) -> String {
+    use std::os::unix::ffi::OsStrExt;
+    escape(Path::new("/").join(path).as_os_str().as_bytes())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -748,5 +784,24 @@ mod tests {
     fn start_path_descends() {
         let t = Tree::build(&[fc("/etc/a", 8), fc("/etc/b", 8)]);
         assert_eq!(t.start_path(), "/etc");
+    }
+
+    #[test]
+    fn address_stays_inside_the_panel_root() {
+        use std::os::unix::ffi::OsStringExt;
+        let base = Path::new("one/two");
+        assert_eq!(
+            edited_path(base, "/abc//./def").unwrap(),
+            Path::new("abc/def")
+        );
+        assert_eq!(
+            edited_path(base, "../three").unwrap(),
+            Path::new("one/three")
+        );
+        assert_eq!(edited_path(base, "../../../../").unwrap(), Path::new(""));
+        assert_eq!(edited_path(base, r"/a/\x2e\x2e/b").unwrap(), Path::new("b"));
+        assert!(edited_path(base, r"/a\x00b").is_none());
+        let raw = PathBuf::from(std::ffi::OsString::from_vec(b"foo/\\x41/\xff".to_vec()));
+        assert_eq!(edited_path(base, &canonical_path(&raw)).unwrap(), raw);
     }
 }

@@ -2,47 +2,51 @@
 
 use std::path::PathBuf;
 
-use gtk::glib;
-
 use crate::i18n::tr;
 
 /// Largest piece that is compared.
-pub(crate) const BLOCK: u64 = 4096;
+pub const BLOCK: u64 = 4096;
 
 /// Up to this size it is compared without asking.
-pub(crate) const SMALL: u64 = 64 << 20;
+pub const SMALL: u64 = 64 << 20;
 
 /// What is known of a comparison in progress.
 #[derive(Debug, PartialEq)]
-pub(crate) struct Tally {
-    pub(crate) total: u64,
+pub struct Tally {
+    pub total: u64,
     /// Bytes of each piece compared: the smaller the file, the smaller they are
-    pub(crate) piece: u64,
+    pub piece: u64,
     /// Next piece to compare
-    pub(crate) next: u64,
+    pub next: u64,
     /// Bytes in the pieces that differ
-    pub(crate) changed: u64,
+    pub changed: u64,
     /// One bit per piece, from the lowest: whether it differs
-    pub(crate) bits: Vec<u8>,
+    pub bits: Vec<u8>,
     /// Which files they were: each response opens them again
-    pub(crate) versions: Vec<u8>,
+    pub versions: Vec<u8>,
+}
+
+impl Default for Tally {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Tally {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self { total: 0, piece: 1, next: 0, changed: 0, bits: Vec::new(), versions: Vec::new() }
     }
 
-    pub(crate) fn blocks(&self) -> u64 {
+    pub fn blocks(&self) -> u64 {
         self.total.div_ceil(self.piece)
     }
 
-    pub(crate) fn finished(&self) -> bool {
+    pub fn finished(&self) -> bool {
         self.next >= self.blocks()
     }
 
     /// Adds a response of the helper: the size, that of each piece, which files they were and one bit per piece from `next`.
-    pub(crate) fn add(&mut self, response: &[u8]) -> Option<()> {
+    pub fn add(&mut self, response: &[u8]) -> Option<()> {
         let (size, bits) = response.split_first_chunk::<8>()?;
         let (piece, bits) = bits.split_first_chunk::<8>()?;
         let (versions, bits) = bits.split_first_chunk::<80>()?;
@@ -74,7 +78,7 @@ impl Tally {
     }
 
     /// How much changed between two places of the file, from 0 to 1.
-    pub(crate) fn share(&self, from: u64, to: u64) -> f64 {
+    pub fn share(&self, from: u64, to: u64) -> f64 {
         let piece = self.piece;
         // Each piece belongs to only one of several consecutive ranges, unless they are smaller
         let (first, last) = if to.saturating_sub(from) >= piece { (from.div_ceil(piece), to.div_ceil(piece)) } else { (from / piece, from / piece + 1) };
@@ -95,7 +99,7 @@ impl Tally {
     }
 
     /// Where the changes between two places of the file start and end.
-    pub(crate) fn changed_within(&self, from: u64, to: u64) -> Option<(u64, u64)> {
+    pub fn changed_within(&self, from: u64, to: u64) -> Option<(u64, u64)> {
         let first = from / self.piece;
         // A range within a piece is that piece
         let last = to.div_ceil(self.piece).max(first + 1).min(self.blocks());
@@ -105,7 +109,7 @@ impl Tally {
         Some((start * self.piece, (end * self.piece).min(self.total)))
     }
 
-    pub(crate) fn summary(&self) -> String {
+    pub fn summary(&self) -> String {
         if self.changed == 0 {
             return tr("No changes to this item").into();
         }
@@ -115,7 +119,7 @@ impl Tally {
     }
 }
 
-pub(crate) async fn compare_from(paths: &[PathBuf; 2], block: u64) -> Result<Vec<u8>, String> {
+pub async fn compare_from(paths: &[PathBuf; 2], block: u64) -> Result<Vec<u8>, String> {
     let next = block.to_string();
     let args = [paths[0].as_os_str(), paths[1].as_os_str(), next.as_ref()];
     let mut response = Vec::new();

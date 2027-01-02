@@ -1,16 +1,13 @@
 //! The sidebar of Snapper configurations and the saved window size.
 use super::*;
+use crate::preferences::window_file;
 
 // ── Persistent window size (~/.config/snapper-gtk/window.ini) ──
-
-pub(super) fn state_file() -> std::path::PathBuf {
-    glib::user_config_dir().join("snapper-gtk").join("window.ini")
-}
 
 pub(super) fn restore_window_state(window: &adw::ApplicationWindow) {
     let kf = glib::KeyFile::new();
     // The tour has the usual size, which leaves room for what it says
-    if crate::demo::is_on() || kf.load_from_file(state_file(), glib::KeyFileFlags::NONE).is_err() {
+    if crate::demo::is_on() || kf.load_from_file(window_file(), glib::KeyFileFlags::NONE).is_err() {
         return;
     }
     let width = kf.integer("window", "width").unwrap_or(960);
@@ -32,7 +29,7 @@ pub(super) fn save_window_state(window: &adw::ApplicationWindow) {
     kf.set_integer("window", "height", height);
     kf.set_boolean("window", "maximized", window.is_maximized());
 
-    let path = state_file();
+    let path = window_file();
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -41,53 +38,10 @@ pub(super) fn save_window_state(window: &adw::ApplicationWindow) {
 
 // ── Hidden configurations (~/.config/snapper-gtk/sidebar.ini) ──
 
-fn hidden_file() -> std::path::PathBuf {
-    state_file().with_file_name("sidebar.ini")
-}
-
-/// The hidden configurations and whether to show them anyway.
-pub(super) fn load_hidden() -> (std::collections::BTreeSet<String>, bool) {
-    let kf = glib::KeyFile::new();
-    if crate::demo::is_on() || kf.load_from_file(hidden_file(), glib::KeyFileFlags::NONE).is_err() {
-        return Default::default();
-    }
-    let names = kf.keys("hidden").map(|keys| {
-        keys.iter().filter_map(|k| kf.string("hidden", k.as_str()).ok()).map(String::from).collect()
-    }).unwrap_or_default();
-    (names, kf.boolean("sidebar", "show-hidden").unwrap_or(false))
-}
-
 pub(super) fn save_hidden(ui: &Ui) {
-    if crate::demo::is_on() {
-        return; // it only has the names of the example
-    }
-    let kf = glib::KeyFile::new();
-    for (i, name) in ui.hidden_configs.borrow().iter().enumerate() {
-        kf.set_string("hidden", &i.to_string(), name);
-    }
-    kf.set_boolean("sidebar", "show-hidden", ui.show_hidden.get());
-    let path = hidden_file();
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    if let Err(e) = kf.save_to_file(path) {
+    if let Err(e) = crate::preferences::save_hidden(&ui.hidden_configs.borrow(), ui.show_hidden.get()) {
         ui.toast(&crate::trf!("Could not save settings: {e}", e = e));
     }
-}
-
-/// Drops the names that no longer exist; says whether there were any.
-pub(super) fn forget_missing(hidden: &mut std::collections::BTreeSet<String>, configs: &[Config]) -> bool {
-    let before = hidden.len();
-    hidden.retain(|n| configs.iter().any(|c| c.name == *n));
-    hidden.len() != before
-}
-
-/// The configuration to open: `wanted` if it is shown or else the first shown.
-pub(super) fn visible_choice(
-    configs: &[Config], hidden: &std::collections::BTreeSet<String>, show_hidden: bool, wanted: Option<&str>,
-) -> Option<usize> {
-    let shown = |c: &Config| show_hidden || !hidden.contains(&c.name);
-    configs.iter().position(|c| Some(c.name.as_str()) == wanted && shown(c)).or_else(|| configs.iter().position(shown))
 }
 
 /// Shows or hides the rows and leaves one of those shown open: `select`,
@@ -411,16 +365,6 @@ pub(super) fn schedule_sidebar_refresh(ui: &Rc<Ui>, cfg: &str) {
         ui.row_refresh_pending.borrow_mut().remove(&cfg);
         refresh_sidebar_row(&ui, &cfg);
     });
-}
-
-/// Confirmation and `snapper cleanup ALGORITHM` on `cfg`.
-/// What an algorithm deletes, for the question.
-pub(super) fn cleanup_subject(algo: &str) -> &'static str {
-    match algo {
-        "number" => crate::i18n::tr("snapshots with “By number” cleanup that exceed the number limits"),
-        "timeline" => crate::i18n::tr("timeline snapshots that exceed the hourly, daily, monthly and yearly limits"),
-        _ => crate::i18n::tr("pre/post pairs with “If unchanged” cleanup that have no changes"),
-    }
 }
 
 pub(crate) fn confirm_cleanup_now(ui: &Rc<Ui>, cfg: &str, algo: &str) {

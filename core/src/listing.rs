@@ -2,12 +2,10 @@
 
 use std::collections::HashMap;
 
-use gtk::glib;
-
-use crate::snapper::{self, Snapshot};
+use crate::snapper::{self, Config, Snapshot};
 
 /// Groups pre/post into a single entry, as `snapper list` does.
-pub(crate) fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
+pub fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
     let numbers: std::collections::HashSet<u32> = snaps.iter().map(|s| s.number).collect();
     let mut posts: HashMap<u32, Snapshot> = snaps
         .iter()
@@ -28,7 +26,7 @@ pub(crate) fn group(snaps: Vec<Snapshot>) -> Vec<(Snapshot, Option<Snapshot>)> {
     out
 }
 
-pub(crate) fn fmt_date(ts: i64) -> String {
+pub fn fmt_date(ts: i64) -> String {
     glib::DateTime::from_unix_local(ts)
         .ok()
         .and_then(|d| d.format("%e %b %Y, %H:%M").ok())
@@ -36,18 +34,18 @@ pub(crate) fn fmt_date(ts: i64) -> String {
         .unwrap_or_default()
 }
 
-pub(crate) fn fmt_user(uid: u32) -> String {
+pub fn fmt_user(uid: u32) -> String {
     if uid == 0 { "root".into() } else { format!("uid {uid}") }
 }
 
-pub(crate) fn numbers_label(pre: &Snapshot, post: &Option<Snapshot>) -> String {
+pub fn numbers_label(pre: &Snapshot, post: &Option<Snapshot>) -> String {
     match post {
         Some(p) => format!("#{} → #{}", pre.number, p.number),
         None => format!("#{}", pre.number),
     }
 }
 
-pub(crate) fn title_of(pre: &Snapshot, post: &Option<Snapshot>) -> String {
+pub fn title_of(pre: &Snapshot, post: &Option<Snapshot>) -> String {
     let d = if pre.description.is_empty() {
         post.as_ref().map(|p| p.description.as_str()).unwrap_or("")
     } else {
@@ -58,11 +56,11 @@ pub(crate) fn title_of(pre: &Snapshot, post: &Option<Snapshot>) -> String {
 
 /// System mount points (from /proc/self/mountinfo, with the kernel's
 /// octal escapes undone).
-pub(crate) fn system_mount_points() -> std::collections::HashSet<std::path::PathBuf> {
+pub fn system_mount_points() -> std::collections::HashSet<std::path::PathBuf> {
     std::fs::read("/proc/self/mountinfo").map(|t| parse_mount_points(&t)).unwrap_or_default()
 }
 
-pub(crate) fn parse_mount_points(text: &[u8]) -> std::collections::HashSet<std::path::PathBuf> {
+pub fn parse_mount_points(text: &[u8]) -> std::collections::HashSet<std::path::PathBuf> {
     text.split(|b| *b == b'\n')
         .filter_map(|line| line.split(|b| *b == b' ').nth(4))
         .map(snapper::mount_field)
@@ -71,11 +69,11 @@ pub(crate) fn parse_mount_points(text: &[u8]) -> std::collections::HashSet<std::
 
 /// Snapshots mounted as a separate filesystem (LVM, for example).
 /// On Btrfs they do not need to be mounted, so they never show up here.
-pub(crate) fn mounted_snapshots(subvolume: &str) -> std::collections::HashSet<u32> {
+pub fn mounted_snapshots(subvolume: &str) -> std::collections::HashSet<u32> {
     snapshots_in(subvolume, &system_mount_points())
 }
 
-pub(crate) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<std::path::PathBuf>) -> std::collections::HashSet<u32> {
+pub fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<std::path::PathBuf>) -> std::collections::HashSet<u32> {
     let base = std::path::Path::new(subvolume).join(".snapshots");
     mounts
         .iter()
@@ -89,7 +87,7 @@ pub(crate) fn snapshots_in(subvolume: &str, mounts: &std::collections::HashSet<s
 }
 
 /// Text and explanation for the row of these snapshots, if the system starts from one.
-pub(crate) fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String, String)> {
+pub fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String, String)> {
     use crate::i18n::tr;
     let has = |n: Option<u32>| n.is_some_and(|n| numbers.contains(&n));
     let marks: Vec<(&'static str, &'static str)> = [
@@ -102,18 +100,18 @@ pub(crate) fn boot_mark(boot: snapper::Boot, numbers: &[u32]) -> Option<(String,
 }
 
 /// Only with Btrfs quotas set up (QGROUP), the only case where snapper can tell it.
-pub(crate) fn has_quota(config: &snapper::Config) -> bool {
+pub fn has_quota(config: &snapper::Config) -> bool {
     config.is_btrfs()
         && config.attrs.get("QGROUP").is_some_and(|q| !q.trim().is_empty())
 }
 
 /// Whether the description of a snapshot has the text that is being searched.
-pub(crate) fn found(query: &str, title: &str) -> bool {
+pub fn found(query: &str, title: &str) -> bool {
     title.to_lowercase().contains(&query.trim().to_lowercase())
 }
 
 /// The snapshot `number` as the list shows it: a pre and its post together.
-pub(crate) fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot, Option<Snapshot>)> {
+pub fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot, Option<Snapshot>)> {
     let find = |number: u32| snaps.iter().find(|s| s.number == number);
     let asked = find(number)?;
     let pre = if asked.kind == 2 { find(asked.pre_number).unwrap_or(asked) } else { asked };
@@ -122,14 +120,39 @@ pub(crate) fn with_its_pair(snaps: &[Snapshot], number: u32) -> Option<(Snapshot
 }
 
 /// Are they the same configurations (name and subvolume, in the same order)?
-pub(crate) fn same_configs(old: &[snapper::Config], new: &[snapper::Config]) -> bool {
+pub fn same_configs(old: &[snapper::Config], new: &[snapper::Config]) -> bool {
     old.len() == new.len() && old.iter().zip(new).all(|(a, b)| a.name == b.name && a.subvolume == b.subvolume)
 }
 
 /// The “pre” snapshots without a “post”, which can be closed.
-pub(crate) fn open_pres(snaps: &[Snapshot]) -> Vec<Snapshot> {
+pub fn open_pres(snaps: &[Snapshot]) -> Vec<Snapshot> {
     let closed: std::collections::HashSet<u32> = snaps.iter().filter(|s| s.kind == 2).map(|s| s.pre_number).collect();
     snaps.iter().filter(|s| s.kind == 1 && !closed.contains(&s.number)).cloned().collect()
+}
+
+/// Drops the names that no longer exist; says whether there were any.
+pub fn forget_missing(hidden: &mut std::collections::BTreeSet<String>, configs: &[Config]) -> bool {
+    let before = hidden.len();
+    hidden.retain(|n| configs.iter().any(|c| c.name == *n));
+    hidden.len() != before
+}
+
+/// The configuration to open: `wanted` if it is shown or else the first shown.
+pub fn visible_choice(
+    configs: &[Config], hidden: &std::collections::BTreeSet<String>, show_hidden: bool, wanted: Option<&str>,
+) -> Option<usize> {
+    let shown = |c: &Config| show_hidden || !hidden.contains(&c.name);
+    configs.iter().position(|c| Some(c.name.as_str()) == wanted && shown(c)).or_else(|| configs.iter().position(shown))
+}
+
+/// Confirmation and `snapper cleanup ALGORITHM` on `cfg`.
+/// What an algorithm deletes, for the question.
+pub fn cleanup_subject(algo: &str) -> &'static str {
+    match algo {
+        "number" => crate::i18n::tr("snapshots with “By number” cleanup that exceed the number limits"),
+        "timeline" => crate::i18n::tr("timeline snapshots that exceed the hourly, daily, monthly and yearly limits"),
+        _ => crate::i18n::tr("pre/post pairs with “If unchanged” cleanup that have no changes"),
+    }
 }
 
 #[cfg(test)]
@@ -202,5 +225,22 @@ mod tests {
         assert_eq!(boot_mark(boot, &[7]).unwrap().0, "Default");
         assert_eq!(boot_mark(boot, &[3, 7]).unwrap().0, "Active · Default");
         assert!(boot_mark(boot, &[1]).is_none());
+    }
+
+    #[test]
+    fn hidden_configurations() {
+        let c = |n: &str| Config { name: n.into(), subvolume: "/".into(), attrs: Default::default() };
+        let configs = [c("root"), c("home"), c("srv")];
+        let mut hidden = std::collections::BTreeSet::from(["root".to_string(), "gone".to_string()]);
+        assert!(forget_missing(&mut hidden, &configs));
+        assert!(!forget_missing(&mut hidden, &configs));
+        assert_eq!(hidden.iter().collect::<Vec<_>>(), ["root"]);
+        // The first one that is shown, unless the one asked for is
+        assert_eq!(visible_choice(&configs, &hidden, false, None), Some(1));
+        assert_eq!(visible_choice(&configs, &hidden, false, Some("srv")), Some(2));
+        assert_eq!(visible_choice(&configs, &hidden, false, Some("root")), Some(1));
+        assert_eq!(visible_choice(&configs, &hidden, true, Some("root")), Some(0));
+        hidden.extend(["home".to_string(), "srv".to_string()]);
+        assert_eq!(visible_choice(&configs, &hidden, false, None), None);
     }
 }
