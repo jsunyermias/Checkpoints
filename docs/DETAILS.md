@@ -407,6 +407,7 @@ configuration and the routines.
   hold the rest: `src/sidebar.rs` (configuration sidebar and saved window size),
   `src/snapshots.rs` (snapshot list, selection and menus) and `src/dialogs.rs` (create, delete,
   shortcuts and About).
+- `src/panes.rs`: how the parts of that window are built.
 - `src/browser.rs`: comparison state and folder operations.
 - `src/elsewhere.rs`: restore to another folder (with tests).
 - `src/detail.rs`: comparison widgets, actions, navigation and selection.
