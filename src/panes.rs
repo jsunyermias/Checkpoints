@@ -25,8 +25,8 @@ fn main_menu(show_hidden: bool) -> (gio::Menu, gio::Menu) {
     let about_section = gio::Menu::new();
     about_section.append(Some(super::hidden_label(show_hidden)), Some("win.show-hidden"));
     about_section.append_submenu(Some(tr("Appearance")), &crate::appearance::menu());
-    about_section.append_submenu(Some(tr("Language")), &crate::i18n::language_menu());
-    if super::tray::offered() {
+    about_section.append_submenu(Some(tr("Language")), &crate::language::language_menu());
+    if crate::tray::offered() {
         about_section.append(Some(tr("Show in the system tray")), Some("win.tray"));
     }
     about_section.append(Some(tr("Tour")), Some("win.tour"));

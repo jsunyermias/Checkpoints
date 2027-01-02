@@ -1,7 +1,7 @@
 # Security and privileged operations
 
 The GTK app runs unprivileged. Polkit authorizes a separate helper for the
-application session. The helper source is in src/admin_helper.py. Review changes to
+application session. The helper source is in core/src/admin_helper.py. Review changes to
 the helper together with the caller and `data/*.admin.policy.in`.
 
 - Constrain operations and arguments in the helper even if GTK validates them.

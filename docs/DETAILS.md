@@ -383,31 +383,36 @@ configuration and the routines.
 
 ## Structure
 
-- `src/snapper.rs`: snapperd D-Bus proxy (zbus), types and operations with the shared session as a
+Two packages of Cargo, in one program. `core/` (`checkpoints-core`) is what the application does, with its
+tests, and does not depend on GTK. `src/` is the interface. What can be done without widgets goes in the first.
+
+- `core/src/snapper.rs`: snapperd D-Bus proxy (zbus), types and operations with the shared session as a
   fallback. The list of changes is read with `GetFilesByPipe` (with `GetFiles` as a fallback on
   old snapper versions) and names are decoded losslessly (`\x??`, `\\`), including those that are
   not UTF-8.
-- `src/systemd.rs`: snapper timers (those shipped with the package) through systemd's D-Bus.
-- `src/privileged.rs`: running commands and reading progress.
-- `src/admin.rs` and `src/admin_helper.py`: shared administrator session.
+- `core/src/systemd.rs`: snapper timers (those shipped with the package) through systemd's D-Bus.
+- `core/src/privileged.rs`: running commands and reading progress.
+- `core/src/admin.rs` and `core/src/admin_helper.py`: shared administrator session.
+- `core/src/changes.rs`: changes tree, folder listing and search (with tests).
+- `core/src/listing.rs`: what the list says of a snapshot. `core/src/edit.rs`: creating, changing and
+  deleting snapshots. `core/src/mounting.rs`: mounting them only while they are read.
+- `core/src/comparison.rs`: what the page of a snapshot is comparing.
+- `core/src/folders.rs`: the folders of the Compare window.
+- `core/src/attributes.rs`: properties of a file. `core/src/tally.rs`: how much of it changed.
+- `core/src/copying.rs`: copies items to another folder.
+- `core/src/changelog.rs`: the changelog as text.
+- `core/src/values.rs`: what can be written in the settings.
+- `core/src/preferences.rs`: what is remembered for the next start.
+- `core/src/demo.rs`: the example snapperd of the tour.
+- `core/src/tray.rs`: what the panel of the system tray shows and does. `tray/qt` and `tray/gtk`: its icon and its window.
+- `core/src/i18n.rs`: external gettext catalogs.
+
+The interface:
+
 - `src/companion.rs`: the extension in About. The binary has its files, so that it can install the
   one of its version in `~/.local/share/gnome-shell/extensions`, only when asked, and turn it on
   in the settings of the user. It leaves alone the one that a package installed.
-- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of
-  the application depends on it, and without the application it only says so. `snapper.js` talks
-  to snapperd, `extension.js` is the menu, `dialogs.js` asks before changing anything and
-  `create.js` is the form of a new snapshot, which has to offer the same as `src/dialogs.rs`.
-  `prefs.js` is the window of preferences, whose keys are in `schemas/`, with their compiled form: after a
-  change, `glib-compile-schemas extension/schemas`. It
-  uses the permissions of the user (`ALLOW_USERS`), never the administrator helper, and the texts
-  of the application.
-- Without interface, each with its tests: `src/listing.rs` (what the list says of a snapshot),
-  `src/edit.rs` (creating, changing and deleting snapshots), `src/values.rs` (what can be written in
-  the settings), `src/folders.rs` (the folders of the Compare window), `src/mounting.rs` (mounting
-  snapshots only while they are read), `src/attributes.rs` (properties of a file), `src/tally.rs`
-  (how much of a file changed) and `src/changelog.rs` (the changelog as text).
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
-- `src/changes.rs`: changes tree, folder listing and search (with tests).
 - `src/window.rs`: main window and its actions. Its submodules hold the rest: `src/loading.rs`
   (reading the configurations and the list, D-Bus signals), `src/locks.rs` (one operation at a time
   per configuration), `src/sidebar.rs` (configuration sidebar and saved window size),
@@ -417,25 +422,35 @@ configuration and the routines.
 - `src/widgets.rs`: rows, menus and keys that several windows use.
 - `src/detail.rs`: the changes page of a snapshot. Each of these depends only on those after it, and on
   the window: `src/history.rs` (changelog and path export), `src/entry.rs` (an item in the lists, and
-  its menu), `src/props.rs` (properties of a file in both versions), `src/restore.rs` (restoring and
-  going back to a snapshot) and `src/comparison.rs` (what is being compared, with tests).
+  its menu), `src/props.rs` (properties of a file in both versions) and `src/restore.rs` (restoring and
+  going back to a snapshot).
 - `src/versions.rs`: the lists to choose which two versions are compared.
-- `src/elsewhere.rs`: restore to another folder (with tests).
+- `src/elsewhere.rs`: restore to another folder.
 - `src/content.rs`: how much of a file changed, and where.
 - `src/filemap.rs`: the bar that shows it, with its ruler and indicator.
 - `src/selection.rs`: selection circles and counter shared by the lists.
 - `src/multicompare.rs`: the Compare window.
 - `src/breadcrumbs.rs`: path bar of the changes browser.
 - `src/menu.rs`: icons and custom rows of the menus.
-- `src/tour.rs` and `src/demo.rs`: the tour and its example snapperd.
-- `src/tray.rs`: what the panel of the system tray shows and does. `tray/qt` and `tray/gtk`: its icon and its window.
 - `src/icons.rs`: the symbolic icons for the desktops whose theme does not have them, from
   `data/fallback-icons`. After a change, `python3 tools/build-icons.py`.
 - `src/appearance.rs`: light, dark or system appearance.
 - `src/related.rs`: opens the other applications of the project from the main menu, if installed.
 - `src/ops.rs`: indicator of operations in progress.
-- `src/i18n.rs`: external gettext catalogs and the language menu.
+- `src/tour.rs`: the tour.
+- `src/language.rs`: the language menu and the direction of the text.
 - `src/main.rs`: AdwApplication and shortcuts.
+
+Apart from them:
+
+- `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of
+  the application depends on it, and without the application it only says so. `snapper.js` talks
+  to snapperd, `extension.js` is the menu, `dialogs.js` asks before changing anything and
+  `create.js` is the form of a new snapshot, which has to offer the same as `src/dialogs.rs`.
+  `prefs.js` is the window of preferences, whose keys are in `schemas/`, with their compiled form: after a
+  change, `glib-compile-schemas extension/schemas`. It
+  uses the permissions of the user (`ALLOW_USERS`), never the administrator helper, and the texts
+  of the application.
 
 ## Ideas
 

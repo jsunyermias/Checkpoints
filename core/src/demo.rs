@@ -97,7 +97,7 @@ fn snapshots(config: &str) -> Vec<Row> {
         ],
         _ => &[(3, 0, 0, 24 * 20, "", "")],
     };
-    let now = *START.get_or_init(|| gtk::glib::real_time() / 1_000_000);
+    let now = *START.get_or_init(|| glib::real_time() / 1_000_000);
     let row = |number, kind, pre, hours: i64, description: &str, cleanup: &str| -> Row {
         (number, kind, pre, now - hours * HOUR, 0, description.into(), cleanup.into(), HashMap::new())
     };
@@ -173,7 +173,7 @@ mod tests {
         let parent = std::env::temp_dir();
         start(&parent).unwrap();
         assert!(is_on());
-        gtk::glib::MainContext::new().block_on(async {
+        glib::MainContext::new().block_on(async {
             let proxy = crate::snapper::connect().await.unwrap();
             assert!(!proxy.inner().connection().is_bus());
             let (config, number) = PAIR;

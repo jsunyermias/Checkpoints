@@ -74,7 +74,7 @@ literal UI messages, mark for static UI tables, trc for context, trf! for
 named formatting, and trn / trnf! for plural forms. Translate shortcut labels with
 tr and leave the accelerator strings unchanged.
 
-The extractor reads those calls in `src/` and `tr("…")` / `trn("…", "…", n)` in
+The extractor reads those calls in `src/` and `core/src/`, and `tr("…")` / `trn("…", "…", n)` in
 `extension/`; use literal English source strings, with double quotes in JavaScript.
 Ship compiled .mo catalogs alongside the application. Keep .po files in the source tree.
 

@@ -1,5 +1,5 @@
 // The icon and the panel of Checkpoints in the system tray, for KDE Plasma.
-// `snapper-gtk --tray` starts it and does what is asked for here (see src/tray.rs): what one says to
+// `snapper-gtk --tray` starts it and does what is asked for here (see core/src/tray.rs): what one says to
 // the other are lines of JSON, in the standard input and output.
 #include "panel.h"
 #include "place.h"

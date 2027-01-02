@@ -2,7 +2,6 @@
 use crate::privileged::{AUTH_CANCELLED, NOT_AUTHORIZED};
 use futures_util::lock::Mutex;
 use gio::prelude::*;
-use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::ffi::OsStr;
 use std::os::fd::OwnedFd;
@@ -203,7 +202,7 @@ pub async fn request<S: AsRef<OsStr>>(
 }
 
 #[cfg(test)]
-pub(crate) use tests::local;
+pub use tests::local;
 
 #[cfg(test)]
 mod tests {
@@ -302,7 +301,7 @@ mod tests {
     }
 
     #[cfg(test)]
-    pub(crate) async fn local(root: &str) {
+    pub async fn local(root: &str) {
         let cmd = ["/usr/bin/python3", "-IS", "-c", HELPER, root].map(OsStr::new);
         let session = Session::open(&cmd).await.unwrap();
         SESSION.with(|s| *s.try_lock().unwrap() = Some(session));

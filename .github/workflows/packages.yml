@@ -36,7 +36,7 @@ jobs:
           make check-tray-qt CMAKEFLAGS=-DCMAKE_COMPILE_WARNING_AS_ERROR=ON
           make check-tray-gtk CFLAGS=-Werror
       - name: Lints
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Installed files
         run: tests/install.sh
       - name: Desktop and AppStream files

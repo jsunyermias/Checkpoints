@@ -40,7 +40,7 @@ msgstr ""
 msgid "% of the filesystem"
 msgstr ""
 
-#: src/snapper.rs:1313
+#: core/src/snapper.rs:1313
 msgid "/boot is not part of this snapshot and will not be rolled back."
 msgstr ""
 
@@ -48,7 +48,7 @@ msgstr ""
 msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
 msgstr ""
 
-#: src/snapper.rs:1351
+#: core/src/snapper.rs:1351
 msgid "A previous rollback is waiting for a restart. Restart first."
 msgstr ""
 
@@ -64,7 +64,7 @@ msgstr ""
 msgid "According to the limits below"
 msgstr ""
 
-#: src/listing.rs:96
+#: core/src/listing.rs:94
 msgid "Active"
 msgstr ""
 
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Add snapshot"
 msgstr ""
 
-#: src/changelog.rs:12
+#: core/src/changelog.rs:10
 msgid "Added items"
 msgstr ""
 
@@ -88,7 +88,7 @@ msgstr ""
 msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
 msgstr ""
 
-#: src/sidebar.rs:305
+#: src/sidebar.rs:259
 msgid "All"
 msgstr ""
 
@@ -100,7 +100,7 @@ msgstr ""
 msgid "All its snapshots will also be deleted"
 msgstr ""
 
-#: extension/extension.js:298 src/sidebar.rs:111 src/tray.rs:272
+#: core/src/tray.rs:281 extension/extension.js:298 src/sidebar.rs:65
 msgid "All subvolumes are hidden"
 msgstr ""
 
@@ -116,11 +116,11 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: src/privileged.rs:15
+#: core/src/privileged.rs:13
 msgid "Authentication cancelled"
 msgstr ""
 
-#: src/snapshots.rs:594 src/systemd.rs:72
+#: core/src/systemd.rs:72 src/snapshots.rs:594
 msgid "Automatic cleanup"
 msgstr ""
 
@@ -156,7 +156,7 @@ msgstr ""
 msgid "Btrfs quotas set up"
 msgstr ""
 
-#: extension/create.js:159 src/sidebar.rs:263 src/sidebar.rs:305 src/snapper.rs:314
+#: core/src/snapper.rs:314 extension/create.js:159 src/sidebar.rs:217 src/sidebar.rs:259
 msgid "By number"
 msgstr ""
 
@@ -164,7 +164,7 @@ msgstr ""
 msgid "Cannot access the snapshot"
 msgstr ""
 
-#: src/changes.rs:549
+#: core/src/changes.rs:555
 msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
 msgstr ""
 
@@ -180,7 +180,7 @@ msgstr ""
 msgid "Changed"
 msgstr ""
 
-#: src/changelog.rs:47 src/changelog.rs:87 src/detail.rs:447 src/history.rs:437 src/history.rs:451 src/history.rs:578 src/history.rs:595 src/history.rs:670 src/snapshots.rs:530 src/widgets.rs:173
+#: core/src/changelog.rs:45 core/src/changelog.rs:85 src/detail.rs:447 src/history.rs:437 src/history.rs:451 src/history.rs:578 src/history.rs:595 src/history.rs:670 src/snapshots.rs:530 src/widgets.rs:173
 msgid "Changelog"
 msgstr ""
 
@@ -188,7 +188,7 @@ msgstr ""
 msgid "Changelog saved"
 msgstr ""
 
-#: extension/extension.js:292 extension/extension.js:38 extension/extension.js:467 extension/extension.js:481 extension/extension.js:50 extension/extension.js:517 extension/extension.js:521 src/main.rs:47
+#: core/src/lib.rs:29 extension/extension.js:292 extension/extension.js:38 extension/extension.js:467 extension/extension.js:481 extension/extension.js:50 extension/extension.js:517 extension/extension.js:521
 msgid "Checkpoints"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: extension/extension.js:330 src/panes.rs:118 src/tour.rs:35 src/tray.rs:198
+#: core/src/tray.rs:207 extension/extension.js:330 src/panes.rs:118 src/tour.rs:35
 msgid "Clean up now"
 msgstr ""
 
-#: extension/extension.js:446 src/sidebar.rs:430 src/tray.rs:396
+#: core/src/tray.rs:405 extension/extension.js:446 src/sidebar.rs:374
 msgid "Clean up now?"
 msgstr ""
 
@@ -212,15 +212,15 @@ msgstr ""
 msgid "Clean up old snapshots"
 msgstr ""
 
-#: src/sidebar.rs:468
+#: src/sidebar.rs:412
 msgid "Cleaning up “{cfg}”"
 msgstr ""
 
-#: extension/create.js:157 src/dialogs.rs:344 src/dialogs.rs:85 src/settings.rs:946 src/sidebar.rs:304 src/snapshots.rs:541
+#: extension/create.js:157 src/dialogs.rs:344 src/dialogs.rs:85 src/settings.rs:946 src/sidebar.rs:258 src/snapshots.rs:541
 msgid "Cleanup"
 msgstr ""
 
-#: src/dialogs.rs:278 src/sidebar.rs:483
+#: src/dialogs.rs:278 src/sidebar.rs:427
 msgid "Cleanup completed"
 msgstr ""
 
@@ -332,7 +332,7 @@ msgstr ""
 msgid "Copy paths"
 msgstr ""
 
-#: extension/extension.js:468 src/snapper.rs:1348
+#: core/src/snapper.rs:1348 extension/extension.js:468
 msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:294 src/loading.rs:12 src/tray.rs:279
+#: core/src/tray.rs:288 extension/extension.js:294 src/loading.rs:12
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -348,11 +348,11 @@ msgstr ""
 msgid "Could not load changes"
 msgstr ""
 
-#: src/folders.rs:23
+#: core/src/folders.rs:21
 msgid "Could not match folders"
 msgstr ""
 
-#: src/folders.rs:210
+#: core/src/folders.rs:208
 msgid "Could not open folder: {error}"
 msgstr ""
 
@@ -360,7 +360,7 @@ msgstr ""
 msgid "Could not read configurations"
 msgstr ""
 
-#: src/systemd.rs:280
+#: core/src/systemd.rs:280
 msgid "Could not read its status"
 msgstr ""
 
@@ -368,11 +368,11 @@ msgstr ""
 msgid "Could not read snapshots"
 msgstr ""
 
-#: src/privileged.rs:126
+#: core/src/privileged.rs:124
 msgid "Could not read the response: {e}"
 msgstr ""
 
-#: src/elsewhere.rs:273 src/folders.rs:116 src/folders.rs:211 src/loading.rs:207
+#: core/src/folders.rs:114 core/src/folders.rs:209 src/elsewhere.rs:88 src/loading.rs:207
 msgid "Could not read the snapshot"
 msgstr ""
 
@@ -380,23 +380,23 @@ msgstr ""
 msgid "Could not save"
 msgstr ""
 
-#: src/appearance.rs:48
+#: src/appearance.rs:37
 msgid "Could not save appearance"
 msgstr ""
 
-#: src/i18n.rs:334
+#: src/language.rs:41
 msgid "Could not save language: {error}"
 msgstr ""
 
-#: src/settings.rs:418 src/settings.rs:837 src/sidebar.rs:74 src/window.rs:552
+#: src/settings.rs:418 src/settings.rs:837 src/sidebar.rs:43 src/window.rs:550
 msgid "Could not save settings: {e}"
 msgstr ""
 
-#: src/systemd.rs:148
+#: core/src/systemd.rs:148
 msgid "Could not verify the resulting status"
 msgstr ""
 
-#: src/settings.rs:533 src/systemd.rs:123
+#: core/src/systemd.rs:123 src/settings.rs:533
 msgid "Could not verify the resulting status: {e}"
 msgstr ""
 
@@ -416,15 +416,15 @@ msgstr ""
 msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
 msgstr ""
 
-#: src/systemd.rs:80
+#: core/src/systemd.rs:80
 msgid "Creates a snapshot of “root” at every boot"
 msgstr ""
 
-#: src/systemd.rs:66
+#: core/src/systemd.rs:66
 msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
 msgstr ""
 
-#: extension/create.js:155 src/detail.rs:1217 src/dialogs.rs:67 src/folders.rs:16 src/history.rs:398 src/multicompare.rs:1184 src/multicompare.rs:527 src/props.rs:235 src/props.rs:68
+#: core/src/folders.rs:14 extension/create.js:155 src/detail.rs:1217 src/dialogs.rs:67 src/history.rs:398 src/multicompare.rs:1184 src/multicompare.rs:527 src/props.rs:235 src/props.rs:68
 msgid "Current system"
 msgstr ""
 
@@ -432,7 +432,7 @@ msgstr ""
 msgid "Daily"
 msgstr ""
 
-#: extension/prefs.js:46 src/appearance.rs:18
+#: extension/prefs.js:46 src/appearance.rs:19
 msgid "Dark"
 msgstr ""
 
@@ -444,15 +444,15 @@ msgstr ""
 msgid "Date (post)"
 msgstr ""
 
-#: src/changelog.rs:41
+#: core/src/changelog.rs:39
 msgid "Date unknown"
 msgstr ""
 
-#: src/dialogs.rs:340 src/listing.rs:97
+#: core/src/listing.rs:95 src/dialogs.rs:340
 msgid "Default"
 msgstr ""
 
-#: src/dialogs.rs:425 src/settings.rs:366 src/sidebar.rs:179 src/snapshots.rs:536
+#: src/dialogs.rs:425 src/settings.rs:366 src/sidebar.rs:133 src/snapshots.rs:536
 msgid "Delete"
 msgstr ""
 
@@ -460,11 +460,11 @@ msgstr ""
 msgid "Delete configuration"
 msgstr ""
 
-#: extension/extension.js:417 src/dialogs.rs:229 src/tray.rs:388
+#: core/src/tray.rs:397 extension/extension.js:417 src/dialogs.rs:229
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:113 src/detail.rs:466 src/multicompare.rs:1343 src/tray.rs:199
+#: core/src/tray.rs:208 extension/extension.js:113 src/detail.rs:466 src/multicompare.rs:1343
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -488,11 +488,11 @@ msgstr[1] ""
 msgid "Delete “{cfg}”?"
 msgstr ""
 
-#: src/changes.rs:43 src/snapper.rs:159
+#: core/src/changes.rs:43 core/src/snapper.rs:159
 msgid "Deleted"
 msgstr ""
 
-#: src/changelog.rs:14
+#: core/src/changelog.rs:12
 msgid "Deleted items"
 msgstr ""
 
@@ -500,11 +500,11 @@ msgstr ""
 msgid "Deleted only"
 msgstr ""
 
-#: extension/extension.js:431 src/edit.rs:168
+#: core/src/edit.rs:168 extension/extension.js:431
 msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
 msgstr ""
 
-#: src/systemd.rs:73
+#: core/src/systemd.rs:73
 msgid "Deletes excess snapshots according to each configuration's limits"
 msgstr ""
 
@@ -520,7 +520,7 @@ msgstr ""
 msgid "Deselect all"
 msgstr ""
 
-#: src/attributes.rs:95
+#: core/src/attributes.rs:95
 msgid "Device"
 msgstr ""
 
@@ -532,7 +532,7 @@ msgstr ""
 msgid "Disable to allow modifications to the snapshot"
 msgstr ""
 
-#: src/systemd.rs:292
+#: core/src/systemd.rs:292
 msgid "Disabled"
 msgstr ""
 
@@ -556,7 +556,7 @@ msgstr ""
 msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
 msgstr ""
 
-#: src/sidebar.rs:173
+#: src/sidebar.rs:127
 msgid "Edit"
 msgstr ""
 
@@ -568,7 +568,7 @@ msgstr ""
 msgid "Empty pre/post pairs"
 msgstr ""
 
-#: src/systemd.rs:293
+#: core/src/systemd.rs:293
 msgid "Enabled, but currently stopped"
 msgstr ""
 
@@ -576,11 +576,11 @@ msgstr ""
 msgid "Entire subvolume"
 msgstr ""
 
-#: src/snapper.rs:685
+#: core/src/snapper.rs:685
 msgid "Error processing changes"
 msgstr ""
 
-#: src/snapper.rs:722
+#: core/src/snapper.rs:722
 msgid "Error reading the change list"
 msgstr ""
 
@@ -588,7 +588,7 @@ msgstr ""
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:112 src/detail.rs:451 src/entry.rs:128 src/multicompare.rs:1249 src/multicompare.rs:1333 src/snapshots.rs:545 src/tray.rs:199
+#: core/src/tray.rs:208 extension/extension.js:112 src/detail.rs:451 src/entry.rs:128 src/multicompare.rs:1249 src/multicompare.rs:1333 src/snapshots.rs:545
 msgid "Explore in Files"
 msgstr ""
 
@@ -596,7 +596,7 @@ msgstr ""
 msgid "Extended attributes"
 msgstr ""
 
-#: src/attributes.rs:92 src/props.rs:53
+#: core/src/attributes.rs:92 src/props.rs:53
 msgid "File"
 msgstr ""
 
@@ -624,11 +624,11 @@ msgstr ""
 msgid "Filter"
 msgstr ""
 
-#: src/attributes.rs:90
+#: core/src/attributes.rs:90
 msgid "Folder"
 msgstr ""
 
-#: src/appearance.rs:16
+#: src/appearance.rs:17
 msgid "Follow system"
 msgstr ""
 
@@ -636,11 +636,11 @@ msgstr ""
 msgid "For snapshots with “number” cleanup, such as package installation snapshots"
 msgstr ""
 
-#: src/sidebar.rs:297
+#: src/sidebar.rs:251
 msgid "Free space to reach (GiB)"
 msgstr ""
 
-#: src/dialogs.rs:274 src/sidebar.rs:274 src/sidebar.rs:315
+#: src/dialogs.rs:274 src/sidebar.rs:228 src/sidebar.rs:269
 msgid "Free up space"
 msgstr ""
 
@@ -668,11 +668,11 @@ msgstr ""
 msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
 msgstr ""
 
-#: src/sidebar.rs:177
+#: src/sidebar.rs:131
 msgid "Hide"
 msgstr ""
 
-#: src/window.rs:243
+#: src/window.rs:241
 msgid "Hide subvolumes again"
 msgstr ""
 
@@ -684,11 +684,11 @@ msgstr ""
 msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
 msgstr ""
 
-#: src/snapper.rs:316
+#: core/src/snapper.rs:316
 msgid "If unchanged"
 msgstr ""
 
-#: src/window.rs:455
+#: src/window.rs:453
 msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
 msgstr ""
 
@@ -700,11 +700,11 @@ msgstr ""
 msgid "Important"
 msgstr ""
 
-#: extension/extension.js:447 src/sidebar.rs:431 src/tray.rs:394
+#: core/src/tray.rs:403 extension/extension.js:447 src/sidebar.rs:375
 msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
 msgstr ""
 
-#: src/sidebar.rs:308
+#: src/sidebar.rs:262
 msgid "Include the other configurations on this filesystem"
 msgstr ""
 
@@ -724,7 +724,7 @@ msgstr ""
 msgid "Installed. Log out and back in to start using it."
 msgstr ""
 
-#: src/snapper.rs:745
+#: core/src/snapper.rs:745
 msgid "Invalid line in the change list: {line}"
 msgstr ""
 
@@ -732,7 +732,7 @@ msgstr ""
 msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
 msgstr ""
 
-#: src/snapper.rs:1315
+#: core/src/snapper.rs:1315
 msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
 msgstr ""
 
@@ -744,11 +744,11 @@ msgstr ""
 msgid "It runs as your user and without a terminal"
 msgstr ""
 
-#: src/snapper.rs:313
+#: core/src/snapper.rs:313
 msgid "Keep"
 msgstr ""
 
-#: extension/create.js:158 src/snapper.rs:313
+#: core/src/snapper.rs:313 extension/create.js:158
 msgid "Keep (no automatic cleanup)"
 msgstr ""
 
@@ -760,7 +760,7 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: src/i18n.rs:331
+#: src/language.rs:38
 msgid "Language saved. Restart the application to apply it."
 msgstr ""
 
@@ -768,7 +768,7 @@ msgstr ""
 msgid "Last modified"
 msgstr ""
 
-#: extension/prefs.js:45 src/appearance.rs:17
+#: extension/prefs.js:45 src/appearance.rs:18
 msgid "Light"
 msgstr ""
 
@@ -816,11 +816,11 @@ msgstr ""
 msgid "Minutes"
 msgstr ""
 
-#: src/changes.rs:44 src/entry.rs:180 src/snapper.rs:170
+#: core/src/changes.rs:44 core/src/snapper.rs:170 src/entry.rs:180
 msgid "Modified"
 msgstr ""
 
-#: src/changelog.rs:13
+#: core/src/changelog.rs:11
 msgid "Modified items"
 msgstr ""
 
@@ -840,7 +840,7 @@ msgstr ""
 msgid "Name (e.g. home)"
 msgstr ""
 
-#: src/changes.rs:42 src/snapper.rs:156
+#: core/src/changes.rs:42 core/src/snapper.rs:156
 msgid "New"
 msgstr ""
 
@@ -856,7 +856,7 @@ msgstr ""
 msgid "New only"
 msgstr ""
 
-#: extension/extension.js:336 extension/extension.js:392 src/dialogs.rs:174 src/dialogs.rs:421 src/panes.rs:100 src/panes.rs:154 src/tour.rs:33 src/tray.rs:198
+#: core/src/tray.rs:207 extension/extension.js:336 extension/extension.js:392 src/dialogs.rs:174 src/dialogs.rs:421 src/panes.rs:100 src/panes.rs:154 src/tour.rs:33
 msgid "New snapshot"
 msgstr ""
 
@@ -872,11 +872,11 @@ msgstr ""
 msgid "Next match"
 msgstr ""
 
-#: src/systemd.rs:299
+#: core/src/systemd.rs:299
 msgid "Next: {next} · Last: {last}"
 msgstr ""
 
-#: src/changelog.rs:58 src/changelog.rs:93 src/detail.rs:510 src/history.rs:677 src/multicompare.rs:1032
+#: core/src/changelog.rs:56 core/src/changelog.rs:91 src/detail.rs:510 src/history.rs:677 src/multicompare.rs:1032
 msgid "No changes"
 msgstr ""
 
@@ -884,7 +884,7 @@ msgstr ""
 msgid "No changes of this kind in this folder"
 msgstr ""
 
-#: src/props.rs:251 src/tally.rs:110
+#: core/src/tally.rs:114 src/props.rs:251
 msgid "No changes to this item"
 msgstr ""
 
@@ -892,23 +892,23 @@ msgstr ""
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:298 src/loading.rs:62 src/tray.rs:272
+#: core/src/tray.rs:281 extension/extension.js:298 src/loading.rs:62
 msgid "No configurations"
 msgstr ""
 
-#: extension/extension.js:108 src/listing.rs:56
+#: core/src/listing.rs:54 extension/extension.js:108
 msgid "No description"
 msgstr ""
 
-#: src/changelog.rs:40
+#: core/src/changelog.rs:38
 msgid "No later than {date}"
 msgstr ""
 
-#: extension/extension.js:321 extension/extension.js:38 src/sidebar.rs:253 src/sidebar.rs:391 src/tray.rs:166
+#: core/src/tray.rs:175 extension/extension.js:321 extension/extension.js:38 src/sidebar.rs:207 src/sidebar.rs:345
 msgid "No permission"
 msgstr ""
 
-#: src/sidebar.rs:244
+#: src/sidebar.rs:198
 msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
 msgstr ""
 
@@ -920,15 +920,15 @@ msgstr ""
 msgid "No selected snapshots are available"
 msgstr ""
 
-#: extension/extension.js:340 src/snapshots.rs:70 src/tray.rs:200
+#: core/src/tray.rs:209 extension/extension.js:340 src/snapshots.rs:70
 msgid "No snapshots"
 msgstr ""
 
-#: src/privileged.rs:16
+#: core/src/privileged.rs:14
 msgid "Not authorized"
 msgstr ""
 
-#: extension/extension.js:292 extension/extension.js:50 src/systemd.rs:283
+#: core/src/systemd.rs:283 extension/extension.js:292 extension/extension.js:50
 msgid "Not installed"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: extension/extension.js:212 src/tray.rs:198
+#: core/src/tray.rs:207 extension/extension.js:212
 msgid "Open Checkpoints"
 msgstr ""
 
@@ -972,15 +972,15 @@ msgstr ""
 msgid "Operation cancelled"
 msgstr ""
 
-#: src/sidebar.rs:236
+#: src/sidebar.rs:190
 msgid "Operation in progress"
 msgstr ""
 
-#: src/window.rs:454
+#: src/window.rs:452
 msgid "Operations are in progress"
 msgstr ""
 
-#: src/attributes.rs:96 src/snapper.rs:495
+#: core/src/attributes.rs:96 core/src/snapper.rs:495
 msgid "Other"
 msgstr ""
 
@@ -1000,7 +1000,7 @@ msgstr ""
 msgid "Parent folder (Alt+↑)"
 msgstr ""
 
-#: src/breadcrumbs.rs:73 src/breadcrumbs.rs:78 src/dialogs.rs:432 src/props.rs:246
+#: src/breadcrumbs.rs:71 src/breadcrumbs.rs:76 src/dialogs.rs:432 src/props.rs:246
 msgid "Path"
 msgstr ""
 
@@ -1012,7 +1012,7 @@ msgstr ""
 msgid "Path copied"
 msgstr ""
 
-#: src/snapper.rs:1381
+#: core/src/snapper.rs:1381
 msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
 msgstr ""
 
@@ -1020,7 +1020,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: src/attributes.rs:93
+#: core/src/attributes.rs:93
 msgid "Pipe (FIFO)"
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 msgid "Read-only"
 msgstr ""
 
-#: extension/extension.js:201 src/dialogs.rs:422 src/multicompare.rs:381 src/tray.rs:198
+#: core/src/tray.rs:207 extension/extension.js:201 src/dialogs.rs:422 src/multicompare.rs:381
 msgid "Refresh"
 msgstr ""
 
@@ -1100,7 +1100,7 @@ msgstr ""
 msgid "Restore items shown…"
 msgstr ""
 
-#: src/elsewhere.rs:214 src/restore.rs:188
+#: src/elsewhere.rs:29 src/restore.rs:188
 msgid "Restore to another folder…"
 msgstr ""
 
@@ -1144,7 +1144,7 @@ msgstr ""
 msgid "Run now"
 msgstr ""
 
-#: src/systemd.rs:294
+#: core/src/systemd.rs:294
 msgid "Running, but will not start at boot"
 msgstr ""
 
@@ -1208,7 +1208,7 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: src/detail.rs:457 src/multicompare.rs:1339 src/sidebar.rs:175
+#: src/detail.rs:457 src/multicompare.rs:1339 src/sidebar.rs:129
 msgid "Show"
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 msgid "Show by operation"
 msgstr ""
 
-#: src/sidebar.rs:112 src/window.rs:243
+#: src/sidebar.rs:66 src/window.rs:241
 msgid "Show hidden subvolumes"
 msgstr ""
 
@@ -1228,7 +1228,7 @@ msgstr ""
 msgid "Show in chronological order"
 msgstr ""
 
-#: src/panes.rs:30 src/tour.rs:103 src/tray.rs:200
+#: core/src/tray.rs:209 src/panes.rs:30 src/tour.rs:103
 msgid "Show in the system tray"
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:354 src/history.rs:159 src/tray.rs:178
+#: core/src/tray.rs:187 extension/extension.js:354 src/history.rs:159
 msgid "Show {arg0} more"
 msgstr ""
 
@@ -1244,7 +1244,7 @@ msgstr ""
 msgid "Showing {n} of {f} results; refine the search"
 msgstr ""
 
-#: extension/create.js:148 src/dialogs.rs:40 src/snapper.rs:130
+#: core/src/snapper.rs:130 extension/create.js:148 src/dialogs.rs:40
 msgid "Single"
 msgstr ""
 
@@ -1256,7 +1256,7 @@ msgstr ""
 msgid "Skip"
 msgstr ""
 
-#: src/edit.rs:159
+#: core/src/edit.rs:159
 msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
 msgstr ""
 
@@ -1268,11 +1268,11 @@ msgstr ""
 msgid "Snapshot #{n} created"
 msgstr ""
 
-#: src/edit.rs:106
+#: core/src/edit.rs:106
 msgid "Snapshot #{n} is now writable"
 msgstr ""
 
-#: src/systemd.rs:79
+#: core/src/systemd.rs:79
 msgid "Snapshot at boot"
 msgstr ""
 
@@ -1288,23 +1288,23 @@ msgstr ""
 msgid "Snapshot updated"
 msgstr ""
 
-#: src/dialogs.rs:420 src/panes.rs:111 src/panes.rs:254 src/tour.rs:31 src/window.rs:252
+#: src/dialogs.rs:420 src/panes.rs:111 src/panes.rs:254 src/tour.rs:31 src/window.rs:250
 msgid "Snapshots"
 msgstr ""
 
-#: src/comparison.rs:91
+#: core/src/comparison.rs:91
 msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
 msgstr ""
 
-#: src/sidebar.rs:316
+#: src/sidebar.rs:270
 msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
 msgstr ""
 
-#: extension/extension.js:81 src/snapper.rs:1345
+#: core/src/snapper.rs:1345 extension/extension.js:81
 msgid "Something has changed since you were asked, so nothing has been done. Try again."
 msgstr ""
 
-#: src/snapper.rs:1352
+#: core/src/snapper.rs:1352
 msgid "Something is mounted inside it: {list}"
 msgstr ""
 
@@ -1316,7 +1316,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: src/systemd.rs:287
+#: core/src/systemd.rs:287
 msgid "Starting…"
 msgstr ""
 
@@ -1328,7 +1328,7 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: src/systemd.rs:286
+#: core/src/systemd.rs:286
 msgid "Stopping…"
 msgstr ""
 
@@ -1336,7 +1336,7 @@ msgstr ""
 msgid "Subvolume"
 msgstr ""
 
-#: src/breadcrumbs.rs:42
+#: src/breadcrumbs.rs:40
 msgid "Subvolume root"
 msgstr ""
 
@@ -1348,11 +1348,11 @@ msgstr ""
 msgid "Subvolumes without configuration"
 msgstr ""
 
-#: src/attributes.rs:91
+#: core/src/attributes.rs:91
 msgid "Symbolic link"
 msgstr ""
 
-#: src/i18n.rs:344
+#: core/src/i18n.rs:300
 msgid "System language"
 msgstr ""
 
@@ -1372,15 +1372,15 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
-#: src/admin.rs:28
+#: core/src/admin.rs:27
 msgid "The administrator session has closed"
 msgstr ""
 
-#: src/snapper.rs:697
+#: core/src/snapper.rs:697
 msgid "The change list was incomplete: {arg0} of {expected} files"
 msgstr ""
 
-#: src/comparison.rs:74
+#: core/src/comparison.rs:74
 msgid "The comparison has changed; open it again"
 msgstr ""
 
@@ -1408,7 +1408,7 @@ msgstr ""
 msgid "The following will be permanently deleted:\n\n{arg0}"
 msgstr ""
 
-#: src/tray.rs:55
+#: core/src/tray.rs:64
 msgid "The package “{name}” is not installed"
 msgstr ""
 
@@ -1416,7 +1416,7 @@ msgstr ""
 msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
 msgstr ""
 
-#: src/snapper.rs:1346
+#: core/src/snapper.rs:1346
 msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
 msgstr ""
 
@@ -1428,15 +1428,15 @@ msgstr ""
 msgid "The selection was from another configuration and has been discarded"
 msgstr ""
 
-#: src/snapper.rs:1349
+#: core/src/snapper.rs:1349
 msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
 msgstr ""
 
-#: src/listing.rs:96
+#: core/src/listing.rs:94
 msgid "The system is running from this snapshot"
 msgstr ""
 
-#: src/listing.rs:97
+#: core/src/listing.rs:95
 msgid "The system will start from this snapshot after restarting"
 msgstr ""
 
@@ -1448,7 +1448,7 @@ msgstr ""
 msgid "There are no changes to restore here"
 msgstr ""
 
-#: extension/extension.js:454 src/sidebar.rs:480 src/tray.rs:407
+#: core/src/tray.rs:416 extension/extension.js:454 src/sidebar.rs:424
 msgid "There was nothing to delete"
 msgstr ""
 
@@ -1456,7 +1456,7 @@ msgstr ""
 msgid "These snapshots are an example: they are not yours and nothing here changes your system."
 msgstr ""
 
-#: src/snapper.rs:1353
+#: core/src/snapper.rs:1353
 msgid "These subvolumes inside it have no place in this snapshot: {list}"
 msgstr ""
 
@@ -1464,15 +1464,15 @@ msgstr ""
 msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
 msgstr ""
 
-#: src/folders.rs:101
+#: core/src/folders.rs:99
 msgid "This folder does not exist in this snapshot"
 msgstr ""
 
-#: src/snapper.rs:1350
+#: core/src/snapper.rs:1350
 msgid "This needs the package “{package}”, which is not installed."
 msgstr ""
 
-#: src/snapper.rs:1354
+#: core/src/snapper.rs:1354
 msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
 msgstr ""
 
@@ -1480,31 +1480,31 @@ msgstr ""
 msgid "This snapshot is read-only: the system may not start properly from it."
 msgstr ""
 
-#: src/snapper.rs:1355
+#: core/src/snapper.rs:1355
 msgid "This system is not set up to roll back to a snapshot."
 msgstr ""
 
-#: src/snapper.rs:1347
+#: core/src/snapper.rs:1347
 msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
 msgstr ""
 
-#: extension/extension.js:409 src/edit.rs:211
+#: core/src/edit.rs:211 extension/extension.js:409
 msgid "This version of snapper does not support creating writable snapshots"
 msgstr ""
 
-#: src/sidebar.rs:264 src/sidebar.rs:305 src/snapper.rs:315
+#: core/src/snapper.rs:315 src/sidebar.rs:218 src/sidebar.rs:259
 msgid "Timeline"
 msgstr ""
 
-#: extension/create.js:160 src/snapper.rs:315
+#: core/src/snapper.rs:315 extension/create.js:160
 msgid "Timeline (timeline)"
 msgstr ""
 
-#: src/settings.rs:48 src/systemd.rs:65
+#: core/src/systemd.rs:65 src/settings.rs:48
 msgid "Timeline snapshots"
 msgstr ""
 
-#: src/sidebar.rs:239 src/sidebar.rs:252
+#: src/sidebar.rs:193 src/sidebar.rs:206
 msgid "Timeline snapshots enabled"
 msgstr ""
 
@@ -1532,11 +1532,11 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: extension/create.js:161 src/snapper.rs:316
+#: core/src/snapper.rs:316 extension/create.js:161
 msgid "Unchanged pre/post pair"
 msgstr ""
 
-#: src/sidebar.rs:265 src/sidebar.rs:305
+#: src/sidebar.rs:219 src/sidebar.rs:259
 msgid "Unchanged pre/post pairs"
 msgstr ""
 
@@ -1572,11 +1572,11 @@ msgstr ""
 msgid "Users and groups that can use this configuration without being root"
 msgstr ""
 
-#: src/comparison.rs:71 src/detail.rs:1096 src/detail.rs:1150 src/detail.rs:1177 src/detail.rs:823 src/entry.rs:44 src/history.rs:647
+#: core/src/comparison.rs:71 src/detail.rs:1096 src/detail.rs:1150 src/detail.rs:1177 src/detail.rs:823 src/entry.rs:44 src/history.rs:647
 msgid "Wait for the comparison to load"
 msgstr ""
 
-#: src/comparison.rs:80
+#: core/src/comparison.rs:80
 msgid "Wait for the list to update"
 msgstr ""
 
@@ -1604,7 +1604,7 @@ msgstr ""
 msgid "What has changed"
 msgstr ""
 
-#: src/snapper.rs:1314
+#: core/src/snapper.rs:1314
 msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
 msgstr ""
 
@@ -1620,15 +1620,15 @@ msgstr ""
 msgid "You are ready"
 msgstr ""
 
-#: extension/dialogs.js:22 src/dialogs.rs:175 src/dialogs.rs:232 src/dialogs.rs:303 src/dialogs.rs:351 src/multicompare.rs:111 src/props.rs:294 src/restore.rs:188 src/restore.rs:281 src/restore.rs:309 src/restore.rs:415 src/settings.rs:280 src/settings.rs:714 src/settings.rs:756 src/settings.rs:987 src/sidebar.rs:319 src/sidebar.rs:433 src/snapshots.rs:483 src/tray.rs:200
+#: core/src/tray.rs:209 extension/dialogs.js:22 src/dialogs.rs:175 src/dialogs.rs:232 src/dialogs.rs:303 src/dialogs.rs:351 src/multicompare.rs:111 src/props.rs:294 src/restore.rs:188 src/restore.rs:281 src/restore.rs:309 src/restore.rs:415 src/settings.rs:280 src/settings.rs:714 src/settings.rs:756 src/settings.rs:987 src/sidebar.rs:273 src/sidebar.rs:377 src/snapshots.rs:483
 msgid "_Cancel"
 msgstr ""
 
-#: extension/extension.js:449 src/sidebar.rs:319 src/sidebar.rs:433 src/tray.rs:396
+#: core/src/tray.rs:405 extension/extension.js:449 src/sidebar.rs:273 src/sidebar.rs:377
 msgid "_Clean up"
 msgstr ""
 
-#: src/window.rs:457
+#: src/window.rs:455
 msgid "_Close when finished"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgstr ""
 msgid "_Create"
 msgstr ""
 
-#: extension/extension.js:422 src/dialogs.rs:232 src/settings.rs:280 src/snapshots.rs:483 src/tray.rs:388
+#: core/src/tray.rs:397 extension/extension.js:422 src/dialogs.rs:232 src/settings.rs:280 src/snapshots.rs:483
 msgid "_Delete"
 msgstr ""
 
@@ -1656,7 +1656,7 @@ msgstr ""
 msgid "_Save"
 msgstr ""
 
-#: src/window.rs:457
+#: src/window.rs:455
 msgid "_Stay here"
 msgstr ""
 
@@ -1664,7 +1664,7 @@ msgstr ""
 msgid "_Undo all changes"
 msgstr ""
 
-#: src/systemd.rs:267
+#: core/src/systemd.rs:267
 msgid "a moment ago"
 msgstr ""
 
@@ -1684,7 +1684,7 @@ msgstr ""
 msgid "configuration “{cfg}” ({arg0})"
 msgstr ""
 
-#: src/snapper.rs:163
+#: core/src/snapper.rs:163
 msgid "content"
 msgstr ""
 
@@ -1696,7 +1696,7 @@ msgstr ""
 msgid "from {arg0}"
 msgstr ""
 
-#: src/snapper.rs:166
+#: core/src/snapper.rs:166
 msgid "group"
 msgstr ""
 
@@ -1704,7 +1704,7 @@ msgstr ""
 msgid "in {arg0}"
 msgstr ""
 
-#: src/systemd.rs:275
+#: core/src/systemd.rs:275
 msgid "in {s}"
 msgstr ""
 
@@ -1712,31 +1712,31 @@ msgstr ""
 msgid "matching “{arg0}”"
 msgstr ""
 
-#: src/systemd.rs:298
+#: core/src/systemd.rs:298
 msgid "never"
 msgstr ""
 
-#: src/privileged.rs:124 src/privileged.rs:66
+#: core/src/privileged.rs:122 core/src/privileged.rs:64
 msgid "no error output"
 msgstr ""
 
-#: src/privileged.rs:120 src/snapper.rs:1373
+#: core/src/privileged.rs:118 core/src/snapper.rs:1373
 msgid "no output"
 msgstr ""
 
-#: src/systemd.rs:267
+#: core/src/systemd.rs:267
 msgid "now"
 msgstr ""
 
-#: src/snapper.rs:165
+#: core/src/snapper.rs:165
 msgid "owner"
 msgstr ""
 
-#: src/snapper.rs:164
+#: core/src/snapper.rs:164
 msgid "permissions"
 msgstr ""
 
-#: extension/extension.js:443 src/sidebar.rs:422
+#: core/src/listing.rs:154 extension/extension.js:443
 msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
 msgstr ""
 
@@ -1744,15 +1744,15 @@ msgstr ""
 msgid "selected"
 msgstr ""
 
-#: src/snapper.rs:1384
+#: core/src/snapper.rs:1384
 msgid "snapperd is not available. Is snapper installed?"
 msgstr ""
 
-#: extension/extension.js:441 src/sidebar.rs:420
+#: core/src/listing.rs:152 extension/extension.js:441
 msgid "snapshots with “By number” cleanup that exceed the number limits"
 msgstr ""
 
-#: src/systemd.rs:129
+#: core/src/systemd.rs:129
 msgid "systemd has not finished yet (the routine is “{s}”)"
 msgstr ""
 
@@ -1760,15 +1760,15 @@ msgstr ""
 msgid "systemd is not available"
 msgstr ""
 
-#: src/systemd.rs:126
+#: core/src/systemd.rs:126
 msgid "systemd reported no error, but the routine does not appear to be installed"
 msgstr ""
 
-#: src/systemd.rs:134
+#: core/src/systemd.rs:134
 msgid "systemd reported no error, but the routine is not disabled and stopped"
 msgstr ""
 
-#: src/systemd.rs:133
+#: core/src/systemd.rs:133
 msgid "systemd reported no error, but the routine is not enabled and running"
 msgstr ""
 
@@ -1776,11 +1776,11 @@ msgstr ""
 msgid "systemd routines. They apply to all configurations."
 msgstr ""
 
-#: extension/extension.js:442 src/sidebar.rs:421
+#: core/src/listing.rs:153 extension/extension.js:442
 msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
 msgstr ""
 
-#: src/snapper.rs:162
+#: core/src/snapper.rs:162
 msgid "type"
 msgstr ""
 
@@ -1804,7 +1804,7 @@ msgstr ""
 msgid "{arg0} (fraction or size)"
 msgstr ""
 
-#: src/changes.rs:212
+#: core/src/changes.rs:212
 msgid "{arg0} (invalid encoding)"
 msgstr ""
 
@@ -1812,15 +1812,15 @@ msgstr ""
 msgid "{arg0} (number or “min-max” range)"
 msgstr ""
 
-#: src/systemd.rs:273
+#: core/src/systemd.rs:273
 msgid "{arg0} days"
 msgstr ""
 
-#: src/privileged.rs:30
+#: core/src/privileged.rs:28
 msgid "{arg0} exited with code {c}"
 msgstr ""
 
-#: src/privileged.rs:31
+#: core/src/privileged.rs:29
 msgid "{arg0} was interrupted"
 msgstr ""
 
@@ -1828,11 +1828,11 @@ msgstr ""
 msgid "{arg0}: cleanup “{arg1}”"
 msgstr ""
 
-#: src/elsewhere.rs:301 src/restore.rs:109
+#: src/elsewhere.rs:116 src/restore.rs:109
 msgid "{done} items restored"
 msgstr ""
 
-#: src/elsewhere.rs:303 src/restore.rs:113
+#: src/elsewhere.rs:118 src/restore.rs:113
 msgid "{done} items restored, with warnings"
 msgstr ""
 
@@ -1840,7 +1840,7 @@ msgstr ""
 msgid "{done} of {total}"
 msgstr ""
 
-#: src/sidebar.rs:299
+#: src/sidebar.rs:253
 msgid "{free} free of {size}"
 msgstr ""
 
@@ -1848,7 +1848,7 @@ msgstr ""
 msgid "{label} (pairs only)"
 msgstr ""
 
-#: extension/extension.js:419 src/dialogs.rs:230 src/tray.rs:386
+#: core/src/tray.rs:395 extension/extension.js:419 src/dialogs.rs:230
 msgid "{label} will be permanently deleted."
 msgstr ""
 
@@ -1860,7 +1860,7 @@ msgstr ""
 msgid "{name} documentation"
 msgstr ""
 
-#: src/changes.rs:96
+#: core/src/changes.rs:96
 msgid "{n} deleted item"
 msgid_plural "{n} deleted items"
 msgstr[0] ""
@@ -1872,13 +1872,13 @@ msgid_plural "{n} items selected"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/changes.rs:93
+#: core/src/changes.rs:93
 msgid "{n} modified item"
 msgid_plural "{n} modified items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/changes.rs:90
+#: core/src/changes.rs:90
 msgid "{n} new item"
 msgid_plural "{n} new items"
 msgstr[0] ""
@@ -1894,13 +1894,13 @@ msgid_plural "{n} results"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/settings.rs:274 src/sidebar.rs:389
+#: src/settings.rs:274 src/sidebar.rs:343
 msgid "{n} snapshot"
 msgid_plural "{n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:430 extension/extension.js:454 src/edit.rs:166 src/sidebar.rs:481 src/tray.rs:407
+#: core/src/edit.rs:166 core/src/tray.rs:416 extension/extension.js:430 extension/extension.js:454 src/sidebar.rs:425
 msgid "{n} snapshot deleted"
 msgid_plural "{n} snapshots deleted"
 msgstr[0] ""
@@ -1924,7 +1924,7 @@ msgstr ""
 msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
 msgstr ""
 
-#: src/sidebar.rs:487
+#: src/sidebar.rs:431
 msgid "{removed}, with warnings"
 msgstr ""
 
@@ -1932,7 +1932,7 @@ msgstr ""
 msgid "{size} used"
 msgstr ""
 
-#: src/systemd.rs:275
+#: core/src/systemd.rs:275
 msgid "{s} ago"
 msgstr ""
 
@@ -1944,11 +1944,11 @@ msgstr ""
 msgid "“{arg0}” running"
 msgstr ""
 
-#: src/snapper.rs:348
+#: core/src/snapper.rs:348
 msgid "“{part}” has no key"
 msgstr ""
 
-#: src/snapper.rs:344
+#: core/src/snapper.rs:344
 msgid "“{part}” is not in key=value form"
 msgstr ""
 
@@ -1964,22 +1964,22 @@ msgstr ""
 msgid "… and {arg0} more"
 msgstr ""
 
-#: src/i18n.rs:351
+#: core/src/i18n.rs:307
 msgctxt "language autonym"
 msgid "English"
 msgstr ""
 
-#: extension/create.js:150 src/dialogs.rs:42 src/snapper.rs:129
+#: core/src/snapper.rs:129 extension/create.js:150 src/dialogs.rs:42
 msgctxt "snapshot type"
 msgid "Post"
 msgstr ""
 
-#: extension/create.js:149 src/dialogs.rs:41 src/snapper.rs:128
+#: core/src/snapper.rs:128 extension/create.js:149 src/dialogs.rs:41
 msgctxt "snapshot type"
 msgid "Pre"
 msgstr ""
 
-#: src/snapper.rs:115
+#: core/src/snapper.rs:115
 msgctxt "snapshot type"
 msgid "Pre/Post"
 msgstr ""

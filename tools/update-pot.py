@@ -57,7 +57,7 @@ def extract(root):
     # (context, msgid, plural) -> source references
     messages = defaultdict(set)
     # In the extension, with the same functions and double quotes
-    for path in sorted([*(root / 'src').rglob('*.rs'), *(root / 'extension').glob('*.js')]):
+    for path in sorted([*(root / 'core/src').rglob('*.rs'), *(root / 'src').rglob('*.rs'), *(root / 'extension').glob('*.js')]):
         source = path.read_text()
         ts = list(tokens(source))
         for i, (offset, name) in enumerate(ts):

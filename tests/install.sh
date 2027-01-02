@@ -18,7 +18,7 @@ diff -r build/extension/checkpoints@jsunyermias.github.io "$stage/good/usr/share
 diff -r build/extension/checkpoints@jsunyermias.github.io "build/relative-$$/usr/share/gnome-shell/extensions/checkpoints@jsunyermias.github.io"
 rm -rf "build/relative-$$"
 mkdir "$stage/tree"
-cp -R Makefile LICENSE Cargo.toml extension po tools data src "$stage/tree"
+cp -R Makefile LICENSE Cargo.toml core extension po tools data src "$stage/tree"
 for file in snapper.js extension.js prefs.js schemas/gschemas.compiled stylesheet-light.css icons/checkpoints-symbolic.svg; do
     mv "$stage/tree/extension/$file" "$stage/moved"
     for target in extension install-extension; do

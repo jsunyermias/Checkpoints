@@ -1,9 +1,7 @@
 //! Running external commands, with or without privileges (pkexec → polkit).
 
 use std::ffi::OsStr;
-
-use gtk::gio;
-use gtk::gio::prelude::*;
+use gio::prelude::*;
 
 /// How a process ended: `Some(code)` if it exited normally; `None` if
 /// a signal killed it (then there is no code, and it is not a success).
@@ -12,10 +10,10 @@ fn exit_code(proc: &gio::Subprocess) -> Option<i32> {
 }
 
 /// The error of a process that did not end successfully.
-pub(crate) const AUTH_CANCELLED: &str = crate::i18n::mark("Authentication cancelled");
-pub(crate) const NOT_AUTHORIZED: &str = crate::i18n::mark("Not authorized");
+pub const AUTH_CANCELLED: &str = crate::i18n::mark("Authentication cancelled");
+pub const NOT_AUTHORIZED: &str = crate::i18n::mark("Not authorized");
 
-pub(crate) fn display_error(error: &str) -> &str {
+pub fn display_error(error: &str) -> &str {
     match error {
         AUTH_CANCELLED => crate::i18n::tr(AUTH_CANCELLED),
         NOT_AUTHORIZED => crate::i18n::tr(NOT_AUTHORIZED),
@@ -62,11 +60,11 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
     // output would be incomplete, so it is not a success.
     let stderr_done = {
         let err = proc.stderr_pipe();
-        gtk::glib::spawn_future_local(async move {
+        glib::spawn_future_local(async move {
             let Some(err) = err else { return Err(crate::i18n::tr("no error output").to_string()) };
             let (mut data, mut cut) = (Vec::new(), false);
             loop {
-                let chunk = err.read_bytes_future(64 * 1024, gtk::glib::Priority::DEFAULT)
+                let chunk = err.read_bytes_future(64 * 1024, glib::Priority::DEFAULT)
                     .await.map_err(|e| e.to_string())?;
                 if chunk.is_empty() {
                     return Ok(String::from_utf8_lossy(&data).trim().to_owned());
@@ -85,7 +83,7 @@ pub async fn run_streaming<S: AsRef<OsStr>>(
     if let Some(out) = proc.stdout_pipe() {
         let mut tail = Vec::new();
         loop {
-            match out.read_bytes_future(64 * 1024, gtk::glib::Priority::DEFAULT).await {
+            match out.read_bytes_future(64 * 1024, glib::Priority::DEFAULT).await {
                 Ok(chunk) if chunk.is_empty() => {
                     if !tail.is_empty() {
                         on_line(&tail);
@@ -137,7 +135,7 @@ mod tests {
 
     fn block<T>(f: impl std::future::Future<Output = T>) -> T {
         // One per test: tests run on separate threads
-        gtk::glib::MainContext::new().block_on(f)
+        glib::MainContext::new().block_on(f)
     }
 
     #[test]

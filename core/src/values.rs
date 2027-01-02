@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-pub(crate) fn valid_limit(s: &str) -> bool {
+pub fn valid_limit(s: &str) -> bool {
     let num = |p: &str| p.parse::<u64>().ok().filter(|_| p.bytes().all(|c| c.is_ascii_digit()));
     match s.split_once('-') {
         Some((a, b)) => matches!((num(a), num(b)), (Some(a), Some(b)) if a <= b),
@@ -11,7 +11,7 @@ pub(crate) fn valid_limit(s: &str) -> bool {
 }
 
 /// A fraction of the filesystem, or a size with its unit (`20GiB`, `1.5 T`) that fits in 64 bits.
-pub(crate) fn valid_size(s: &str) -> bool {
+pub fn valid_size(s: &str) -> bool {
     let end = s.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(s.len());
     let (number, unit) = (s[..end].parse::<f64>(), s[end..].trim().to_ascii_lowercase());
     let Ok(number) = number else { return false };
@@ -26,13 +26,13 @@ pub(crate) fn valid_size(s: &str) -> bool {
     power.is_some_and(|p| number * 1024f64.powi(p as i32) < 18_446_744_073_709_551_616.0)
 }
 
-pub(crate) fn snapshots_path(subvolume: &str) -> String {
+pub fn snapshots_path(subvolume: &str) -> String {
     format!("{}/.snapshots", subvolume.trim_end_matches('/'))
 }
 
 /// “root” for “/”: Debian's and others' package managers look for that name. Otherwise, the
 /// last folder.
-pub(crate) fn config_name(subvolume: &str) -> String {
+pub fn config_name(subvolume: &str) -> String {
     let name = match subvolume.trim_end_matches('/').rsplit('/').next() {
         None | Some("") => return "root".into(),
         Some("root") => return "root-home".into(),
@@ -44,18 +44,18 @@ pub(crate) fn config_name(subvolume: &str) -> String {
 }
 
 /// Those the helper accepts (NAME).
-pub(crate) fn valid_name(name: &str) -> bool {
+pub fn valid_name(name: &str) -> bool {
     name.starts_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
         && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
 }
 
 /// Names as snapper takes them: separated by spaces (also accepted: commas).
-pub(crate) fn name_list(text: &str) -> String {
+pub fn name_list(text: &str) -> String {
     text.replace(',', " ").split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// Access of a new configuration. Without users or groups, that of the template stays.
-pub(crate) fn access_changes(users: &str, groups: &str, files: bool) -> HashMap<String, String> {
+pub fn access_changes(users: &str, groups: &str, files: bool) -> HashMap<String, String> {
     let mut changes: HashMap<String, String> = [("ALLOW_USERS", users), ("ALLOW_GROUPS", groups)]
         .into_iter()
         .map(|(key, text)| (key.to_owned(), name_list(text)))
@@ -68,12 +68,12 @@ pub(crate) fn access_changes(users: &str, groups: &str, files: bool) -> HashMap<
 }
 
 /// Whether a configuration can be created with this.
-pub(crate) fn can_create(name: &str, path: &str) -> bool {
+pub fn can_create(name: &str, path: &str) -> bool {
     valid_name(name) && path.starts_with('/')
 }
 
 /// The path of a subvolume without the slashes at the end.
-pub(crate) fn clean_path(path: &str) -> &str {
+pub fn clean_path(path: &str) -> &str {
     Some(path.trim_end_matches('/')).filter(|p| !p.is_empty()).unwrap_or("/")
 }
 
