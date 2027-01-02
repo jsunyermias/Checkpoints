@@ -3,8 +3,17 @@
 //! the session if the user turns it on, and which does everything except being seen: the icon and the
 //! panel are another program (see tray/), with Qt for KDE Plasma and with GTK 3 for XFCE and LXDE.
 //! What one says to the other are lines of JSON.
-use super::*;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::rc::Rc;
+
+use futures_util::StreamExt;
+use gio::prelude::*;
+
+use crate::edit::delete_shown;
 use crate::i18n::tr;
+use crate::listing::{cleanup_subject, group, numbers_label, title_of};
+use crate::snapper::{self, Config, Snapshot, SnapperProxy};
 use serde_json::{json, Value};
 use std::path::PathBuf;
 
@@ -140,7 +149,7 @@ pub fn run() -> glib::ExitCode {
     });
     // Another one was started: this one goes on
     app.connect_activate(|_| {});
-    let code = app.run_with_args(&[env!("CARGO_PKG_NAME")]);
+    let code = app.run_with_args(&[crate::NAME]);
     if failed.get() { glib::ExitCode::FAILURE } else { code }
 }
 
@@ -194,7 +203,7 @@ impl Tray {
             "id": crate::APP_ID,
             "name": crate::app_name(),
             "rtl": crate::i18n::is_rtl(),
-            "appearance": crate::appearance::chosen(),
+            "appearance": crate::preferences::appearance(),
             "open": tr("Open Checkpoints"), "refresh": tr("Refresh"), "new": tr("New snapshot"), "clean": tr("Clean up now"),
             "explore": tr("Explore in Files"), "delete": tr("Delete snapshot…").trim_end_matches('…'),
             "cancel": tr("_Cancel").replace('_', ""), "empty": tr("No snapshots"), "shown": tr("Show in the system tray"),
@@ -293,7 +302,7 @@ impl Tray {
         let mut configs = proxy.list_configs().await?;
         configs.sort_by(|a, b| (a.name != "root", &a.name).cmp(&(b.name != "root", &b.name)));
         let all = configs.len();
-        let (hidden, _) = sidebar::load_hidden();
+        let (hidden, _) = crate::preferences::load_hidden();
         configs.retain(|c| !hidden.contains(&c.name));
         let all_hidden = all > 0 && configs.is_empty();
         let mut found = Vec::new();

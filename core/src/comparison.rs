@@ -7,66 +7,66 @@ use crate::changes;
 use crate::snapper;
 
 /// Lets a callback reach the refresh function that owns it, without a cycle.
-pub(crate) type WeakRefresh = Rc<RefCell<Option<std::rc::Weak<dyn Fn()>>>>;
+pub type WeakRefresh = Rc<RefCell<Option<std::rc::Weak<dyn Fn()>>>>;
 
 /// State of the changes view of a snapshot.
-pub(crate) struct Browser {
-    pub(crate) cfg: String,
+pub struct Browser {
+    pub cfg: String,
     /// Old and new version of the comparison (0 = current system).
-    pub(crate) a: u32,
-    pub(crate) b: u32,
+    pub a: u32,
+    pub b: u32,
     /// The snapshots that can be chosen in the page, as they were when it was opened
-    pub(crate) shown: Rc<snapper::Shown>,
-    pub(crate) tree: Option<std::sync::Arc<changes::Tree>>,
+    pub shown: Rc<snapper::Shown>,
+    pub tree: Option<std::sync::Arc<changes::Tree>>,
     /// Mount points of the new version (b) and the old one (a).
-    pub(crate) base_new: Option<String>,
-    pub(crate) base_old: Option<String>,
+    pub base_new: Option<String>,
+    pub base_old: Option<String>,
     /// LVM: snapshots are separate filesystems, mounted only while they are read.
-    pub(crate) separate: bool,
+    pub separate: bool,
     /// LVM: type and size of the changed paths, read when comparing.
-    pub(crate) cache: Option<std::sync::Arc<changes::MetaCache>>,
-    pub(crate) path: String,
-    pub(crate) filter: Option<changes::Class>,
-    pub(crate) show_unchanged: bool,
-    pub(crate) query: String,
-    pub(crate) entries: Vec<changes::Entry>,
+    pub cache: Option<std::sync::Arc<changes::MetaCache>>,
+    pub path: String,
+    pub filter: Option<changes::Class>,
+    pub show_unchanged: bool,
+    pub query: String,
+    pub entries: Vec<changes::Entry>,
     /// Comparison in progress (discards stale results).
-    pub(crate) generation: u64,
+    pub generation: u64,
     /// Listing in progress (discards stale listings).
-    pub(crate) list_generation: u64,
+    pub list_generation: u64,
     /// Last listing applied on screen.
-    pub(crate) shown_generation: u64,
+    pub shown_generation: u64,
     /// Which comparison (`generation`) the visible list belongs to. When a new
     /// comparison loads, the previous list stays on screen until it is
     /// listed again: meanwhile nothing can be restored from it.
-    pub(crate) listed_for: u64,
+    pub listed_for: u64,
     /// While the comparison is being recalculated nothing can be restored.
-    pub(crate) busy: bool,
+    pub busy: bool,
     /// Some comparison has already loaded (to keep the folder when changing it).
-    pub(crate) loaded_once: bool,
+    pub loaded_once: bool,
     /// Selected paths (canonical forms)
-    pub(crate) selected: std::collections::BTreeSet<String>,
+    pub selected: std::collections::BTreeSet<String>,
     /// To reload the comparison after restoring something.
-    pub(crate) on_restored: Option<std::rc::Weak<dyn Fn()>>,
+    pub on_restored: Option<std::rc::Weak<dyn Fn()>>,
 }
 
 impl Browser {
     /// The newest version first.
-    pub(crate) fn tree(&self) -> Option<std::sync::Arc<changes::Tree>> {
+    pub fn tree(&self) -> Option<std::sync::Arc<changes::Tree>> {
         self.tree.clone()
     }
 
-    pub(crate) fn filter(&self) -> Option<changes::Class> {
+    pub fn filter(&self) -> Option<changes::Class> {
         self.filter
     }
 
-    pub(crate) fn bases(&self) -> changes::Bases {
+    pub fn bases(&self) -> changes::Bases {
         changes::Bases { new: self.base_new.clone(), old: self.base_old.clone(), cache: self.cache.clone() }
     }
 
     /// The single check for any restore: there is a complete, up-to-date
     /// comparison, and it is the same one (`generation`) shown to the user.
-    pub(crate) fn can_restore(&self, generation: u64) -> Result<(), &'static str> {
+    pub fn can_restore(&self, generation: u64) -> Result<(), &'static str> {
         if self.busy || self.tree.is_none() {
             return Err(crate::i18n::tr("Wait for the comparison to load"));
         }
@@ -87,7 +87,7 @@ impl Browser {
 /// returns each file that changed between the two to its #a version, even if
 /// it changed again afterwards: that is lost. Only the other files
 /// stay as they are.
-pub(crate) fn later_changes_note(a: u32, b: u32) -> String {
+pub fn later_changes_note(a: u32, b: u32) -> String {
     crate::trf!("Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched.", a = a, b = b)
 }
 

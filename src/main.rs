@@ -1,88 +1,37 @@
-mod admin;
 mod appearance;
-mod attributes;
 mod breadcrumbs;
-mod changelog;
-mod changes;
 mod companion;
-mod comparison;
 mod content;
-mod demo;
 mod detail;
-mod edit;
 mod elsewhere;
 mod entry;
 mod filemap;
-mod folders;
 mod history;
-mod i18n;
 mod icons;
-mod listing;
+mod language;
 mod menu;
-mod mounting;
 mod multicompare;
 mod ops;
-mod privileged;
 mod props;
 mod related;
 mod restore;
 mod selection;
 mod settings;
-mod snapper;
-mod systemd;
-mod tally;
-mod values;
 mod versions;
 mod widgets;
 mod window;
 
-pub(crate) use window::tray;
+// Without interface, in core/
+pub(crate) use checkpoints_core::{
+    admin, attributes, changelog, changes, comparison, copying, demo, edit, folders, i18n, listing, mounting,
+    preferences, privileged, snapper, systemd, tally, tray, values,
+    app_name, preview, spawn, trf, trnf, APP_ID,
+};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 use std::cell::Cell;
 use std::rc::Rc;
-
-fn app_name() -> &'static str {
-    i18n::tr("Checkpoints")
-}
-
-const APP_ID: &str = "io.github.jsunyermias.Checkpoints";
-
-/// Where the packages install the administrator helper and the translations.
-/// Set when building (`make`); without them, the development layout in /usr/local.
-const LIBEXECDIR: &str = match option_env!("LIBEXECDIR") { Some(d) => d, None => "/usr/local/libexec" };
-const LOCALEDIR: &str = match option_env!("LOCALEDIR") { Some(d) => d, None => "/usr/local/share/locale" };
-
-/// The administrator helper, run through pkexec.
-fn helper_path() -> String {
-    // The preview has its own, so as not to touch that of the installed application
-    format!("{LIBEXECDIR}/checkpoints-admin{}", if preview() { "-devel" } else { "" })
-}
-
-/// `make preview`: it does not mix with the installed application, nor use its helper.
-fn preview() -> bool {
-    cfg!(debug_assertions) && std::env::var_os("CHECKPOINTS_PREVIEW").is_some()
-}
-
-/// This same program. After an update the one that was running is no longer there.
-fn program() -> std::io::Result<std::path::PathBuf> {
-    use std::os::unix::ffi::{OsStrExt, OsStringExt};
-    let path = std::env::current_exe()?;
-    Ok(match path.as_os_str().as_bytes().strip_suffix(b" (deleted)") {
-        Some(name) if !path.exists() => std::ffi::OsString::from_vec(name.to_vec()).into(),
-        _ => path,
-    })
-}
-
-/// This same program with other options.
-fn spawn(options: &[&str]) -> Result<gio::Subprocess, glib::Error> {
-    let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
-    let program = program().map_err(|e| glib::Error::new(gio::IOErrorEnum::Failed, &e.to_string()))?;
-    let mut argv = vec![program.as_os_str()];
-    argv.extend(options.iter().map(std::ffi::OsStr::new));
-    launcher.spawn(&argv)
-}
 
 /// What says that the tour was already shown to this user.
 fn tour_file() -> std::path::PathBuf {
@@ -152,7 +101,7 @@ fn main() -> glib::ExitCode {
     app.set_accels_for_action("win.shortcuts", &["<Control>question"]);
 
     app.connect_startup(|_| {
-        i18n::apply_direction();
+        language::apply_direction();
         if let Some(display) = gtk::gdk::Display::default() {
             multicompare::install_style(&display);
             icons::install(&display);

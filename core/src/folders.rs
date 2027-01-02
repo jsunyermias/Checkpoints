@@ -4,14 +4,12 @@ use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use gtk::gio;
-
-use crate::breadcrumbs::canonical;
+use crate::changes::canonical_path;
 use crate::changes::{Class, Tree};
 use crate::i18n::tr;
 use crate::snapper::{self, SnapperProxy};
 
-pub(crate) fn match_failure(number: u32, path: &Path, reason: &str) -> String {
+pub fn match_failure(number: u32, path: &Path, reason: &str) -> String {
     let target = if number == 0 {
         tr("Current system").to_owned()
     } else {
@@ -26,29 +24,29 @@ pub(crate) fn match_failure(number: u32, path: &Path, reason: &str) -> String {
 }
 
 /// Something shown in an explorer.
-pub(crate) struct Item {
-    pub(crate) name: OsString,
-    pub(crate) kind: Kind,
-    pub(crate) class: Option<Class>,
+pub struct Item {
+    pub name: OsString,
+    pub kind: Kind,
+    pub class: Option<Class>,
     /// What changed inside a folder
-    pub(crate) summary: String,
+    pub summary: String,
     /// Not in the snapshot: created later
-    pub(crate) missing: bool,
+    pub missing: bool,
 }
 
 impl Item {
-    pub(crate) fn plain((name, kind): (OsString, Kind)) -> Self {
+    pub fn plain((name, kind): (OsString, Kind)) -> Self {
         Self { name, kind, class: None, summary: String::new(), missing: false }
     }
 }
 
 /// Leaves what changed from the snapshot to the current system (`subvolume`), and adds what
 /// was created later, which the snapshot does not have. It reads the disk.
-pub(crate) fn only_changes(
+pub fn only_changes(
     entries: Vec<(OsString, Kind)>, tree: &Tree, subvolume: &Path, path: &Path, filter: Option<Class>,
 ) -> Vec<Item> {
     use std::os::unix::ffi::{OsStrExt, OsStringExt};
-    let Some(folder) = tree.find(&canonical(path)) else { return Vec::new() };
+    let Some(folder) = tree.find(&canonical_path(path)) else { return Vec::new() };
     let mut kinds: std::collections::HashMap<OsString, Kind> = entries.into_iter().collect();
     let mut items: Vec<Item> = tree.node(folder).children.iter()
         .filter(|(_, i)| tree.matches(**i, filter))
@@ -73,22 +71,22 @@ pub(crate) fn only_changes(
 }
 
 /// What an explorer has to read for a folder of a snapshot.
-pub(crate) struct Wanted {
-    pub(crate) number: u32,
-    pub(crate) config: String,
-    pub(crate) shown: snapper::Shown,
-    pub(crate) subvolume: PathBuf,
-    pub(crate) btrfs: bool,
-    pub(crate) filter: Option<Class>,
+pub struct Wanted {
+    pub number: u32,
+    pub config: String,
+    pub shown: snapper::Shown,
+    pub subvolume: PathBuf,
+    pub btrfs: bool,
+    pub filter: Option<Class>,
     /// Only what changed is listed
-    pub(crate) filtering: bool,
+    pub filtering: bool,
     /// The comparison, if it was already read
-    pub(crate) known: Option<Arc<Tree>>,
+    pub known: Option<Arc<Tree>>,
 }
 
 impl Wanted {
     /// The items, and the comparison if it had to be read.
-    pub(crate) async fn read(&self, proxy: &SnapperProxy<'static>, path: &Path) -> (Result<Vec<Item>, String>, Option<Arc<Tree>>) {
+    pub async fn read(&self, proxy: &SnapperProxy<'static>, path: &Path) -> (Result<Vec<Item>, String>, Option<Arc<Tree>>) {
         let Wanted { number, config, shown, subvolume, btrfs, filter, filtering, known } = self;
         let entries = read_snapshot(proxy, config, shown, *btrfs, *number, path.to_owned()).await;
         let mut read = None;
@@ -106,7 +104,7 @@ impl Wanted {
                 read = Some(tree.clone());
                 // It may have been created later. Not if it could not be read for another reason:
                 // everything would look new
-                let created = || tree.find(&canonical(path)).and_then(|i| tree.node(i).status)
+                let created = || tree.find(&canonical_path(path)).and_then(|i| tree.node(i).status)
                     .is_some_and(|s| s & snapper::CREATED != 0);
                 match entries.or_else(|| created().then(Vec::new)) {
                     Some(entries) => {
@@ -124,22 +122,22 @@ impl Wanted {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Kind {
+pub enum Kind {
     Directory,
     File,
     Other,
 }
 
 impl Kind {
-    pub(crate) fn is_dir(self) -> bool {
+    pub fn is_dir(self) -> bool {
         self == Self::Directory
     }
-    pub(crate) fn is_file(self) -> bool {
+    pub fn is_file(self) -> bool {
         self == Self::File
     }
 }
 
-pub(crate) async fn privileged_directory(path: &Path) -> Result<Option<Vec<(OsString, Kind)>>, String> {
+pub async fn privileged_directory(path: &Path) -> Result<Option<Vec<(OsString, Kind)>>, String> {
     use std::os::unix::ffi::OsStringExt;
     let mut entries = Vec::new();
     let answer = crate::admin::request("directory", &[path], |line| {
@@ -167,7 +165,7 @@ pub(crate) async fn privileged_directory(path: &Path) -> Result<Option<Vec<(OsSt
 }
 
 /// The contents of a folder. `None`: the snapshot does not have it.
-pub(crate) async fn read_snapshot(
+pub async fn read_snapshot(
     proxy: &SnapperProxy<'static>,
     config: &str,
     shown: &snapper::Shown,
@@ -219,7 +217,7 @@ pub(crate) async fn read_snapshot(
     result
 }
 
-pub(crate) fn read_btrfs_folder(
+pub fn read_btrfs_folder(
     base: &Path,
     number: u32,
     path: &Path,
@@ -231,7 +229,7 @@ pub(crate) fn read_btrfs_folder(
     read_folder(base, &relative)
 }
 
-pub(crate) fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, Kind)>> {
+pub fn read_folder(base: &Path, path: &Path) -> std::io::Result<Vec<(OsString, Kind)>> {
     // Refuse symlink components, including when matching a folder from another snapshot.
     if !base.is_absolute() {
         return Err(std::io::ErrorKind::InvalidInput.into());

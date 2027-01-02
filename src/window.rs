@@ -40,8 +40,6 @@ pub(crate) use loading::*;
 mod panes;
 #[path = "tour.rs"]
 mod tour;
-#[path = "tray.rs"]
-pub(crate) mod tray;
 
 pub struct Ui {
     pub(crate) window: adw::ApplicationWindow,
@@ -244,7 +242,7 @@ fn hidden_label(shown: bool) -> &'static str {
 }
 
 pub fn build(app: &adw::Application) {
-    let (hidden, show_hidden) = load_hidden();
+    let (hidden, show_hidden) = crate::preferences::load_hidden();
     let sidebar = panes::sidebar(show_hidden);
     let snapshots = panes::snapshots();
     let (content_nav, empty_page) = panes::opened();
@@ -480,7 +478,7 @@ fn connect_close(ui: &Rc<Ui>) {
 
 fn add_actions(ui: &Rc<Ui>) {
     crate::appearance::install(&ui.window, &ui.toasts);
-    crate::i18n::install_action(&ui.window, &ui.toasts);
+    crate::language::install_action(&ui.window, &ui.toasts);
     let action = |name: &str, f: fn(&Rc<Ui>)| {
         let a = gio::SimpleAction::new(name, None);
         let ui2 = ui.clone();
@@ -542,12 +540,12 @@ fn add_actions(ui: &Rc<Ui>) {
             ui.toast(&e.to_string());
         }
     });
-    if tray::offered() {
-        let a = gio::SimpleAction::new_stateful("tray", None, &tray::is_enabled().to_variant());
+    if crate::tray::offered() {
+        let a = gio::SimpleAction::new_stateful("tray", None, &crate::tray::is_enabled().to_variant());
         let ui2 = ui.clone();
         a.connect_activate(move |a, _| {
-            let on = !tray::is_enabled();
-            match tray::set_enabled(on) {
+            let on = !crate::tray::is_enabled();
+            match crate::tray::set_enabled(on) {
                 Ok(()) => a.set_state(&on.to_variant()),
                 Err(e) => ui2.toast(&crate::trf!("Could not save settings: {e}", e = e)),
             }
@@ -616,23 +614,6 @@ mod tests {
         assert_eq!(menu.n_items(), 3);
         assert_eq!(values(menu.item_link(0, "section").unwrap(), "action"), ["sel.compare", "sel.delete"]);
         assert!(values(menu.item_link(0, "section").unwrap(), "label").iter().all(|l| l.contains('4')));
-    }
-
-    #[test]
-    fn hidden_configurations() {
-        let c = |n: &str| Config { name: n.into(), subvolume: "/".into(), attrs: Default::default() };
-        let configs = [c("root"), c("home"), c("srv")];
-        let mut hidden = std::collections::BTreeSet::from(["root".to_string(), "gone".to_string()]);
-        assert!(forget_missing(&mut hidden, &configs));
-        assert!(!forget_missing(&mut hidden, &configs));
-        assert_eq!(hidden.iter().collect::<Vec<_>>(), ["root"]);
-        // The first one that is shown, unless the one asked for is
-        assert_eq!(visible_choice(&configs, &hidden, false, None), Some(1));
-        assert_eq!(visible_choice(&configs, &hidden, false, Some("srv")), Some(2));
-        assert_eq!(visible_choice(&configs, &hidden, false, Some("root")), Some(1));
-        assert_eq!(visible_choice(&configs, &hidden, true, Some("root")), Some(0));
-        hidden.extend(["home".to_string(), "srv".to_string()]);
-        assert_eq!(visible_choice(&configs, &hidden, false, None), None);
     }
 
     use super::*;

@@ -216,6 +216,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
+name = "checkpoints-core"
+version = "0.0.0"
+dependencies = [
+ "futures-util",
+ "gettext",
+ "gio",
+ "glib",
+ "serde",
+ "serde_json",
+ "zbus",
+]
+
+[[package]]
 name = "concurrent-queue"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1044,12 +1057,11 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 name = "snapper-gtk"
 version = "0.2.18"
 dependencies = [
+ "checkpoints-core",
  "futures-util",
- "gettext",
  "gtk4",
  "libadwaita",
  "serde",
- "serde_json",
  "zbus",
 ]
 

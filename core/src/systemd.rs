@@ -153,7 +153,7 @@ where
             return last;
         }
         if i + 1 < attempts {
-            gtk::glib::timeout_future(pause).await;
+            glib::timeout_future(pause).await;
         }
     }
     last
@@ -220,8 +220,8 @@ impl Systemd {
                     if st.next.is_none() {
                         // Converts the monotonic clock to a date: now + the remaining time
                         if let Some(mono) = t.next_elapse_u_sec_monotonic().await.ok().filter(|v| *v != 0 && *v != u64::MAX) {
-                            let left = mono as i64 - gtk::glib::monotonic_time();
-                            st.next = Some((gtk::glib::real_time() + left) / 1_000_000);
+                            let left = mono as i64 - glib::monotonic_time();
+                            st.next = Some((glib::real_time() + left) / 1_000_000);
                         }
                     }
                     st.last = t.last_trigger_u_sec().await.ok().and_then(usec);
@@ -253,14 +253,14 @@ impl Systemd {
             if let Some(well) = outcome(job, &unit.active_state().await?) {
                 return Ok(well);
             }
-            gtk::glib::timeout_future(std::time::Duration::from_millis(500)).await;
+            glib::timeout_future(std::time::Duration::from_millis(500)).await;
         }
     }
 }
 
 
-pub(crate) fn fmt_relative(ts: i64) -> String {
-    let now = gtk::glib::real_time() / 1_000_000;
+pub fn fmt_relative(ts: i64) -> String {
+    let now = glib::real_time() / 1_000_000;
     let d = ts - now;
     let a = d.abs();
     let s = if a < 60 {
@@ -275,7 +275,7 @@ pub(crate) fn fmt_relative(ts: i64) -> String {
     if d >= 0 { crate::trf!("in {s}", s = s) } else { crate::trf!("{s} ago", s = s) }
 }
 
-pub(crate) fn status_text(st: &TimerStatus) -> String {
+pub fn status_text(st: &TimerStatus) -> String {
     if st.error.is_some() {
         return crate::i18n::tr("Could not read its status").into();
     }
@@ -302,7 +302,7 @@ pub(crate) fn status_text(st: &TimerStatus) -> String {
 /// Can the switch and “Run now” be used? Not while the state is
 /// unknown, systemd is halfway through starting or stopping it, or a command
 /// from the row is already running.
-pub(crate) fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
+pub fn controls_usable(st: &TimerStatus, busy: bool) -> bool {
     st.installed && st.error.is_none() && st.transient.is_none() && !busy
 }
 
@@ -339,7 +339,7 @@ mod tests {
         let run = |seq: Vec<TimerStatus>, attempts| {
             let seq = std::cell::RefCell::new(seq.into_iter());
             let reads = std::cell::Cell::new(0);
-            let r = gtk::glib::MainContext::new().block_on(settle(
+            let r = glib::MainContext::new().block_on(settle(
                 || {
                     reads.set(reads.get() + 1);
                     let next = seq.borrow_mut().next().unwrap_or_else(|| st(true, false));
@@ -362,7 +362,7 @@ mod tests {
         assert_eq!(reads, 1);
         // “deactivating” is not stopped: keep waiting until it is
         let stopping = TimerStatus { transient: Some("deactivating".into()), ..st(false, false) };
-        let r = gtk::glib::MainContext::new().block_on(settle(
+        let r = glib::MainContext::new().block_on(settle(
             {
                 let seq = std::cell::RefCell::new(vec![stopping.clone(), stopping, st(false, false)].into_iter());
                 move || {

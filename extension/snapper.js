@@ -123,7 +123,7 @@ export function hiddenFile() {
     return Gio.File.new_for_path(GLib.build_filenamev([GLib.get_user_config_dir(), "snapper-gtk", "sidebar.ini"]));
 }
 
-/** Their names are the values, numbered: see `save_hidden` in src/sidebar.rs. */
+/** Their names are the values, numbered: see `save_hidden` in core/src/preferences.rs. */
 export function hiddenNames(path) {
     const file = new GLib.KeyFile();
     try {

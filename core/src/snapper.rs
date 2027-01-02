@@ -540,7 +540,7 @@ async fn same_process(proxy: &SnapperProxy<'static>) -> zbus::Result<SnapperProx
 impl Drop for Held {
     fn drop(&mut self) {
         let (proxy, config) = (self.0.clone(), std::mem::take(&mut self.1));
-        gtk::glib::spawn_future_local(async move { proxy.unlock_config(&config).await });
+        glib::spawn_future_local(async move { proxy.unlock_config(&config).await });
     }
 }
 
@@ -669,14 +669,14 @@ async fn compare_alone(
     let start = std::time::Instant::now();
     let expected = proxy.create_comparison(config, n1, n2).await?;
     on_count(expected);
-    gtk::glib::g_debug!("snapper-gtk", "CreateComparison: {:?} ({expected} rutas)", start.elapsed());
+    glib::g_debug!("snapper-gtk", "CreateComparison: {:?} ({expected} rutas)", start.elapsed());
     let start = std::time::Instant::now();
     let files = files_by_pipe(proxy, config, n1, n2).await;
     let files = match files {
         // old snapper without GetFilesByPipe
         Err(e) if is_unknown_method(&e) => {
             match proxy.get_files(config, n1, n2).await {
-                Ok(list) => gtk::gio::spawn_blocking(move || {
+                Ok(list) => gio::spawn_blocking(move || {
                     let mut tree = crate::changes::Tree::new();
                     for f in list {
                         tree.insert(&crate::changes::canonical(&f.name), f.status);
@@ -688,7 +688,7 @@ async fn compare_alone(
         }
         other => other,
     };
-    gtk::glib::g_debug!("snapper-gtk", "Read and tree: {:?}", start.elapsed());
+    glib::g_debug!("snapper-gtk", "Read and tree: {:?}", start.elapsed());
     let _ = proxy.delete_comparison(config, n1, n2).await;
     // CreateComparison says how many files there are; a shorter list is not reliable
     // (restoring “what is shown” would silently leave things out).
@@ -715,7 +715,7 @@ async fn files_by_pipe(
     n2: u32,
 ) -> zbus::Result<crate::changes::Tree> {
     let fd: std::os::fd::OwnedFd = proxy.get_files_by_pipe(config, n1, n2).await?.into();
-    gtk::gio::spawn_blocking(move || {
+    gio::spawn_blocking(move || {
         parse_pipe(std::io::BufReader::with_capacity(65536, std::fs::File::from(fd)))
     })
     .await

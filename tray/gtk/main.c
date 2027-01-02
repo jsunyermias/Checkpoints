@@ -1,6 +1,6 @@
 /* The icon and the panel of Checkpoints in the system tray, for XFCE and LXDE: with GTK 3 and the theme of
  * the user, as those desktops. `snapper-gtk --tray` starts it and does what is asked for here (see
- * src/tray.rs): what one says to the other are lines of JSON, in the standard input and output. */
+ * core/src/tray.rs): what one says to the other are lines of JSON, in the standard input and output. */
 #include "icon.h"
 #include "place.h"
 

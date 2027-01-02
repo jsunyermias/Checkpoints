@@ -7,22 +7,25 @@
 `src/related.rs` discovers installed sibling launchers. Opening another app
 does not transfer the current authorization session.
 
+`core/` is a library with everything that is not interface. It does not depend on GTK, only on GLib and
+GIO: keep it so.
+
 The desktop process queries snapperd through D-Bus. Snapper permissions such as
 `ALLOW_USERS` determine which operations are available directly. For protected
-operations, `src/admin.rs` serializes access to the Python helper. Its command
+operations, `core/src/admin.rs` serializes access to the Python helper. Its command
 validator restricts Snapper arguments and timer names. Keep paths as bytes until
 display, and revalidate the comparison before restoring anything.
 
 `src/window.rs` owns the window and list actions. `src/detail.rs` assembles the
-comparison page and connects navigation, selection and actions. `src/comparison.rs`
-and `src/changes.rs` manage folder state and the tree, and `src/restore.rs` restores. `src/multicompare.rs` is the Compare window, `src/history.rs` the
+comparison page and connects navigation, selection and actions. `core/src/comparison.rs`
+and `core/src/changes.rs` manage folder state and the tree, and `src/restore.rs` restores. `src/multicompare.rs` is the Compare window, `src/history.rs` the
 changelog and `src/props.rs` the properties of an item. Reject stale background
 results. A failed mount must clear the old listing. Check Btrfs and LVM thin
 separately, especially temporary mounts and deletion while a comparison is open.
 
 [The structure](DETAILS.md#structure) lists every file.
 
-`src/snapper.rs` holds the snapperd calls and `src/privileged.rs` runs commands and reads
+`core/src/snapper.rs` holds the snapperd calls and `core/src/privileged.rs` runs commands and reads
 their progress. Long operations report to `src/ops.rs`. The window allows one destructive
 operation at a time per configuration.
 
@@ -58,7 +61,7 @@ journalctl SYSLOG_IDENTIFIER=checkpoints-admin -o verbose
 ```
 What snapperd allows the user to do without the helper is not recorded there yet.
 
-`src/elsewhere.rs` restores to another folder. The application writes the copy as the
+`src/elsewhere.rs` restores to another folder, with the copies of `core/src/copying.rs`. The application writes the copy as the
 user; the helper only reads what the user cannot, through `fetch`.
 
 ## Extension

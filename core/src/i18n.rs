@@ -132,7 +132,7 @@ fn read_catalog(path: &Path) -> Result<gettext::Catalog, String> {
 fn system_languages() -> Vec<String> {
     // GLib has the same locale preference resolution as the GTK application.
     // Includes LC_ALL, LC_MESSAGES, LANG and LANGUAGE with regional variants.
-    gtk::glib::language_names().iter().filter_map(|s| locale_id(s.as_str())).collect()
+    glib::language_names().iter().filter_map(|s| locale_id(s.as_str())).collect()
 }
 
 fn candidates(pref: &str, system: &[String]) -> Vec<String> {
@@ -179,18 +179,11 @@ pub fn is_rtl() -> bool {
     I18N.get().is_some_and(|t| right_to_left(&t.ids))
 }
 
-/// GTK takes the text direction from the process locale; the interface follows
-/// the language actually shown (English if there is no catalog). Call once GTK
-/// is initialized, before building windows.
-pub fn apply_direction() {
-    gtk::Widget::set_default_direction(if is_rtl() { gtk::TextDirection::Rtl } else { gtk::TextDirection::Ltr });
-}
-
 /// Initialize before constructing any widgets. The selected language is immutable
 /// for this process, so translations can safely be borrowed for its lifetime.
 /// No process locale is changed: subprocess output keeps its existing locale.
 pub fn init(app_name: &str) {
-    let config = gtk::glib::user_config_dir().join(app_name);
+    let config = glib::user_config_dir().join(app_name);
     let _ = fs::create_dir_all(config.join("locales"));
     let dirs = catalog_dirs(&config);
     let _ = I18N.set(load(config, dirs, app_name, &system_languages()));
@@ -202,8 +195,8 @@ fn catalog_dirs(config: &Path) -> Vec<PathBuf> {
 
 /// The file of each available language, as <locale>/LC_MESSAGES/<domain>.mo.
 pub fn catalogs() -> Vec<PathBuf> {
-    let domain = env!("CARGO_PKG_NAME");
-    catalog_paths(&catalog_dirs(&gtk::glib::user_config_dir().join(domain)), domain).into_values().collect()
+    let domain = crate::NAME;
+    catalog_paths(&catalog_dirs(&glib::user_config_dir().join(domain)), domain).into_values().collect()
 }
 
 fn translation<'a>(catalogs: &'a [gettext::Catalog], english: &'a str) -> &'a str {
@@ -300,43 +293,6 @@ macro_rules! trnf {
         $crate::i18n::format_plural($one, $many, $count as u64,
             &[$((stringify!($name), ::std::format!("{}", $value))),*])
     }};
-}
-
-/// Build the language menu from catalogs actually available in the user's directory.
-pub fn language_menu() -> gtk::gio::Menu {
-    use gtk::gio;
-    use gtk::glib::variant::ToVariant;
-    let menu = gio::Menu::new();
-    for lang in installed() {
-        let item = gio::MenuItem::new(Some(&lang.name), None);
-        item.set_action_and_target_value(Some("win.language"), Some(&lang.id.to_variant()));
-        menu.append_item(&item);
-    }
-    menu
-}
-
-/// Install a stateful selection action. Applying on next launch avoids
-/// destroying an open window or interrupting filesystem jobs.
-pub fn install_action(window: &adw::ApplicationWindow, toasts: &adw::ToastOverlay) {
-    use adw::prelude::*;
-    use gtk::{gio, glib};
-    let action = gio::SimpleAction::new_stateful(
-        "language", Some(glib::VariantTy::STRING), &selected().to_variant());
-    let toasts = toasts.clone();
-    action.connect_activate(move |action, value| {
-        let Some(id) = value.and_then(|v| v.get::<String>()) else { return };
-        match select(&id) {
-            Ok(()) => {
-                action.set_state(&id.to_variant());
-                toasts.add_toast(adw::Toast::new(tr("Language saved. Restart the application to apply it.")));
-            }
-            Err(error) => {
-                toasts.add_toast(adw::Toast::new(&crate::trf!(
-                    "Could not save language: {error}", error = error)));
-            }
-        }
-    });
-    window.add_action(&action);
 }
 
 pub fn installed() -> Vec<Language> {

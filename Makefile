@@ -53,7 +53,7 @@ program:
 
 build/$(HELPER): program
 	mkdir -p build
-	{ echo '#!/usr/bin/python3 -IS'; cat src/admin_helper.py; } > $@
+	{ echo '#!/usr/bin/python3 -IS'; cat core/src/admin_helper.py; } > $@
 
 build/$(ID).admin.policy: data/$(ID).admin.policy.in program
 	mkdir -p build
@@ -66,7 +66,7 @@ translations:
 	mv build/locale.new build/locale
 
 check: translations
-	$(CARGO) test $(CARGOFLAGS)
+	$(CARGO) test --workspace $(CARGOFLAGS)
 	python3 -B tests/admin_helper.py
 	@if command -v gjs >/dev/null; then gjs -m tests/extension.js; else echo "gjs not found: extension tests skipped"; fi
 

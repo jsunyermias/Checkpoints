@@ -7,15 +7,16 @@ rust-version = "1.92"
 license = "GPL-3.0-or-later"
 description = "Manage Snapper snapshots"
 
+[workspace]
+members = ["core"]
+
 [dependencies]
-gettext = "0.4"
+checkpoints-core = { path = "core" }
 gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
 adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
 zbus = { version = "5", default-features = false, features = ["async-io", "p2p"] }
 serde = { version = "1", features = ["derive"] }
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-# What is said with the panel of the system tray
-serde_json = "1"
 
 [profile.release]
 lto = true

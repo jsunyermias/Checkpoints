@@ -6,24 +6,24 @@ use std::collections::HashMap;
 use crate::admin::unhex;
 
 #[derive(Clone, PartialEq)]
-pub(crate) struct Props {
-    pub(crate) kind: String,
-    pub(crate) size: u64,
+pub struct Props {
+    pub kind: String,
+    pub size: u64,
     /// Permissions (without the type bits)
-    pub(crate) mode: u32,
-    pub(crate) uid: u32,
-    pub(crate) gid: u32,
-    pub(crate) mtime: i64,
-    pub(crate) target: Option<String>,
+    pub mode: u32,
+    pub uid: u32,
+    pub gid: u32,
+    pub mtime: i64,
+    pub target: Option<String>,
 }
 
-pub(crate) enum Lookup {
+pub enum Lookup {
     Found(Props),
     Missing,
     Denied,
 }
 
-pub(crate) async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Result<[Lookup; 2], String> {
+pub async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Result<[Lookup; 2], String> {
     let args = paths.map(|p| p.unwrap_or_default().into_os_string());
     let mut response = String::new();
     crate::admin::request("props", &args, |line| {
@@ -34,10 +34,10 @@ pub(crate) async fn props_admin(paths: [Option<std::path::PathBuf>; 2]) -> Resul
 }
 
 /// Extended attributes of a version: name and value.
-pub(crate) type Attributes = std::collections::BTreeMap<String, Vec<u8>>;
+pub type Attributes = std::collections::BTreeMap<String, Vec<u8>>;
 
 /// None if that version does not have the item. An error is not the same as not having any.
-pub(crate) async fn attributes(path: &Option<std::path::PathBuf>, item: &Lookup) -> Result<Attributes, String> {
+pub async fn attributes(path: &Option<std::path::PathBuf>, item: &Lookup) -> Result<Attributes, String> {
     let mut out = Attributes::new();
     let (Some(path), Lookup::Found(_)) = (path, item) else { return Ok(out) };
     crate::admin::request("xattrs", &[path], |line| {
@@ -49,7 +49,7 @@ pub(crate) async fn attributes(path: &Option<std::path::PathBuf>, item: &Lookup)
 }
 
 /// Text if it is text (they usually end in NUL); otherwise its bytes.
-pub(crate) fn attribute_value(value: &[u8]) -> String {
+pub fn attribute_value(value: &[u8]) -> String {
     let text = value.strip_suffix(b"\0").unwrap_or(value);
     match std::str::from_utf8(text) {
         Ok(t) if !t.chars().any(char::is_control) => t.to_owned(),
@@ -60,7 +60,7 @@ pub(crate) fn attribute_value(value: &[u8]) -> String {
     }
 }
 
-pub(crate) fn parse_admin(out: &str) -> [Lookup; 2] {
+pub fn parse_admin(out: &str) -> [Lookup; 2] {
     let mut lines = out.lines();
     let mut parse = || -> Lookup {
         let Some(line) = lines.next() else { return Lookup::Denied };
@@ -108,7 +108,7 @@ pub(crate) fn parse_admin(out: &str) -> [Lookup; 2] {
 }
 
 /// uid/gid → name, from the current system's /etc/passwd and /etc/group.
-pub(crate) fn id_name(file: &str, id: u32) -> String {
+pub fn id_name(file: &str, id: u32) -> String {
     thread_local! {
         static CACHE: RefCell<HashMap<(String, u32), String>> = RefCell::new(HashMap::new());
     }
@@ -133,7 +133,7 @@ pub(crate) fn id_name(file: &str, id: u32) -> String {
     })
 }
 
-pub(crate) fn mode_string(mode: u32) -> String {
+pub fn mode_string(mode: u32) -> String {
     let mut s = String::new();
     for (i, c) in "rwxrwxrwx".chars().enumerate() {
         let bit = 0o400 >> i;
@@ -165,7 +165,7 @@ mod tests {
         let file = dir.join("file");
         std::os::unix::fs::symlink("a\nMISSING\nb\n", &link).unwrap();
         std::fs::write(&file, "1234").unwrap();
-        let context = gtk::glib::MainContext::new();
+        let context = glib::MainContext::new();
         context.block_on(crate::admin::local(dir.to_str().unwrap()));
         let [l, f] = context.block_on(props_admin([Some(link.clone()), Some(file)])).unwrap();
         let [outside, traversal] = context.block_on(props_admin([Some("/etc/passwd".into()), Some(dir.join("../other"))])).unwrap();

@@ -898,7 +898,7 @@ fn connect_address(st: &Rc<RefCell<Browser>>, v: &View, refresh: &Rc<dyn Fn()>) 
             let Some(edit) = edit.upgrade() else { return };
             let current = changes::join("", &st.borrow().path);
             let base = current.strip_prefix("/").unwrap_or(&current);
-            let Some(path) = crate::breadcrumbs::edited_path(base, &entry.text()) else {
+            let Some(path) = crate::changes::edited_path(base, &entry.text()) else {
                 entry.add_css_class("error");
                 return;
             };
@@ -909,7 +909,7 @@ fn connect_address(st: &Rc<RefCell<Browser>>, v: &View, refresh: &Rc<dyn Fn()>) 
                 let mut s = st.borrow_mut();
                 // Keep explicit navigation even if the first comparison is still loading.
                 s.loaded_once = true;
-                s.path = crate::breadcrumbs::canonical(&path);
+                s.path = crate::changes::canonical_path(&path);
                 s.query.clear();
             }
             refresh();

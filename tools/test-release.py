@@ -12,7 +12,7 @@ domain = next((root / "po").glob("*.pot")).stem
 with tempfile.TemporaryDirectory() as work:
     tree = Path(work) / f"{repo}-{version}"
     tree.mkdir()
-    for folder in ("tools", "src", "extension", "po", "data"):
+    for folder in ("tools", "core", "src", "extension", "po", "data"):
         shutil.copytree(root / folder, tree / folder)
     shutil.copyfile(root / "Cargo.toml", tree / "Cargo.toml")
     for tool in ("update-pot.py", "build-languages.py"):

@@ -1,6 +1,7 @@
 use adw::prelude::*;
 use gtk::{gio, glib};
 use crate::i18n::tr;
+use crate::preferences::{appearance, appearance_file};
 
 fn scheme(id: &str) -> Option<adw::ColorScheme> {
     match id {
@@ -19,20 +20,8 @@ pub fn menu() -> gio::Menu {
     menu
 }
 
-fn saved() -> (std::path::PathBuf, String) {
-    let path = glib::user_config_dir().join(env!("CARGO_PKG_NAME")).join("appearance");
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let id = text.trim();
-    (path, if scheme(id).is_some() { id } else { "system" }.to_owned())
-}
-
-/// For the panel of the system tray: system, light or dark.
-pub fn chosen() -> String {
-    saved().1
-}
-
 pub fn install(window: &adw::ApplicationWindow, toasts: &adw::ToastOverlay) {
-    let (path, selected) = saved();
+    let (path, selected) = (appearance_file(), appearance());
     let manager = adw::StyleManager::default();
     manager.set_color_scheme(scheme(&selected).unwrap());
     let action = gio::SimpleAction::new_stateful(
