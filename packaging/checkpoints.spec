@@ -23,6 +23,9 @@ BuildRequires:  cmake(KF6StatusNotifierItem)
 BuildRequires:  cmake(KF6WindowSystem)
 BuildRequires:  cmake(LayerShellQt)
 BuildRequires:  pkgconfig(wayland-client)
+BuildRequires:  pkgconfig(gtk+-3.0)
+BuildRequires:  pkgconfig(json-glib-1.0)
+BuildRequires:  pkgconfig(gtk-layer-shell-0)
 Requires:       gtk4 >= 4.14
 Requires:       libadwaita >= 1.5
 Requires:       snapper
@@ -35,16 +38,25 @@ Suggests:       lvm2
 Browse, compare and restore Snapper snapshots. A GNOME application; administrative operations go through
 a Polkit helper.
 
-%package tray
-Summary:        Snapper snapshots in the system tray
+%package tray-qt
+Summary:        Snapper snapshots in the system tray of KDE Plasma
 Requires:       %{name}%{?_isa} = %{version}-%{release}
 Requires:       plasma-breeze-qt6
 Requires:       breeze-icon-theme
 Requires:       qt6-qtsvg
 Recommends:     qt6-qtwayland
 
-%description tray
-The panel of Checkpoints for KDE Plasma, XFCE and LXDE: it lists, explores, deletes and cleans up the
+%description tray-qt
+The panel of Checkpoints for KDE Plasma, with Qt: it lists, explores, deletes and cleans up the
+snapshots of each subvolume, and opens them in Checkpoints.
+
+%package tray-gtk
+Summary:        Snapper snapshots in the system tray of XFCE and LXDE
+Requires:       %{name}%{?_isa} = %{version}-%{release}
+Recommends:     adwaita-icon-theme
+
+%description tray-gtk
+The panel of Checkpoints for XFCE and LXDE, with GTK 3: it lists, explores, deletes and cleans up the
 snapshots of each subvolume, and opens them in Checkpoints.
 
 # Cargo builds an already stripped binary
@@ -55,11 +67,11 @@ snapshots of each subvolume, and opens them in Checkpoints.
 
 %build
 %make_build PREFIX=%{_prefix} LIBEXECDIR=%{_libexecdir} LOCALEDIR=%{_datadir}/locale
-make check-tray
+make check-tray-qt check-tray-gtk
 
 %install
 %make_install PREFIX=%{_prefix} LIBEXECDIR=%{_libexecdir} LOCALEDIR=%{_datadir}/locale
-make install-tray LIBEXECDIR=%{_libexecdir} DESTDIR=%{buildroot}
+make install-tray-qt install-tray-gtk LIBEXECDIR=%{_libexecdir} DESTDIR=%{buildroot}
 %find_lang snapper-gtk
 
 %files -f snapper-gtk.lang
@@ -72,9 +84,13 @@ make install-tray LIBEXECDIR=%{_libexecdir} DESTDIR=%{buildroot}
 %{_datadir}/metainfo/io.github.jsunyermias.Checkpoints.metainfo.xml
 %{_datadir}/icons/hicolor/*/*/*.*
 
-%files tray
+%files tray-qt
 %license LICENSE
-%{_libexecdir}/checkpoints-tray
+%{_libexecdir}/checkpoints-tray-qt
+
+%files tray-gtk
+%license LICENSE
+%{_libexecdir}/checkpoints-tray-gtk
 
 %changelog
 * Tue Dec 29 2026 jsunyermias - 0.2.18-1

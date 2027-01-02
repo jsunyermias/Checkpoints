@@ -22,7 +22,7 @@ jobs:
     container: fedora:44
     steps:
       - name: Dependencies
-        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel gcc-c++ cmake qt6-qtbase-devel kf6-kstatusnotifieritem-devel kf6-kwindowsystem-devel layer-shell-qt-devel wayland-devel desktop-file-utils appstream git gjs
+        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel gcc-c++ cmake qt6-qtbase-devel kf6-kstatusnotifieritem-devel kf6-kwindowsystem-devel layer-shell-qt-devel wayland-devel gtk3-devel json-glib-devel gtk-layer-shell-devel desktop-file-utils appstream git gjs
       - uses: actions/checkout@v4
       - name: Version
         run: |
@@ -31,8 +31,10 @@ jobs:
         run: python3 -B tools/test-release.py
       - name: Tests and translations
         run: make check
-      - name: Panel of the system tray
-        run: make check-tray CMAKEFLAGS=-DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+      - name: Panels of the system tray
+        run: |
+          make check-tray-qt CMAKEFLAGS=-DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+          make check-tray-gtk CFLAGS=-Werror
       - name: Lints
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Installed files
@@ -75,7 +77,8 @@ jobs:
           mkdir -p dist && cp rpmbuild/RPMS/*/*.rpm dist/
           rpm -qpl dist/*.rpm > files.txt
           packaging/check-files.sh /usr/libexec < files.txt
-          grep -Fx /usr/libexec/checkpoints-tray files.txt
+          grep -Fx /usr/libexec/checkpoints-tray-qt files.txt
+          grep -Fx /usr/libexec/checkpoints-tray-gtk files.txt
       - name: Install and remove
         run: |
           dnf install -y dist/*.rpm
@@ -128,12 +131,15 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates make python3 dpkg-dev g++ cmake pkgconf \
-            qt6-base-dev libkf6statusnotifieritem-dev libkf6windowsystem-dev liblayershellqtinterface-dev libwayland-dev
+            qt6-base-dev libkf6statusnotifieritem-dev libkf6windowsystem-dev liblayershellqtinterface-dev libwayland-dev \
+            libgtk-3-dev libjson-glib-dev libgtk-layer-shell-dev
       - uses: actions/checkout@v4
       - name: Build
         run: |
           packaging/build-deb.sh tray
-          dpkg-deb --fsys-tarfile dist/$PKG-tray_*.deb | tar -t | grep -Fx ./usr/libexec/checkpoints-tray
+          for kit in qt gtk; do
+            dpkg-deb --fsys-tarfile dist/$PKG-tray-${kit}_*.deb | tar -t | grep -Fx ./usr/libexec/checkpoints-tray-$kit
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: deb-tray
@@ -153,10 +159,12 @@ jobs:
       - name: Install and remove
         run: |
           apt-get update
-          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/${PKG}_*.deb ./dist/$PKG-tray_*.deb
-          QT_QPA_PLATFORM=offscreen /usr/libexec/checkpoints-tray < /dev/null
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/${PKG}_*.deb ./dist/$PKG-tray-*.deb
+          QT_QPA_PLATFORM=offscreen /usr/libexec/checkpoints-tray-qt < /dev/null
+          ! ldd /usr/libexec/checkpoints-tray-gtk | grep "not found"
           apt-get remove -y $PKG
-          test ! -e /usr/libexec/checkpoints-tray
+          test ! -e /usr/libexec/checkpoints-tray-qt
+          test ! -e /usr/libexec/checkpoints-tray-gtk
 
   arch:
     needs: source
@@ -180,13 +188,14 @@ jobs:
           su builder -c 'cd packaging && makepkg --noconfirm'
           mkdir -p dist && cp packaging/*.pkg.tar.zst dist/
           for file in dist/*.pkg.tar.zst; do bsdtar -tf "$file"; done | sed 's|^|/|' > files.txt
-          grep -Fx /usr/lib/checkpoints/checkpoints-tray files.txt
+          grep -Fx /usr/lib/checkpoints/checkpoints-tray-qt files.txt
+          grep -Fx /usr/lib/checkpoints/checkpoints-tray-gtk files.txt
           packaging/check-files.sh /usr/lib/checkpoints < files.txt
       - name: Install and remove
         run: |
           pacman -U --noconfirm dist/*.pkg.tar.zst
           snapper-gtk --help
-          pacman -R --noconfirm $PKG-tray $PKG
+          pacman -R --noconfirm $PKG-tray-qt $PKG-tray-gtk $PKG
           test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
         with:

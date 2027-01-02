@@ -1,4 +1,4 @@
-Package: checkpoints-tray
+Package: checkpoints-tray-qt
 Version: @VERSION@
 Architecture: @ARCH@
 Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
@@ -7,7 +7,6 @@ Recommends: layer-shell-qt, qt6-wayland
 Section: kde
 Priority: optional
 Homepage: https://github.com/jsunyermias/Checkpoints
-Description: Snapper snapshots in the system tray
- The panel of Checkpoints for KDE Plasma, XFCE and LXDE: it lists, explores,
- deletes and cleans up the snapshots of each subvolume, and opens them in
- Checkpoints.
+Description: Snapper snapshots in the system tray of KDE Plasma
+ The panel of Checkpoints for KDE Plasma, with Qt: it lists, explores, deletes
+ and cleans up the snapshots of each subvolume, and opens them in Checkpoints.

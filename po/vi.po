@@ -1894,5 +1894,5 @@ msgstr "Giới thiệu"
 msgid "Show in the system tray"
 msgstr "Hiện trong khay hệ thống"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Chưa cài đặt gói “checkpoints-tray”"
+msgid "The package “{name}” is not installed"
+msgstr "Chưa cài đặt gói “{name}”"

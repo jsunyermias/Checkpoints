@@ -1912,5 +1912,5 @@ msgstr "Tour"
 msgid "Show in the system tray"
 msgstr "Show am for system tray"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Dem never install di “checkpoints-tray” package"
+msgid "The package “{name}” is not installed"
+msgstr "Dem never install di “{name}” package"

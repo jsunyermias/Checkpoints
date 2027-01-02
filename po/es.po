@@ -1913,5 +1913,5 @@ msgstr "Visita guiada"
 msgid "Show in the system tray"
 msgstr "Mostrar en la bandeja del sistema"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "El paquete «checkpoints-tray» no está instalado"
+msgid "The package “{name}” is not installed"
+msgstr "El paquete «{name}» no está instalado"

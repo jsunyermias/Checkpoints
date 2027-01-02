@@ -1930,5 +1930,5 @@ msgstr "Обзор"
 msgid "Show in the system tray"
 msgstr "Показывать в системном лотке"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Пакет «checkpoints-tray» не установлен"
+msgid "The package “{name}” is not installed"
+msgstr "Пакет «{name}» не установлен"

@@ -1912,5 +1912,5 @@ msgstr "Tur"
 msgid "Show in the system tray"
 msgstr "Sistem tepsisinde göster"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "“checkpoints-tray” paketi kurulu değil"
+msgid "The package “{name}” is not installed"
+msgstr "“{name}” paketi kurulu değil"
