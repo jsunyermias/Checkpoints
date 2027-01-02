@@ -1,16 +1,15 @@
-//! The icon of the system tray, for the desktops that have one (KDE Plasma, XFCE, LXDE…), and the
-//! panel it opens: the same as that of the extension for GNOME Shell (see extension/).
-//! It is `snapper-gtk --tray`, which starts with the session if the user turns it on.
+//! The panel of the system tray, for the desktops that have one (KDE Plasma, XFCE, LXDE…): the same as
+//! that of the extension for GNOME Shell (see extension/). It is `snapper-gtk --tray`, which starts with
+//! the session if the user turns it on, and which does everything except being seen: the icon and the
+//! panel are another program, with Qt (see tray/). What one says to the other are lines of JSON.
 use super::*;
 use crate::i18n::tr;
+use serde_json::{json, Value};
 use std::path::PathBuf;
-
-#[path = "tray_icon.rs"]
-mod icon;
 
 const SHOWN: usize = 5;
 const MORE: usize = 50;
-const WIDTH: i32 = 400;
+const PROGRAM: &str = "checkpoints-tray";
 
 /// GNOME Shell has no tray: the extension is for it.
 fn has_tray(desktop: &str) -> bool {
@@ -23,6 +22,16 @@ pub fn offered() -> bool {
 
 pub fn app_id() -> String {
     format!("{}.Tray{}", crate::APP_ID, if crate::preview() { ".Devel" } else { "" })
+}
+
+/// The program with the icon and the panel, in its own package. Before installing, the one of `make tray`.
+fn panel_program() -> Option<PathBuf> {
+    let beside = crate::program().ok().and_then(|p| Some(p.parent()?.join("tray").join(PROGRAM)));
+    beside.into_iter().chain([PathBuf::from(crate::LIBEXECDIR).join(PROGRAM)]).find(|p| p.is_file())
+}
+
+pub fn is_installed() -> bool {
+    panel_program().is_some()
 }
 
 /// What starts it with the session. Without it, it ends.
@@ -55,6 +64,9 @@ pub fn set_enabled(on: bool) -> std::io::Result<()> {
     if !on {
         return std::fs::remove_file(path).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) });
     }
+    if !is_installed() {
+        return Err(std::io::Error::other(tr("The package “checkpoints-tray” is not installed")));
+    }
     let program = crate::program()?;
     let launcher = format!(
         "[Desktop Entry]\nType=Application\nName={}\nIcon={}\nExec={} --tray\nTerminal=false\nNoDisplay=true\nNotShowIn=GNOME;\n",
@@ -65,90 +77,50 @@ pub fn set_enabled(on: bool) -> std::io::Result<()> {
     crate::spawn(&["--tray"]).map(drop).map_err(std::io::Error::other)
 }
 
-const CSS: &str = "
-window.tray-panel { background: none; }
-.tray-box { background-color: @window_bg_color; color: @window_fg_color; }
-window.tray-panel.composited .tray-box {
-    margin: 12px;
-    border-radius: 15px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .3), 0 0 0 1px alpha(currentColor, .12);
-}
-.tray-box .tray-head { padding: 10px; }
-.tray-box list { background: none; }
-.tray-box list > row { padding: 0 6px 0 18px; min-height: 30px; border-radius: 9px; }
-.tray-box list > row:dir(rtl) { padding: 0 18px 0 6px; }
-.tray-box list button { min-width: 24px; min-height: 24px; padding: 0; }
-";
-
-struct Panel {
-    app: adw::Application,
-    window: gtk::Window,
-    scroll: gtk::ScrolledWindow,
-    content: gtk::Box,
-    open_button: gtk::Button,
-    /// Where it was asked for, to be beside it
-    at: Cell<(i32, i32)>,
-    generation: Cell<u64>,
-    watched: Cell<bool>,
-    pending: Cell<bool>,
-    /// When it was hidden for not being the active window: that click on the icon only closes it
-    closed: Cell<i64>,
-    /// How many of each configuration
-    shown: RefCell<HashMap<String, usize>>,
-    /// A question inside the panel
-    asking: Cell<bool>,
-}
-
 /// What happened when it was asked for.
 struct Found {
     config: Config,
     entries: Result<Vec<(Snapshot, Option<Snapshot>)>, zbus::Error>,
 }
 
+type Work = std::pin::Pin<Box<dyn std::future::Future<Output = Result<String, String>>>>;
+
+struct Tray {
+    app: gio::Application,
+    input: gio::OutputStream,
+    found: RefCell<Vec<Rc<Found>>>,
+    generation: Cell<u64>,
+    open: Cell<bool>,
+    watched: Cell<bool>,
+    pending: Cell<bool>,
+    /// How many of each configuration
+    shown: RefCell<HashMap<String, usize>>,
+    /// What is done if the question in the panel is accepted
+    asked: RefCell<Option<Work>>,
+}
+
 pub fn run() -> glib::ExitCode {
-    let app = adw::Application::builder().application_id(app_id()).build();
-    let hold = RefCell::new(None);
+    let app = gio::Application::builder().application_id(app_id()).build();
+    let (kept, failed) = (RefCell::new(None), Rc::new(Cell::new(false)));
+    let failed2 = failed.clone();
     app.connect_startup(move |app| {
-        crate::i18n::apply_direction();
-        if let Some(display) = gtk::gdk::Display::default() {
-            crate::icons::install(&display);
+        if let Err(e) = Tray::start(app, &failed2) {
+            eprintln!("{PROGRAM}: {e}");
+            failed2.set(true);
+            return;
         }
-        hold.replace(Some(app.hold()));
-        crate::appearance::apply_saved();
-        let panel = Panel::new(app);
-        PANEL.with(|p| p.replace(Some(panel)));
-        icon::start();
         // Turned off in the menu of the application
         let monitor = gio::File::for_path(autostart()).monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE);
-        if let Ok(monitor) = monitor {
+        if let Ok(monitor) = &monitor {
             let app = app.clone();
             monitor.connect_changed(move |_, _, _, event| if event == gio::FileMonitorEvent::Deleted { app.quit() });
-            MONITOR.with(|m| m.replace(Some(monitor)));
         }
+        kept.replace(Some((app.hold(), monitor)));
     });
     // Another one was started: this one goes on
     app.connect_activate(|_| {});
-    app.run_with_args(&[env!("CARGO_PKG_NAME")])
-}
-
-thread_local! {
-    static PANEL: RefCell<Option<Rc<Panel>>> = const { RefCell::new(None) };
-    static MONITOR: RefCell<Option<gio::FileMonitor>> = const { RefCell::new(None) };
-}
-
-/// From any thread: the icon was used in that point of the screen.
-fn toggle(x: i32, y: i32) {
-    glib::MainContext::default().invoke(move || {
-        if let Some(panel) = PANEL.with(|p| p.borrow().clone()) {
-            panel.toggle(x, y);
-        }
-    });
-}
-
-fn icon_button(icon: &str, name: &str, action: impl Fn() + 'static) -> gtk::Button {
-    let button = gtk::Button::builder().icon_name(icon).tooltip_text(name).valign(gtk::Align::Center).css_classes(["flat", "circular"]).build();
-    button.connect_clicked(move |_| action());
-    button
+    let code = app.run_with_args(&[env!("CARGO_PKG_NAME")]);
+    if failed.get() { glib::ExitCode::FAILURE } else { code }
 }
 
 /// Today the time; before, the day.
@@ -164,148 +136,135 @@ fn cleanups(config: &Config) -> Vec<&'static str> {
         .into_iter().filter(|(key, _)| config.attrs.get(*key).is_some_and(|v| v == "yes")).map(|(_, algorithm)| algorithm).collect()
 }
 
-/// Where the panel goes: beside the icon, inside the area without bars.
-fn beside((x, y): (i32, i32), (width, height): (i32, i32), (left, top, area_w, area_h): (i32, i32, i32, i32)) -> (i32, i32) {
-    let fit = |wanted: i32, start: i32, size: i32, room: i32| wanted.min(start + room - size).max(start);
-    let down = y < top + area_h / 2;
-    (fit(x - width / 2, left, width, area_w), fit(if down { y } else { y - height }, top, height, area_h))
+/// What the panel shows of a configuration.
+fn described(found: &Found, shown: usize) -> Value {
+    let name = &found.config.name;
+    let entries = match &found.entries {
+        Ok(entries) => entries,
+        Err(e) => {
+            let text = if snapper::is_permission_error(e) { tr("No permission").to_owned() } else { snapper::describe_error(e) };
+            return json!({ "name": name, "error": text });
+        }
+    };
+    let rows: Vec<Value> = entries.iter().take(shown).map(|(pre, post)| json!({
+        "number": pre.number, "label": numbers_label(pre, post), "title": title_of(pre, post), "when": when(pre.date),
+    })).collect();
+    let rest = entries.len().saturating_sub(shown);
+    json!({
+        "name": name,
+        "clean": !cleanups(&found.config).is_empty(),
+        "rows": rows,
+        "more": if rest > 0 { crate::trf!("Show {arg0} more", arg0 = rest.min(MORE)) } else { String::new() },
+    })
 }
 
-impl Panel {
-    fn new(app: &adw::Application) -> Rc<Self> {
-        let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.set_margin_start(6);
-        content.set_margin_end(6);
-        content.set_margin_bottom(8);
-        let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).child(&content).build();
-        let open_button = gtk::Button::builder().label(tr("Open Checkpoints")).hexpand(true).css_classes(["pill", "suggested-action"]).build();
-        let refresh = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Refresh")).valign(gtk::Align::Center).css_classes(["circular"]).build();
-        let head = gtk::Box::builder().spacing(8).css_classes(["tray-head"]).build();
-        head.append(&refresh);
-        head.append(&open_button);
-        let all = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["tray-box"]).overflow(gtk::Overflow::Hidden).build();
-        all.append(&head);
-        all.append(&scroll);
-        // The dialogs of libadwaita go inside it
-        let window = adw::ApplicationWindow::builder()
-            .application(app)
-            .title(crate::app_name())
-            .decorated(false)
-            .resizable(false)
-            .hide_on_close(true)
-            .default_width(WIDTH)
-            .content(&all)
-            .css_classes(["tray-panel"])
-            .build();
-        let display = gtk::prelude::WidgetExt::display(&window);
-        let provider = gtk::CssProvider::new();
-        provider.load_from_string(CSS);
-        gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
-        all.set_width_request(WIDTH);
-        let panel = Rc::new(Panel {
-            app: app.clone(), window: window.clone().upcast(), scroll, content, open_button, at: Cell::new((0, 0)), generation: Cell::new(0),
-            watched: Cell::new(false), pending: Cell::new(false), closed: Cell::new(0), shown: RefCell::default(), asking: Cell::new(false),
+impl Tray {
+    /// The program of the panel ends when this one does, as it no longer gets anything from it.
+    fn start(app: &gio::Application, failed: &Rc<Cell<bool>>) -> Result<(), Box<dyn std::error::Error>> {
+        let program = panel_program().ok_or_else(|| std::io::Error::other(tr("The package “checkpoints-tray” is not installed")))?;
+        let child = gio::Subprocess::newv(&[program.as_os_str()], gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_PIPE)?;
+        let (Some(input), Some(output)) = (child.stdin_pipe(), child.stdout_pipe()) else { return Err("no pipes".into()) };
+        let tray = Rc::new(Tray {
+            app: app.clone(), input, found: RefCell::default(), generation: Cell::new(0), open: Cell::new(false),
+            watched: Cell::new(false), pending: Cell::new(false), shown: RefCell::default(), asked: RefCell::default(),
         });
-        let weak = Rc::downgrade(&panel);
-        refresh.connect_clicked(move |_| if let Some(panel) = weak.upgrade() { panel.load() });
-        let weak = Rc::downgrade(&panel);
-        panel.open_button.connect_clicked(move |_| if let Some(panel) = weak.upgrade() { panel.open_app(&[]) });
-        let weak = Rc::downgrade(&panel);
-        window.connect_is_active_notify(move |window| {
-            let Some(panel) = weak.upgrade().filter(|_| !window.is_active()) else { return };
-            // While it asks it stays, as any other dialog
-            if !panel.asking.get() {
-                panel.closed.set(glib::monotonic_time());
-                window.set_visible(false);
+        tray.tell(&json!({
+            "is": "texts",
+            "id": crate::APP_ID,
+            "name": crate::app_name(),
+            "rtl": crate::i18n::is_rtl(),
+            "appearance": crate::appearance::chosen(),
+            "open": tr("Open Checkpoints"), "refresh": tr("Refresh"), "new": tr("New snapshot"), "clean": tr("Clean up now"),
+            "explore": tr("Explore in Files"), "delete": tr("Delete snapshot…").trim_end_matches('…'),
+            "cancel": tr("_Cancel").replace('_', ""), "empty": tr("No snapshots"), "shown": tr("Show in the system tray"),
+        }));
+        let output = gio::DataInputStream::new(&output);
+        let (app, failed) = (app.clone(), failed.clone());
+        glib::spawn_future_local(async move {
+            while let Ok(Some(line)) = output.read_line_utf8_future(glib::Priority::DEFAULT).await {
+                if let Ok(what) = serde_json::from_str(&line) {
+                    tray.hear(&what);
+                }
             }
+            failed.set(child.wait_check_future().await.is_err());
+            app.quit();
         });
-        let keys = gtk::EventControllerKey::new();
-        let weak = Rc::downgrade(&panel);
-        keys.connect_key_pressed(move |_, key, _, _| match weak.upgrade() {
-            Some(panel) if key == gtk::gdk::Key::Escape => {
-                panel.window.set_visible(false);
-                glib::Propagation::Stop
-            }
-            _ => glib::Propagation::Proceed,
-        });
-        window.add_controller(keys);
-        panel
+        Ok(())
     }
 
-    fn toggle(self: &Rc<Self>, x: i32, y: i32) {
-        if self.window.is_visible() {
-            return self.window.set_visible(false);
-        }
-        if glib::monotonic_time() - self.closed.get() < 300_000 {
-            return;
-        }
-        self.at.set((x, y));
-        self.shown.borrow_mut().clear();
-        let display = gtk::prelude::WidgetExt::display(&self.window);
-        if display.is_composited() {
-            self.window.add_css_class("composited");
-        } else {
-            self.window.remove_css_class("composited");
-        }
-        if self.content.first_child().is_none() {
-            self.note("…");
-        }
-        self.load();
+    fn tell(&self, what: &Value) {
+        // If it ended, this one ends when it notices it
+        let _ = self.input.write_all(format!("{what}\n").as_bytes(), gio::Cancellable::NONE);
     }
 
-    /// Once it has what it shows, as its size depends on it.
-    fn present(self: &Rc<Self>) {
-        let (x, y) = self.at.get();
-        let scale = self.window.scale_factor();
-        let area = icon::work_area(x, y);
-        let height = area.map_or(700, |a| a.3 / scale);
-        self.scroll.set_max_content_height((height / 2).max(200));
-        // Beside the icon from the first moment: it is not seen until it is there
-        self.window.set_opacity(0.0);
-        self.window.present();
-        // The desktop may still be putting it where it wants. Where it does not move it is seen
-        // soon all the same
-        let (panel, mut tries, closed) = (self.clone(), 0, self.closed.get());
-        glib::timeout_add_local(std::time::Duration::from_millis(40), move || {
-            tries += 1;
-            let there = panel.place(scale);
-            if there || tries == 20 {
-                panel.window.set_opacity(1.0);
-            }
-            if there || tries == 100 || !panel.window.is_visible() || panel.closed.get() != closed {
-                glib::ControlFlow::Break
-            } else {
-                glib::ControlFlow::Continue
-            }
+    fn hear(self: &Rc<Self>, what: &Value) {
+        let text = |key: &str| what[key].as_str().unwrap_or_default();
+        let found = self.found.borrow().iter().find(|f| f.config.name == text("config")).cloned();
+        let entry = found.as_ref().and_then(|found| {
+            let (pre, post) = found.entries.as_ref().ok()?.iter().find(|(pre, _)| what["number"] == pre.number)?;
+            Some(std::iter::once(pre.clone()).chain(post.clone()).collect::<Vec<_>>())
         });
-    }
-
-    /// Whether it already was there, and as what it is.
-    fn place(&self, scale: i32) -> bool {
-        let ((x, y), size) = (self.at.get(), (self.window.width() * scale, self.window.height() * scale));
-        let (Some(area), Some(surface)) = (icon::work_area(x, y), self.window.surface()) else { return false };
-        icon::move_to(&surface, beside((x, y), size, area))
+        match (text("do"), found, entry) {
+            ("show", ..) => {
+                self.open.set(true);
+                self.shown.borrow_mut().clear();
+                self.load();
+            }
+            ("hide", ..) => {
+                self.open.set(false);
+                self.asked.take();
+            }
+            ("refresh", ..) => self.load(),
+            ("quit", ..) => if set_enabled(false).is_err() || !is_enabled() { self.app.quit() },
+            ("accept", ..) => if let Some(work) = self.asked.take() { self.work(work) },
+            ("cancel", ..) => drop(self.asked.take()),
+            ("open", None, _) => self.open_app(&[]),
+            ("open", Some(found), None) => self.open_app(&["--config", &found.config.name]),
+            ("open", Some(found), Some(entry)) => self.open_app(&["--config", &found.config.name, "--snapshot", &entry[0].number.to_string()]),
+            ("new", Some(found), _) => self.open_app(&["--config", &found.config.name, "--action", "new-snapshot"]),
+            ("more", Some(found), _) => {
+                *self.shown.borrow_mut().entry(found.config.name.clone()).or_insert(SHOWN) += MORE;
+                self.describe();
+            }
+            ("clean", Some(found), _) => self.clean(&found.config),
+            ("explore", Some(found), Some(entry)) => self.explore(&found.config, &entry),
+            ("delete", Some(found), Some(entry)) => self.delete(&found.config, &entry),
+            _ => {}
+        }
     }
 
     /// Reads it again, now or when it changes its size.
     fn load(self: &Rc<Self>) {
         let generation = self.generation.get() + 1;
         self.generation.set(generation);
-        let panel = self.clone();
+        let tray = self.clone();
         glib::spawn_future_local(async move {
-            let found = panel.read().await;
-            if panel.generation.get() != generation {
+            let found = tray.read().await;
+            if tray.generation.get() != generation {
                 return;
             }
-            panel.draw(found);
-            if !panel.window.is_visible() {
-                panel.present();
-            } else if !panel.asking.get() {
-                // It grew or shrank
-                let panel = panel.clone();
-                glib::timeout_add_local_once(std::time::Duration::from_millis(60), move || { panel.place(panel.window.scale_factor()); });
+            match found {
+                Ok((found, all_hidden)) => {
+                    let none = found.is_empty();
+                    tray.found.replace(found.into_iter().map(Rc::new).collect());
+                    if none {
+                        tray.tell(&json!({ "is": "note", "text": if all_hidden { tr("All subvolumes are hidden") } else { tr("No configurations") } }));
+                    } else {
+                        tray.describe();
+                    }
+                }
+                Err(e) => {
+                    tray.found.take();
+                    tray.tell(&json!({ "is": "note", "text": format!("{}\n{}", tr("Could not connect to snapperd"), snapper::describe_error(&e)) }));
+                }
             }
         });
+    }
+
+    fn describe(&self) {
+        let shown = self.shown.borrow();
+        let configs: Vec<Value> = self.found.borrow().iter().map(|f| described(f, shown.get(&f.config.name).copied().unwrap_or(SHOWN))).collect();
+        self.tell(&json!({ "is": "configs", "configs": configs }));
     }
 
     async fn read(self: &Rc<Self>) -> Result<(Vec<Found>, bool), zbus::Error> {
@@ -329,122 +288,26 @@ impl Panel {
 
     /// Reads it again if something changes while it is open. Listening does not keep snapperd running.
     fn watch(self: &Rc<Self>, proxy: SnapperProxy<'static>) {
-        let panel = self.clone();
+        let tray = self.clone();
         glib::spawn_future_local(async move {
-            let Ok(mut signals) = proxy.inner().receive_all_signals().await else { return panel.watched.set(false) };
+            let Ok(mut signals) = proxy.inner().receive_all_signals().await else { return tray.watched.set(false) };
             while signals.next().await.is_some() {
-                if !panel.window.is_visible() || panel.pending.replace(true) {
+                if !tray.open.get() || tray.pending.replace(true) {
                     continue;
                 }
-                let panel = panel.clone();
+                let tray = tray.clone();
                 glib::timeout_add_local_once(std::time::Duration::from_millis(300), move || {
-                    panel.pending.set(false);
-                    if panel.window.is_visible() {
-                        panel.load();
+                    tray.pending.set(false);
+                    if tray.open.get() {
+                        tray.load();
                     }
                 });
             }
-            panel.watched.set(false);
+            tray.watched.set(false);
         });
-    }
-
-    fn note(&self, text: &str) {
-        self.content.append(&gtk::Label::builder().label(text).wrap(true).xalign(0.0).margin_start(12).margin_end(12).margin_top(6).margin_bottom(6).build());
-    }
-
-    fn draw(self: &Rc<Self>, found: Result<(Vec<Found>, bool), zbus::Error>) {
-        while let Some(child) = self.content.first_child() {
-            self.content.remove(&child);
-        }
-        let (found, all_hidden) = match found {
-            Ok(found) => found,
-            Err(e) => return self.note(&format!("{}\n{}", tr("Could not connect to snapperd"), snapper::describe_error(&e))),
-        };
-        if found.is_empty() {
-            self.note(if all_hidden { tr("All subvolumes are hidden") } else { tr("No configurations") });
-        }
-        for found in found {
-            self.draw_config(Rc::new(found));
-        }
-    }
-
-    fn draw_config(self: &Rc<Self>, found: Rc<Found>) {
-        let config = &found.config;
-        let head = gtk::Box::builder().spacing(6).margin_start(8).margin_end(6).margin_top(4).build();
-        head.append(&gtk::Label::builder().label(&config.name).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["dim-label", "heading"]).build());
-        head.append(&gtk::Separator::builder().hexpand(true).valign(gtk::Align::Center).build());
-        self.content.append(&head);
-        let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).build();
-        self.content.append(&list);
-
-        let entries = match &found.entries {
-            Ok(entries) => entries,
-            Err(e) => {
-                let text = if snapper::is_permission_error(e) { tr("No permission").to_owned() } else { snapper::describe_error(e) };
-                let label = gtk::Label::builder().label(&text).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
-                list.append(&gtk::ListBoxRow::builder().child(&label).build());
-                let (panel, name) = (Rc::downgrade(self), config.name.clone());
-                list.connect_row_activated(move |_, _| if let Some(panel) = panel.upgrade() { panel.open_app(&["--config", &name]) });
-                return;
-            }
-        };
-        let (panel, name) = (Rc::downgrade(self), config.name.clone());
-        head.append(&icon_button("list-add-symbolic", tr("New snapshot"), move || {
-            if let Some(panel) = panel.upgrade() {
-                panel.open_app(&["--config", &name, "--action", "new-snapshot"]);
-            }
-        }));
-        let (panel, which) = (Rc::downgrade(self), found.clone());
-        let clean = icon_button("user-trash-symbolic", tr("Clean up now"), move || if let Some(panel) = panel.upgrade() { panel.clean(&which.config) });
-        clean.set_sensitive(!cleanups(config).is_empty());
-        head.append(&clean);
-
-        if entries.is_empty() {
-            self.content.remove(&list);
-            return self.note(tr("No snapshots"));
-        }
-        let shown = self.shown.borrow().get(&config.name).copied().unwrap_or(SHOWN);
-        for index in 0..entries.len().min(shown) {
-            list.append(&self.row(&found, entries, index));
-        }
-        let rest = entries.len().saturating_sub(shown);
-        if rest > 0 {
-            let text = crate::trf!("Show {arg0} more", arg0 = rest.min(MORE));
-            list.append(&gtk::ListBoxRow::builder().child(&gtk::Label::builder().label(&text).xalign(0.0).css_classes(["dim-label", "caption"]).build()).build());
-        }
-        let (panel, found) = (Rc::downgrade(self), found.clone());
-        list.connect_row_activated(move |_, row| {
-            let (Some(panel), Ok(entries)) = (panel.upgrade(), &found.entries) else { return };
-            let index = row.index() as usize;
-            let name = found.config.name.clone();
-            if index < shown {
-                if let Some((pre, _)) = entries.get(index) {
-                    panel.open_app(&["--config", &name, "--snapshot", &pre.number.to_string()]);
-                }
-            } else {
-                panel.shown.borrow_mut().insert(name, shown + MORE);
-                panel.load();
-            }
-        });
-    }
-
-    fn row(self: &Rc<Self>, found: &Rc<Found>, entries: &[(Snapshot, Option<Snapshot>)], index: usize) -> gtk::ListBoxRow {
-        let (pre, post) = &entries[index];
-        let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        line.append(&gtk::Label::builder().label(numbers_label(pre, post)).css_classes(["dim-label", "numeric"]).build());
-        line.append(&gtk::Label::builder().label(title_of(pre, post)).xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build());
-        line.append(&gtk::Label::builder().label(when(pre.date)).css_classes(["dim-label", "caption"]).build());
-        let of = |f: fn(&Rc<Self>, &Config, &[Snapshot])| {
-            let (panel, found, shown) = (Rc::downgrade(self), found.clone(), std::iter::once(pre.clone()).chain(post.clone()).collect::<Vec<_>>());
-            move || if let Some(panel) = panel.upgrade() { f(&panel, &found.config, &shown) }
-        };
-        line.append(&icon_button("folder-symbolic", tr("Explore in Files"), of(Self::explore)));
-        line.append(&icon_button("window-close-symbolic", tr("Delete snapshot…").trim_end_matches('…'), of(Self::delete)));
-        gtk::ListBoxRow::builder().child(&line).build()
     }
 
     fn open_app(&self, options: &[&str]) {
-        self.window.set_visible(false);
         if let Err(e) = crate::spawn(options) {
             self.say(&e.to_string());
         }
@@ -459,8 +322,7 @@ impl Panel {
 
     /// Of a pair, the later one, as in the application.
     fn explore(self: &Rc<Self>, config: &Config, shown: &[Snapshot]) {
-        self.window.set_visible(false);
-        let (panel, config, shown) = (self.clone(), config.clone(), shown.to_vec());
+        let (tray, config, shown) = (self.clone(), config.clone(), shown.to_vec());
         glib::spawn_future_local(async move {
             let Some(number) = shown.last().map(|s| s.number) else { return };
             let open = async {
@@ -470,42 +332,30 @@ impl Panel {
             };
             let failed = match open.await {
                 Ok(folder) => {
-                    let context = gio::AppLaunchContext::new();
-                    crate::restore_backend(|name, value| match value {
-                        Some(value) => context.setenv(name, value),
-                        None => context.unsetenv(name),
-                    });
-                    gio::AppInfo::launch_default_for_uri(&gio::File::for_path(folder).uri(), Some(&context)).err().map(|e| e.to_string())
+                    gio::AppInfo::launch_default_for_uri(&gio::File::for_path(folder).uri(), gio::AppLaunchContext::NONE).err().map(|e| e.to_string())
                 }
                 Err(e) => Some(snapper::describe_error(&e)),
             };
             if let Some(e) = failed {
-                panel.say(&e);
+                tray.say(&e);
             }
         });
     }
 
-    /// Asks in the panel, and then says how it went.
-    fn ask(self: &Rc<Self>, title: &str, text: &str, accept: &str, work: impl std::future::Future<Output = Result<String, String>> + 'static) {
-        let dialog = adw::AlertDialog::new(Some(title), Some(text));
-        dialog.add_responses(&[("cancel", tr("_Cancel")), ("accept", accept)]);
-        dialog.set_response_appearance("accept", adw::ResponseAppearance::Destructive);
-        dialog.set_default_response(Some("cancel"));
-        dialog.set_close_response("cancel");
-        let panel = self.clone();
-        panel.asking.set(true);
+    /// Asks in the panel.
+    fn ask(&self, title: &str, text: &str, accept: &str, work: impl std::future::Future<Output = Result<String, String>> + 'static) {
+        self.asked.replace(Some(Box::pin(work)));
+        self.tell(&json!({ "is": "question", "title": title, "text": text, "accept": accept.replace('_', "") }));
+    }
+
+    /// And then says how it went.
+    fn work(self: &Rc<Self>, work: Work) {
+        let tray = self.clone();
         glib::spawn_future_local(async move {
-            let answer = dialog.choose_future(Some(&panel.window)).await;
-            panel.asking.set(false);
-            if answer == "accept" {
-                let result = work.await;
-                panel.say(&result.unwrap_or_else(|e| e));
-                if panel.window.is_visible() {
-                    panel.load();
-                }
-            }
-            if !panel.window.is_active() {
-                panel.window.set_visible(false);
+            let result = work.await;
+            tray.say(&result.unwrap_or_else(|e| e));
+            if tray.open.get() {
+                tray.load();
             }
         });
     }
@@ -549,14 +399,21 @@ mod tests {
     }
 
     #[test]
-    fn beside_the_icon_and_inside_the_screen() {
-        let area = (0, 0, 1280, 770); // a bar of 30 below
-        assert_eq!(beside((1200, 785), (400, 500), area), (880, 270));
-        assert_eq!(beside((600, 785), (400, 500), area), (400, 270));
-        let area = (1280, 30, 1000, 770); // in the second screen, with the bar above
-        assert_eq!(beside((1290, 10), (400, 500), area), (1280, 30));
-        // It does not fit: its start is seen
-        assert_eq!(beside((1290, 790), (400, 900), area), (1280, 30));
+    fn what_the_panel_gets() {
+        let config = Config { name: "home".into(), subvolume: "/home".into(), attrs: [("NUMBER_CLEANUP".to_owned(), "yes".to_owned())].into() };
+        let snapshot = |number| Snapshot {
+            subvolume: "/home".into(), number, kind: 0, pre_number: 0, date: 0, user: 0, description: format!("n{number}"), cleanup: String::new(), userdata: HashMap::new(),
+        };
+        let found = Found { config: config.clone(), entries: Ok((1..=7).map(|n| (snapshot(n), None)).collect()) };
+        let seen = described(&found, 5);
+        assert_eq!(seen["name"], "home");
+        assert_eq!(seen["clean"], true);
+        assert_eq!(seen["rows"].as_array().unwrap().len(), 5);
+        assert_eq!((&seen["rows"][0]["number"], &seen["rows"][0]["title"]), (&json!(1), &json!("n1")));
+        assert!(seen["more"].as_str().unwrap().contains('2'));
+        assert_eq!(described(&found, 50)["more"], "");
+        let denied = Found { config, entries: Err(zbus::Error::Failure("no".into())) };
+        assert!(described(&denied, 5)["error"].as_str().unwrap().contains("no"));
     }
 
     #[test]

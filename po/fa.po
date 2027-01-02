@@ -1911,3 +1911,6 @@ msgstr "گشت"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "نمایش در سینی سامانه"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "بستهٔ «checkpoints-tray» نصب نشده است"

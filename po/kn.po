@@ -1911,3 +1911,6 @@ msgstr "ಪ್ರವಾಸ"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "ಸಿಸ್ಟಂ ಟ್ರೇನಲ್ಲಿ ತೋರಿಸಿ"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "“checkpoints-tray” ಪ್ಯಾಕೇಜ್ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ"

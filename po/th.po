@@ -1893,3 +1893,6 @@ msgstr "แนะนำการใช้งาน"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "แสดงในถาดระบบ"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "ไม่ได้ติดตั้งแพ็กเกจ “checkpoints-tray”"

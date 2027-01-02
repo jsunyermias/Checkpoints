@@ -22,7 +22,7 @@ jobs:
     container: fedora:44
     steps:
       - name: Dependencies
-        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel desktop-file-utils appstream git gjs
+        run: dnf install -y --setopt=install_weak_deps=False cargo rust clippy gcc make gettext python3 gtk4-devel libadwaita-devel gcc-c++ cmake qt6-qtbase-devel kf6-kstatusnotifieritem-devel kf6-kwindowsystem-devel layer-shell-qt-devel wayland-devel desktop-file-utils appstream git gjs
       - uses: actions/checkout@v4
       - name: Version
         run: |
@@ -31,6 +31,8 @@ jobs:
         run: python3 -B tools/test-release.py
       - name: Tests and translations
         run: make check
+      - name: Panel of the system tray
+        run: make check-tray CMAKEFLAGS=-DCMAKE_COMPILE_WARNING_AS_ERROR=ON
       - name: Lints
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: Installed files
@@ -73,6 +75,7 @@ jobs:
           mkdir -p dist && cp rpmbuild/RPMS/*/*.rpm dist/
           rpm -qpl dist/*.rpm > files.txt
           packaging/check-files.sh /usr/libexec < files.txt
+          grep -Fx /usr/libexec/checkpoints-tray files.txt
       - name: Install and remove
         run: |
           dnf install -y dist/*.rpm
@@ -115,6 +118,46 @@ jobs:
           name: deb
           path: dist/*.deb
 
+  deb-tray:
+    # Debian 13 is the first one with its libraries
+    needs: check
+    runs-on: ubuntu-latest
+    container: debian:13
+    steps:
+      - name: Dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates make python3 dpkg-dev g++ cmake pkgconf \
+            qt6-base-dev libkf6statusnotifieritem-dev libkf6windowsystem-dev liblayershellqtinterface-dev libwayland-dev
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          packaging/build-deb.sh tray
+          dpkg-deb --fsys-tarfile dist/$PKG-tray_*.deb | tar -t | grep -Fx ./usr/libexec/checkpoints-tray
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-tray
+          path: dist/*.deb
+
+  deb-install:
+    # Both together, as in Debian
+    needs: [deb, deb-tray]
+    runs-on: ubuntu-latest
+    container: debian:13
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deb*
+          path: dist
+          merge-multiple: true
+      - name: Install and remove
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ./dist/${PKG}_*.deb ./dist/$PKG-tray_*.deb
+          QT_QPA_PLATFORM=offscreen /usr/libexec/checkpoints-tray < /dev/null
+          apt-get remove -y $PKG
+          test ! -e /usr/libexec/checkpoints-tray
+
   arch:
     needs: source
     runs-on: ubuntu-latest
@@ -136,12 +179,14 @@ jobs:
           pacman -S --noconfirm --needed $(bash -c 'source packaging/PKGBUILD; echo "${depends[@]} ${makedepends[@]}"')
           su builder -c 'cd packaging && makepkg --noconfirm'
           mkdir -p dist && cp packaging/*.pkg.tar.zst dist/
-          bsdtar -tf dist/*.pkg.tar.zst | sed 's|^|/|' | packaging/check-files.sh /usr/lib/checkpoints
+          for file in dist/*.pkg.tar.zst; do bsdtar -tf "$file"; done | sed 's|^|/|' > files.txt
+          grep -Fx /usr/lib/checkpoints/checkpoints-tray files.txt
+          packaging/check-files.sh /usr/lib/checkpoints < files.txt
       - name: Install and remove
         run: |
           pacman -U --noconfirm dist/*.pkg.tar.zst
           snapper-gtk --help
-          pacman -R --noconfirm $PKG
+          pacman -R --noconfirm $PKG-tray $PKG
           test ! -e /usr/bin/snapper-gtk
       - uses: actions/upload-artifact@v4
         with:
@@ -168,7 +213,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [rpm, deb, arch, extension]
+    needs: [rpm, deb, deb-install, arch, extension]
     runs-on: ubuntu-latest
     permissions:
       contents: write

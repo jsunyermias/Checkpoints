@@ -1,0 +1,13 @@
+Package: checkpoints-tray
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
+Depends: checkpoints (>= @VERSION@), @SHLIBS@, breeze-icon-theme, kde-style-breeze, qt6-svg-plugins
+Recommends: layer-shell-qt, qt6-wayland
+Section: kde
+Priority: optional
+Homepage: https://github.com/jsunyermias/Checkpoints
+Description: Snapper snapshots in the system tray
+ The panel of Checkpoints for KDE Plasma, XFCE and LXDE: it lists, explores,
+ deletes and cleans up the snapshots of each subvolume, and opens them in
+ Checkpoints.

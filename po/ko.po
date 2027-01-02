@@ -1893,3 +1893,6 @@ msgstr "둘러보기"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "시스템 트레이에 표시"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "“checkpoints-tray” 패키지가 설치되어 있지 않습니다"

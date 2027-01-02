@@ -126,6 +126,14 @@ bar, the width and the light or dark style of its menu.
 
 Its look is based on [Wisp](https://github.com/epogonii/wisp).
 
+## System tray
+
+For KDE Plasma, XFCE and LXDE, the same panel in the system tray, made with Qt and the Breeze style. It
+is a separate package, `checkpoints-tray`, which needs Qt 6.8 and KDE Frameworks 6: Debian 13 or newer, Fedora and Arch
+Linux. From the sources, `make tray && sudo make install-tray`; it needs CMake and the development packages
+of Qt 6, KStatusNotifierItem, KWindowSystem, LayerShellQt and Wayland. Then turn on **Show in the system
+tray** in the main menu of Checkpoints.
+
 ## Language support
 
 English is the source language and the only language built into the

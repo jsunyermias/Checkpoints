@@ -1911,3 +1911,6 @@ msgstr "Presentazione"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Mostra nell’area di notifica"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Il pacchetto «checkpoints-tray» non è installato"
