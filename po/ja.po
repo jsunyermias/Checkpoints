@@ -1896,3 +1896,15 @@ msgstr "システムトレイに表示"
 
 msgid "The package “{name}” is not installed"
 msgstr "パッケージ「{name}」がインストールされていません"
+
+msgid "There is a new version of {name}"
+msgstr "{name} の新しいバージョンがあります"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Updating {name}"
+msgstr "{name} を更新中"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} を更新しました。使い始めるには、ログアウトしてから再びログインしてください。"

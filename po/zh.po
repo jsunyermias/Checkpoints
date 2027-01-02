@@ -1896,3 +1896,15 @@ msgstr "在系统托盘中显示"
 
 msgid "The package “{name}” is not installed"
 msgstr "未安装“{name}”软件包"
+
+msgid "There is a new version of {name}"
+msgstr "{name} 有新版本"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Updating {name}"
+msgstr "正在更新 {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} 已更新。注销并重新登录后即可开始使用。"

@@ -58,7 +58,10 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
     ui.snap_list.remove_all();
     ui.list_rows.borrow_mut().clear();
     let started = std::time::Instant::now();
-    ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
+    let before = ui.listed_snapshots.replace(Some((cfg.to_owned(), snaps.clone())));
+    // Of the same list, to see which ones are new
+    let before: Option<std::collections::HashSet<u32>> =
+        before.filter(|(name, _)| name == cfg).map(|(_, snaps)| snaps.iter().map(|s| s.number).collect());
     ui.boot.set(snapper::Boot::default());
     let entries = group(snaps);
     keep_selected(ui, &entries);
@@ -110,6 +113,9 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
         // delete stays in the context menu and in the ⋮ menu of the details.
         let mounted_here: Vec<u32> =
             std::iter::once(pre.number).chain(post.iter().map(|p| p.number)).filter(|n| mounted.contains(n)).collect();
+        if before.as_ref().is_some_and(|before| !before.contains(&pre.number)) {
+            crate::motion::appear(&row);
+        }
         row.insert_action_group("sel", Some(&ui.selection_group));
         row.insert_action_group("snap", Some(&snapshot_actions(ui, cfg, &pre, &post, &mounted_here)));
         // Active or default, known later
@@ -165,6 +171,7 @@ pub(super) async fn fill_snapshots(ui: &Rc<Ui>, cfg: &str, snaps: Vec<Snapshot>,
                 mark.set_label(&text);
                 mark.set_tooltip_text(Some(&tooltip));
                 mark.set_visible(true);
+                crate::motion::appear(&mark);
             }
         }
     }
@@ -200,7 +207,7 @@ fn count(selected: &std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)
 
 pub(super) fn update_selection(ui: &Rc<Ui>) {
     let n = count(&ui.selected.borrow());
-    ui.sel_count.set_visible(n > 0);
+    ui.sel_count.reveal(n > 0);
     if n > 0 {
         ui.sel_count.set_text(&crate::trnf!("{n} snapshot selected", "{n} snapshots selected", n, n = n));
     }

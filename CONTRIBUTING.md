@@ -1,7 +1,14 @@
 # Contributing to Checkpoints
 
-AI coding agents have written and maintained this project under human
-supervision. Review the actual change, its test evidence and the effect on
+[README](README.md) · [User guide](docs/GUIDE.md) · [Screenshots](docs/SCREENSHOTS.md) · [Reference](docs/DETAILS.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Translations](TRANSLATIONS.md) · **Contributing**
+
+---
+
+> [!NOTE]
+> AI coding agents have written and maintained this project under human
+> supervision.
+
+Review the actual change, its test evidence and the effect on
 user data before accepting a contribution.
 
 Start with [the architecture](docs/ARCHITECTURE.md). Describe the user-visible
@@ -63,3 +70,7 @@ Update it in the same change as the behavior:
 4. After approval, a pushed `vX.Y.Z` tag runs the publishing job in
    `.github/workflows/packages.yml`. Confirm that all expected packages and
    the source archive appear in the release.
+5. Then `.github/workflows/apt.yml` publishes its `.deb` packages in the APT repository, in GitHub Pages, with
+   `packaging/build-apt-repo.sh`. It only has the latest version. It signs with the secret `APT_SIGNING_KEY`, an
+   armored GnuPG secret key without a passphrase. Keep a copy of it outside GitHub: with another key, those who
+   already use the repository would have to install `checkpoints-repository` again by hand.

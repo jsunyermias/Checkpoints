@@ -1986,3 +1986,15 @@ msgstr "الإظهار في علبة النظام"
 
 msgid "The package “{name}” is not installed"
 msgstr "الحزمة “{name}” غير مثبتة"
+
+msgid "There is a new version of {name}"
+msgstr "يتوفر إصدار جديد من {name}"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Updating {name}"
+msgstr "يجري تحديث {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "حُدّث {name}. سجّل الخروج ثم الدخول مجددًا لبدء استخدامه."

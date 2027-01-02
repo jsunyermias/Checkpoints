@@ -1914,3 +1914,15 @@ msgstr "Mostra nell’area di notifica"
 
 msgid "The package “{name}” is not installed"
 msgstr "Il pacchetto «{name}» non è installato"
+
+msgid "There is a new version of {name}"
+msgstr "È disponibile una nuova versione di {name}"
+
+msgid "Update"
+msgstr "Aggiorna"
+
+msgid "Updating {name}"
+msgstr "Aggiornamento di {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name}: aggiornamento completato. Termina la sessione e accedi di nuovo per iniziare a usarla."

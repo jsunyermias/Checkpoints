@@ -14,6 +14,7 @@ pub mod folders;
 pub mod i18n;
 pub mod listing;
 pub mod mounting;
+pub mod packages;
 pub mod preferences;
 pub mod privileged;
 pub mod snapper;

@@ -1914,3 +1914,15 @@ msgstr "Sistem tepsisinde göster"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” paketi kurulu değil"
+
+msgid "There is a new version of {name}"
+msgstr "{name} için yeni bir sürüm var"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Updating {name}"
+msgstr "{name} güncelleniyor"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} güncellendi. Kullanmaya başlamak için oturumu kapatıp yeniden açın."

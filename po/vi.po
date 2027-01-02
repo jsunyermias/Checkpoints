@@ -1896,3 +1896,15 @@ msgstr "Hiện trong khay hệ thống"
 
 msgid "The package “{name}” is not installed"
 msgstr "Chưa cài đặt gói “{name}”"
+
+msgid "There is a new version of {name}"
+msgstr "Có phiên bản mới của {name}"
+
+msgid "Update"
+msgstr "Cập nhật"
+
+msgid "Updating {name}"
+msgstr "Đang cập nhật {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "Đã cập nhật {name}. Hãy đăng xuất rồi đăng nhập lại để bắt đầu sử dụng."

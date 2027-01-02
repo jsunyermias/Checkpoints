@@ -1914,3 +1914,15 @@ msgstr "سسٹم ٹرے وچ وکھاؤ"
 
 msgid "The package “{name}” is not installed"
 msgstr "”{name}“ پیکج انسٹال نہیں اے"
+
+msgid "There is a new version of {name}"
+msgstr "{name} دا نواں ورژن موجود اے"
+
+msgid "Update"
+msgstr "اپ ڈیٹ کرو"
+
+msgid "Updating {name}"
+msgstr "{name} اپ ڈیٹ ہو رہیا اے"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} اپ ڈیٹ ہو گیا۔ ورتن لئی لاگ آؤٹ کر کے فیر لاگ اِن کرو۔"

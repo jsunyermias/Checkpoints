@@ -1914,3 +1914,15 @@ msgstr "Fi hàn nínú àtẹ ètò"
 
 msgid "The package “{name}” is not installed"
 msgstr "A kò tíì fi àkópọ̀ “{name}” sori ẹrọ"
+
+msgid "There is a new version of {name}"
+msgstr "Ẹ̀yà tuntun ti {name} wà"
+
+msgid "Update"
+msgstr "Ṣe ìmúdójúìwọ̀n"
+
+msgid "Updating {name}"
+msgstr "Ń ṣe ìmúdójúìwọ̀n {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "A ti ṣe ìmúdójúìwọ̀n {name}. Jáde kí o sì tún wọlé láti bẹ̀rẹ̀ sí lò ó."

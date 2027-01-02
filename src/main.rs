@@ -10,6 +10,7 @@ mod history;
 mod icons;
 mod language;
 mod menu;
+mod motion;
 mod multicompare;
 mod ops;
 mod props;
@@ -24,7 +25,7 @@ mod window;
 // Without interface, in core/
 pub(crate) use checkpoints_core::{
     admin, attributes, changelog, changes, comparison, copying, demo, edit, folders, i18n, listing, mounting,
-    preferences, privileged, snapper, systemd, tally, tray, values,
+    packages, preferences, privileged, snapper, systemd, tally, tray, values,
     app_name, preview, spawn, trf, trnf, APP_ID,
 };
 

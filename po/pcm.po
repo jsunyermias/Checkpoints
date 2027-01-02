@@ -1914,3 +1914,15 @@ msgstr "Show am for system tray"
 
 msgid "The package “{name}” is not installed"
 msgstr "Dem never install di “{name}” package"
+
+msgid "There is a new version of {name}"
+msgstr "New version of {name} dey"
+
+msgid "Update"
+msgstr "Update am"
+
+msgid "Updating {name}"
+msgstr "Dey update {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} don update. Log out and log in again make you start to use am."

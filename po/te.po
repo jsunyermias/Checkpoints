@@ -1914,3 +1914,15 @@ msgstr "సిస్టమ్ ట్రేలో చూపించు"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” ప్యాకేజీ ఇన్‌స్టాల్ కాలేదు"
+
+msgid "There is a new version of {name}"
+msgstr "{name} కొత్త వెర్షన్ అందుబాటులో ఉంది"
+
+msgid "Update"
+msgstr "నవీకరించు"
+
+msgid "Updating {name}"
+msgstr "{name}ను నవీకరిస్తోంది"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} నవీకరించబడింది. ఉపయోగించడం ప్రారంభించడానికి లాగ్ అవుట్ చేసి మళ్లీ లాగిన్ అవ్వండి."

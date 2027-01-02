@@ -63,6 +63,12 @@ struct Tour {
     step: Cell<usize>,
     /// What is explained, in the coordinates of `shade`
     hole: Cell<Option<gtk::graphene::Rect>>,
+    /// The same while it moves there, and how clear it is (from 0 to 1)
+    lit: Cell<(Option<gtk::graphene::Rect>, f64)>,
+    /// Where the explanation is, while it moves
+    at: Cell<Option<(f64, f64)>>,
+    /// Of the last frame
+    time: Cell<i64>,
     shade: gtk::DrawingArea,
     card: gtk::Box,
     title: gtk::Label,
@@ -115,7 +121,7 @@ pub(super) fn start(ui: &Rc<Ui>, places: Places) {
     ui.split.set_can_target(false);
 
     let tour = Rc::new(Tour {
-        ui: ui.clone(), places, step: Cell::new(0), hole: Cell::new(None),
+        ui: ui.clone(), places, step: Cell::new(0), hole: Cell::new(None), lit: Cell::default(), at: Cell::default(), time: Cell::new(0),
         shade, card, title, text, count, back, next, skip, tray,
     });
     connect(&tour);
@@ -136,17 +142,23 @@ fn connect(tour: &Rc<Tour>) {
         let Some(tour) = weak.upgrade() else { return };
         cr.set_source_rgba(0.0, 0.0, 0.0, 0.5);
         cr.rectangle(0.0, 0.0, width.into(), height.into());
-        if let Some(hole) = tour.hole.get() {
+        let (hole, clear) = tour.lit.get();
+        if let Some(hole) = hole {
             rounded(cr, &hole);
             cr.set_fill_rule(gtk::cairo::FillRule::EvenOdd);
+            let _ = cr.fill();
+            cr.set_source_rgba(0.0, 0.0, 0.0, 0.5 * (1.0 - clear));
+            rounded(cr, &hole);
         }
         let _ = cr.fill();
     });
     // What is explained moves: the pages slide, the list arrives, the window changes its size
     let weak = Rc::downgrade(tour);
-    tour.shade.add_tick_callback(move |_, _| {
+    tour.shade.add_tick_callback(move |_, clock| {
         let Some(tour) = weak.upgrade() else { return glib::ControlFlow::Break };
-        tour.follow();
+        let now = clock.frame_time();
+        let seconds = (now - tour.time.replace(now)) as f64 / 1e6;
+        tour.follow(if crate::motion::is_on(&tour.shade) { crate::motion::left(seconds) } else { 0.0 });
         glib::ControlFlow::Continue
     });
 
@@ -208,6 +220,29 @@ fn placed(hole: Option<(i32, i32, i32, i32)>, (width, height): (i32, i32), (card
     }
 }
 
+/// From one place towards another: `left` is the part that will still be left.
+fn near(from: f64, to: f64, left: f64) -> f64 {
+    if (to - from).abs() < 0.5 { to } else { to - (to - from) * left }
+}
+
+/// What is clear goes to the new place, or fades where it is if there is none.
+fn lit(
+    (rect, clear): (Option<gtk::graphene::Rect>, f64), hole: Option<gtk::graphene::Rect>, left: f64,
+) -> (Option<gtk::graphene::Rect>, f64) {
+    let to = if hole.is_some() { 1.0 } else { 0.0 };
+    let clear = if (to - clear).abs() < 0.01 { to } else { to - (to - clear) * left };
+    let rect = match (rect, hole) {
+        (Some(from), Some(to)) => {
+            let near = |from: f32, to: f32| near(from.into(), to.into(), left) as f32;
+            Some(gtk::graphene::Rect::new(
+                near(from.x(), to.x()), near(from.y(), to.y()), near(from.width(), to.width()), near(from.height(), to.height())))
+        }
+        (None, hole) => hole,
+        (Some(from), None) => Some(from).filter(|_| clear > 0.0),
+    };
+    (rect, clear)
+}
+
 impl Tour {
     fn advance(&self) {
         if self.step.get() + 1 < STEPS.len() {
@@ -225,6 +260,9 @@ impl Tour {
         let (place, title, text) = STEPS[step];
         let last = step + 1 == STEPS.len();
         self.step.set(step);
+        for label in [&self.title, &self.text] {
+            crate::motion::appear(label);
+        }
         self.title.set_label(tr(title).trim_end_matches(['…', '.']));
         self.text.set_label(tr(text));
         self.count.set_label(&format!("{}/{}", step + 1, STEPS.len()));
@@ -264,14 +302,18 @@ impl Tour {
         })
     }
 
-    fn follow(&self) {
+    /// Goes towards what is explained: `left` is the part of the way that will still be left.
+    fn follow(&self, left: f64) {
         let size = (self.shade.width(), self.shade.height());
         let hole = self.widget().filter(|w| w.is_mapped()).and_then(|w| w.compute_bounds(&self.shade)).and_then(|bounds| {
             let all = gtk::graphene::Rect::new(0.0, 0.0, size.0 as f32, size.1 as f32);
             bounds.inset_r(-MARGIN, -MARGIN).intersection(&all)
         });
-        if hole != self.hole.get() {
-            self.hole.set(hole);
+        self.hole.set(hole);
+        let now = self.lit.get();
+        let next = lit(now, hole, left);
+        if next != now {
+            self.lit.set(next);
             self.shade.queue_draw();
         }
         // With its padding, unlike `width` and `height`
@@ -279,6 +321,12 @@ impl Tour {
         let (x, y) = placed(hole.map(|r| (r.x() as i32, r.y() as i32, r.width() as i32, r.height() as i32)), size, card);
         // The margin is from the right where that is the start
         let x = if self.card.direction() == gtk::TextDirection::Rtl { size.0 - card.0 - x } else { x };
+        let (x, y) = match self.at.get() {
+            Some((from_x, from_y)) => (near(from_x, x.into(), left), near(from_y, y.into(), left)),
+            None => (x.into(), y.into()), // the first time it is already there
+        };
+        self.at.set(Some((x, y)));
+        let (x, y) = (x.round() as i32, y.round() as i32);
         if (self.card.margin_start(), self.card.margin_top()) != (x, y) {
             self.card.set_halign(gtk::Align::Start);
             self.card.set_valign(gtk::Align::Start);
@@ -290,7 +338,24 @@ impl Tour {
 
 #[cfg(test)]
 mod tests {
-    use super::placed;
+    use super::{lit, placed};
+
+    #[test]
+    fn what_is_clear_arrives() {
+        let rect = |x| Some(gtk::graphene::Rect::new(x, 10.0, 100.0, 50.0));
+        let mut now = lit((None, 0.0), rect(0.0), 0.5);
+        assert_eq!(now, (rect(0.0), 0.5)); // in its place from the beginning
+        now = lit(now, rect(200.0), 0.5);
+        assert_eq!(now, (rect(100.0), 0.75));
+        for _ in 0..20 {
+            now = lit(now, rect(200.0), 0.5);
+        }
+        assert_eq!(now, (rect(200.0), 1.0));
+        assert_eq!(lit(now, None, 0.5), (rect(200.0), 0.5));
+        // Without animations
+        assert_eq!(lit(now, None, 0.0), (None, 0.0));
+        assert_eq!(lit(now, rect(7.0), 0.0), (rect(7.0), 1.0));
+    }
 
     #[test]
     fn the_explanation_is_beside_what_it_explains() {

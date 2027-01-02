@@ -1915,3 +1915,15 @@ msgstr "Mostrar en la bandeja del sistema"
 
 msgid "The package “{name}” is not installed"
 msgstr "El paquete «{name}» no está instalado"
+
+msgid "There is a new version of {name}"
+msgstr "Hay una versión nueva de {name}"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Updating {name}"
+msgstr "Actualizando {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "Se ha actualizado {name}. Cierra la sesión y vuelve a entrar para empezar a usarla."

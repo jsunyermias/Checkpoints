@@ -1896,3 +1896,15 @@ msgstr "Tuduhaké ing baki sistem"
 
 msgid "The package “{name}” is not installed"
 msgstr "Paket “{name}” durung dipasang"
+
+msgid "There is a new version of {name}"
+msgstr "Ana versi anyar {name}"
+
+msgid "Update"
+msgstr "Anyari"
+
+msgid "Updating {name}"
+msgstr "Nganyari {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} wis dianyari. Metu banjur mlebu maneh kanggo miwiti nggunakake."

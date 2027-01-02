@@ -49,7 +49,7 @@ pub struct Ui {
     /// (the sidebar is hidden), over the whole window.
     sidebar_overlay: gtk::Overlay,
     window_overlay: gtk::Overlay,
-    toasts: adw::ToastOverlay,
+    pub(crate) toasts: adw::ToastOverlay,
     pub(crate) split: adw::NavigationSplitView,
     config_list: gtk::ListBox,
     pub(crate) content_nav: adw::NavigationView,
@@ -72,7 +72,7 @@ pub struct Ui {
     settings_action: gio::SimpleAction,
 
     // ── Multiple snapshot selection ──
-    sel_count: gtk::Label,
+    sel_count: crate::motion::Fading<gtk::Label>,
     /// Key: snapshot number (the “pre” in pairs)
     selected: RefCell<std::collections::BTreeMap<u32, (Snapshot, Option<Snapshot>)>>,
     /// Configuration the selection belongs to (the numbers are only valid there)
@@ -179,6 +179,11 @@ impl Ui {
         // With the list beside it there is nothing to slide over
         self.content_nav.set_animate_transitions(false);
         self.content_nav.push(page);
+        if !self.columns.is_collapsed() {
+            if let Some(content) = page.child() {
+                crate::motion::appear(&content);
+            }
+        }
         self.content_nav.set_animate_transitions(true);
         self.columns.set_show_content(true);
         self.mark_open(Some(number));
@@ -376,6 +381,7 @@ pub fn build(app: &adw::Application) {
     }
     ui.window.present();
     connect(&ui);
+    crate::companion::keep_updated(&ui);
 }
 
 /// Choosing a configuration opens its list.

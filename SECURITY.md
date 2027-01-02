@@ -1,5 +1,9 @@
 # Security and privileged operations
 
+[README](README.md) · [User guide](docs/GUIDE.md) · [Screenshots](docs/SCREENSHOTS.md) · [Reference](docs/DETAILS.md) · [Architecture](docs/ARCHITECTURE.md) · **Security** · [Translations](TRANSLATIONS.md) · [Contributing](CONTRIBUTING.md)
+
+---
+
 The GTK app runs unprivileged. Polkit authorizes a separate helper for the
 application session. The helper source is in core/src/admin_helper.py. Review changes to
 the helper together with the caller and `data/*.admin.policy.in`.

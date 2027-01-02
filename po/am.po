@@ -1914,3 +1914,15 @@ msgstr "በስርዓት ትሪ ውስጥ አሳይ"
 
 msgid "The package “{name}” is not installed"
 msgstr "የ“{name}” ጥቅል አልተጫነም"
+
+msgid "There is a new version of {name}"
+msgstr "የ{name} አዲስ ስሪት አለ"
+
+msgid "Update"
+msgstr "አዘምን"
+
+msgid "Updating {name}"
+msgstr "{name} በማዘመን ላይ"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} ተዘምኗል። መጠቀም ለመጀመር ይውጡና እንደገና ይግቡ።"

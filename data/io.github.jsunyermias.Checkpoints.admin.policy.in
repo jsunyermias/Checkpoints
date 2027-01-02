@@ -9,6 +9,7 @@
     <description xml:lang="ar">فتح جلسة مدير لنقاط التحقق</description>
     <description xml:lang="bho">जाँच बिंदु खातिर व्यवस्थापक सत्र खोलीं</description>
     <description xml:lang="bn">চেকপয়েন্ট-এর জন্য প্রশাসক সেশন খুলুন</description>
+    <description xml:lang="ca">Obre una sessió d'administrador per a Punts de control</description>
     <description xml:lang="de">Eine Administratorsitzung für Prüfpunkte öffnen</description>
     <description xml:lang="es">Abrir una sesión de administrador para Puntos de control</description>
     <description xml:lang="fa">باز کردن نشست مدیر برای نقاط وارسی</description>
@@ -43,6 +44,7 @@
     <message xml:lang="ar">استوثق للسماح لنقاط التحقق بإدارة اللقطات وإعداداتها حتى تُغلق التطبيق.</message>
     <message xml:lang="bho">प्रमाणीकरण करीं ताकि ऐप बंद करे तक जाँच बिंदु स्नैपशॉट आ ओकर सेटिंग सँभाल सके।</message>
     <message xml:lang="bn">অ্যাপ বন্ধ না করা পর্যন্ত চেকপয়েন্ট যাতে স্ন্যাপশট ও সেগুলোর সেটিংস পরিচালনা করতে পারে, সেজন্য প্রমাণীকরণ করুন।</message>
+    <message xml:lang="ca">Autentiqueu-vos perquè Punts de control pugui gestionar les instantànies i els seus paràmetres fins que tanqueu l'aplicació.</message>
     <message xml:lang="de">Legitimieren Sie sich, damit Prüfpunkte Schnappschüsse und deren Einstellungen verwalten kann, bis Sie die Anwendung schließen.</message>
     <message xml:lang="es">Autentícate para que Puntos de control pueda gestionar las instantáneas y sus ajustes hasta que cierres la aplicación.</message>
     <message xml:lang="fa">احراز هویت کنید تا نقاط وارسی بتواند تا زمانی که برنامه را می‌بندید، تصاویر لحظه‌ای و تنظیمات آن‌ها را مدیریت کند.</message>

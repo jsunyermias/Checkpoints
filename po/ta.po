@@ -1914,3 +1914,15 @@ msgstr "கணினித் தட்டில் காட்டு"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” தொகுப்பு நிறுவப்படவில்லை"
+
+msgid "There is a new version of {name}"
+msgstr "{name} இன் புதிய பதிப்பு உள்ளது"
+
+msgid "Update"
+msgstr "புதுப்பி"
+
+msgid "Updating {name}"
+msgstr "{name} புதுப்பிக்கப்படுகிறது"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} புதுப்பிக்கப்பட்டது. பயன்படுத்தத் தொடங்க வெளியேறி மீண்டும் உள்நுழையவும்."

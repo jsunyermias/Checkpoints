@@ -1896,3 +1896,15 @@ msgstr "시스템 트레이에 표시"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” 패키지가 설치되어 있지 않습니다"
+
+msgid "There is a new version of {name}"
+msgstr "{name}의 새 버전이 있습니다"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Updating {name}"
+msgstr "{name} 업데이트 중"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name}이(가) 업데이트되었습니다. 사용하려면 로그아웃한 후 다시 로그인하세요."

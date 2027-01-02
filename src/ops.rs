@@ -44,6 +44,8 @@ struct Op {
     counter: RefCell<String>,
     row: gtk::Box,
     bar: gtk::ProgressBar,
+    /// Since the bar last moved without knowing how much is left
+    pulsed: Cell<f64>,
     detail: gtk::Label,
     warnings: gtk::Label,
     expander: gtk::Expander,
@@ -51,13 +53,15 @@ struct Op {
 }
 
 pub struct Ops {
-    root: gtk::MenuButton,
+    root: crate::motion::Fading<gtk::MenuButton>,
     circle: gtk::DrawingArea,
     icon: gtk::Image,
     title: gtk::Label,
     list: gtk::Box,
     ops: RefCell<Vec<Rc<Op>>>,
     phase: Cell<f64>,
+    /// What the circle shows, which follows `fraction`
+    drawn: Cell<f64>,
     ticking: Cell<bool>,
     hide_timer: RefCell<Option<glib::SourceId>>,
 }
@@ -126,18 +130,18 @@ impl Ops {
             .margin_start(8)
             .margin_end(8)
             .margin_bottom(8)
-            .visible(false)
             .css_classes(["op-indicator"])
             .build();
 
         let ops = Rc::new(Ops {
-            root,
+            root: crate::motion::Fading::new(root),
             circle,
             icon,
             title,
             list,
             ops: RefCell::default(),
             phase: Cell::new(0.0),
+            drawn: Cell::new(0.0),
             ticking: Cell::new(false),
             hide_timer: RefCell::default(),
         });
@@ -161,7 +165,7 @@ impl Ops {
             set(1.0);
             let start = -std::f64::consts::FRAC_PI_2;
             let (a0, a1) = match ops.fraction() {
-                Some(f) => (start, start + f.clamp(0.0, 1.0) * std::f64::consts::TAU),
+                Some(_) => (start, start + ops.drawn.get().clamp(0.0, 1.0) * std::f64::consts::TAU),
                 None => {
                     let p = ops.phase.get();
                     (start + p, start + p + std::f64::consts::PI * 0.6)
@@ -258,6 +262,7 @@ impl Ops {
             counter: RefCell::default(),
             row,
             bar,
+            pulsed: Cell::new(0.0),
             detail,
             warnings,
             expander,
@@ -275,30 +280,71 @@ impl Ops {
         if let Some(id) = self.hide_timer.take() {
             id.remove();
         }
-        self.root.set_visible(true);
+        self.root.set_can_target(true);
+        self.root.reveal(true);
         self.update();
         self.tick();
         Handle { ops: self.clone(), op }
     }
 
-    /// Keeps the circle spinning for as long as needed.
+    /// Moves the circle and the bars, at the rate of the screen and only while there is something to move.
     fn tick(self: &Rc<Self>) {
-        if self.ticking.get() {
+        if self.ticking.replace(true) {
             return;
         }
-        self.ticking.set(true);
-        let weak = Rc::downgrade(self);
-        glib::timeout_add_local(std::time::Duration::from_millis(40), move || {
+        let (weak, last) = (Rc::downgrade(self), Cell::new(None));
+        // On the indicator: the circle is hidden at the end
+        self.root.add_tick_callback(move |_, clock| {
             let Some(ops) = weak.upgrade() else { return glib::ControlFlow::Break };
-            if ops.fraction().is_some() {
-                ops.ticking.set(false);
-                ops.circle.queue_draw();
-                return glib::ControlFlow::Break;
+            let now = clock.frame_time();
+            let seconds = (now - last.replace(Some(now)).unwrap_or(now)) as f64 / 1e6;
+            if ops.step(seconds) {
+                return glib::ControlFlow::Continue;
             }
-            ops.phase.set((ops.phase.get() + 0.18) % std::f64::consts::TAU);
-            ops.circle.queue_draw();
-            glib::ControlFlow::Continue
+            ops.ticking.set(false);
+            glib::ControlFlow::Break
         });
+    }
+
+    /// Whether something is still moving.
+    fn step(&self, seconds: f64) -> bool {
+        let left = if crate::motion::is_on(&*self.root) { crate::motion::left(seconds) } else { 0.0 };
+        // Nearer to `to`, and whether it has arrived
+        let nearer = |from: f64, to: f64| if (to - from).abs() < 0.002 { (to, true) } else { (to - (to - from) * left, false) };
+        let mut moving = false;
+        for op in self.ops.borrow().iter() {
+            let to = match *op.state.borrow() {
+                State::Running(None) => {
+                    moving = true;
+                    op.pulsed.set(op.pulsed.get() + seconds);
+                    if op.pulsed.get() >= 0.12 {
+                        op.pulsed.set(0.0);
+                        op.bar.pulse();
+                    }
+                    continue;
+                }
+                State::Running(Some(f)) => f,
+                _ => 1.0,
+            };
+            let (at, arrived) = nearer(op.bar.fraction(), to);
+            op.bar.set_fraction(at);
+            moving |= !arrived;
+        }
+        match self.fraction() {
+            Some(f) => {
+                // Another operation begins again from nothing
+                let (at, arrived) = nearer(self.drawn.get().min(f), f);
+                self.drawn.set(at);
+                moving |= !arrived;
+            }
+            None => {
+                moving = true;
+                self.drawn.set(0.0);
+                self.phase.set((self.phase.get() + 4.5 * seconds) % std::f64::consts::TAU);
+            }
+        }
+        self.circle.queue_draw();
+        moving
     }
 
     fn update(self: &Rc<Self>) {
@@ -358,7 +404,8 @@ impl Ops {
         self.ops.borrow_mut().retain(|o| !Rc::ptr_eq(o, op));
         if self.ops.borrow().is_empty() {
             self.root.popdown();
-            self.root.set_visible(false);
+            self.root.set_can_target(false); // nothing to open while it fades
+            self.root.reveal(false);
         } else {
             self.update();
         }
@@ -388,10 +435,7 @@ impl Handle {
         if total > 0 {
             let f = done as f64 / total as f64;
             *self.op.state.borrow_mut() = State::Running(Some(f));
-            self.op.bar.set_fraction(f);
             *self.op.counter.borrow_mut() = crate::trf!("{done} of {total}", done = done, total = total);
-        } else {
-            self.op.bar.pulse();
         }
         if !current.is_empty() {
             self.op.detail.set_text(current);
@@ -404,7 +448,6 @@ impl Handle {
 
     fn finish(&self, state: State, message: &str, warnings: &str) {
         *self.op.state.borrow_mut() = state;
-        self.op.bar.set_fraction(1.0);
         self.op.counter.borrow_mut().clear();
         self.op.detail.set_text(message);
         self.op.close.set_visible(true);
@@ -414,6 +457,7 @@ impl Handle {
             self.op.expander.set_visible(true);
         }
         self.ops.update();
+        self.ops.tick();
     }
 
     pub fn done(&self, message: &str) {

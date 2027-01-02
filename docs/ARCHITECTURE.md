@@ -1,5 +1,9 @@
 # Checkpoints architecture
 
+[README](../README.md) · [User guide](GUIDE.md) · [Screenshots](SCREENSHOTS.md) · [Reference](DETAILS.md) · **Architecture** · [Security](../SECURITY.md) · [Translations](../TRANSLATIONS.md) · [Contributing](../CONTRIBUTING.md)
+
+---
+
 ## Process boundaries
 
 `src/main.rs` initializes GTK, localization and the application ID

@@ -1,9 +1,15 @@
 # Checkpoints user guide
 
-[Back to the README](../README.md) · [Screenshots](SCREENSHOTS.md) · [Detailed documentation](DETAILS.md)
+[README](../README.md) · **User guide** · [Screenshots](SCREENSHOTS.md) · [Reference](DETAILS.md) · [Architecture](ARCHITECTURE.md) · [Security](../SECURITY.md) · [Translations](../TRANSLATIONS.md) · [Contributing](../CONTRIBUTING.md)
+
+---
+
+From the first snapshot to getting a file back. For every detail, see the [reference](DETAILS.md).
 
 - [What a snapshot is, and what it is not](#what-a-snapshot-is-and-what-it-is-not)
 - [Install](#install)
+  - [Updates](#updates)
+  - [Remove it](#remove-it)
 - [First steps](#first-steps)
 - [Take a snapshot](#take-a-snapshot)
 - [See what changed](#see-what-changed)
@@ -11,6 +17,7 @@
 - [Automatic snapshots and cleanup](#automatic-snapshots-and-cleanup)
 - [Use it without the administrator password](#use-it-without-the-administrator-password)
 - [Checkpoints Extension](#checkpoints-extension)
+- [System tray](#system-tray)
 - [Command line](#command-line)
 - [Problems and questions](#problems-and-questions)
 
@@ -21,9 +28,10 @@ shares its data with the current system, and grows as the files change or are de
 [Snapper](http://snapper.io) takes and cleans up the snapshots; Checkpoints shows them and asks
 Snapper to work with them.
 
-- **It is not a backup.** Snapshots are on the same disk: if it fails, they are lost with it.
-- **It only contains its subvolume.** What is in another subvolume or disk inside that folder is
-  not in the snapshot. This is often the case of `/home` in the snapshots of `/`.
+> [!IMPORTANT]
+> - **It is not a backup.** Snapshots are on the same disk: if it fails, they are lost with it.
+> - **It only contains its subvolume.** What is in another subvolume or disk inside that folder is
+>   not in the snapshot. This is often the case of `/home` in the snapshots of `/`.
 
 It works with Btrfs subvolumes and with thin-provisioned LVM volumes with ext4 or xfs.
 
@@ -39,13 +47,41 @@ and install it from the folder where it was saved, with its version instead of `
 | Arch Linux | `sudo pacman -U checkpoints-X.Y.Z-1-x86_64.pkg.tar.zst` |
 
 They are for x86_64 computers and install Snapper too. For other systems, or another processor,
-[build it from the sources](../README.md#build-test-and-install). There is no package repository:
-for a new version, install its package in the same way.
+[build it from the sources](../README.md#build-test-and-install).
 
-To remove it, use `sudo apt remove checkpoints`, `sudo dnf remove checkpoints` or
+### Updates
+
+On Debian and Ubuntu, add the APT repository once, and new versions arrive with the rest of the system:
+
+```sh
+curl -fLO https://jsunyermias.github.io/Checkpoints/checkpoints-repository.deb
+sudo apt install ./checkpoints-repository.deb
+sudo apt update
+sudo apt install checkpoints
+```
+
+It has `checkpoints`, `checkpoints-extension`, `checkpoints-tray-qt` and `checkpoints-tray-gtk`. To stop
+using it, `sudo apt purge checkpoints-repository`. On Fedora and Arch Linux there is no repository: for a
+new version, install its package in the same way as the first one.
+
+Checkpoints also looks after what is installed on top of it when it opens:
+
+- The extension installed from **About Checkpoints** or from its zip is changed for the one of the same
+  version, without a password or downloads.
+- If the repositories of the system have a new version of the package of the extension or of a panel of the
+  system tray, it says so once a day, with an **Update** button that asks for the password. It uses PackageKit;
+  without it, update with the package manager.
+
+In both cases, log out and in again to start using the new one.
+
+### Remove it
+
+Use `sudo apt remove checkpoints`, `sudo dnf remove checkpoints` or
 `sudo pacman -R checkpoints`. The configurations and snapshots belong to Snapper and stay.
-On Fedora, `dnf` also removes Snapper if it was only installed for Checkpoints, and then no more
-automatic snapshots are taken. To keep it, run `sudo dnf mark user snapper` first.
+
+> [!WARNING]
+> On Fedora, `dnf` also removes Snapper if it was only installed for Checkpoints, and then no more
+> automatic snapshots are taken. To keep it, run `sudo dnf mark user snapper` first.
 
 ## First steps
 
@@ -71,16 +107,17 @@ hidden subvolumes** in the main menu brings it back.
 
 ## Take a snapshot
 
-Press **+** or Ctrl+N. A description is enough for most cases; it also makes it easier to find it
-later with the search (Ctrl+F). The other options are:
+Press **+** or <kbd>Ctrl</kbd>+<kbd>N</kbd>. A description is enough for most cases; it also makes it easier to find it
+later with the search (<kbd>Ctrl</kbd>+<kbd>F</kbd>). The other options are:
 
 - **Type.** *Single* is the usual one. *Pre* and *Post* are a pair, before and after a change.
   *Command* runs a command and takes both around it.
 - **Cleanup.** Which automatic cleanup may delete it: by number, timeline, if unchanged, or none, to keep it.
 - **Important.** It counts towards the separate limit for important snapshots.
 
-Good moments are before an update, before changing the configuration of the system, or before a
-large change in your files.
+> [!TIP]
+> Good moments are before an update, before changing the configuration of the system, or before a
+> large change in your files.
 
 ## See what changed
 
@@ -89,7 +126,8 @@ changes they contain. It is compared with the current system, or with another sn
 with the button of the header.
 
 - **Filter** shows only what is new, modified or deleted.
-- **Search changes** (Ctrl+F) looks for a path in the whole comparison.
+- **Search changes** (<kbd>Ctrl</kbd>+<kbd>F</kbd>) looks for a path in the whole comparison.
+- <kbd>Space</kbd> selects the item with the focus, and <kbd>Enter</kbd> opens it. It is the same in the list of snapshots.
 - **Changelog** lists all the paths, by operation or by date, and can save them as text.
 - **Properties** of an item compares both versions: size, permissions, owner, dates, and which
   parts of its contents changed.
@@ -107,10 +145,13 @@ There are three ways, from the smallest to the largest effect:
 | Everything as it was | **Roll back to this snapshot** | The whole subvolume changes |
 
 **Restore…** is in the context menu of files and folders. The confirmation lists what will change.
-Restoring replaces what is there now, and deletes what did not exist in the snapshot. What is
-replaced is not kept, so take a snapshot first if you may need it. The same confirmation has the
+The same confirmation has the
 button **Restore to another folder…**: it copies the items to a folder of yours, never over
 something that exists. The copies belong to you.
+
+> [!CAUTION]
+> Restoring replaces what is there now, and deletes what did not exist in the snapshot. What is
+> replaced is not kept, so take a snapshot first if you may need it.
 
 **Roll back to this snapshot** is in the menu of the snapshot. On Btrfs it asks how:
 
@@ -131,7 +172,7 @@ Two things have to be on, and both are in **Automatic routines**, in the main me
    cleanup* deletes the old ones and *Snapshot at boot* takes one of `root` when starting.
 2. Which configurations get timeline snapshots.
 
-How many are kept is in the settings of each configuration (Ctrl+,): so many per hour, day, week,
+How many are kept is in the settings of each configuration (<kbd>Ctrl</kbd>+<kbd>,</kbd>): so many per hour, day, week,
 month, quarter and year; a number for the others; and a limit of space, which needs Btrfs quotas.
 The cleanup button beside **Snapshots** applies the same limits right away. Snapshots without
 a cleanup algorithm are never deleted automatically.
@@ -171,8 +212,9 @@ subvolumes that you hide in Checkpoints.
 ## System tray
 
 Install the package of your desktop: [`checkpoints-tray-qt`](../README.md#system-tray) for KDE Plasma, or
-`checkpoints-tray-gtk` for XFCE and LXDE. Then **Show in the system tray**, in the main menu, puts there an icon that opens the same panel. It also appears when the session starts, until you turn it
-off in the same place. GNOME has no system tray; there, use the extension.
+`checkpoints-tray-gtk` for XFCE and LXDE. Then **Show in the system tray**, in the main menu, puts there an
+icon that opens the same panel. It also appears when the session starts, until you turn it off in the same
+place. GNOME has no system tray; there, use the extension.
 
 ## Command line
 
@@ -189,33 +231,51 @@ The three actions are also in the context menu of the application icon.
 
 ## Problems and questions
 
-**“Could not connect to snapperd”.** Snapper is missing or its service does not start. Check it with
+### “Could not connect to snapperd”
+
+Snapper is missing or its service does not start. Check it with
 `snapper list-configs` and `journalctl -u snapperd`.
 
-**There are no configurations, but I have Btrfs.** Snapper needs one for each subvolume:
+### There are no configurations, but I have Btrfs
+
+Snapper needs one for each subvolume:
 see [First steps](#first-steps). If you hid them all, use **Show hidden subvolumes**.
 
-**“No permission”.** Your user has no access to that configuration: see
+### “No permission”
+
+Your user has no access to that configuration: see
 [the section about it](#use-it-without-the-administrator-password).
 
-**“Cannot read snapshot contents”.** Turn on **Grant access to the .snapshots folder**.
+### “Cannot read snapshot contents”
 
-**It never asks for the password and says it is not authorized.** Your desktop has no
+Turn on **Grant access to the .snapshots folder**.
+
+### It never asks for the password and says it is not authorized
+
+Your desktop has no
 Polkit agent running. GNOME has its own; in others it is a separate program.
 
-**Timeline snapshots are not taken.** Check both the routine and the configuration in
+### Timeline snapshots are not taken
+
+Check both the routine and the configuration in
 **Automatic routines**. The routine shows its last and next run.
 
-**I deleted snapshots and there is no more free space.** The space is only freed when no other
+### I deleted snapshots and there is no more free space
+
+The space is only freed when no other
 snapshot uses the same data, and Btrfs does it in the background. When deleting, **Tell me when
 the space is free** waits for it. With Btrfs quotas set up, in the **Space** settings, each
 snapshot shows how much only it uses.
 
-**It says that a subvolume cannot be rolled back.** The dialog says why. The rollback adapts to how the
+### It says that a subvolume cannot be rolled back
+
+The dialog says why. The rollback adapts to how the
 system mounts the subvolume and never edits fstab or the boot loader, so some layouts are
 not possible: see [the cases](DETAILS.md#rollback). *File by file* and *Restore to another folder* still work.
 
-**It says that this version of Snapper has a bug with LVM.** Snapper 0.10.6, the one in Debian 13 and Ubuntu 24.04,
+### It says that this version of Snapper has a bug with LVM
+
+Snapper 0.10.6, the one in Debian 13 and Ubuntu 24.04,
 [has it](https://bugzilla.suse.com/show_bug.cgi?id=1216191), and newer versions do not. The snapshots are right, but only
 Snapper sees them, so it would delete new files without bringing back the others. Checkpoints
 does not restore until it is solved. Update Snapper or, if your distribution has no newer version, run
@@ -226,24 +286,38 @@ does not restore until it is solved. Update Snapper or, if your distribution has
 PrivateMounts=no
 ```
 
-**The power went out during a rollback.** The system starts as it was or already rolled back. If
+### The power went out during a rollback
+
+The system starts as it was or already rolled back. If
 Snapper then finds no snapshots, or a folder with `.checkpoints-` in its name is left, do not delete anything: follow [these steps](DETAILS.md#after-a-power-cut).
 
-**It cannot create snapshots on Fedora outside `/` and `/home`.** SELinux needs a label there: see
+### It cannot create snapshots on Fedora outside `/` and `/home`
+
+SELinux needs a label there: see
 [LVM and SELinux](DETAILS.md#thin-provisioned-lvm).
 
-**The extension does not appear.** It needs GNOME Shell 48 to 51 (`gnome-shell --version`), a new session
+### The extension does not appear
+
+It needs GNOME Shell 48 to 51 (`gnome-shell --version`), a new session
 after installing it, and to be on: `gnome-extensions enable checkpoints@jsunyermias.github.io`.
 
-**The icon of the system tray does not appear.** Install `checkpoints-tray-qt` (KDE Plasma)
+### The icon of the system tray does not appear
+
+Install `checkpoints-tray-qt` (KDE Plasma)
 or `checkpoints-tray-gtk` (XFCE and LXDE) and turn it on in the main menu. If the panel of your
 desktop has no system tray (in XFCE and LXDE it can be removed), add it to the panel.
 
-**The language is not mine.** Choose it in **Language**, in the main menu, and restart Checkpoints. To
+### The language is not mine
+
+Choose it in **Language**, in the main menu, and restart Checkpoints. To
 correct a translation or add one, see the [translation guide](../TRANSLATIONS.md).
 
-**Where are my preferences?** In `~/.config/snapper-gtk`: language, appearance, window size and
+### Where are my preferences?
+
+In `~/.config/snapper-gtk`: language, appearance, window size and
 hidden subvolumes. Everything else belongs to Snapper.
+
+---
 
 Something else? [Open an issue](https://github.com/jsunyermias/Checkpoints/issues) with the versions
 of Checkpoints, Snapper and your distribution. For security problems, follow

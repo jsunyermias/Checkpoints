@@ -1914,3 +1914,15 @@ msgstr "Afficher dans la zone de notification"
 
 msgid "The package “{name}” is not installed"
 msgstr "Le paquet « {name} » n’est pas installé"
+
+msgid "There is a new version of {name}"
+msgstr "Une nouvelle version de {name} est disponible"
+
+msgid "Update"
+msgstr "Mettre à jour"
+
+msgid "Updating {name}"
+msgstr "Mise à jour de {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} a été mis à jour. Fermez la session et reconnectez-vous pour commencer à l’utiliser."

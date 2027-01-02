@@ -1914,3 +1914,15 @@ msgstr "ಸಿಸ್ಟಂ ಟ್ರೇನಲ್ಲಿ ತೋರಿಸಿ"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” ಪ್ಯಾಕೇಜ್ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ"
+
+msgid "There is a new version of {name}"
+msgstr "{name} ನ ಹೊಸ ಆವೃತ್ತಿ ಲಭ್ಯವಿದೆ"
+
+msgid "Update"
+msgstr "ನವೀಕರಿಸು"
+
+msgid "Updating {name}"
+msgstr "{name} ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} ನವೀಕರಿಸಲಾಗಿದೆ. ಬಳಸಲು ಪ್ರಾರಂಭಿಸಲು ಲಾಗ್ ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಲಾಗ್ ಇನ್ ಮಾಡಿ."

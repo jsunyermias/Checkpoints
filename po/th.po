@@ -1896,3 +1896,15 @@ msgstr "แสดงในถาดระบบ"
 
 msgid "The package “{name}” is not installed"
 msgstr "ไม่ได้ติดตั้งแพ็กเกจ “{name}”"
+
+msgid "There is a new version of {name}"
+msgstr "มี {name} เวอร์ชันใหม่"
+
+msgid "Update"
+msgstr "ปรับปรุง"
+
+msgid "Updating {name}"
+msgstr "กำลังปรับปรุง {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "ปรับปรุง {name} แล้ว ออกจากระบบแล้วเข้าใหม่เพื่อเริ่มใช้งาน"

@@ -1914,3 +1914,15 @@ msgstr "نمایش در سینی سامانه"
 
 msgid "The package “{name}” is not installed"
 msgstr "بستهٔ «{name}» نصب نشده است"
+
+msgid "There is a new version of {name}"
+msgstr "نسخهٔ جدیدی از {name} موجود است"
+
+msgid "Update"
+msgstr "به‌روزرسانی"
+
+msgid "Updating {name}"
+msgstr "در حال به‌روزرسانی {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} به‌روز شد. برای شروع استفاده، از نشست خارج و دوباره وارد شوید."

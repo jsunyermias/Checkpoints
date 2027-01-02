@@ -1,0 +1,11 @@
+Package: checkpoints-repository
+Version: @VERSION@
+Architecture: all
+Maintainer: jsunyermias <https://github.com/jsunyermias/Checkpoints/issues>
+Section: admin
+Priority: optional
+Homepage: https://github.com/jsunyermias/Checkpoints
+Description: APT repository of Checkpoints
+ The address and the key of the repository with Checkpoints, its extension for
+ GNOME Shell and its panels for the system tray, so that they are updated with
+ the rest of the system. Without this package, nothing else of them changes.

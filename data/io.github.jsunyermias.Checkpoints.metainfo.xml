@@ -36,6 +36,7 @@
   <name xml:lang="ar">نقاط التحقق</name>
   <name xml:lang="hi">जाँच बिंदु</name>
   <name xml:lang="zh">检查点</name>
+  <name xml:lang="ca">Punts de control</name>
   <name xml:lang="es">Puntos de control</name>
   <summary>Manage Snapper snapshots</summary>
   <description>
@@ -66,6 +67,17 @@
   </supports>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.3.1" date="2027-01-02">
+      <description>
+        <ul>
+          <li>Catalan translation</li>
+          <li>Smoother animations, which follow the setting of the system that turns them off</li>
+          <li>The space bar selects the focused snapshot, folder or file</li>
+          <li>The GNOME extension installed from About is brought up to date with the application, and new versions of the packages of the extension and of the system tray are offered</li>
+          <li>An APT repository for Debian and Ubuntu</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.3.0" date="2027-01-02">
       <description>
         <ul>

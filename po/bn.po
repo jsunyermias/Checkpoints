@@ -1914,3 +1914,15 @@ msgstr "সিস্টেম ট্রেতে দেখান"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” প্যাকেজটি ইনস্টল করা নেই"
+
+msgid "There is a new version of {name}"
+msgstr "{name}-এর নতুন সংস্করণ আছে"
+
+msgid "Update"
+msgstr "হালনাগাদ করুন"
+
+msgid "Updating {name}"
+msgstr "{name} হালনাগাদ হচ্ছে"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} হালনাগাদ হয়েছে। ব্যবহার শুরু করতে লগ আউট করে আবার লগ ইন করুন।"

@@ -52,7 +52,7 @@ type Circles = Rc<RefCell<Vec<(glib::WeakRef<gtk::CheckButton>, String)>>>;
 struct Selection {
     /// Selects or deselects everything shown
     all: gtk::CheckButton,
-    count: gtk::Label,
+    count: crate::motion::Fading<gtk::Label>,
     rows: Circles,
     /// The circles are being set to what is selected, not the other way round
     updating: Rc<std::cell::Cell<bool>>,
@@ -180,7 +180,7 @@ fn selection(st: &Rc<RefCell<Browser>>) -> Selection {
                 true
             });
             updating.set(false);
-            count.set_visible(n > 0);
+            count.reveal(n > 0);
             if n > 0 {
                 count.set_text(&crate::trnf!("{n} item selected", "{n} items selected", n, n = n));
             }
@@ -319,6 +319,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
         .single_click_activate(true)
         .css_classes(["navigation-sidebar", "explorer-list"])
         .build();
+    crate::selection::select_with_space(&list);
 
     let spinner = gtk::Spinner::builder()
         .spinning(true)
@@ -336,6 +337,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
     let stage = gtk::Label::builder().wrap(true).css_classes(["dim-label"]).build();
     loading.append(&spinner);
     loading.append(&stage);
+    crate::motion::show_late(&loading);
     stack.add_named(&loading, Some("loading"));
     stack.add_named(&status, Some("status"));
     stack.add_named(
@@ -426,7 +428,7 @@ fn build_view(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, sel: &Selection, pre: &Sna
     view.add_top_bar(&pathbar);
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&stack));
-    overlay.add_overlay(&sel.count);
+    overlay.add_overlay(&*sel.count);
     view.set_content(Some(&overlay));
     let page = adw::NavigationPage::new(&view, &numbers_label(pre, post));
     // Escape goes back to the list through its own column (see Ui::close_detail)

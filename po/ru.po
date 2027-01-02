@@ -1932,3 +1932,15 @@ msgstr "Показывать в системном лотке"
 
 msgid "The package “{name}” is not installed"
 msgstr "Пакет «{name}» не установлен"
+
+msgid "There is a new version of {name}"
+msgstr "Доступна новая версия {name}"
+
+msgid "Update"
+msgstr "Обновить"
+
+msgid "Updating {name}"
+msgstr "Обновление {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "Обновлено: {name}. Чтобы начать пользоваться, выйдите из сеанса и войдите снова."

@@ -82,7 +82,7 @@ pub(super) struct Snapshots {
     pub not_found: adw::StatusPage,
     pub stack: gtk::Stack,
     pub status: Status,
-    pub sel_count: gtk::Label,
+    pub sel_count: crate::motion::Fading<gtk::Label>,
     pub search_bar: gtk::SearchBar,
     pub search_entry: gtk::SearchEntry,
 }
@@ -202,6 +202,7 @@ pub(super) fn snapshots() -> Snapshots {
         .valign(gtk::Align::Start)
         .css_classes(["boxed-list"])
         .build();
+    crate::selection::select_with_space(&snap_list);
 
     let (heading_row, cleanup_btn) = heading(&new_btn);
     settings_action.bind_property("enabled", &cleanup_btn, "sensitive").sync_create().build();
@@ -231,6 +232,8 @@ pub(super) fn snapshots() -> Snapshots {
         .valign(gtk::Align::Center)
         .build();
 
+    crate::motion::show_late(&spinner);
+
     let status = status();
     let stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
@@ -243,7 +246,7 @@ pub(super) fn snapshots() -> Snapshots {
 
     let snap_overlay = gtk::Overlay::new();
     snap_overlay.set_child(Some(&stack));
-    snap_overlay.add_overlay(&sel_count);
+    snap_overlay.add_overlay(&*sel_count);
     let (search_bar, search_entry, search_btn) = search();
     settings_action.bind_property("enabled", &search_btn, "sensitive").sync_create().build();
     header.pack_end(&search_btn);

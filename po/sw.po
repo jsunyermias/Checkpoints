@@ -1914,3 +1914,15 @@ msgstr "Onyesha kwenye trei ya mfumo"
 
 msgid "The package “{name}” is not installed"
 msgstr "Kifurushi “{name}” hakijasakinishwa"
+
+msgid "There is a new version of {name}"
+msgstr "Kuna toleo jipya la {name}"
+
+msgid "Update"
+msgstr "Sasisha"
+
+msgid "Updating {name}"
+msgstr "Inasasisha {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} imesasishwa. Ondoka kisha uingie tena ili uanze kuitumia."

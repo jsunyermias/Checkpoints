@@ -26,6 +26,9 @@ const APP = "io.github.jsunyermias.Checkpoints.desktop";
 // Snapshots of each subvolume at first, and how many more each time
 const SHOWN = 5;
 const MORE = 50;
+// Milliseconds: what answers to the pointer, and what moves others
+const QUICK = 120;
+const SLOW = 200;
 
 /** Fills in the {placeholders} of the messages, which are shared with the application. */
 function fill(text, values) {
@@ -81,6 +84,16 @@ function changed() {
     return new Error(tr("Something has changed since you were asked, so nothing has been done. Try again."));
 }
 
+/** What was not there opens its place and fades in. It follows the setting that turns animations off. */
+function appear(item) {
+    const [, height] = item.get_preferred_height(-1);
+    item.set({opacity: 0, height: 0});
+    item.ease({
+        opacity: 255, height, duration: SLOW, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        onComplete: () => item.set_height(-1), // its own again
+    });
+}
+
 /** The name of a subvolume, with its buttons at the end of the line. */
 const Header = GObject.registerClass(
 class CheckpointsHeader extends PopupMenu.PopupSeparatorMenuItem {
@@ -117,13 +130,14 @@ class CheckpointsSnapshotItem extends PopupMenu.PopupBaseMenuItem {
         [this._explore, this._remove] = this._buttons;
         this.label_actor = description;
         // Deleting, only in the row in use. Its space is kept, so that nothing moves
-        this._reveal();
-        this.connect("notify::active", () => this._reveal());
+        this._reveal(0);
+        this.connect("notify::active", () => this._reveal(QUICK));
     }
 
-    _reveal() {
-        this._explore.opacity = this.active ? 255 : 190;
-        this._remove.opacity = this.active ? 255 : 0;
+    _reveal(duration) {
+        const mode = Clutter.AnimationMode.EASE_OUT_QUAD;
+        this._explore.ease({opacity: this.active ? 255 : 190, duration, mode});
+        this._remove.ease({opacity: this.active ? 255 : 0, duration, mode});
         this._remove.reactive = this.active;
         this._remove.can_focus = this.active;
     }
@@ -175,7 +189,10 @@ class Contents {
         /** The last thing that was asked for: see _create(). */
         this._question = 0;
         this._pending = 0;
+        this._reading = false;
         this._shown = new Map();
+        /** The rows of each subvolume the last time they were drawn. */
+        this._drawn = new Map();
         this._configs = null; // not read yet
         this._snapper = new Snapper(() => this._changed());
 
@@ -201,11 +218,10 @@ class Contents {
             style_class: "button checkpoints-refresh", child: arrow, accessible_name: tr("Refresh"), can_focus: true,
         });
         refresh.connect("clicked", () => {
-            // Reading is so quick that nothing else would tell that it was done
-            arrow.remove_all_transitions();
-            arrow.rotation_angle_z = 0;
-            arrow.ease({rotation_angle_z: 360, duration: 500, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD});
             this._load();
+            // Reading is so quick that nothing else would tell that it was done: at least a whole turn
+            arrow.remove_all_transitions();
+            this._turn(arrow);
         });
         row.add_child(refresh);
         const open = new St.Button({
@@ -231,8 +247,22 @@ class Contents {
             fit(this._scroll, width, height, scaleFactor);
             this._question++;
             this._shown.clear();
+            this._drawn.clear(); // the menu has its own animation when it opens
             this._draw(); // what it had, until the answer arrives
             this._load();
+        });
+    }
+
+    /** Turns until it has been read. */
+    _turn(arrow) {
+        arrow.rotation_angle_z = 0;
+        arrow.ease({
+            // With the name that the shell looks for: with “_” it says that it is complete when it begins
+            "rotation-angle-z": 360, duration: 500, mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+            onComplete: () => {
+                if (this._reading && St.Settings.get().enable_animations)
+                    this._turn(arrow);
+            },
         });
     }
 
@@ -259,6 +289,7 @@ class Contents {
 
     async _load() {
         const generation = ++this._generation;
+        this._reading = true;
         let configs = [], problem = null;
         this._missing = !findApp();
         try {
@@ -277,6 +308,7 @@ class Contents {
         }
         if (generation !== this._generation)
             return;
+        this._reading = false;
         this._configs = configs;
         this._problem = problem;
         this._draw();
@@ -339,15 +371,21 @@ class Contents {
         if (entries.length === 0)
             this._note(tr("No snapshots"));
         const shown = this._shown.get(name) ?? SHOWN;
+        const before = this._drawn.get(name);
+        const key = entry => entry.shown.map(({number, date}) => `${number} ${date}`).join();
+        this._drawn.set(name, new Set(entries.slice(0, shown).map(key)));
         for (const entry of entries.slice(0, shown)) {
-            this._list.addMenuItem(new SnapshotItem(entry, {
+            const item = new SnapshotItem(entry, {
                 open: () => {
                     this._close();
                     openApp(name, entry.number);
                 },
                 explore: () => this._explore(config, entry),
                 remove: () => this._delete(config, entry),
-            }));
+            });
+            this._list.addMenuItem(item);
+            if (before && !before.has(key(entry)))
+                appear(item);
         }
         const rest = entries.length - shown;
         if (rest > 0) {

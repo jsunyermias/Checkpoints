@@ -1,29 +1,35 @@
-# Checkpoints: detailed documentation
+# Checkpoints reference
 
-[Back to the README](../README.md) · To learn to use it, start with the [user guide](GUIDE.md).
+[README](../README.md) · [User guide](GUIDE.md) · [Screenshots](SCREENSHOTS.md) · **Reference** · [Architecture](ARCHITECTURE.md) · [Security](../SECURITY.md) · [Translations](../TRANSLATIONS.md) · [Contributing](../CONTRIBUTING.md)
 
-This is the reference of what each part does, its limits and its safeguards.
+---
 
-- [Features](#features)
+What each part does, its limits and its safeguards. To learn to use it, start with the [user guide](GUIDE.md).
+
+- [Features](#features): [snapshots](#snapshots), [configuration](#configuration), [automatic routines](#automatic-routines), [general](#general)
 - [Rollback](#rollback)
 - [Thin-provisioned LVM](#thin-provisioned-lvm)
 - [Checkpoints Extension](#checkpoints-extension)
+- [System tray](#system-tray)
+- [The tour](#the-tour)
 - [Permissions and preferences](#permissions-and-preferences)
 - [Operation safety](#operation-safety)
 - [Structure](#structure)
 - [Ideas](#ideas)
 
-Principle: the app shows and handles what [Snapper](http://snapper.io) already does, through its
-D-Bus API, its commands and its systemd timers. It stores no data of its own in Snapper and does not
-change how the system starts. It only goes further to get things back: copying items to another
-folder, and rolling back Btrfs subvolumes that `snapper rollback` does not handle.
+> [!NOTE]
+> The principle: the app shows and handles what [Snapper](http://snapper.io) already does, through its
+> D-Bus API, its commands and its systemd timers. It stores no data of its own in Snapper and does not
+> change how the system starts. It only goes further to get things back: copying items to another
+> folder, and rolling back Btrfs subvolumes that `snapper rollback` does not handle.
 
 It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus), like the
 `snapper` command, so it does not need to run as root.
 
 ## Features
 
-**Snapshots**
+### Snapshots
+
 - Sidebar with the configurations: subvolume and number of snapshots, and three indicators
   (operation running, timeline snapshots enabled, and a padlock if your user has no permission).
 - Pre/post pairs are grouped, as in `snapper list`.
@@ -53,7 +59,7 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
 - When deleting on Btrfs, the app can say when the space is really free (`delete --sync`).
 - **Unmount** snapshots mounted separately (LVM): an eject button appears on the row of each
   mounted snapshot.
-- **Search the snapshots** (the magnifier of the header, or Ctrl+F) by their description. The list
+- **Search the snapshots** (the magnifier of the header, or <kbd>Ctrl</kbd>+<kbd>F</kbd>) by their description. The list
   changes while typing. Selecting everything then selects only what is found.
 - **Multiple selection** with a circle on the left of each snapshot, file or folder. How many are
   selected shows in the bottom-left corner. In the browser, the circle beside the parent folder
@@ -71,16 +77,16 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
 - Each row shows its **cleanup algorithm** and a menu to change it: keep (no automatic cleanup),
   by number, timeline or unchanged pre/post pair.
 - **Changes browser** in the style of Back In Time: folder tree with breadcrumbs, each entry
-  marked as new, modified or deleted, and folders with the count of what changed inside. Alt+↑
+  marked as new, modified or deleted, and folders with the count of what changed inside. <kbd>Alt</kbd>+<kbd>↑</kbd>
   goes up one folder.
 - Compare the snapshot with the current system or with any other snapshot. The button in the
   header says which two versions are shown and opens their selectors.
 - Unchanged files are shown by default. They can be hidden from the snapshot's menu.
 - **Filter** (new / modified / deleted).
-- **Search** the changes (Ctrl+F) by path.
+- **Search** the changes (<kbd>Ctrl</kbd>+<kbd>F</kbd>) by path.
 - **Changelog** groups the paths into added, modified and deleted, or shows them in chronological
-  order. Its search (Ctrl+F) hides nothing: it highlights the matching rows, also those not loaded
-  yet, and goes through them with the arrows, Enter and Shift+Enter. It belongs to the order
+  order. Its search (<kbd>Ctrl</kbd>+<kbd>F</kbd>) hides nothing: it highlights the matching rows, also those not loaded
+  yet, and goes through them with the arrows, Enter and <kbd>Shift</kbd>+<kbd>Enter</kbd>. It belongs to the order
   shown: changing the order closes it and clears the text. **Save changelog** exports all pages of
   the active filter as text, in the order shown. The groups use the already loaded comparison and
   do not include file contents. The dates are read from the new version when that order is chosen:
@@ -123,7 +129,10 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   and warnings of each operation.
 - Explore the snapshot in Files, from its root folder.
 
-**Configuration** (the settings button at the left of the header bar, or Ctrl+,)
+### Configuration
+
+The settings button at the left of the header bar, or <kbd>Ctrl</kbd>+<kbd>,</kbd>
+
 - Timeline snapshots: enable, clean up and limits per hour/day/week/month/quarter/year.
 - Cleanup by number (accepts `2-10` ranges), empty pre/post pairs, space limits.
 - On Btrfs without quotas, “Set up” in the Space group does what `snapper setup-quota` does
@@ -144,19 +153,21 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   routines go on.
 - All changes are applied together when the dialog closes.
 
-**Automatic routines** (main menu)
+### Automatic routines
+
+In the main menu.
+
 - Enable/disable `snapper-timeline.timer`, `snapper-cleanup.timer` and `snapper-boot.timer`, with
   next and last run, and a button to run them now.
 - Which configurations get timeline snapshots.
 
-**General**
+### General
+
 - Adaptive layout and remembered window size: the sidebar collapses below 600 sp and, from 1300
   sp, subvolumes, snapshots and the changes browser are shown side by side.
 - Updates itself from snapperd signals.
-- Shortcuts: Ctrl+N new, F5/Ctrl+R refresh (the list already updates itself from snapper
-  notifications), Ctrl+, settings, Ctrl+? shortcuts, Ctrl+W/Ctrl+Q close, Ctrl+A and Ctrl+Shift+A
-  select and deselect all, Alt+Enter properties, Delete, Ctrl+C copy path, Alt+M more options, F10
-  main menu and Menu/Shift+F10 context menu.
+- The list already updates itself from snapper notifications, so refreshing is rarely needed.
+- These are the [shortcuts](#shortcuts).
 - F5 reads the configurations again: if they are the same, it updates the panel (snapshots,
   permissions, timeline) and the list of the open one without losing the selection; if they were
   created or deleted elsewhere, it rebuilds the panel.
@@ -169,6 +180,28 @@ It talks directly to `snapperd` over D-Bus (`org.opensuse.Snapper`, system bus),
   the text always show the real state. If its state cannot be read, the app says so, and it is not
   confused with “not installed” or “stopped”. While systemd is starting or stopping it, or a
   command for that routine is running, the switch and “Run now” are locked.
+
+### Shortcuts
+
+| Keys | What they do |
+| --- | --- |
+| <kbd>Ctrl</kbd>+<kbd>N</kbd> | New snapshot |
+| <kbd>Space</kbd> | Select the focused snapshot, folder or file |
+| <kbd>Enter</kbd> | Open it |
+| <kbd>Ctrl</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> | Select and deselect all |
+| <kbd>Alt</kbd>+<kbd>Enter</kbd> | Properties |
+| <kbd>Delete</kbd> | Delete the snapshot |
+| <kbd>Ctrl</kbd>+<kbd>F</kbd> | Search |
+| <kbd>Ctrl</kbd>+<kbd>L</kbd> | Write the path |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd> | Copy the path |
+| <kbd>Alt</kbd>+<kbd>↑</kbd> | Parent folder |
+| <kbd>Alt</kbd>+<kbd>M</kbd> | More options |
+| <kbd>F5</kbd>, <kbd>Ctrl</kbd>+<kbd>R</kbd> | Refresh |
+| <kbd>Ctrl</kbd>+<kbd>,</kbd> | Settings of the configuration |
+| <kbd>F10</kbd> | Main menu |
+| <kbd>Menu</kbd>, <kbd>Shift</kbd>+<kbd>F10</kbd> | Context menu |
+| <kbd>Ctrl</kbd>+<kbd>?</kbd> | Shortcuts |
+| <kbd>Ctrl</kbd>+<kbd>W</kbd>, <kbd>Ctrl</kbd>+<kbd>Q</kbd> | Close |
 
 ## Rollback
 
@@ -338,11 +371,15 @@ deleted at the end. `~/.config/snapper-gtk/tour` says that it was already shown.
 
 ## Permissions and preferences
 
-**Snapper permissions.** `ALLOW_USERS` and `ALLOW_GROUPS` decide who can use a configuration without
+### Snapper permissions
+
+`ALLOW_USERS` and `ALLOW_GROUPS` decide who can use a configuration without
 being root, and `SYNC_ACL` gives them access to the `.snapshots` folder. Showing unchanged files
 also requires read permission on the corresponding folders.
 
-**Administrator session.** The interface runs as the current user, and what snapperd allows goes over
+### Administrator session
+
+The interface runs as the current user, and what snapperd allows goes over
 D-Bus. When opening Settings, Routines, New Configuration or a file's Properties, or for an operation
 that needs administrator permissions, Polkit authorizes a private helper. Checkpoints reuses that
 session until it closes, or until five minutes pass without using it. If the helper ends earlier, authorization is requested again on the next
@@ -351,7 +388,9 @@ still ask for confirmation. The helper only accepts metadata queries, reading it
 copy them, and specific operations of Snapper and its timers. It does not share permissions with other
 applications.
 
-**Preferences.** Hidden subvolumes, language, appearance and window size belong to each user. They are
+### Preferences
+
+Hidden subvolumes, language, appearance and window size belong to each user. They are
 in `~/.config/snapper-gtk` (`$XDG_CONFIG_HOME`) and nothing of them needs an administrator. The
 extension reads the hidden subvolumes of the user of the session, and its own preferences are in
 GSettings (`org.gnome.shell.extensions.checkpoints`). The previews (`make preview`)
@@ -386,6 +425,8 @@ configuration and the routines.
 Two packages of Cargo, in one program. `core/` (`checkpoints-core`) is what the application does, with its
 tests, and does not depend on GTK. `src/` is the interface. What can be done without widgets goes in the first.
 
+### Logic
+
 - `core/src/snapper.rs`: snapperd D-Bus proxy (zbus), types and operations with the shared session as a
   fallback. The list of changes is read with `GetFilesByPipe` (with `GetFiles` as a fallback on
   old snapper versions) and names are decoded losslessly (`\x??`, `\\`), including those that are
@@ -405,13 +446,15 @@ tests, and does not depend on GTK. `src/` is the interface. What can be done wit
 - `core/src/preferences.rs`: what is remembered for the next start.
 - `core/src/demo.rs`: the example snapperd of the tour.
 - `core/src/tray.rs`: what the panel of the system tray shows and does. `tray/qt` and `tray/gtk`: its icon and its window.
+- `core/src/packages.rs`: the new versions of the packages of the extension and the panels, through PackageKit.
 - `core/src/i18n.rs`: external gettext catalogs.
 
-The interface:
+### Interface
 
 - `src/companion.rs`: the extension in About. The binary has its files, so that it can install the
   one of its version in `~/.local/share/gnome-shell/extensions`, only when asked, and turn it on
-  in the settings of the user. It leaves alone the one that a package installed.
+  in the settings of the user. Once installed, it is brought up to date when the application opens, and the new
+  versions of the packages are offered. It leaves alone the one that a package installed.
 - `src/settings.rs`: settings, routines, new configuration and snapshot properties dialogs.
 - `src/window.rs`: main window and its actions. Its submodules hold the rest: `src/loading.rs`
   (reading the configurations and the list, D-Bus signals), `src/locks.rs` (one operation at a time
@@ -437,11 +480,12 @@ The interface:
 - `src/appearance.rs`: light, dark or system appearance.
 - `src/related.rs`: opens the other applications of the project from the main menu, if installed.
 - `src/ops.rs`: indicator of operations in progress.
+- `src/motion.rs`: how things appear and disappear, unless the system has animations turned off.
 - `src/tour.rs`: the tour.
 - `src/language.rs`: the language menu and the direction of the text.
 - `src/main.rs`: AdwApplication and shortcuts.
 
-Apart from them:
+### Extension
 
 - `extension/`: Checkpoints Extension, for GNOME Shell. It is a separate program: nothing else of
   the application depends on it, and without the application it only says so. `snapper.js` talks

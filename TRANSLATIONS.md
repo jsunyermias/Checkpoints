@@ -1,5 +1,9 @@
 # Translation guide
 
+[README](README.md) · [User guide](docs/GUIDE.md) · [Screenshots](docs/SCREENSHOTS.md) · [Reference](docs/DETAILS.md) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · **Translations** · [Contributing](CONTRIBUTING.md)
+
+---
+
 English is the source language and fallback. The application loads only external
 GNU Gettext binary catalogs (.mo) when the selected language requires them.
 The .po and .pot files are translation sources, not runtime resources.
@@ -53,18 +57,18 @@ Restart the application to see it in the Language menu.
 
 ```sh
 python3 tools/update-pot.py --domain snapper-gtk
-msginit --no-translator --locale=ca --input=po/snapper-gtk.pot --output-file=po/ca.po
-# Edit po/ca.po and set the appropriate Plural-Forms header.
+msginit --no-translator --locale=nl --input=po/snapper-gtk.pot --output-file=po/nl.po
+# Edit po/nl.po and set the appropriate Plural-Forms header.
 # Translate the message with context "language autonym" into the language's
-# native name (for instance Català).
-# Add Name[ca], GenericName[ca], Comment[ca] and Keywords[ca] to data/*.desktop, and
-# Name[ca] to each of its actions, with the text of the catalog. The keywords also keep
-# Checkpoints and the terms in English. Add <name xml:lang="ca"> to data/*.metainfo.xml and a
-# translated <description> and <message xml:lang="ca"> to data/*.policy.in.
-msgmerge --update po/ca.po po/snapper-gtk.pot
+# native name (for instance Nederlands).
+# Add Name[nl], GenericName[nl], Comment[nl] and Keywords[nl] to data/*.desktop, and
+# Name[nl] to each of its actions, with the text of the catalog. The keywords also keep
+# Checkpoints and the terms in English. Add <name xml:lang="nl"> to data/*.metainfo.xml and a
+# translated <description> and <message xml:lang="nl"> to data/*.policy.in.
+msgmerge --update po/nl.po po/snapper-gtk.pot
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/snapper-gtk"
-install -d "$CONFIG/locales/ca/LC_MESSAGES"
-msgfmt --check -o "$CONFIG/locales/ca/LC_MESSAGES/snapper-gtk.mo" po/ca.po
+install -d "$CONFIG/locales/nl/LC_MESSAGES"
+msgfmt --check -o "$CONFIG/locales/nl/LC_MESSAGES/snapper-gtk.mo" po/nl.po
 ```
 
 Use UTF-8. Preserve all named placeholders, including their spelling and
@@ -89,8 +93,10 @@ Ship compiled .mo catalogs alongside the application. Keep .po files in the sour
   them to its `SHARED` list.
 - Messages about deleting, restoring and rolling back have to say exactly what is lost and what
   is kept. If in doubt, prefer a longer and clear text.
-- AI agents wrote most of the catalogs. Corrections by people who speak the language are
-  very welcome, also of a single text.
+
+> [!TIP]
+> AI agents wrote most of the catalogs. Corrections by people who speak the language are
+> very welcome, also of a single text.
 
 ## Checkpoints Extension
 

@@ -1914,3 +1914,15 @@ msgstr "सिस्टम ट्रे में दिखाएँ"
 
 msgid "The package “{name}” is not installed"
 msgstr "“{name}” पैकेज इंस्टॉल नहीं है"
+
+msgid "There is a new version of {name}"
+msgstr "{name} का नया संस्करण उपलब्ध है"
+
+msgid "Update"
+msgstr "अपडेट करें"
+
+msgid "Updating {name}"
+msgstr "{name} अपडेट हो रहा है"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} अपडेट हो गया। उपयोग शुरू करने के लिए लॉग आउट करके फिर लॉग इन करें।"

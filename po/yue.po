@@ -1896,3 +1896,15 @@ msgstr "喺系統匣顯示"
 
 msgid "The package “{name}” is not installed"
 msgstr "未安裝「{name}」套件"
+
+msgid "There is a new version of {name}"
+msgstr "{name} 有新版本"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Updating {name}"
+msgstr "正在更新 {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "已更新 {name}。登出再登入就可以開始用。"

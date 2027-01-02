@@ -1,14 +1,18 @@
 //! Checkpoints Extension, in About: what it is, and installing it for this user.
 //! The files are those of this version, so nothing is downloaded and both understand each other.
-//! Nothing else here depends on the extension, which has its own packages too.
+//! It is brought up to date by itself when Checkpoints is newer. Those that were installed with
+//! packages, and the panels of the system tray, are updated with the package manager if the user wants.
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::{fs, io};
 
 use adw::prelude::*;
 use gtk::{gio, glib};
 
 use crate::i18n::tr;
+use crate::packages::{self, number};
+use crate::window::Ui;
 
 const UUID: &str = "checkpoints@jsunyermias.github.io";
 const METADATA: &str = include_str!("../extension/metadata.json");
@@ -59,11 +63,6 @@ fn depth(text: &str) -> i32 {
 
 fn version(metadata: &str) -> Option<&str> {
     field(metadata, "version-name")
-}
-
-/// To compare versions. `None` if it is not one of ours.
-fn number(version: &str) -> Option<Vec<u32>> {
-    version.split('.').map(|n| n.parse().ok()).collect()
 }
 
 /// The versions of GNOME Shell it works with.
@@ -197,6 +196,86 @@ fn for_user() -> Option<String> {
     fs::read_to_string(folder(&glib::user_data_dir()).join("metadata.json")).ok()
 }
 
+/// Whether the one of the user is from an older version of Checkpoints. One that is not ours, or
+/// that is a link to the sources, is left alone.
+fn is_old(data: &Path) -> bool {
+    let folder = folder(data);
+    let linked = fs::symlink_metadata(&folder).is_ok_and(|meta| meta.is_symlink());
+    let there = fs::read_to_string(folder.join("metadata.json")).ok().and_then(|m| number(version(&m)?));
+    !linked && there.is_some_and(|there| Some(there) < version(METADATA).and_then(number))
+}
+
+/// Once a day: what depends on Checkpoints is asked for.
+fn is_time() -> bool {
+    let file = glib::user_cache_dir().join("snapper-gtk").join("updates");
+    let day = std::time::Duration::from_secs(24 * 60 * 60);
+    let recent = fs::metadata(&file).and_then(|meta| meta.modified())
+        .is_ok_and(|then| then.elapsed().is_ok_and(|time| time < day));
+    if recent {
+        return false;
+    }
+    // If it cannot be written, it would be at every start
+    fs::create_dir_all(file.parent().unwrap_or(&file)).and_then(|()| fs::write(&file, "")).is_ok()
+}
+
+/// When the window opens, without holding it up.
+pub(crate) fn keep_updated(ui: &Rc<Ui>) {
+    // What is being tried does not touch what is installed
+    if crate::preview() || crate::demo::is_on() {
+        return;
+    }
+    let weak = Rc::downgrade(ui);
+    glib::spawn_future_local(async move {
+        let (data, catalogs) = (glib::user_data_dir(), crate::i18n::catalogs());
+        // It stays on or off, as it was
+        let updated = gio::spawn_blocking(move || is_old(&data).then(|| install(&data, &catalogs))).await;
+        match updated {
+            Ok(Some(Ok(()))) if loaded().await.is_some() => {
+                let Some(ui) = weak.upgrade() else { return };
+                ui.toast(&crate::trf!("{name} has been updated. Log out and back in to start using it.", name = "Checkpoints Extension"));
+            }
+            Ok(Some(Err(e))) => glib::g_warning!("snapper-gtk", "Could not update the extension: {e}"),
+            _ => {}
+        }
+        if !is_time() {
+            return;
+        }
+        let found = match packages::updates(env!("CARGO_PKG_VERSION")).await {
+            Ok(found) => found,
+            // Not every system has PackageKit: its own package manager is enough
+            Err(e) => return glib::g_debug!("snapper-gtk", "PackageKit: {e}"),
+        };
+        if let Some(ui) = weak.upgrade().filter(|_| !found.is_empty()) {
+            offer(&ui, found);
+        }
+    });
+}
+
+fn offer(ui: &Rc<Ui>, found: Vec<String>) {
+    let name = packages::names(&found);
+    let toast = adw::Toast::builder()
+        .title(crate::trf!("There is a new version of {name}", name = name))
+        .use_markup(false)
+        .button_label(tr("Update"))
+        .timeout(0)
+        .build();
+    let weak = Rc::downgrade(ui);
+    toast.connect_button_clicked(move |_| {
+        let Some(ui) = weak.upgrade() else { return };
+        let (op, found) = (ui.ops.start(&crate::trf!("Updating {name}", name = name)), found.clone());
+        // Closing the window does not stop it
+        let working = crate::window::working(&ui);
+        glib::spawn_future_local(async move {
+            let _working = working;
+            match packages::update(&found).await {
+                Ok(()) => op.done(tr("Installed. Log out and back in to start using it.")),
+                Err(e) => op.failed(&e.to_string()),
+            }
+        });
+    });
+    ui.toasts.add_toast(toast);
+}
+
 /// The row for About. Its state is read in the background.
 pub(crate) fn row() -> adw::ActionRow {
     let row = adw::ActionRow::builder()
@@ -268,7 +347,7 @@ mod tests {
         let catalog = root.join("share/es/LC_MESSAGES/snapper-gtk.mo");
         fs::create_dir_all(catalog.parent().unwrap()).unwrap();
         fs::write(&catalog, "catalog").unwrap();
-        assert!(!installed(&user, &system));
+        assert!(!installed(&user, &system) && !is_old(&user));
 
         // The one of the system is left to its package
         fs::create_dir_all(folder(&system[0])).unwrap();
@@ -279,18 +358,26 @@ mod tests {
         fs::create_dir_all(folder(&user)).unwrap();
         fs::write(folder(&user).join("metadata.json"), "{\n  \"version-name\": \"0.0.1\",\n}").unwrap();
         fs::write(folder(&user).join("old.js"), "").unwrap();
-        assert!(!installed(&user, &system));
+        assert!(!installed(&user, &system) && is_old(&user));
         // Unless the new one cannot be complete
         assert!(install(&user, &[root.join("share/fr/LC_MESSAGES/snapper-gtk.mo")]).is_err());
         assert!(folder(&user).join("old.js").exists());
         install(&user, &[catalog]).unwrap();
-        assert!(installed(&user, &system) && !folder(&user).join("old.js").exists());
+        assert!(installed(&user, &system) && !is_old(&user) && !folder(&user).join("old.js").exists());
         assert_eq!(fs::read(folder(&user).join("locale/es/LC_MESSAGES/snapper-gtk.mo")).unwrap(), b"catalog");
         assert!(folder(&user).join("icons/checkpoints-symbolic.svg").exists());
         assert_eq!(fs::read_dir(user.join("gnome-shell/extensions")).unwrap().count(), 1);
         // A newer one stays
         fs::write(folder(&user).join("metadata.json"), "{\n  \"version-name\": \"99.0.0\",\n}").unwrap();
-        assert!(installed(&user, &system));
+        assert!(installed(&user, &system) && !is_old(&user));
+        // Nor one that is not ours, nor the sources
+        fs::write(folder(&user).join("metadata.json"), "{}").unwrap();
+        assert!(!is_old(&user));
+        fs::write(folder(&user).join("metadata.json"), r#"{"version-name": "0.0.1"}"#).unwrap();
+        let sources = root.join("sources");
+        fs::rename(folder(&user), &sources).unwrap();
+        std::os::unix::fs::symlink(&sources, folder(&user)).unwrap();
+        assert!(!is_old(&user));
         fs::remove_dir_all(&root).unwrap();
     }
 }

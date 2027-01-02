@@ -1914,3 +1914,15 @@ msgstr "Mostrar na bandeja do sistema"
 
 msgid "The package “{name}” is not installed"
 msgstr "O pacote “{name}” não está instalado"
+
+msgid "There is a new version of {name}"
+msgstr "Há uma nova versão de {name}"
+
+msgid "Update"
+msgstr "Atualizar"
+
+msgid "Updating {name}"
+msgstr "A atualizar {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name}: atualização concluída. Termine a sessão e volte a entrar para começar a usá-la."

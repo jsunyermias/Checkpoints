@@ -1896,3 +1896,15 @@ msgstr "Tampilkan di baki sistem"
 
 msgid "The package “{name}” is not installed"
 msgstr "Paket “{name}” belum terpasang"
+
+msgid "There is a new version of {name}"
+msgstr "Ada versi baru {name}"
+
+msgid "Update"
+msgstr "Perbarui"
+
+msgid "Updating {name}"
+msgstr "Memperbarui {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} telah diperbarui. Keluar lalu masuk lagi untuk mulai menggunakannya."

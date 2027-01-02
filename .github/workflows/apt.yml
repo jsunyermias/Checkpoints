@@ -1,0 +1,73 @@
+# Publishes the .deb packages of the latest release as a signed APT repository, in GitHub Pages.
+# It needs the secret APT_SIGNING_KEY (an armored GnuPG secret key without a passphrase) and
+# Settings > Pages > Source: GitHub Actions. See CONTRIBUTING.md.
+name: APT repository
+
+on:
+  # A release published by another workflow does not start one by itself
+  workflow_run:
+    workflows: [Packages]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only after a tag: a branch or a pull request has no packages to publish
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.deb' --dir packages
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+          path: source
+      - name: Build and sign
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends apt-utils dpkg-dev gpg
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all; rm -rf "$GNUPGHOME"' EXIT
+          gpg --batch --import <<< "$APT_SIGNING_KEY"
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          cd source
+          packaging/build-apt-repo.sh ../packages ../site "https://$owner.github.io/${GITHUB_REPOSITORY#*/}"
+      - name: Install from it
+        run: |
+          sudo apt-get install -y ./site/checkpoints-repository.deb
+          # Before publishing it, from a folder that APT can read
+          sudo cp -r site /srv/checkpoints
+          sudo sed -i "s|^URIs:.*|URIs: file:///srv/checkpoints|" /etc/apt/sources.list.d/checkpoints.sources
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends checkpoints
+          snapper-gtk --help
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deploy

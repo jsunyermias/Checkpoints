@@ -1914,3 +1914,15 @@ msgstr "Ipakita sa system tray"
 
 msgid "The package “{name}” is not installed"
 msgstr "Hindi naka-install ang package na “{name}”"
+
+msgid "There is a new version of {name}"
+msgstr "May bagong bersyon ng {name}"
+
+msgid "Update"
+msgstr "I-update"
+
+msgid "Updating {name}"
+msgstr "Ina-update ang {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "Na-update na ang {name}. Mag-log out at mag-log in muli para masimulang gamitin."

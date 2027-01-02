@@ -1,0 +1,1513 @@
+# Generated from English source messages.
+msgid ""
+msgstr ""
+"Project-Id-Version: snapper-gtk 0.3.0\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "\n\nDoing this on “/” while the system is running can make it unstable."
+msgstr "\n\nFer-ho a «/» amb el sistema en marxa el pot deixar inestable."
+
+msgid "\n\nSnapshot {arg0} is writable: it may have changed since the comparison was calculated. If it has changed, reopen the comparison before restoring."
+msgstr "\n\nEs pot escriure a la instantània {arg0}: pot haver canviat després de calcular la comparació. Si ha canviat, torneu a obrir la comparació abans de restaurar."
+
+msgid "\n\nSnapshots {arg0} are writable: they may have changed since the comparison was calculated. If they have changed, reopen the comparison before restoring."
+msgstr "\n\nEs pot escriure a les instantànies {arg0}: poden haver canviat després de calcular la comparació. Si han canviat, torneu a obrir la comparació abans de restaurar."
+
+msgid "\n\n{n} snapshot is marked to be kept."
+msgid_plural "\n\n{n} snapshots are marked to be kept."
+msgstr[0] "\n\n{n} instantània està marcada per conservar."
+msgstr[1] "\n\n{n} instantànies estan marcades per conservar."
+
+msgid " ({skipped} unchanged: not pre/post pairs)"
+msgstr " ({skipped} sense canviar: no són parells pre/post)"
+
+msgid " and "
+msgstr " i "
+
+msgid "#{a} → current"
+msgstr "#{a} → actual"
+
+msgid "% of the filesystem"
+msgstr "% del sistema de fitxers"
+
+msgid "About Checkpoints"
+msgstr "Quant a Punts de control"
+
+msgid "Access"
+msgstr "Accés"
+
+msgid "According to the limits below"
+msgstr "Segons els límits de sota"
+
+msgid "Added items"
+msgstr "Afegits"
+
+msgid "Advanced"
+msgstr "Avançat"
+
+msgid "After creating pre/post pairs"
+msgstr "Després de crear parells pre/post"
+
+msgid "All changes"
+msgstr "Tots els canvis"
+
+msgid "All its snapshots will also be deleted"
+msgstr "També se suprimiran totes les seves instantànies"
+
+msgid "An operation failed"
+msgstr "Una operació ha fallat"
+
+msgid "An operation is already in progress in “{cfg}”; wait for it to finish"
+msgstr "Ja hi ha una operació en marxa a «{cfg}»; espereu que acabi"
+
+msgid "Appearance"
+msgstr "Aparença"
+
+msgid "Authentication cancelled"
+msgstr "S'ha cancel·lat l'autenticació"
+
+msgid "Automatic cleanup"
+msgstr "Neteja automàtica"
+
+msgid "Automatic routines"
+msgstr "Rutines automàtiques"
+
+msgid "Back"
+msgstr "Enrere"
+
+msgid "Both versions are identical"
+msgstr "Les dues versions són idèntiques"
+
+msgid "By number"
+msgstr "Per nombre"
+
+msgid "Cannot access the snapshot"
+msgstr "No es pot accedir a la instantània"
+
+msgid "Cannot read snapshot contents: enable “Grant access to the .snapshots folder” (SYNC_ACL)"
+msgstr "No es pot llegir el contingut de les instantànies: activeu «Dona accés a la carpeta .snapshots» (SYNC_ACL)"
+
+msgid "Cannot read the snapshots."
+msgstr "No es poden llegir les instantànies."
+
+msgid "Change"
+msgstr "Canvi"
+
+msgid "Changed"
+msgstr "Canviat"
+
+msgid "Changelog"
+msgstr "Registre de canvis"
+
+msgid "Changelog saved"
+msgstr "S'ha desat el registre"
+
+msgid "Checkpoints"
+msgstr "Punts de control"
+
+msgid "Clean up by number"
+msgstr "Neteja per nombre"
+
+msgid "Clean up now"
+msgstr "Neteja ara"
+
+msgid "Clean up now?"
+msgstr "Voleu netejar ara?"
+
+msgid "Clean up old snapshots"
+msgstr "Neteja les antigues"
+
+msgid "Cleaning up “{cfg}”"
+msgstr "S'està netejant «{cfg}»"
+
+msgid "Cleanup"
+msgstr "Neteja"
+
+msgid "Cleanup completed"
+msgstr "Neteja acabada"
+
+msgid "Cleanup “{name}” on {n} snapshot"
+msgid_plural "Cleanup “{name}” on {n} snapshots"
+msgstr[0] "Neteja «{name}» en {n} instantània"
+msgstr[1] "Neteja «{name}» en {n} instantànies"
+
+msgid "Cleanup: {long}"
+msgstr "Neteja: {long}"
+
+msgid "Close"
+msgstr "Tanca"
+
+msgid "Closes the pair started by"
+msgstr "Tanca el parell de"
+
+msgid "Compare in the background"
+msgstr "Compara en segon pla"
+
+msgid "Compare with"
+msgstr "Compara amb"
+
+msgid "Comparing snapshots…"
+msgstr "S'estan comparant les instantànies…"
+
+msgid "Comparison"
+msgstr "Comparació"
+
+msgid "Completed"
+msgstr "Acabat"
+
+msgid "Completed with warnings"
+msgstr "Acabat amb avisos"
+
+msgid "Configuration"
+msgstr "Configuració"
+
+msgid "Configuration settings"
+msgstr "Paràmetres"
+
+msgid "Configuration settings…"
+msgstr "Paràmetres…"
+
+msgid "Configuration “{cfg}” deleted"
+msgstr "S'ha suprimit la configuració «{cfg}»"
+
+msgid "Configuration “{n}” created"
+msgstr "S'ha creat la configuració «{n}»"
+
+msgid "Copy path"
+msgstr "Copia el camí"
+
+msgid "Could not compare"
+msgstr "No s'ha pogut comparar"
+
+msgid "Could not connect to snapperd"
+msgstr "No s'ha pogut connectar amb snapperd"
+
+msgid "Could not load changes"
+msgstr "No s'han pogut carregar els canvis"
+
+msgid "Could not read configurations"
+msgstr "No s'han pogut llegir les configuracions"
+
+msgid "Could not read its status"
+msgstr "No se n'ha pogut llegir l'estat"
+
+msgid "Could not read snapshots"
+msgstr "No s'han pogut llegir les instantànies"
+
+msgid "Could not read the response: {e}"
+msgstr "No s'ha pogut llegir la resposta: {e}"
+
+msgid "Could not save"
+msgstr "No s'ha pogut desar"
+
+msgid "Could not save appearance"
+msgstr "No s'ha pogut desar l'aparença"
+
+msgid "Could not save language: {error}"
+msgstr "No s'ha pogut desar l'idioma: {error}"
+
+msgid "Could not save settings: {e}"
+msgstr "No s'han pogut desar els paràmetres: {e}"
+
+msgid "Could not verify the resulting status"
+msgstr "No s'ha pogut comprovar com ha quedat"
+
+msgid "Could not verify the resulting status: {e}"
+msgstr "No s'ha pogut comprovar com ha quedat: {e}"
+
+msgid "Counts towards “Maximum important”"
+msgstr "Compta per a «Màxim d'importants»"
+
+msgid "Create one from the main menu → “New configuration…”"
+msgstr "Creeu-ne una des del menú principal → «Configuració nova…»"
+
+msgid "Create timeline snapshots"
+msgstr "Crea instantànies periòdiques"
+
+msgid "Created by the “Timeline snapshots” routine. How many of each type to keep:"
+msgstr "Les crea la rutina «Instantànies periòdiques». Quantes se'n conserven de cada tipus:"
+
+msgid "Creates a snapshot of “root” at every boot"
+msgstr "Crea una instantània de «root» a cada arrencada"
+
+msgid "Creates snapshots in configurations with “Create timeline snapshots” enabled"
+msgstr "Crea instantànies a les configuracions que tenen activat «Crea instantànies periòdiques»"
+
+msgid "Current system"
+msgstr "Sistema actual"
+
+msgid "Daily"
+msgstr "Diàries"
+
+msgid "Dark"
+msgstr "Fosc"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Date (post)"
+msgstr "Data (post)"
+
+msgid "Delete"
+msgstr "Suprimeix"
+
+msgid "Delete configuration"
+msgstr "Suprimeix la configuració"
+
+msgid "Delete snapshot?"
+msgstr "Voleu suprimir la instantània?"
+
+msgid "Delete snapshot…"
+msgstr "Suprimeix la instantània…"
+
+msgid "Delete unchanged pairs"
+msgstr "Suprimeix els parells sense canvis"
+
+msgid "Delete {n} snapshot?"
+msgid_plural "Delete {n} snapshots?"
+msgstr[0] "Voleu suprimir {n} instantània?"
+msgstr[1] "Voleu suprimir {n} instantànies?"
+
+msgid "Delete “{cfg}”?"
+msgstr "Voleu suprimir «{cfg}»?"
+
+msgid "Deleted"
+msgstr "Suprimit"
+
+msgid "Deleted items"
+msgstr "Suprimits"
+
+msgid "Deleted only"
+msgstr "Només els suprimits"
+
+msgid "Deleted {deleted} of {arg0}; snapper did not delete {arg1} (they may be in use or protected)"
+msgstr "S'han suprimit {deleted} de {arg0}; snapper no ha suprimit {arg1} (potser estan en ús o protegides)"
+
+msgid "Deletes excess snapshots according to each configuration's limits"
+msgstr "Suprimeix les instantànies que sobren segons els límits de cada configuració"
+
+msgid "Description"
+msgstr "Descripció"
+
+msgid "Device"
+msgstr "Dispositiu"
+
+msgid "Disable to allow modifications later"
+msgstr "Desactiveu-ho per poder modificar-la més endavant"
+
+msgid "Disable to allow modifications to the snapshot"
+msgstr "Si ho desactiveu, la instantània es pot modificar"
+
+msgid "Disabled"
+msgstr "Desactivada"
+
+msgid "Dismiss"
+msgstr "Descarta"
+
+msgid "Does not exist in either version"
+msgstr "No existeix en cap de les dues versions"
+
+msgid "Done. Restart to boot from the snapshot."
+msgstr "Fet. Reinicieu per arrencar des de la instantània."
+
+msgid "Empty pre/post pairs"
+msgstr "Parells pre/post buits"
+
+msgid "Enabled, but currently stopped"
+msgstr "Activada, però ara aturada"
+
+msgid "Error processing changes"
+msgstr "Error en processar els canvis"
+
+msgid "Error reading the change list"
+msgstr "Error en llegir la llista de canvis"
+
+msgid "Exists in"
+msgstr "Existeix a"
+
+msgid "Explore in Files"
+msgstr "Explora al gestor de fitxers"
+
+msgid "File"
+msgstr "Fitxer"
+
+msgid "Files on the current system in the {arg0} will be modified. Items {scope} {to}.{arg1}"
+msgstr "Es modificaran fitxers del sistema actual a la {arg0}. Els elements {scope} {to}.{arg1}"
+
+msgid "Files on the current system in the {arg0} will be modified: changes made {interval} will be undone. {arg1} new items will be deleted, {arg2} modified items will return to their version in #{a}, and {arg3} deleted items will be recovered."
+msgstr "Es modificaran fitxers del sistema actual a la {arg0}: es desfaran els canvis fets {interval}. {arg1} elements nous se suprimiran, {arg2} de modificats tornaran a la seva versió de #{a} i {arg3} de suprimits es recuperaran."
+
+msgid "Filesystem"
+msgstr "Sistema de fitxers"
+
+msgid "Filter"
+msgstr "Filtre"
+
+msgid "Folder"
+msgstr "Carpeta"
+
+msgid "Follow system"
+msgstr "Segueix el sistema"
+
+msgid "For snapshots with “number” cleanup, such as package installation snapshots"
+msgstr "Per a instantànies amb neteja «number», com les d'instal·lar paquets"
+
+msgid "General"
+msgstr "General"
+
+msgid "Grant access to the .snapshots folder"
+msgstr "Dona accés a la carpeta .snapshots"
+
+msgid "Graphical interface for Snapper"
+msgstr "Interfície gràfica per a Snapper"
+
+msgid "Group"
+msgstr "Grup"
+
+msgid "Groups"
+msgstr "Grups"
+
+msgid "Hourly"
+msgstr "Per hora"
+
+msgid "If unchanged"
+msgstr "Si no canvia"
+
+msgid "If you close now, the window will be hidden and the application will continue running in the background until the operations finish. You will not see progress or warnings."
+msgstr "Si tanqueu ara, la finestra s'amagarà i l'aplicació continuarà en segon pla fins que acabin les operacions. No en veureu el progrés ni els avisos."
+
+msgid "Important"
+msgstr "Important"
+
+msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
+msgstr "A la configuració «{cfg}» se suprimiran {what}, segons els seus paràmetres. És el mateix que fa la neteja automàtica de snapper. No es pot desfer."
+
+msgid "Information"
+msgstr "Informació"
+
+msgid "Invalid line in the change list: {line}"
+msgstr "Línia no vàlida a la llista de canvis: {line}"
+
+msgid "Keep"
+msgstr "Conserva"
+
+msgid "Keep (no automatic cleanup)"
+msgstr "Conserva (sense neteja automàtica)"
+
+msgid "Keyboard shortcuts"
+msgstr "Dreceres de teclat"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Language saved. Restart the application to apply it."
+msgstr "S'ha desat l'idioma. Reinicieu l'aplicació per aplicar-lo."
+
+msgid "Last modified"
+msgstr "Última modificació"
+
+msgid "Light"
+msgstr "Clar"
+
+msgid "Link to"
+msgstr "Enllaç a"
+
+msgid "Loading folder…"
+msgstr "S'està carregant la carpeta…"
+
+msgid "Loading…"
+msgstr "S'està carregant…"
+
+msgid "Main menu"
+msgstr "Menú principal"
+
+msgid "Maximum"
+msgstr "Màxim"
+
+msgid "Maximum important"
+msgstr "Màxim d'importants"
+
+msgid "Maximum snapshot usage"
+msgstr "Ús màxim de les instantànies"
+
+msgid "Minimum age for deletion"
+msgstr "Antiguitat mínima per suprimir"
+
+msgid "Minimum free space"
+msgstr "Espai lliure mínim"
+
+msgid "Minutes"
+msgstr "Minuts"
+
+msgid "Modified"
+msgstr "Modificat"
+
+msgid "Modified items"
+msgstr "Modificats"
+
+msgid "Modified only"
+msgstr "Només els modificats"
+
+msgid "Monthly"
+msgstr "Mensuals"
+
+msgid "Name (e.g. home)"
+msgstr "Nom (p. ex. home)"
+
+msgid "New"
+msgstr "Nou"
+
+msgid "New configuration"
+msgstr "Configuració nova"
+
+msgid "New configuration…"
+msgstr "Configuració nova…"
+
+msgid "New only"
+msgstr "Només els nous"
+
+msgid "New snapshot"
+msgstr "Instantània nova"
+
+msgid "Next: {next} · Last: {last}"
+msgstr "Pròxima: {next} · Última: {last}"
+
+msgid "No changes"
+msgstr "Sense canvis"
+
+msgid "No changes of this kind in this folder"
+msgstr "No hi ha canvis d'aquest tipus en aquesta carpeta"
+
+msgid "No changes to this item"
+msgstr "Sense canvis propis"
+
+msgid "No changes to undo"
+msgstr "No hi ha canvis per desfer"
+
+msgid "No configurations"
+msgstr "No hi ha cap configuració"
+
+msgid "No description"
+msgstr "Sense descripció"
+
+msgid "No permission"
+msgstr "Sense permís"
+
+msgid "No permission: your user is not in ALLOW_USERS or ALLOW_GROUPS"
+msgstr "Sense permís: el vostre usuari no és a ALLOW_USERS ni a ALLOW_GROUPS"
+
+msgid "No results"
+msgstr "Sense resultats"
+
+msgid "No snapshots"
+msgstr "No hi ha cap instantània"
+
+msgid "Not authorized"
+msgstr "No autoritzat"
+
+msgid "Not installed"
+msgstr "No instal·lada"
+
+msgid "Not saved (invalid value): {arg0}"
+msgstr "No s'han desat (valor no vàlid): {arg0}"
+
+msgid "Nothing to show"
+msgstr "No hi ha res per mostrar"
+
+msgid "Number"
+msgstr "Nombre"
+
+msgid "Number cleanup"
+msgstr "Neteja per nombre"
+
+msgid "Open"
+msgstr "Obre"
+
+msgid "Open Checkpoints"
+msgstr "Obre Punts de control"
+
+msgid "Operation cancelled"
+msgstr "S'ha cancel·lat l'operació"
+
+msgid "Operation in progress"
+msgstr "Operació en marxa"
+
+msgid "Operations are in progress"
+msgstr "Hi ha operacions en marxa"
+
+msgid "Other"
+msgstr "Una altra"
+
+msgid "Other: {arg0}"
+msgstr "Altre: {arg0}"
+
+msgid "Owner"
+msgstr "Propietari"
+
+msgid "Parent folder (Alt+↑)"
+msgstr "Carpeta superior (Alt+↑)"
+
+msgid "Path"
+msgstr "Camí"
+
+msgid "Path (e.g. /home)"
+msgstr "Camí (p. ex. /home)"
+
+msgid "Path copied"
+msgstr "S'ha copiat el camí"
+
+msgid "Permission denied. Ask an administrator to check ALLOW_USERS and ALLOW_GROUPS for this Snapper configuration."
+msgstr "Sense permís. Demaneu a un administrador que revisi ALLOW_USERS i ALLOW_GROUPS en aquesta configuració de Snapper."
+
+msgid "Permissions"
+msgstr "Permisos"
+
+msgid "Pipe (FIFO)"
+msgstr "Conducte (FIFO)"
+
+msgid "Preparing…"
+msgstr "S'està preparant…"
+
+msgid "Press + to create the first one."
+msgstr "Premeu + per crear la primera."
+
+msgid "Processing changes ({n})…"
+msgstr "S'estan processant els canvis ({n})…"
+
+msgid "Properties"
+msgstr "Propietats"
+
+msgid "Properties of this folder"
+msgstr "Propietats d'aquesta carpeta"
+
+msgid "Quarterly"
+msgstr "Trimestrals"
+
+msgid "Quota group"
+msgstr "Grup de quota"
+
+msgid "Read-only"
+msgstr "Només lectura"
+
+msgid "Required to explore and view differences"
+msgstr "Cal per explorar i veure les diferències"
+
+msgid "Requires Btrfs quotas (QGROUP). Applies during cleanup."
+msgstr "Necessita quotes de Btrfs (QGROUP). S'aplica en netejar."
+
+msgid "Restart to finish"
+msgstr "Reinicieu per acabar"
+
+msgid "Restoration incomplete: {arg0}. Some files may already have been restored ({done} items processed); review the changes before retrying."
+msgstr "Restauració incompleta: {arg0}. Potser una part ja s'ha restaurat ({done} elements processats); reviseu els canvis abans de tornar-ho a provar."
+
+msgid "Restore as it was in {old_label}"
+msgstr "Restaura com estava a {old_label}"
+
+msgid "Restore everything inside…"
+msgstr "Restaura tot el que hi ha a dins…"
+
+msgid "Restore items shown…"
+msgstr "Restaura el que es mostra…"
+
+msgid "Restore {n} item?"
+msgid_plural "Restore {n} items?"
+msgstr[0] "Voleu restaurar {n} element?"
+msgstr[1] "Voleu restaurar {n} elements?"
+
+msgid "Restore?"
+msgstr "Voleu restaurar?"
+
+msgid "Restore…"
+msgstr "Restaura…"
+
+msgid "Restoring {arg0}"
+msgstr "S'està restaurant {arg0}"
+
+msgid "Restoring {arg0} items to #{a}"
+msgstr "S'estan restaurant {arg0} elements a #{a}"
+
+msgid "Retry"
+msgstr "Torna-ho a provar"
+
+msgid "Rolling back to #{n}"
+msgstr "S'està tornant a #{n}"
+
+msgid "Run now"
+msgstr "Executa ara"
+
+msgid "Running, but will not start at boot"
+msgstr "En marxa, però no s'activarà en arrencar"
+
+msgid "Save changelog"
+msgstr "Desa el registre"
+
+msgid "Search (Ctrl+F)"
+msgstr "Cerca (Ctrl+F)"
+
+msgid "Search changes"
+msgstr "Cerca en els canvis"
+
+msgid "Select"
+msgstr "Selecciona"
+
+msgid "Select all"
+msgstr "Selecciona-ho tot"
+
+msgid "Select {arg0}"
+msgstr "Selecciona {arg0}"
+
+msgid "Select {arg0} {arg1}"
+msgstr "Selecciona {arg0} {arg1}"
+
+msgid "Settings for “{cfg}”"
+msgstr "Paràmetres de «{cfg}»"
+
+msgid "Settings saved"
+msgstr "S'han desat els paràmetres"
+
+msgid "Show"
+msgstr "Mostra"
+
+msgid "Show unchanged files"
+msgstr "Mostra els fitxers sense canvis"
+
+msgid "Show {arg0} more"
+msgstr "Mostra'n {arg0} més"
+
+msgid "Showing {n} of {f} results; refine the search"
+msgstr "Es mostren {n} de {f} resultats; afineu la cerca"
+
+msgid "Single"
+msgstr "Única"
+
+msgid "Size"
+msgstr "Mida"
+
+msgid "Snapper accepted the deletion, but the result could not be verified; reload the list"
+msgstr "Snapper ha acceptat la supressió, però no s'ha pogut comprovar el resultat; torneu a carregar la llista"
+
+msgid "Snapper has prepared startup from snapshot #{n}. The current system will not change until you restart."
+msgstr "Snapper ha preparat l'arrencada des de la instantània #{n}. El sistema actual no canviarà fins que reinicieu."
+
+msgid "Snapshot #{n} created"
+msgstr "S'ha creat la instantània #{n}"
+
+msgid "Snapshot at boot"
+msgstr "Instantània en arrencar"
+
+msgid "Snapshot unmounted"
+msgstr "S'ha desmuntat la instantània"
+
+msgid "Snapshot updated"
+msgstr "S'ha actualitzat la instantània"
+
+msgid "Snapshots"
+msgstr "Instantànies"
+
+msgid "Snapshots #{a} and #{b} are unchanged. Files changed between #{a} and #{b} return to their version in #{a}, even if changed again after #{b}: those later changes are lost. Other files are not touched."
+msgstr "Les instantànies #{a} i #{b} no canvien. Els fitxers que van canviar entre #{a} i #{b} tornen a la seva versió de #{a} encara que hagin tornat a canviar després de #{b}: aquests canvis posteriors es perden. La resta de fitxers no es toca."
+
+msgid "Space"
+msgstr "Espai"
+
+msgid "Starting…"
+msgstr "S'està iniciant…"
+
+msgid "Status"
+msgstr "Estat"
+
+msgid "Stopping…"
+msgstr "S'està aturant…"
+
+msgid "Subvolume"
+msgstr "Subvolum"
+
+msgid "Subvolume root"
+msgstr "Arrel del subvolum"
+
+msgid "Symbolic link"
+msgstr "Enllaç simbòlic"
+
+msgid "System language"
+msgstr "Idioma del sistema"
+
+msgid "The administrator session has closed"
+msgstr "S'ha tancat la sessió d'administrador"
+
+msgid "The change list was incomplete: {arg0} of {expected} files"
+msgstr "La llista de canvis ha arribat incompleta: {arg0} de {expected} fitxers"
+
+msgid "The comparison has changed; open it again"
+msgstr "La comparació ha canviat; torneu a obrir-la"
+
+msgid "The configuration and all its snapshots will be deleted. This cannot be undone."
+msgstr "Se suprimiran la configuració i totes les seves instantànies. No es pot desfer."
+
+msgid "The current system in the {arg0} will be modified: {arg1} {arg2}."
+msgstr "Es modificarà el sistema actual a la {arg0}: {arg1} {arg2}."
+
+msgid "The following will be permanently deleted:\n\n{arg0}"
+msgstr "Se suprimiran permanentment:\n\n{arg0}"
+
+msgid "The routine only creates snapshots for configurations enabled here."
+msgstr "La rutina només crea instantànies a les configuracions activades aquí."
+
+msgid "The selection was from another configuration and has been discarded"
+msgstr "La selecció era d'una altra configuració i s'ha descartat"
+
+msgid "The “default” template will be used. The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "Es farà servir la plantilla «default». El camí ha de ser un subvolum Btrfs o el punt de muntatge d'un volum LVM d'aprovisionament prim (thin)."
+
+msgid "There are no changes to restore here"
+msgstr "Aquí no hi ha canvis per restaurar"
+
+msgid "There was nothing to delete"
+msgstr "No hi havia res per suprimir"
+
+msgid "This version of snapper does not support creating writable snapshots"
+msgstr "Aquesta versió de snapper no permet crear instantànies on es pugui escriure"
+
+msgid "Timeline"
+msgstr "Periòdica"
+
+msgid "Timeline (timeline)"
+msgstr "Periòdica (timeline)"
+
+msgid "Timeline snapshots"
+msgstr "Instantànies periòdiques"
+
+msgid "Timeline snapshots enabled"
+msgstr "S'han activat les instantànies periòdiques"
+
+msgid "Timeline snapshots per configuration"
+msgstr "Instantànies periòdiques per configuració"
+
+msgid "Timers"
+msgstr "Temporitzadors"
+
+msgid "Try a different name or remove the filter"
+msgstr "Proveu un altre nom o traieu el filtre"
+
+msgid "Type"
+msgstr "Tipus"
+
+msgid "Unchanged pre/post pair"
+msgstr "Parell pre/post sense canvis"
+
+msgid "Unchanged pre/post pairs"
+msgstr "Parells pre/post sense canvis"
+
+msgid "Unmount"
+msgstr "Desmunta"
+
+msgid "User"
+msgstr "Usuari"
+
+msgid "User data (key=value, …)"
+msgstr "Dades d'usuari (clau=valor, …)"
+
+msgid "User data contains commas; edit it using snapper"
+msgstr "Les dades d'usuari contenen comes; editeu-les amb snapper"
+
+msgid "Users"
+msgstr "Usuaris"
+
+msgid "Users and groups that can use this configuration without being root"
+msgstr "Usuaris i grups que poden fer servir aquesta configuració sense ser root"
+
+msgid "Wait for the comparison to load"
+msgstr "Espereu que la comparació estigui carregada"
+
+msgid "Wait for the list to update"
+msgstr "Espereu que la llista s'actualitzi"
+
+msgid "Waiting for authorization…"
+msgstr "S'està esperant l'autorització…"
+
+msgid "Warnings"
+msgstr "Avisos"
+
+msgid "Warnings ({arg0})"
+msgstr "Avisos ({arg0})"
+
+msgid "Weekly"
+msgstr "Setmanals"
+
+msgid "Yearly"
+msgstr "Anuals"
+
+msgid "_Cancel"
+msgstr "_Cancel·la"
+
+msgid "_Clean up"
+msgstr "_Neteja"
+
+msgid "_Close when finished"
+msgstr "_Tanca en acabar"
+
+msgid "_Create"
+msgstr "_Crea"
+
+msgid "_Delete"
+msgstr "_Suprimeix"
+
+msgid "_OK"
+msgstr "_D'acord"
+
+msgid "_Restore"
+msgstr "_Restaura"
+
+msgid "_Roll back to this snapshot"
+msgstr "_Torna a aquesta instantània"
+
+msgid "_Save"
+msgstr "_Desa"
+
+msgid "_Stay here"
+msgstr "_Queda't aquí"
+
+msgid "_Undo all changes"
+msgstr "_Desfés tots els canvis"
+
+msgid "a moment ago"
+msgstr "fa un moment"
+
+msgid "between #{a} and #{b}"
+msgstr "entre #{a} i #{b}"
+
+msgid "configuration “{cfg}”"
+msgstr "configuració «{cfg}»"
+
+msgid "configuration “{cfg}” ({arg0})"
+msgstr "configuració «{cfg}» ({arg0})"
+
+msgid "content"
+msgstr "contingut"
+
+msgid "from #{a} until now"
+msgstr "des de #{a} fins ara"
+
+msgid "from {arg0}"
+msgstr "de {arg0}"
+
+msgid "group"
+msgstr "grup"
+
+msgid "in {arg0}"
+msgstr "a {arg0}"
+
+msgid "in {s}"
+msgstr "d'aquí a {s}"
+
+msgid "matching “{arg0}”"
+msgstr "que coincideixen amb «{arg0}»"
+
+msgid "never"
+msgstr "mai"
+
+msgid "no error output"
+msgstr "sense sortida d'errors"
+
+msgid "no output"
+msgstr "sense sortida"
+
+msgid "now"
+msgstr "ara"
+
+msgid "owner"
+msgstr "propietari"
+
+msgid "permissions"
+msgstr "permisos"
+
+msgid "pre/post pairs with “If unchanged” cleanup that have no changes"
+msgstr "els parells pre/post amb neteja «Si no canvia» que no tinguin canvis"
+
+msgid "selected"
+msgstr "seleccionats"
+
+msgid "snapperd is not available. Is snapper installed?"
+msgstr "snapperd no està disponible. Teniu snapper instal·lat?"
+
+msgid "snapshots with “By number” cleanup that exceed the number limits"
+msgstr "les instantànies amb neteja «Per nombre» que passin dels límits per nombre"
+
+msgid "systemd has not finished yet (the routine is “{s}”)"
+msgstr "systemd encara no ha acabat (la rutina està «{s}»)"
+
+msgid "systemd is not available"
+msgstr "systemd no està disponible"
+
+msgid "systemd reported no error, but the routine does not appear to be installed"
+msgstr "systemd no ha donat cap error, però sembla que la rutina no està instal·lada"
+
+msgid "systemd reported no error, but the routine is not disabled and stopped"
+msgstr "systemd no ha donat cap error, però la rutina no ha quedat desactivada i aturada"
+
+msgid "systemd reported no error, but the routine is not enabled and running"
+msgstr "systemd no ha donat cap error, però la rutina no ha quedat activada i en marxa"
+
+msgid "systemd routines. They apply to all configurations."
+msgstr "Rutines de systemd. Valen per a totes les configuracions."
+
+msgid "timeline snapshots that exceed the hourly, daily, monthly and yearly limits"
+msgstr "les instantànies periòdiques que passin dels límits per hora, dia, mes i any"
+
+msgid "type"
+msgstr "tipus"
+
+msgid "will return to its state in #{a}"
+msgstr "tornarà al seu estat de #{a}"
+
+msgid "will return to its state in #{a} (its changes between #{a} and #{b} will be undone)"
+msgstr "quedarà com estava a #{a} (es desfan els seus canvis entre #{a} i #{b})"
+
+msgid "will return to their state in #{a}"
+msgstr "tornaran al seu estat de #{a}"
+
+msgid "will return to their state in #{a} (changes made between #{a} and #{b} will be undone)"
+msgstr "quedaran com estaven a #{a} (es desfan els canvis fets entre #{a} i #{b})"
+
+msgid "{arg0} (fraction or size)"
+msgstr "{arg0} (fracció o mida)"
+
+msgid "{arg0} (invalid encoding)"
+msgstr "{arg0} (codificació no vàlida)"
+
+msgid "{arg0} (number or “min-max” range)"
+msgstr "{arg0} (nombre o interval «mín-màx»)"
+
+msgid "{arg0} days"
+msgstr "{arg0} dies"
+
+msgid "{arg0} exited with code {c}"
+msgstr "{arg0} ha acabat amb el codi {c}"
+
+msgid "{arg0} was interrupted"
+msgstr "{arg0} s'ha interromput"
+
+msgid "{arg0}: cleanup “{arg1}”"
+msgstr "{arg0}: neteja «{arg1}»"
+
+msgid "{done} items restored"
+msgstr "{done} elements restaurats"
+
+msgid "{done} items restored, with warnings"
+msgstr "{done} elements restaurats, amb avisos"
+
+msgid "{done} of {total}"
+msgstr "{done} de {total}"
+
+msgid "{label} (pairs only)"
+msgstr "{label} (només parells)"
+
+msgid "{label} will be permanently deleted."
+msgstr "{label} se suprimirà permanentment."
+
+msgid "{left} of {arg0} remaining"
+msgstr "En queden {left} de {arg0}"
+
+msgid "{n} deleted item"
+msgid_plural "{n} deleted items"
+msgstr[0] "{n} suprimit"
+msgstr[1] "{n} suprimits"
+
+msgid "{n} item selected"
+msgid_plural "{n} items selected"
+msgstr[0] "{n} seleccionat"
+msgstr[1] "{n} seleccionats"
+
+msgid "{n} modified item"
+msgid_plural "{n} modified items"
+msgstr[0] "{n} modificat"
+msgstr[1] "{n} modificats"
+
+msgid "{n} new item"
+msgid_plural "{n} new items"
+msgstr[0] "{n} nou"
+msgstr[1] "{n} nous"
+
+msgid "{n} operations in progress"
+msgstr "{n} operacions en marxa"
+
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] "{n} resultat"
+msgstr[1] "{n} resultats"
+
+msgid "{n} snapshot"
+msgid_plural "{n} snapshots"
+msgstr[0] "{n} instantània"
+msgstr[1] "{n} instantànies"
+
+msgid "{n} snapshot deleted"
+msgid_plural "{n} snapshots deleted"
+msgstr[0] "{n} instantània suprimida"
+msgstr[1] "{n} instantànies suprimides"
+
+msgid "{n} snapshot selected"
+msgid_plural "{n} snapshots selected"
+msgstr[0] "{n} seleccionada"
+msgstr[1] "{n} seleccionades"
+
+msgid "{removed}, with warnings"
+msgstr "{removed}, amb avisos"
+
+msgid "{s} ago"
+msgstr "fa {s}"
+
+msgid "“{arg0}” running"
+msgstr "«{arg0}» en marxa"
+
+msgid "“{part}” has no key"
+msgstr "«{part}» no té clau"
+
+msgid "“{part}” is not in key=value form"
+msgstr "«{part}» no té la forma clau=valor"
+
+msgid "… and {arg0} more"
+msgstr "… i {arg0} més"
+
+msgctxt "language autonym"
+msgid "English"
+msgstr "Català"
+
+msgctxt "snapshot type"
+msgid "Post"
+msgstr "Post"
+
+msgctxt "snapshot type"
+msgid "Pre"
+msgstr "Pre"
+
+msgctxt "snapshot type"
+msgid "Pre/Post"
+msgstr "Pre/Post"
+
+msgid "Btrfs quotas"
+msgstr "Quotes de Btrfs"
+
+msgid "Not set up: the space limits are not applied and the space each snapshot uses is unknown"
+msgstr "Sense configurar: no s'apliquen els límits d'espai ni se sap quant ocupa cada instantània"
+
+msgid "Set up"
+msgstr "Configura"
+
+msgid "Btrfs quotas set up"
+msgstr "S'han configurat les quotes de Btrfs"
+
+msgid "{size} used"
+msgstr "{size} usats"
+
+msgid "Match Folder"
+msgstr "Iguala les carpetes"
+
+msgid "Add snapshot"
+msgstr "Afegeix una instantània"
+
+msgid "Remove explorer"
+msgstr "Treu l'explorador"
+
+msgid "Choose up to four snapshots"
+msgstr "Trieu fins a quatre instantànies"
+
+msgid "No selected snapshots are available"
+msgstr "Cap de les instantànies seleccionades està disponible"
+
+msgid "Snapshot to display"
+msgstr "Instantània que es mostra"
+
+msgid "More Options"
+msgstr "Més opcions"
+
+msgid "Parent folder"
+msgstr "Carpeta superior"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Refresh"
+msgstr "Actualitza"
+
+msgid "Empty folder"
+msgstr "Carpeta buida"
+
+msgid "This folder does not exist in this snapshot"
+msgstr "Aquesta carpeta no existeix en aquesta instantània"
+
+msgid "Could not open folder: {error}"
+msgstr "No s'ha pogut obrir la carpeta: {error}"
+
+msgid "Could not read the snapshot"
+msgstr "No s'ha pogut llegir la instantània"
+
+msgid "Could not match folders"
+msgstr "No s'han pogut igualar les carpetes"
+
+msgid "Compare"
+msgstr "Compara"
+
+msgid "Edit"
+msgstr "Edita"
+
+msgid "Hide"
+msgstr "Amaga"
+
+msgid "Show hidden subvolumes"
+msgstr "Mostra els subvolums amagats"
+
+msgid "All subvolumes are hidden"
+msgstr "Tots els subvolums estan amagats"
+
+msgid "Select a snapshot to explore it"
+msgstr "Seleccioneu una instantània per explorar-la"
+
+msgid "Deselect all"
+msgstr "Desselecciona-ho tot"
+
+msgid "Copy paths"
+msgstr "Copia els camins"
+
+msgid "Show by operation"
+msgstr "Mostra per operació"
+
+msgid "Show in chronological order"
+msgstr "Mostra en ordre cronològic"
+
+msgid "Date unknown"
+msgstr "Data desconeguda"
+
+msgid "No later than {date}"
+msgstr "Com a molt tard, {date}"
+
+msgid "Context menu"
+msgstr "Menú contextual"
+
+msgid "File explorer"
+msgstr "Explorador de fitxers"
+
+msgid "Compare {n} snapshot"
+msgid_plural "Compare {n} snapshots"
+msgstr[0] "Compara {n} instantània"
+msgstr[1] "Compara {n} instantànies"
+
+msgid "Delete {n} snapshot…"
+msgid_plural "Delete {n} snapshots…"
+msgstr[0] "Suprimeix {n} instantània…"
+msgstr[1] "Suprimeix {n} instantànies…"
+
+msgid "Restore {n} item…"
+msgid_plural "Restore {n} items…"
+msgstr[0] "Restaura {n} element…"
+msgstr[1] "Restaura {n} elements…"
+
+msgid "Hide subvolumes again"
+msgstr "Torna a amagar els subvolums"
+
+msgid "Browse, create and delete snapshots, compare them with each other or with the current system, and restore single files or a whole snapshot."
+msgstr "Exploreu, creeu i suprimiu instantànies, compareu-les entre si o amb el sistema actual i restaureu fitxers solts o una instantània sencera."
+
+msgid "It also manages the settings of each subvolume and the routines that create and clean up snapshots automatically."
+msgstr "També gestiona els paràmetres de cada subvolum i les rutines que creen i netegen instantànies automàticament."
+
+msgid "{name} documentation"
+msgstr "Documentació de {name}"
+
+msgid "Active"
+msgstr "Activa"
+
+msgid "After restarting, the system will start from snapshot #{n}, and what you change will be saved in it."
+msgstr "Després de reiniciar, el sistema arrencarà des de la instantània #{n} i el que canvieu s'hi desarà."
+
+msgid "All"
+msgstr "Totes"
+
+msgid "Before and after a command"
+msgstr "Abans i després d'una ordre"
+
+msgid "Command"
+msgstr "Ordre"
+
+msgid "Comparing…"
+msgstr "S'està comparant…"
+
+msgid "Compress the change lists"
+msgstr "Comprimeix les llistes de canvis"
+
+msgid "Contents"
+msgstr "Contingut"
+
+msgid "Copy of"
+msgstr "Còpia de"
+
+msgid "Default"
+msgstr "Predeterminada"
+
+msgid "Extended attributes"
+msgstr "Atributs estesos"
+
+msgid "Free space to reach (GiB)"
+msgstr "Espai lliure que cal assolir (GiB)"
+
+msgid "Free up space"
+msgstr "Allibera espai"
+
+msgid "Include the other configurations on this filesystem"
+msgstr "Inclou les altres configuracions d'aquest sistema de fitxers"
+
+msgid "It runs as your user and without a terminal"
+msgstr "S'executa amb el vostre usuari i sense terminal"
+
+msgid "New snapshot from this one…"
+msgstr "Instantània nova a partir d'aquesta…"
+
+msgid "Set as default"
+msgstr "Estableix com a predeterminada"
+
+msgid "Snapshots that exceed the limits in the settings will be deleted until there is enough free space. This cannot be undone."
+msgstr "Se suprimiran instantànies que superin els límits dels paràmetres fins que hi hagi prou espai lliure. No es pot desfer."
+
+msgid "Stop"
+msgstr "Atura"
+
+msgid "Tell me when the space is free"
+msgstr "Avisa'm quan l'espai estigui lliure"
+
+msgid "Template"
+msgstr "Plantilla"
+
+msgid "The current system will be saved in a new snapshot. After restarting, the system will start from a writable copy of #{n}."
+msgstr "El sistema actual es desarà en una instantània nova. Després de reiniciar, el sistema arrencarà des d'una còpia de la #{n} on es pot escriure."
+
+msgid "The system is running from this snapshot"
+msgstr "El sistema funciona des d'aquesta instantània"
+
+msgid "The system will start from this snapshot after restarting"
+msgstr "El sistema arrencarà des d'aquesta instantània després de reiniciar"
+
+msgid "This computer always starts from the same subvolume (rootflags=subvol=…), so this may have no effect."
+msgstr "Aquest ordinador sempre arrenca des del mateix subvolum (rootflags=subvol=…), de manera que potser això no tindrà efecte."
+
+msgid "This snapshot is read-only: the system may not start properly from it."
+msgstr "Aquesta instantània és només de lectura: potser el sistema no hi arrencarà bé."
+
+msgid "This system is not set up to roll back to a snapshot."
+msgstr "Aquest sistema no està preparat per tornar a una instantània."
+
+msgid "{free} free of {size}"
+msgstr "{free} lliures de {size}"
+
+msgid "The path must be a Btrfs subvolume or the mount point of a thin-provisioned LVM volume."
+msgstr "El camí ha de ser un subvolum Btrfs o el punt de muntatge d'un volum LVM d'aprovisionament prim (thin)."
+
+msgid "Previous match"
+msgstr "Coincidència anterior"
+
+msgid "Next match"
+msgstr "Coincidència següent"
+
+msgid "Subvolumes without configuration"
+msgstr "Subvolums sense configuració"
+
+msgid "Use the existing subvolume?"
+msgstr "Voleu fer servir el subvolum existent?"
+
+msgid "“{path}” is an empty subvolume that is already mounted. It will be unmounted for a moment so that Snapper can create the configuration, and mounted again. The snapshots will be saved in it."
+msgstr "«{path}» és un subvolum buit que ja està muntat. Es desmuntarà un moment perquè Snapper pugui crear la configuració i es tornarà a muntar. Les instantànies s'hi desaran."
+
+msgid "“{path}” already exists, and Snapper needs to create it. If you do not need what it contains, rename or delete it and try again."
+msgstr "«{path}» ja existeix, i Snapper l'ha de crear. Si no necessiteu el que conté, canvieu-li el nom o suprimiu-lo i torneu-ho a provar."
+
+msgid "{path} cannot be rolled back"
+msgstr "No es pot tornar enrere {path}"
+
+msgid "The current contents of {path} will be saved in a new snapshot, and a writable copy of #{n} will take their place. The startup settings and fstab are not changed."
+msgstr "El contingut actual de {path} es desarà en una instantània nova i una còpia de #{n} on es pot escriure n'ocuparà el lloc. No es canvien l'arrencada ni l'fstab."
+
+msgid "If {path} is in use, the change takes effect after restarting. Restart soon: what is written there until then stays in the new snapshot."
+msgstr "Si {path} està en ús, el canvi s'aplica després de reiniciar. Reinicieu aviat: el que s'hi escrigui fins aleshores es queda a la instantània nova."
+
+msgid "Before rolling back to #{n}"
+msgstr "Abans de tornar a #{n}"
+
+msgid "{path} is now as it was in #{n}. The previous contents are in snapshot #{m}."
+msgstr "{path} torna a estar com a #{n}. El contingut anterior és a la instantània #{m}."
+
+msgid "{path} will be as it was in #{n} after restarting. What is written there until then stays in snapshot #{m}."
+msgstr "{path} estarà com a #{n} després de reiniciar. El que s'hi escrigui fins aleshores es queda a la instantània #{m}."
+
+msgid "/boot is not part of this snapshot and will not be rolled back."
+msgstr "/boot no forma part d'aquesta instantània i no tornarà enrere."
+
+msgid "When restarting, choose the kernel {version} in the boot menu: this snapshot does not have the modules of the newest one."
+msgstr "En reiniciar, trieu el nucli {version} al menú d'arrencada: aquesta instantània no té els mòduls del més nou."
+
+msgid "The system does not mount it by the name of its subvolume (subvol=…), so after restarting it would use the current version again. Checkpoints does not change the system settings."
+msgstr "El sistema no el munta pel nom del seu subvolum (subvol=…), de manera que després de reiniciar tornaria a fer servir la versió actual. Punts de control no canvia la configuració del sistema."
+
+msgid "A previous rollback is waiting for a restart. Restart first."
+msgstr "Un retorn anterior està pendent de reiniciar. Reinicieu primer."
+
+msgid "Something is mounted inside it: {list}"
+msgstr "Hi ha alguna cosa muntada a dins: {list}"
+
+msgid "These subvolumes inside it have no place in this snapshot: {list}"
+msgstr "Aquests subvolums que conté no tenen lloc en aquesta instantània: {list}"
+
+msgid "This snapshot does not have the modules of any kernel in /boot, so the system would not start properly."
+msgstr "Aquesta instantània no té els mòduls de cap nucli de /boot, de manera que el sistema no arrencaria bé."
+
+msgid "Entire subvolume"
+msgstr "Subvolum sencer"
+
+msgid "A copy of the snapshot takes its place, and what is there now is kept in a new snapshot. If it is in use, the change is seen after restarting."
+msgstr "Una còpia de la instantània n'ocupa el lloc i el que hi ha ara es conserva en una instantània nova. Si està en ús, el canvi es veu després de reiniciar."
+
+msgid "File by file"
+msgstr "Fitxer per fitxer"
+
+msgid "Undoes each change right away, without restarting. What is there now is not kept."
+msgstr "Desfà cada canvi a l'instant, sense reiniciar. El que hi ha ara no es conserva."
+
+msgid "btrfs settings"
+msgstr "Paràmetres de btrfs"
+
+msgid "Cloning settings"
+msgstr "Paràmetres de clonació"
+
+msgid "Restore to another folder…"
+msgstr "Restaura en una altra carpeta…"
+
+msgid "Search snapshots"
+msgstr "Cerca instantànies"
+
+msgid "Take, explore, open and delete snapshots from the top bar of GNOME."
+msgstr "Creeu, exploreu, obriu i suprimiu instantànies des de la barra superior del GNOME."
+
+msgid "Install"
+msgstr "Instal·la"
+
+msgid "Installed"
+msgstr "Instal·lada"
+
+msgid "Installed. Log out and back in to start using it."
+msgstr "Instal·lada. Tanqueu la sessió i torneu a entrar per començar a fer-la servir."
+
+msgid "It needs GNOME Shell {version}"
+msgstr "Necessita GNOME Shell {version}"
+
+msgid "This version of Snapper has a bug with LVM: other programs cannot read its snapshots. The user guide explains how to fix it."
+msgstr "Aquesta versió de Snapper té un error amb LVM: els altres programes no poden llegir-ne les instantànies. La guia d'usuari explica com solucionar-ho."
+
+msgid "It could not be checked whether this snapshot has the modules of the kernel in /boot. Without them the system would not start properly."
+msgstr "No s'ha pogut comprovar si aquesta instantània té els mòduls del nucli de /boot. Sense ells, el sistema no arrencaria bé."
+
+msgid "Something has changed since you were asked, so nothing has been done. Try again."
+msgstr "Alguna cosa ha canviat des que se us ha preguntat, de manera que no s'ha fet res. Torneu-ho a provar."
+
+msgid "The rollback failed and could not be fully undone. Nothing has been deleted: the previous contents may be in snapshot #{n} or in the subvolume “{path}”. Do not delete either of them before checking."
+msgstr "El retorn ha fallat i no s'ha pogut desfer del tot. No s'ha suprimit res: el contingut anterior pot ser a la instantània #{n} o al subvolum «{path}». No suprimiu cap dels dos sense comprovar-ho."
+
+msgid "Could not check that what is mounted is snapshot #{n}, so it is not used."
+msgstr "No s'ha pogut comprovar que el que hi ha muntat sigui la instantània #{n}, de manera que no es fa servir."
+
+msgid "Not restored: {failed} of {done}"
+msgstr "Sense restaurar: {failed} de {done}"
+
+msgid "“{arg0}” ended with errors"
+msgstr "«{arg0}» ha acabat amb errors"
+
+msgid "This needs the package “{package}”, which is not installed."
+msgstr "Això necessita el paquet «{package}», que no està instal·lat."
+
+msgid "Snapshot #{n} is now writable"
+msgstr "Ara es pot escriure a la instantània #{n}"
+
+msgid "Show in"
+msgstr "Mostra a"
+
+msgid "Top bar"
+msgstr "Barra superior"
+
+msgid "Quick Settings"
+msgstr "Paràmetres ràpids"
+
+msgid "Width in pixels"
+msgstr "Amplada en píxels"
+
+msgid "Same as GNOME"
+msgstr "Com el GNOME"
+
+msgid "Welcome"
+msgstr "Us donem la benvinguda"
+
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Aquestes instantànies són un exemple: no són vostres i res del que hi ha aquí canvia el vostre sistema."
+
+msgid "Subvolumes"
+msgstr "Subvolums"
+
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Cada part del sistema té les seves instantànies. Trieu-ne una per veure-les."
+
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Cada instantània conserva com estava tot en aquell moment. Cliqueu-ne una per veure què conté."
+
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Feu-ne una abans de canviar res important. Gairebé no ocupa espai."
+
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Suprimeix les instantànies antigues que superen els límits dels paràmetres. Sempre pregunta abans."
+
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Quantes instantànies es conserven, qui les pot fer servir i si es fan automàticament."
+
+msgid "What has changed"
+msgstr "Què ha canviat"
+
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Els fitxers creats, modificats o suprimits. En podeu restaurar alguns o la instantània sencera."
+
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Aquí podeu automatitzar les instantànies, afegir subvolums i tornar a veure aquesta visita."
+
+msgid "You are ready"
+msgstr "Tot a punt"
+
+msgid "Now you will see your own snapshots."
+msgstr "Ara veureu les vostres instantànies."
+
+msgid "Next"
+msgstr "Següent"
+
+msgid "Skip"
+msgstr "Omet"
+
+msgid "Start"
+msgstr "Comença"
+
+msgid "Tour"
+msgstr "Visita guiada"
+
+msgid "Show in the system tray"
+msgstr "Mostra a la safata del sistema"
+
+msgid "The package “{name}” is not installed"
+msgstr "El paquet «{name}» no està instal·lat"
+
+msgid "There is a new version of {name}"
+msgstr "Hi ha una versió nova de {name}"
+
+msgid "Update"
+msgstr "Actualitza"
+
+msgid "Updating {name}"
+msgstr "S'està actualitzant {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "S'ha actualitzat {name}. Tanqueu la sessió i torneu a entrar per començar a fer-la servir."

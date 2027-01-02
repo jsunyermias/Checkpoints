@@ -1,6 +1,7 @@
 //! What the file explorers and the snapshot list share to select things:
 //! the round buttons and the floating counter in the bottom-left corner.
 use adw::prelude::*;
+use gtk::glib;
 
 /// The button takes the width of a header button (34 px), so a column of circles
 /// lines up with the buttons above it, and its whole area can be clicked.
@@ -43,9 +44,39 @@ pub fn circle(label: &str) -> gtk::CheckButton {
     circle
 }
 
+/// The space bar selects the row that has the focus, or deselects it; Enter still opens it.
+pub(crate) fn select_with_space(list: &impl IsA<gtk::Widget>) {
+    let keys = gtk::EventControllerKey::new();
+    // Before the list, for which both keys are the same
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = list.as_ref().downgrade();
+    keys.connect_key_pressed(move |_, key, _, mods| {
+        use gtk::gdk::{Key, ModifierType};
+        let others = ModifierType::CONTROL_MASK | ModifierType::ALT_MASK | ModifierType::SHIFT_MASK | ModifierType::SUPER_MASK;
+        if !matches!(key, Key::space | Key::KP_Space) || mods.intersects(others) {
+            return glib::Propagation::Proceed;
+        }
+        // In a button of the row it presses the button
+        let focus = weak.upgrade().and_then(|list| list.root()).and_then(|root| root.focus());
+        let Some(row) = focus.filter(|w| w.css_name() == "row") else { return glib::Propagation::Proceed };
+        if let Some(circle) = circle_in(&row).filter(|circle| circle.is_sensitive()) {
+            circle.set_active(!circle.is_active());
+        }
+        glib::Propagation::Stop
+    });
+    list.add_controller(keys);
+}
+
+fn circle_in(widget: &gtk::Widget) -> Option<gtk::CheckButton> {
+    if let Some(circle) = widget.downcast_ref::<gtk::CheckButton>().filter(|w| w.has_css_class("selection-circle")) {
+        return Some(circle.clone());
+    }
+    std::iter::successors(widget.first_child(), |child| child.next_sibling()).find_map(|child| circle_in(&child))
+}
+
 /// Hidden while nothing is selected. It does not take clicks from what is below.
-pub fn counter() -> gtk::Label {
-    gtk::Label::builder()
+pub(crate) fn counter() -> crate::motion::Fading<gtk::Label> {
+    crate::motion::Fading::new(gtk::Label::builder()
         .halign(gtk::Align::Start)
         .valign(gtk::Align::End)
         .margin_start(8)
@@ -54,8 +85,7 @@ pub fn counter() -> gtk::Label {
         .ellipsize(gtk::pango::EllipsizeMode::End)
         .css_classes(["selection-count"])
         .can_target(false)
-        .visible(false)
-        .build()
+        .build())
 }
 
 /// State of the circle that selects everything: (active, inconsistent, sensitive).

@@ -23,7 +23,7 @@
 
 .checkpoints-age { font-size: 0.9em; padding-left: 6px; }
 
-.checkpoints-button { padding: 4px; border-radius: 99px; }
+.checkpoints-button { padding: 4px; border-radius: 99px; transition-duration: 120ms; }
 .checkpoints-button StIcon { icon-size: 14px; }
 .checkpoints-button:hover, .checkpoints-button:focus { background-color: rgba(128, 128, 128, 0.3); }
 .checkpoints-button:active { background-color: rgba(128, 128, 128, 0.45); }
@@ -43,7 +43,7 @@
 /* The rows of the form, as those of the application */
 .checkpoints-form { max-height: 34em; }
 .checkpoints-card { border-radius: 12px; background-color: rgba(128, 128, 128, 0.15); }
-.checkpoints-row { min-height: 40px; min-width: 24em; padding: 3px 14px; spacing: 10px; border-radius: 12px; }
+.checkpoints-row { min-height: 40px; min-width: 24em; padding: 3px 14px; spacing: 10px; border-radius: 12px; transition-duration: 120ms; }
 .checkpoints-row-button { border-radius: 12px; }
 .checkpoints-row-button:hover { background-color: rgba(128, 128, 128, 0.15); }
 .checkpoints-row-button:focus { background-color: rgba(128, 128, 128, 0.3); }

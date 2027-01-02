@@ -30,7 +30,7 @@ struct Panel {
     entries: RefCell<Vec<(PathBuf, gtk::CheckButton)>>,
     /// Selects or deselects everything shown
     all: gtk::CheckButton,
-    count: gtk::Label,
+    count: crate::motion::Fading<gtk::Label>,
     /// The circles are being set all at once
     updating: Cell<bool>,
     path: RefCell<PathBuf>,
@@ -610,6 +610,7 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
         .css_classes(["explorer-files"])
         .selection_mode(gtk::SelectionMode::None)
         .build();
+    crate::selection::select_with_space(&list);
     let scroll = gtk::ScrolledWindow::builder()
         .vexpand(true)
         .child(&list)
@@ -622,7 +623,7 @@ fn add_panel(state: &Rc<Comparison>, index: usize) {
     let count = crate::selection::counter();
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&scroll));
-    overlay.add_overlay(&count);
+    overlay.add_overlay(&*count);
     content.append(&overlay);
     let frame = gtk::Frame::builder()
         .css_classes(["multicomparison-panel"])
@@ -694,7 +695,7 @@ fn update_selection(panel: &Panel) {
     panel.updating.set(true);
     crate::selection::show_all_state(&panel.all, crate::selection::all_state(n, shown, n));
     panel.updating.set(false);
-    panel.count.set_visible(n > 0);
+    panel.count.reveal(n > 0);
     if n > 0 {
         panel.count.set_label(&crate::trnf!("{n} item selected", "{n} items selected", n, n = n));
     }

@@ -1914,3 +1914,15 @@ msgstr "Im Infobereich anzeigen"
 
 msgid "The package “{name}” is not installed"
 msgstr "Das Paket „{name}“ ist nicht installiert"
+
+msgid "There is a new version of {name}"
+msgstr "Es gibt eine neue Version von {name}"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Updating {name}"
+msgstr "{name} wird aktualisiert"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "{name} wurde aktualisiert. Zum Verwenden ab- und wieder anmelden."

@@ -1,7 +1,7 @@
 {
   "uuid": "checkpoints@jsunyermias.github.io",
   "name": "Checkpoints Extension",
-  "version-name": "0.3.0",
+  "version-name": "0.3.1",
   "description": "The snapshots of Checkpoints in the top bar or in the quick settings: take, explore, open and delete them, and clean up each subvolume. It needs the Checkpoints application, which is installed separately.",
   "url": "https://github.com/jsunyermias/Checkpoints",
   "gettext-domain": "snapper-gtk",

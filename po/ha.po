@@ -1914,3 +1914,15 @@ msgstr "Nuna a tiren tsarin"
 
 msgid "The package “{name}” is not installed"
 msgstr "Ba a girka fakitin “{name}” ba"
+
+msgid "There is a new version of {name}"
+msgstr "Akwai sabon sigar {name}"
+
+msgid "Update"
+msgstr "Sabunta"
+
+msgid "Updating {name}"
+msgstr "Ana sabunta {name}"
+
+msgid "{name} has been updated. Log out and back in to start using it."
+msgstr "An sabunta {name}. Fita sannan ka sake shiga don fara amfani da shi."
