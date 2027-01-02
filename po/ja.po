@@ -1894,5 +1894,5 @@ msgstr "ツアー"
 msgid "Show in the system tray"
 msgstr "システムトレイに表示"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "パッケージ「checkpoints-tray」がインストールされていません"
+msgid "The package “{name}” is not installed"
+msgstr "パッケージ「{name}」がインストールされていません"

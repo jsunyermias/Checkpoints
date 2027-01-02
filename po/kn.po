@@ -1912,5 +1912,5 @@ msgstr "ಪ್ರವಾಸ"
 msgid "Show in the system tray"
 msgstr "ಸಿಸ್ಟಂ ಟ್ರೇನಲ್ಲಿ ತೋರಿಸಿ"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "“checkpoints-tray” ಪ್ಯಾಕೇಜ್ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ"
+msgid "The package “{name}” is not installed"
+msgstr "“{name}” ಪ್ಯಾಕೇಜ್ ಸ್ಥಾಪಿಸಲಾಗಿಲ್ಲ"

@@ -1,7 +1,8 @@
 //! The panel of the system tray, for the desktops that have one (KDE Plasma, XFCE, LXDE…): the same as
 //! that of the extension for GNOME Shell (see extension/). It is `snapper-gtk --tray`, which starts with
 //! the session if the user turns it on, and which does everything except being seen: the icon and the
-//! panel are another program, with Qt (see tray/). What one says to the other are lines of JSON.
+//! panel are another program (see tray/), with Qt for KDE Plasma and with GTK 3 for XFCE and LXDE.
+//! What one says to the other are lines of JSON.
 use super::*;
 use crate::i18n::tr;
 use serde_json::{json, Value};
@@ -9,7 +10,8 @@ use std::path::PathBuf;
 
 const SHOWN: usize = 5;
 const MORE: usize = 50;
-const PROGRAM: &str = "checkpoints-tray";
+const QT: &str = "checkpoints-tray-qt";
+const GTK: &str = "checkpoints-tray-gtk";
 
 /// GNOME Shell has no tray: the extension is for it.
 fn has_tray(desktop: &str) -> bool {
@@ -24,14 +26,33 @@ pub fn app_id() -> String {
     format!("{}.Tray{}", crate::APP_ID, if crate::preview() { ".Devel" } else { "" })
 }
 
-/// The program with the icon and the panel, in its own package. Before installing, the one of `make tray`.
+/// The one that looks like the rest of the desktop. Each one is in the package of its name.
+fn program_for(desktop: &str) -> &'static str {
+    let qt = desktop.split(':').any(|name| ["KDE", "LXQt"].iter().any(|d| name.eq_ignore_ascii_case(d)));
+    if qt { QT } else { GTK }
+}
+
+fn suited() -> &'static str {
+    program_for(&std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default())
+}
+
+/// The program with the icon and the panel. The other one also works, if only that one is installed.
+/// Before installing, those of `make tray-qt` and `make tray-gtk`.
 fn panel_program() -> Option<PathBuf> {
-    let beside = crate::program().ok().and_then(|p| Some(p.parent()?.join("tray").join(PROGRAM)));
-    beside.into_iter().chain([PathBuf::from(crate::LIBEXECDIR).join(PROGRAM)]).find(|p| p.is_file())
+    let beside = crate::program().ok().and_then(|p| Some(p.parent()?.to_owned()));
+    let first = suited();
+    [first, if first == QT { GTK } else { QT }].into_iter().find_map(|name| {
+        let built = beside.as_ref().map(|folder| folder.join(name.trim_start_matches("checkpoints-")).join(name));
+        built.into_iter().chain([PathBuf::from(crate::LIBEXECDIR).join(name)]).find(|p| p.is_file())
+    })
 }
 
 pub fn is_installed() -> bool {
     panel_program().is_some()
+}
+
+fn not_installed() -> String {
+    crate::trf!("The package “{name}” is not installed", name = suited())
 }
 
 /// What starts it with the session. Without it, it ends.
@@ -65,7 +86,7 @@ pub fn set_enabled(on: bool) -> std::io::Result<()> {
         return std::fs::remove_file(path).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) });
     }
     if !is_installed() {
-        return Err(std::io::Error::other(tr("The package “checkpoints-tray” is not installed")));
+        return Err(std::io::Error::other(not_installed()));
     }
     let program = crate::program()?;
     let launcher = format!(
@@ -105,7 +126,7 @@ pub fn run() -> glib::ExitCode {
     let failed2 = failed.clone();
     app.connect_startup(move |app| {
         if let Err(e) = Tray::start(app, &failed2) {
-            eprintln!("{PROGRAM}: {e}");
+            eprintln!("snapper-gtk: {e}");
             failed2.set(true);
             return;
         }
@@ -161,7 +182,7 @@ fn described(found: &Found, shown: usize) -> Value {
 impl Tray {
     /// The program of the panel ends when this one does, as it no longer gets anything from it.
     fn start(app: &gio::Application, failed: &Rc<Cell<bool>>) -> Result<(), Box<dyn std::error::Error>> {
-        let program = panel_program().ok_or_else(|| std::io::Error::other(tr("The package “checkpoints-tray” is not installed")))?;
+        let program = panel_program().ok_or_else(|| std::io::Error::other(not_installed()))?;
         let child = gio::Subprocess::newv(&[program.as_os_str()], gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_PIPE)?;
         let (Some(input), Some(output)) = (child.stdin_pipe(), child.stdout_pipe()) else { return Err("no pipes".into()) };
         let tray = Rc::new(Tray {
@@ -396,6 +417,7 @@ mod tests {
     fn where_there_is_a_tray() {
         assert!(has_tray("KDE") && has_tray("XFCE") && has_tray("LXDE") && has_tray(""));
         assert!(!has_tray("GNOME") && !has_tray("ubuntu:GNOME"));
+        assert_eq!(["KDE", "LXQt", "XFCE", "LXDE", "X-Cinnamon", ""].map(program_for), [QT, QT, GTK, GTK, GTK, GTK]);
     }
 
     #[test]

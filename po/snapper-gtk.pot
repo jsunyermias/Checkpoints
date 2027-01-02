@@ -100,7 +100,7 @@ msgstr ""
 msgid "All its snapshots will also be deleted"
 msgstr ""
 
-#: extension/extension.js:298 src/sidebar.rs:111 src/tray.rs:251
+#: extension/extension.js:298 src/sidebar.rs:111 src/tray.rs:272
 msgid "All subvolumes are hidden"
 msgstr ""
 
@@ -200,11 +200,11 @@ msgstr ""
 msgid "Clean up by number"
 msgstr ""
 
-#: extension/extension.js:330 src/tour.rs:35 src/tray.rs:177 src/window.rs:376
+#: extension/extension.js:330 src/tour.rs:35 src/tray.rs:198 src/window.rs:376
 msgid "Clean up now"
 msgstr ""
 
-#: extension/extension.js:446 src/sidebar.rs:430 src/tray.rs:375
+#: extension/extension.js:446 src/sidebar.rs:430 src/tray.rs:396
 msgid "Clean up now?"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Could not compare"
 msgstr ""
 
-#: extension/extension.js:294 src/tray.rs:258 src/window.rs:740
+#: extension/extension.js:294 src/tray.rs:279 src/window.rs:740
 msgid "Could not connect to snapperd"
 msgstr ""
 
@@ -460,11 +460,11 @@ msgstr ""
 msgid "Delete configuration"
 msgstr ""
 
-#: extension/extension.js:417 src/dialogs.rs:215 src/tray.rs:367
+#: extension/extension.js:417 src/dialogs.rs:215 src/tray.rs:388
 msgid "Delete snapshot?"
 msgstr ""
 
-#: extension/extension.js:113 src/detail.rs:439 src/multicompare.rs:1396 src/tray.rs:178
+#: extension/extension.js:113 src/detail.rs:439 src/multicompare.rs:1396 src/tray.rs:199
 msgid "Delete snapshot…"
 msgstr ""
 
@@ -588,7 +588,7 @@ msgstr ""
 msgid "Exists in"
 msgstr ""
 
-#: extension/extension.js:112 src/browser.rs:428 src/detail.rs:424 src/multicompare.rs:1302 src/multicompare.rs:1386 src/snapshots.rs:642 src/tray.rs:178
+#: extension/extension.js:112 src/browser.rs:428 src/detail.rs:424 src/multicompare.rs:1302 src/multicompare.rs:1386 src/snapshots.rs:642 src/tray.rs:199
 msgid "Explore in Files"
 msgstr ""
 
@@ -700,7 +700,7 @@ msgstr ""
 msgid "Important"
 msgstr ""
 
-#: extension/extension.js:447 src/sidebar.rs:431 src/tray.rs:373
+#: extension/extension.js:447 src/sidebar.rs:431 src/tray.rs:394
 msgid "In configuration “{cfg}”, {what} will be deleted according to its settings. This is the same as Snapper's automatic cleanup. This cannot be undone."
 msgstr ""
 
@@ -856,7 +856,7 @@ msgstr ""
 msgid "New only"
 msgstr ""
 
-#: extension/extension.js:336 extension/extension.js:392 src/dialogs.rs:120 src/dialogs.rs:438 src/tour.rs:33 src/tray.rs:177 src/window.rs:343 src/window.rs:434
+#: extension/extension.js:336 extension/extension.js:392 src/dialogs.rs:120 src/dialogs.rs:438 src/tour.rs:33 src/tray.rs:198 src/window.rs:343 src/window.rs:434
 msgid "New snapshot"
 msgstr ""
 
@@ -892,7 +892,7 @@ msgstr ""
 msgid "No changes to undo"
 msgstr ""
 
-#: extension/extension.js:298 src/tray.rs:251 src/window.rs:790
+#: extension/extension.js:298 src/tray.rs:272 src/window.rs:790
 msgid "No configurations"
 msgstr ""
 
@@ -904,7 +904,7 @@ msgstr ""
 msgid "No later than {date}"
 msgstr ""
 
-#: extension/extension.js:321 extension/extension.js:38 src/sidebar.rs:253 src/sidebar.rs:391 src/tray.rs:145
+#: extension/extension.js:321 extension/extension.js:38 src/sidebar.rs:253 src/sidebar.rs:391 src/tray.rs:166
 msgid "No permission"
 msgstr ""
 
@@ -920,7 +920,7 @@ msgstr ""
 msgid "No selected snapshots are available"
 msgstr ""
 
-#: extension/extension.js:340 src/snapshots.rs:109 src/tray.rs:179
+#: extension/extension.js:340 src/snapshots.rs:109 src/tray.rs:200
 msgid "No snapshots"
 msgstr ""
 
@@ -964,7 +964,7 @@ msgstr ""
 msgid "Open"
 msgstr ""
 
-#: extension/extension.js:212 src/tray.rs:177
+#: extension/extension.js:212 src/tray.rs:198
 msgid "Open Checkpoints"
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 msgid "Read-only"
 msgstr ""
 
-#: extension/extension.js:201 src/dialogs.rs:439 src/multicompare.rs:313 src/tray.rs:177
+#: extension/extension.js:201 src/dialogs.rs:439 src/multicompare.rs:313 src/tray.rs:198
 msgid "Refresh"
 msgstr ""
 
@@ -1228,7 +1228,7 @@ msgstr ""
 msgid "Show in chronological order"
 msgstr ""
 
-#: src/tour.rs:103 src/tray.rs:179 src/window.rs:310
+#: src/tour.rs:103 src/tray.rs:200 src/window.rs:310
 msgid "Show in the system tray"
 msgstr ""
 
@@ -1236,7 +1236,7 @@ msgstr ""
 msgid "Show unchanged files"
 msgstr ""
 
-#: extension/extension.js:354 src/history.rs:271 src/tray.rs:157
+#: extension/extension.js:354 src/history.rs:271 src/tray.rs:178
 msgid "Show {arg0} more"
 msgstr ""
 
@@ -1408,8 +1408,8 @@ msgstr ""
 msgid "The following will be permanently deleted:\n\n{arg0}"
 msgstr ""
 
-#: src/tray.rs:164 src/tray.rs:68
-msgid "The package “checkpoints-tray” is not installed"
+#: src/tray.rs:55
+msgid "The package “{name}” is not installed"
 msgstr ""
 
 #: src/settings.rs:851
@@ -1448,7 +1448,7 @@ msgstr ""
 msgid "There are no changes to restore here"
 msgstr ""
 
-#: extension/extension.js:454 src/sidebar.rs:480 src/tray.rs:386
+#: extension/extension.js:454 src/sidebar.rs:480 src/tray.rs:407
 msgid "There was nothing to delete"
 msgstr ""
 
@@ -1620,11 +1620,11 @@ msgstr ""
 msgid "You are ready"
 msgstr ""
 
-#: extension/dialogs.js:22 src/browser.rs:273 src/browser.rs:539 src/browser.rs:567 src/browser.rs:673 src/dialogs.rs:121 src/dialogs.rs:218 src/dialogs.rs:289 src/dialogs.rs:337 src/multicompare.rs:111 src/props.rs:447 src/settings.rs:1147 src/settings.rs:302 src/settings.rs:796 src/settings.rs:856 src/sidebar.rs:319 src/sidebar.rs:433 src/snapshots.rs:580 src/tray.rs:179
+#: extension/dialogs.js:22 src/browser.rs:273 src/browser.rs:539 src/browser.rs:567 src/browser.rs:673 src/dialogs.rs:121 src/dialogs.rs:218 src/dialogs.rs:289 src/dialogs.rs:337 src/multicompare.rs:111 src/props.rs:447 src/settings.rs:1147 src/settings.rs:302 src/settings.rs:796 src/settings.rs:856 src/sidebar.rs:319 src/sidebar.rs:433 src/snapshots.rs:580 src/tray.rs:200
 msgid "_Cancel"
 msgstr ""
 
-#: extension/extension.js:449 src/sidebar.rs:319 src/sidebar.rs:433 src/tray.rs:375
+#: extension/extension.js:449 src/sidebar.rs:319 src/sidebar.rs:433 src/tray.rs:396
 msgid "_Clean up"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgstr ""
 msgid "_Create"
 msgstr ""
 
-#: extension/extension.js:422 src/dialogs.rs:218 src/settings.rs:302 src/snapshots.rs:580 src/tray.rs:367
+#: extension/extension.js:422 src/dialogs.rs:218 src/settings.rs:302 src/snapshots.rs:580 src/tray.rs:388
 msgid "_Delete"
 msgstr ""
 
@@ -1848,7 +1848,7 @@ msgstr ""
 msgid "{label} (pairs only)"
 msgstr ""
 
-#: extension/extension.js:419 src/dialogs.rs:216 src/tray.rs:365
+#: extension/extension.js:419 src/dialogs.rs:216 src/tray.rs:386
 msgid "{label} will be permanently deleted."
 msgstr ""
 
@@ -1900,7 +1900,7 @@ msgid_plural "{n} snapshots"
 msgstr[0] ""
 msgstr[1] ""
 
-#: extension/extension.js:430 extension/extension.js:454 src/dialogs.rs:396 src/sidebar.rs:481 src/tray.rs:386
+#: extension/extension.js:430 extension/extension.js:454 src/dialogs.rs:396 src/sidebar.rs:481 src/tray.rs:407
 msgid "{n} snapshot deleted"
 msgid_plural "{n} snapshots deleted"
 msgstr[0] ""

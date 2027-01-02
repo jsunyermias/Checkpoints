@@ -1912,5 +1912,5 @@ msgstr "சுற்றுலா"
 msgid "Show in the system tray"
 msgstr "கணினித் தட்டில் காட்டு"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "“checkpoints-tray” தொகுப்பு நிறுவப்படவில்லை"
+msgid "The package “{name}” is not installed"
+msgstr "“{name}” தொகுப்பு நிறுவப்படவில்லை"

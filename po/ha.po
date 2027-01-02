@@ -1912,5 +1912,5 @@ msgstr "Yawon gani"
 msgid "Show in the system tray"
 msgstr "Nuna a tiren tsarin"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Ba a girka fakitin “checkpoints-tray” ba"
+msgid "The package “{name}” is not installed"
+msgstr "Ba a girka fakitin “{name}” ba"

@@ -1912,5 +1912,5 @@ msgstr "Presentazione"
 msgid "Show in the system tray"
 msgstr "Mostra nell’area di notifica"
 
-msgid "The package “checkpoints-tray” is not installed"
-msgstr "Il pacchetto «checkpoints-tray» non è installato"
+msgid "The package “{name}” is not installed"
+msgstr "Il pacchetto «{name}» non è installato"
