@@ -2,7 +2,7 @@
 # the release workflow puts it next to this file before running makepkg.
 pkgbase=checkpoints
 pkgname=(checkpoints checkpoints-tray-qt checkpoints-tray-gtk)
-pkgver=0.2.18
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Browse, compare and restore Snapper snapshots'
 arch=('x86_64' 'aarch64')

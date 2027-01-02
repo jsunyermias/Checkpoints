@@ -56,7 +56,7 @@ Update it in the same change as the behavior:
 3. Inspect the package artifacts from the branch workflow. Verify installation,
    launch, authentication, translations and removal in disposable systems.
    Checkpoints Extension has its own `.deb`, which depends on the one of the application, and a zip.
-   There is no RPM or Arch package of it while it only supports GNOME 48, older than theirs.
+   There is no RPM or Arch package of it. The panels of the system tray have their own packages in the three.
    Fedora uses the spec in `packaging/`. Arch uses its PKGBUILD. The Debian build runs
    `packaging/build-deb.sh` on Ubuntu 24.04. When the Fedora of the workflow changes, update the
    README and the guide.
