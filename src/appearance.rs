@@ -19,13 +19,22 @@ pub fn menu() -> gio::Menu {
     menu
 }
 
-pub fn install(window: &adw::ApplicationWindow, toasts: &adw::ToastOverlay) {
+fn saved() -> (std::path::PathBuf, String) {
     let path = glib::user_config_dir().join(env!("CARGO_PKG_NAME")).join("appearance");
-    let saved = std::fs::read_to_string(&path).unwrap_or_default();
-    let id = saved.trim();
-    let selected = if scheme(id).is_some() { id } else { "system" };
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let id = text.trim();
+    (path, if scheme(id).is_some() { id } else { "system" }.to_owned())
+}
+
+/// For what has no menu to choose it.
+pub fn apply_saved() {
+    adw::StyleManager::default().set_color_scheme(scheme(&saved().1).unwrap());
+}
+
+pub fn install(window: &adw::ApplicationWindow, toasts: &adw::ToastOverlay) {
+    let (path, selected) = saved();
     let manager = adw::StyleManager::default();
-    manager.set_color_scheme(scheme(selected).unwrap());
+    manager.set_color_scheme(scheme(&selected).unwrap());
     let action = gio::SimpleAction::new_stateful(
         "appearance", Some(glib::VariantTy::STRING), &selected.to_variant(),
     );

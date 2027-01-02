@@ -369,6 +369,11 @@ pub(super) async fn delete_and_verify(ui: &Rc<Ui>, cfg: &str, shown: &[Snapshot]
     let Some(_lock) = lock_config(ui, cfg) else {
         return Err(crate::i18n::tr("Operation cancelled").into());
     };
+    delete_shown(cfg, shown).await
+}
+
+/// The same without a window that could be doing something else with them.
+pub(super) async fn delete_shown(cfg: &str, shown: &[Snapshot]) -> Result<String, String> {
     let (proxy, _held) = snapper::hold(cfg).await?;
     let index = |list: Vec<Snapshot>| list.into_iter().map(|s| (s.number, s)).collect::<std::collections::HashMap<_, _>>();
     let Some(subvolume) = shown.first().map(|s| s.subvolume.clone()) else { return Ok(String::new()) };

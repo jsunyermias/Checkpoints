@@ -1839,3 +1839,75 @@ msgstr "پهنا به پیکسل"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "مانند GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "خوش آمدید"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "این تصاویر لحظه‌ای نمونه هستند: مال شما نیستند و هیچ چیز در اینجا سامانهٔ شما را تغییر نمی‌دهد."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "زیرجلدها"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "هر بخش از سامانه تصاویر لحظه‌ای خودش را دارد. یکی را برای دیدنشان برگزینید."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "هر تصویر لحظه‌ای وضعیت همه چیز را در آن لحظه نگه می‌دارد. برای دیدن محتوایش روی یکی کلیک کنید."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "پیش از تغییر چیزی مهم یکی بگیرید. تقریباً هیچ فضایی نمی‌گیرد."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "تصاویر لحظه‌ای قدیمی را که از محدودیت‌های تنظیمات بیشترند حذف می‌کند. همیشه ابتدا می‌پرسد."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "چند تصویر لحظه‌ای نگه داشته شود، چه کسی بتواند از آن‌ها استفاده کند و آیا خودکار گرفته شوند."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "چه چیزی تغییر کرده است"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "پرونده‌هایی که ایجاد، ویرایش یا حذف شده‌اند. می‌توانید برخی از آن‌ها یا کل تصویر لحظه‌ای را بازیابی کنید."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "اینجا می‌توانید تصاویر لحظه‌ای را خودکار کنید، زیرجلد بیفزایید و این گشت را دوباره ببینید."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "آماده‌اید"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "اکنون تصاویر لحظه‌ای خودتان را خواهید دید."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "بعدی"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "رد شدن"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "شروع"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "گشت"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "نمایش در سینی سامانه"

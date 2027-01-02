@@ -1911,3 +1911,75 @@ msgstr "العرض بالبكسل"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "مثل GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "مرحبًا بك"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "هذه اللقطات مجرد مثال: ليست لك ولا شيء هنا يغيّر نظامك."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "وحدات التخزين الفرعية"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "لكل جزء من النظام لقطاته الخاصة. اختر واحدًا لرؤيتها."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "تحفظ كل لقطة حالة كل شيء في تلك اللحظة. انقر على واحدة لرؤية محتواها."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "التقط واحدة قبل تغيير شيء مهم. بالكاد تشغل أي مساحة."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "يحذف اللقطات القديمة التي تتجاوز الحدود المحددة في الإعدادات. يسأل دائمًا أولًا."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "عدد اللقطات المحتفظ بها، ومن يمكنه استخدامها، وهل تُلتقط تلقائيًا."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "ما الذي تغيّر"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "الملفات التي أُنشئت أو عُدّلت أو حُذفت. يمكنك استعادة بعضها أو اللقطة كاملة."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "هنا يمكنك أتمتة اللقطات وإضافة وحدات تخزين فرعية ومشاهدة هذه الجولة مجددًا."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "أنت جاهز"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "سترى الآن لقطاتك الخاصة."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "التالي"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "تخطٍّ"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "ابدأ"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "جولة"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "الإظهار في علبة النظام"

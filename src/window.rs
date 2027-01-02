@@ -27,6 +27,11 @@ mod dialogs;
 #[allow(unused_imports)]
 pub(crate) use dialogs::*;
 
+#[path = "tour.rs"]
+mod tour;
+#[path = "tray.rs"]
+pub(crate) mod tray;
+
 pub struct Ui {
     pub(crate) window: adw::ApplicationWindow,
     /// Operations indicator (bottom-left corner)
@@ -301,6 +306,10 @@ pub fn build(app: &adw::Application) {
     about_section.append(Some(hidden_label(show_hidden)), Some("win.show-hidden"));
     about_section.append_submenu(Some(crate::i18n::tr("Appearance")), &crate::appearance::menu());
     about_section.append_submenu(Some(crate::i18n::tr("Language")), &crate::i18n::language_menu());
+    if tray::offered() {
+        about_section.append(Some(crate::i18n::tr("Show in the system tray")), Some("win.tray"));
+    }
+    about_section.append(Some(crate::i18n::tr("Tour")), Some("win.tour"));
     about_section.append(Some(crate::i18n::tr("Keyboard shortcuts")), Some("win.shortcuts"));
     about_section.append(Some(crate::i18n::tr("About Checkpoints")), Some("win.about"));
     menu.append_section(None, &about_section);
@@ -343,7 +352,7 @@ pub fn build(app: &adw::Application) {
     let header = adw::HeaderBar::new();
     // Settings of the open configuration (disabled with its action when none is open)
     let settings_btn = gtk::Button::builder()
-        .icon_name("org.gnome.Settings-symbolic")
+        .icon_name("applications-system-symbolic")
         .tooltip_text(crate::i18n::tr("Configuration settings…").trim_end_matches(['…', '.']))
         .action_name("win.config-settings")
         .build();
@@ -501,6 +510,7 @@ pub fn build(app: &adw::Application) {
     });
     split.bind_property("collapsed", &back, "visible").sync_create().build();
     header.pack_start(&settings_btn);
+    let places = tour::Places { cleanup: cleanup_now_btn.upcast(), settings: settings_btn.upcast(), menu: menu_btn.clone().upcast() };
     split.set_sidebar(Some(&sidebar_page));
     split.set_content(Some(&content_page));
 
@@ -713,6 +723,9 @@ pub fn build(app: &adw::Application) {
         });
     }
 
+    if crate::demo::is_on() {
+        tour::start(&ui, places);
+    }
     ui.window.present();
     connect(&ui);
 }
@@ -1211,6 +1224,24 @@ fn add_actions(ui: &Rc<Ui>) {
         a.connect_activate(move |_, v| {
             if let Some(name) = v.and_then(|v| v.get::<String>()) {
                 when_loaded(&ui2, name);
+            }
+        });
+        ui.window.add_action(&a);
+    }
+
+    action("tour", |ui| {
+        if let Err(e) = crate::spawn(&["--tour"]) {
+            ui.toast(&e.to_string());
+        }
+    });
+    if tray::offered() {
+        let a = gio::SimpleAction::new_stateful("tray", None, &tray::is_enabled().to_variant());
+        let ui2 = ui.clone();
+        a.connect_activate(move |a, _| {
+            let on = !tray::is_enabled();
+            match tray::set_enabled(on) {
+                Ok(()) => a.set_state(&on.to_variant()),
+                Err(e) => ui2.toast(&crate::trf!("Could not save settings: {e}", e = e)),
             }
         });
         ui.window.add_action(&a);

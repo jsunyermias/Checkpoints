@@ -6,5 +6,5 @@
   "url": "https://github.com/jsunyermias/Checkpoints",
   "gettext-domain": "snapper-gtk",
   "settings-schema": "org.gnome.shell.extensions.checkpoints",
-  "shell-version": ["48"]
+  "shell-version": ["48", "49", "50", "51"]
 }

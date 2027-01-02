@@ -1839,3 +1839,75 @@ msgstr "Piksel olarak genişlik"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME ile aynı"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Hoş geldiniz"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Bu anlık görüntüler bir örnektir: sizin değiller ve buradaki hiçbir şey sisteminizi değiştirmez."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Alt birimler"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Sistemin her bölümünün kendi anlık görüntüleri vardır. Görmek için birini seçin."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Her anlık görüntü, her şeyin o andaki durumunu saklar. İçeriğini görmek için birine tıklayın."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Önemli bir şeyi değiştirmeden önce bir tane alın. Neredeyse hiç yer kaplamaz."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Ayarlardaki sınırları aşan eski anlık görüntüleri siler. Her zaman önce sorar."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Kaç anlık görüntünün saklanacağı, kimlerin kullanabileceği ve otomatik alınıp alınmayacağı."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Neler değişti"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Oluşturulan, değiştirilen veya silinen dosyalar. Bazılarını veya anlık görüntünün tamamını geri yükleyebilirsiniz."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Burada anlık görüntüleri otomatikleştirebilir, alt birim ekleyebilir ve bu turu yeniden görebilirsiniz."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Hazırsınız"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Şimdi kendi anlık görüntülerinizi göreceksiniz."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "İleri"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Atla"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Başla"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Tur"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Sistem tepsisinde göster"

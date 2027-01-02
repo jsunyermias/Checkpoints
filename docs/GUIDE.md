@@ -49,6 +49,9 @@ automatic snapshots are taken. To keep it, run `sudo dnf mark user snapper` firs
 
 ## First steps
 
+The first time, a short tour shows what each part is for, with example snapshots: nothing of your
+system is read or changed until it ends. **Tour**, in the main menu, shows it again.
+
 Checkpoints lists the **configurations** of Snapper on the left. Each one is a subvolume with its
 settings and its snapshots. If your distribution already set up Snapper, they are there. If not:
 
@@ -148,7 +151,7 @@ It is asked once and lasts until Checkpoints closes.
 
 ## Checkpoints Extension
 
-It puts the snapshots in the top bar of GNOME Shell 48, or in its quick settings. It is optional and is
+It puts the snapshots in the top bar of GNOME Shell (48 to 51), or in its quick settings. It is optional and is
 [installed separately](../README.md#checkpoints-extension); the simplest way is its button in
 **About Checkpoints**. Log out and in again to start using it.
 
@@ -165,6 +168,12 @@ It never asks for the administrator password, so it needs
 [access to the configuration](#use-it-without-the-administrator-password). It does not show the
 subvolumes that you hide in Checkpoints.
 
+## System tray
+
+KDE Plasma, XFCE and LXDE need no extension: **Show in the system tray**, in the main menu, puts
+there an icon that opens the same panel. It also appears when the session starts, until you turn it
+off in the same place. GNOME has no system tray; there, use the extension.
+
 ## Command line
 
 ```sh
@@ -172,6 +181,8 @@ snapper-gtk                           # open it
 snapper-gtk --config home             # open this configuration
 snapper-gtk --config home --snapshot 42
 snapper-gtk --action new-snapshot     # or routines, or new-config
+snapper-gtk --tour                    # only the tour, with example data
+snapper-gtk --tray                    # only the icon of the system tray
 ```
 
 The three actions are also in the context menu of the application icon.
@@ -221,8 +232,11 @@ Snapper then finds no snapshots, or a folder with `.checkpoints-` in its name is
 **It cannot create snapshots on Fedora outside `/` and `/home`.** SELinux needs a label there: see
 [LVM and SELinux](DETAILS.md#thin-provisioned-lvm).
 
-**The extension does not appear.** It needs GNOME Shell 48 (`gnome-shell --version`), a new session
+**The extension does not appear.** It needs GNOME Shell 48 to 51 (`gnome-shell --version`), a new session
 after installing it, and to be on: `gnome-extensions enable checkpoints@jsunyermias.github.io`.
+
+**The icon of the system tray does not appear.** Turn it on in the main menu. If the panel of your
+desktop has no system tray (in XFCE and LXDE it can be removed), add it to the panel.
 
 **The language is not mine.** Choose it in **Language**, in the main menu, and restart Checkpoints. To
 correct a translation or add one, see the [translation guide](../TRANSLATIONS.md).

@@ -1839,3 +1839,75 @@ msgstr "Upana kwa pikseli"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Sawa na GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Karibu"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Nakala hizi ni mfano: si zako na hakuna chochote hapa kinachobadilisha mfumo wako."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Sehemu ndogo"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Kila sehemu ya mfumo ina nakala zake. Chagua moja ili kuziona."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Kila nakala huhifadhi jinsi kila kitu kilivyokuwa wakati huo. Bofya moja kuona kilichomo."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Chukua moja kabla ya kubadilisha jambo muhimu. Haichukui nafasi kubwa."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Hufuta nakala za zamani zinazozidi mipaka ya mipangilio. Huuliza kwanza kila wakati."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Ni nakala ngapi zinahifadhiwa, nani anaweza kuzitumia na kama zinachukuliwa kiotomatiki."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Kilichobadilika"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Faili zilizoundwa, kubadilishwa au kufutwa. Unaweza kurejesha baadhi yake au nakala nzima."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Hapa unaweza kufanya nakala ziwe za kiotomatiki, kuongeza sehemu ndogo na kuona ziara hii tena."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "Uko tayari"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Sasa utaona nakala zako."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Inayofuata"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Ruka"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Anza"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Ziara"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Onyesha kwenye trei ya mfumo"

@@ -1839,3 +1839,75 @@ msgstr "پکسل وچ چوڑائی"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "GNOME وانگوں"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "جی آیاں نوں"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "ایہ سنیپ شاٹ اک مثال نیں: ایہ تہاڈے نہیں تے ایتھے کجھ وی تہاڈے سسٹم نوں نہیں بدلدا۔"
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "سب والیوم"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "سسٹم دے ہر حصے دے اپنے سنیپ شاٹ نیں۔ ویکھن لئی اک چنو۔"
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "ہر سنیپ شاٹ اوس ویلے دی ساری حالت سانبھدا اے۔ وچ کیہ اے ویکھن لئی اک تے کلک کرو۔"
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "کجھ اہم بدلن توں پہلاں اک لوو۔ ایہ تقریباً کوئی تھاں نہیں لیندا۔"
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "سیٹنگاں دیاں حداں توں ودھ پرانے سنیپ شاٹ مٹاندا اے۔ ہمیشہ پہلاں پچھدا اے۔"
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "کنے سنیپ شاٹ رکھے جان، کون ورت سکدا اے تے کیہ اوہ آپے لئے جان۔"
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "کیہ بدلیا اے"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "جیہڑیاں فائلاں بنائیاں، بدلیاں یا مٹائیاں گئیاں۔ تسی کجھ یا پورا سنیپ شاٹ بحال کر سکدے او۔"
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "ایتھے تسی سنیپ شاٹ خودکار کر سکدے او، سب والیوم جوڑ سکدے او تے ایہ ٹور فیر ویکھ سکدے او۔"
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "تسی تیار او"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "ہن تسی اپنے سنیپ شاٹ ویکھو گے۔"
+
+#: src/tour.rs
+msgid "Next"
+msgstr "اگلا"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "چھڈو"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "شروع کرو"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "ٹور"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "سسٹم ٹرے وچ وکھاؤ"

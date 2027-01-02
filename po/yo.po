@@ -1839,3 +1839,75 @@ msgstr "Fífẹ̀ ní píksẹ́lì"
 #: extension/prefs.js
 msgid "Same as GNOME"
 msgstr "Bákan náà pẹ̀lú GNOME"
+
+#: src/tour.rs
+msgid "Welcome"
+msgstr "Káàbọ̀"
+
+#: src/tour.rs
+msgid "These snapshots are an example: they are not yours and nothing here changes your system."
+msgstr "Àpẹẹrẹ ni àwọn ẹ̀dà ìṣẹ́jú kan yìí: wọn kì í ṣe tirẹ, kò sì sí ohun tó ń yí ètò rẹ padà níbí."
+
+#: src/tour.rs
+msgid "Subvolumes"
+msgstr "Àwọn ìpín-kékeré"
+
+#: src/tour.rs
+msgid "Each part of the system has its own snapshots. Choose one to see them."
+msgstr "Apá kọ̀ọ̀kan ètò ní àwọn ẹ̀dà ìṣẹ́jú kan tirẹ̀. Yan ọ̀kan láti rí wọn."
+
+#: src/tour.rs
+msgid "Each snapshot keeps how everything was at that moment. Click one to see what it contains."
+msgstr "Ẹ̀dà ìṣẹ́jú kan kọ̀ọ̀kan ń pa bí ohun gbogbo ṣe rí ní àkókò yẹn mọ́. Tẹ ọ̀kan láti rí ohun tó wà nínú rẹ̀."
+
+#: src/tour.rs
+msgid "Take one before changing something important. It takes hardly any space."
+msgstr "Ya ọ̀kan kí o tó yí ohun pàtàkì padà. Kì í fẹ́rẹ̀ẹ́ gba àyè kankan."
+
+#: src/tour.rs
+msgid "Deletes the old snapshots that exceed the limits in the settings. It always asks first."
+msgstr "Ó ń pa àwọn ẹ̀dà ìṣẹ́jú kan àtijọ́ tó kọjá àwọn ààlà inú ètò rẹ́. Ó máa ń kọ́kọ́ béèrè nígbà gbogbo."
+
+#: src/tour.rs
+msgid "How many snapshots are kept, who can use them and whether they are taken automatically."
+msgstr "Iye ẹ̀dà ìṣẹ́jú kan tí a ń pa mọ́, ẹni tó lè lò wọ́n àti bóyá a ń yà wọ́n láìfọwọ́yí."
+
+#: src/tour.rs
+msgid "What has changed"
+msgstr "Ohun tó ti yí padà"
+
+#: src/tour.rs
+msgid "The files that were created, modified or deleted. You can restore some of them or the whole snapshot."
+msgstr "Àwọn fáìlì tí a ṣẹ̀dá, tí a yí padà tàbí tí a pa rẹ́. O lè mú díẹ̀ nínú wọn tàbí gbogbo ẹ̀dà ìṣẹ́jú kan náà padà."
+
+#: src/tour.rs
+msgid "Here you can automate the snapshots, add subvolumes and see this tour again."
+msgstr "Níbí o lè mú kí àwọn ẹ̀dà ìṣẹ́jú kan ṣiṣẹ́ fúnra wọn, fi àwọn ìpín-kékeré kún un, kí o sì tún wo ìrìn-àjò yìí."
+
+#: src/tour.rs
+msgid "You are ready"
+msgstr "O ti ṣetán"
+
+#: src/tour.rs
+msgid "Now you will see your own snapshots."
+msgstr "Nísinsìnyí o máa rí àwọn ẹ̀dà ìṣẹ́jú kan tirẹ."
+
+#: src/tour.rs
+msgid "Next"
+msgstr "Tókàn"
+
+#: src/tour.rs
+msgid "Skip"
+msgstr "Fò ó"
+
+#: src/tour.rs
+msgid "Start"
+msgstr "Bẹ̀rẹ̀"
+
+#: src/tour.rs
+msgid "Tour"
+msgstr "Ìrìn-àjò"
+
+#: src/tray.rs
+msgid "Show in the system tray"
+msgstr "Fi hàn nínú àtẹ ètò"

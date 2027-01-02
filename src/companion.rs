@@ -256,7 +256,7 @@ mod tests {
         assert_eq!(version(r#"{"version-name":"0.2.6","shell-version":["48"]}"#), Some("0.2.6"));
         assert_eq!(version(r#"{"description":"version-name","version-name":"0.2.7"}"#), Some("0.2.7"));
         assert_eq!(version(r#"{"other":{"version-name":"0.1.0"},"a":"\"}{","version-name":"0.2.8"}"#), Some("0.2.8"));
-        assert_eq!(supported().collect::<Vec<_>>(), ["48"]);
+        assert_eq!(supported().collect::<Vec<_>>(), ["48", "49", "50", "51"]);
     }
 
     #[test]

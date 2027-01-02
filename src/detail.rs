@@ -593,7 +593,7 @@ fn painter(ui: &Rc<Ui>, st: &Rc<RefCell<Browser>>, v: &View, update_sel: &Rc<dyn
                     if n > 0 {
                         stack.set_visible_child_name("list");
                     } else if total == 0 {
-                        status.set_icon_name(Some("emblem-ok-symbolic"));
+                        status.set_icon_name(Some("object-select-symbolic"));
                         status.set_title(crate::i18n::tr("No changes"));
                         status.set_description(Some(crate::i18n::tr("Both versions are identical")));
                         stack.set_visible_child_name("status");
