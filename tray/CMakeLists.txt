@@ -1,0 +1,26 @@
+# The icon and the panel of the system tray. Built by `make tray`.
+cmake_minimum_required(VERSION 3.22)
+project(checkpoints-tray LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
+find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets)
+find_package(KF6StatusNotifierItem REQUIRED)
+find_package(KF6WindowSystem REQUIRED)
+find_package(LayerShellQt REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client>=1.20)
+
+add_executable(checkpoints-tray main.cpp panel.cpp place.cpp style.cpp)
+target_compile_definitions(checkpoints-tray PRIVATE QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII)
+target_compile_options(checkpoints-tray PRIVATE -Wall -Wextra)
+target_link_libraries(checkpoints-tray PRIVATE Qt6::Widgets KF6::StatusNotifierItem KF6::WindowSystem LayerShellQt::Interface PkgConfig::WaylandClient)
+
+enable_testing()
+add_executable(checkpoints-tray-test test.cpp place.cpp)
+target_link_libraries(checkpoints-tray-test PRIVATE Qt6::Gui PkgConfig::WaylandClient)
+add_test(NAME place COMMAND checkpoints-tray-test)

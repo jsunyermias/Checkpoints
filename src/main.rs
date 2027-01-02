@@ -52,19 +52,6 @@ fn preview() -> bool {
     cfg!(debug_assertions) && std::env::var_os("CHECKPOINTS_PREVIEW").is_some()
 }
 
-/// The panel of the system tray places itself beside its icon, which only X11 allows: also in a
-/// Wayland session, where XWayland has it.
-const BACKEND: &str = "GDK_BACKEND";
-const USUAL_BACKEND: &str = "CHECKPOINTS_GDK_BACKEND";
-
-/// What others that start from there need so that it does not apply to them.
-fn restore_backend(mut set: impl FnMut(&str, Option<std::ffi::OsString>)) {
-    if let Some(usual) = std::env::var_os(USUAL_BACKEND) {
-        set(BACKEND, Some(usual).filter(|v| !v.is_empty()));
-        set(USUAL_BACKEND, None);
-    }
-}
-
 /// This same program. After an update the one that was running is no longer there.
 fn program() -> std::io::Result<std::path::PathBuf> {
     use std::os::unix::ffi::{OsStrExt, OsStringExt};
@@ -78,10 +65,6 @@ fn program() -> std::io::Result<std::path::PathBuf> {
 /// This same program with other options.
 fn spawn(options: &[&str]) -> Result<gio::Subprocess, glib::Error> {
     let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
-    restore_backend(|name, value| match value {
-        Some(value) => launcher.setenv(name, value, true),
-        None => launcher.unsetenv(name),
-    });
     let program = program().map_err(|e| glib::Error::new(gio::IOErrorEnum::Failed, &e.to_string()))?;
     let mut argv = vec![program.as_os_str()];
     argv.extend(options.iter().map(std::ffi::OsStr::new));
@@ -116,10 +99,6 @@ fn main() -> glib::ExitCode {
     glib::set_application_name(app_name());
     let option = |name: &str| std::env::args_os().nth(1).is_some_and(|a| a == name);
     if option("--tray") {
-        if std::env::var_os("DISPLAY").is_some() && std::env::var_os(USUAL_BACKEND).is_none() {
-            std::env::set_var(USUAL_BACKEND, std::env::var_os(BACKEND).unwrap_or_default());
-            std::env::set_var(BACKEND, "x11");
-        }
         return tray::run();
     }
     let tour = option("--tour");

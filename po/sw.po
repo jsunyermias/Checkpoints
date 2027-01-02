@@ -1911,3 +1911,6 @@ msgstr "Ziara"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Onyesha kwenye trei ya mfumo"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Kifurushi “checkpoints-tray” hakijasakinishwa"

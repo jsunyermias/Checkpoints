@@ -1911,3 +1911,6 @@ msgstr "Tour"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Im Infobereich anzeigen"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Das Paket „checkpoints-tray“ ist nicht installiert"

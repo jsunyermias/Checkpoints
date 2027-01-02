@@ -1983,3 +1983,6 @@ msgstr "جولة"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "الإظهار في علبة النظام"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "الحزمة “checkpoints-tray” غير مثبتة"

@@ -1911,3 +1911,6 @@ msgstr "ٹور"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "سسٹم ٹرے وچ وکھاؤ"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "”checkpoints-tray“ پیکج انسٹال نہیں اے"

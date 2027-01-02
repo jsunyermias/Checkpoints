@@ -1911,3 +1911,6 @@ msgstr "Visita guiada"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Mostrar na bandeja do sistema"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "O pacote “checkpoints-tray” não está instalado"

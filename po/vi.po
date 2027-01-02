@@ -1893,3 +1893,6 @@ msgstr "Giới thiệu"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Hiện trong khay hệ thống"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Chưa cài đặt gói “checkpoints-tray”"

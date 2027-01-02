@@ -1911,3 +1911,6 @@ msgstr "Tour"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "Ipakita sa system tray"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "Hindi naka-install ang package na “checkpoints-tray”"

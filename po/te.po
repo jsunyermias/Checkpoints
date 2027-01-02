@@ -1911,3 +1911,6 @@ msgstr "పర్యటన"
 #: src/tray.rs
 msgid "Show in the system tray"
 msgstr "సిస్టమ్ ట్రేలో చూపించు"
+
+msgid "The package “checkpoints-tray” is not installed"
+msgstr "“checkpoints-tray” ప్యాకేజీ ఇన్‌స్టాల్ కాలేదు"
