@@ -314,7 +314,7 @@ also requires read permission on the corresponding folders.
 **Administrator session.** The interface runs as the current user, and what snapperd allows goes over
 D-Bus. When opening Settings, Routines, New Configuration or a file's Properties, or for an operation
 that needs administrator permissions, Polkit authorizes a private helper. Checkpoints reuses that
-session until it closes. If the helper ends earlier, authorization is requested again on the next
+session until it closes, or until five minutes pass without using it. If the helper ends earlier, authorization is requested again on the next
 access. The app does not store the password or change Polkit rules, and restoring and deleting
 still ask for confirmation. The helper only accepts metadata queries, reading items of a snapshot to
 copy them, and specific operations of Snapper and its timers. It does not share permissions with other

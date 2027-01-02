@@ -5,7 +5,9 @@ use gio::prelude::*;
 use gtk::{gio, glib};
 use std::cell::RefCell;
 use std::ffi::OsStr;
+use std::os::fd::OwnedFd;
 use std::os::unix::ffi::OsStrExt;
+use std::os::unix::net::UnixStream;
 use std::rc::Rc;
 
 const HELPER: &str = include_str!("admin_helper.py");
@@ -26,21 +28,43 @@ fn closed() -> String {
     crate::i18n::tr("The administrator session has closed").into()
 }
 
+/// A program with one end of a private socket as its input and output, and the other end. Not
+/// pipes: any process of the user could open them again through `/proc/PID/fd` of this one, and
+/// write requests in the session. Sockets cannot be opened there.
+fn launch(args: &[&OsStr]) -> Result<(gio::Subprocess, gio::SocketConnection), String> {
+    let (ours, theirs) = UnixStream::pair().map_err(|e| e.to_string())?;
+    let output = theirs.try_clone().map_err(|e| e.to_string())?;
+    let socket = gio::Socket::from_fd(OwnedFd::from(ours)).map_err(|e| e.to_string())?;
+    let launcher = gio::SubprocessLauncher::new(gio::SubprocessFlags::NONE);
+    launcher.take_stdin_fd(Some(theirs.into()));
+    launcher.take_stdout_fd(Some(output.into()));
+    let child = launcher.spawn(args).map_err(|e| e.to_string())?;
+    Ok((child, socket.connection_factory_create_connection()))
+}
+
+/// The helper ended, maybe without reading what it was sent (then the kernel says that the connection
+/// was reset, the same error for GIO), or something else.
+fn broken(e: glib::Error) -> String {
+    match e.kind::<gio::IOErrorEnum>() {
+        Some(gio::IOErrorEnum::BrokenPipe) => closed(),
+        _ => e.to_string(),
+    }
+}
+
 struct Session {
     child: gio::Subprocess,
+    /// Closed when it is dropped, and the helper ends
+    #[cfg_attr(not(test), allow(dead_code))]
+    connection: gio::SocketConnection,
     input: gio::OutputStream,
     output: gio::DataInputStream,
 }
 
 impl Session {
     async fn open(args: &[&OsStr]) -> Result<Self, String> {
-        let child = gio::Subprocess::newv(
-            args,
-            gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_PIPE,
-        )
-        .map_err(|e| e.to_string())?;
-        let input = child.stdin_pipe().ok_or_else(closed)?;
-        let output = gio::DataInputStream::new(&child.stdout_pipe().ok_or_else(closed)?);
+        let (child, connection) = launch(args)?;
+        let input = connection.output_stream();
+        let output = gio::DataInputStream::new(&connection.input_stream());
         if output
             .read_line_utf8_future(glib::Priority::DEFAULT)
             .await
@@ -48,7 +72,7 @@ impl Session {
             .as_deref()
             != Some("READY")
         {
-            let _ = input.close(gio::Cancellable::NONE);
+            let _ = connection.close(gio::Cancellable::NONE);
             child.wait_future().await.map_err(|e| e.to_string())?;
             return Err(match child.has_exited().then(|| child.exit_status()) {
                 Some(126) => AUTH_CANCELLED.into(),
@@ -58,6 +82,7 @@ impl Session {
         }
         Ok(Self {
             child,
+            connection,
             input,
             output,
         })
@@ -82,16 +107,16 @@ impl Session {
             .input
             .write_all_future(data.into_bytes(), glib::Priority::DEFAULT)
             .await
-            .map_err(|(_, e)| e.to_string())?;
+            .map_err(|(_, e)| broken(e))?;
         if let Some(e) = err {
-            return Err(e.to_string());
+            return Err(broken(e));
         }
         loop {
             let response = self
                 .output
                 .read_line_utf8_future(glib::Priority::DEFAULT)
                 .await
-                .map_err(|e| e.to_string())?
+                .map_err(broken)?
                 .ok_or_else(closed)?;
             let (kind, hex) = response.split_once(' ').ok_or_else(closed)?;
             let bytes = unhex(hex).ok_or_else(closed)?;
@@ -234,9 +259,45 @@ mod tests {
             authorize().await.unwrap();
             let helper = SESSION.with(|s| s.try_lock().unwrap().take().unwrap());
             assert_eq!(helper.child.identifier(), pid);
-            helper.input.close(gio::Cancellable::NONE).unwrap();
+            helper.connection.close(gio::Cancellable::NONE).unwrap();
             helper.child.wait_future().await.unwrap();
             assert!(helper.child.is_successful());
+        });
+    }
+
+    /// Another process of the user cannot open the ends of the session again, as it could with pipes.
+    #[test]
+    fn the_session_cannot_be_opened_again() {
+        glib::MainContext::new().block_on(async {
+            use std::os::fd::AsRawFd;
+            let cmd = ["/usr/bin/python3", "-IS", "-c", HELPER].map(OsStr::new);
+            let session = Session::open(&cmd).await.unwrap();
+            let pid = session.child.identifier().unwrap();
+            let ours = format!("/proc/{}/fd/{}", std::process::id(), session.connection.socket().as_raw_fd());
+            for path in [ours, format!("/proc/{pid}/fd/0"), format!("/proc/{pid}/fd/1")] {
+                let result = std::process::Command::new("/bin/sh").args(["-c", "printf 'roots\\n' > \"$0\"", &path])
+                    .stderr(std::process::Stdio::null()).status().unwrap();
+                assert!(!result.success(), "{path}");
+            }
+            // And the helper does not take anything else
+            let proc = gio::Subprocess::newv(&cmd, gio::SubprocessFlags::STDIN_PIPE | gio::SubprocessFlags::STDOUT_PIPE
+                | gio::SubprocessFlags::STDERR_SILENCE).unwrap();
+            let (out, _) = proc.communicate_future(Some(&glib::Bytes::from_static(b"roots\n"))).await.unwrap();
+            assert!(!proc.is_successful() && out.is_none_or(|o| o.is_empty()));
+        });
+    }
+
+    /// When the helper ends by itself, the next request asks for authorization again: it is not
+    /// sent to the old session.
+    #[test]
+    fn an_expired_session_is_closed() {
+        glib::MainContext::new().block_on(async {
+            let short = HELPER.replace("IDLE = 300", "IDLE = 0.2");
+            let cmd = ["/usr/bin/python3", "-IS", "-c", &short].map(OsStr::new);
+            let session = Session::open(&cmd).await.unwrap();
+            session.child.wait_future().await.unwrap();
+            assert!(session.child.is_successful() && session.child.identifier().is_none());
+            assert_eq!(session.request("roots", &[], |_| {}).await, Err(closed()));
         });
     }
 
