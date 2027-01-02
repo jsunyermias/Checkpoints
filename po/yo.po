@@ -1819,3 +1819,23 @@ msgstr "Èyí nílò àkójọpọ̀ “{package}”, tí a kò tíì fi sórí 
 
 msgid "Snapshot #{n} is now writable"
 msgstr "A ti le kọ sinu ẹ̀dà ìṣẹ́jú kan #{n} báyìí"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Fi hàn nínú"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Ọ̀pá òkè"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Àwọn ètò kíákíá"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "Fífẹ̀ ní píksẹ́lì"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Bákan náà pẹ̀lú GNOME"

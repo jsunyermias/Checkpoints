@@ -1891,3 +1891,23 @@ msgstr "يتطلب هذا الحزمة “{package}”، وهي غير مثبّ�
 
 msgid "Snapshot #{n} is now writable"
 msgstr "أصبحت اللقطة #{n} قابلة للكتابة الآن"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "الإظهار في"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "الشريط العلوي"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "الإعدادات السريعة"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "العرض بالبكسل"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "مثل GNOME"

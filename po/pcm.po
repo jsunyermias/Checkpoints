@@ -1819,3 +1819,23 @@ msgstr "Dis one need di package “{package}”, wey dem never install."
 
 msgid "Snapshot #{n} is now writable"
 msgstr "Person fit write for snapshot #{n} now"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "Show am for"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "Bar wey dey top"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "Quick settings dem"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "How e wide for pixel"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "Same as GNOME own"

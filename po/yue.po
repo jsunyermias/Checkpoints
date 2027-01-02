@@ -1801,3 +1801,23 @@ msgstr "呢個操作需要套件「{package}」，但未安裝。"
 
 msgid "Snapshot #{n} is now writable"
 msgstr "快照 #{n} 而家可以寫入"
+
+#: extension/prefs.js
+msgid "Show in"
+msgstr "顯示喺"
+
+#: extension/prefs.js
+msgid "Top bar"
+msgstr "頂部列"
+
+#: extension/prefs.js
+msgid "Quick Settings"
+msgstr "快速設定"
+
+#: extension/prefs.js
+msgid "Width in pixels"
+msgstr "闊度（像素）"
+
+#: extension/prefs.js
+msgid "Same as GNOME"
+msgstr "同 GNOME 一樣"

@@ -2,3 +2,9 @@
 
 .checkpoints-header .checkpoints-button { color: #222226; }
 .checkpoints-delete:hover, .checkpoints-delete:focus, .checkpoints-destructive { color: #c01c28; }
+.checkpoints-delete:active { color: #ffffff; }
+
+/* These rules win over those of the imported file, whatever they are: again for the dark menu */
+.checkpoints-dark .checkpoints-header .checkpoints-button { color: #ffffff; }
+.checkpoints-dark .checkpoints-delete:hover, .checkpoints-dark .checkpoints-delete:focus { color: #f0453c; }
+.checkpoints-dark .checkpoints-delete:active { color: #ffffff; }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- After a change: glib-compile-schemas extension/schemas. The result is also kept, because
+     Checkpoints installs the extension as it is (see src/companion.rs). -->
+<schemalist>
+  <schema id="org.gnome.shell.extensions.checkpoints" path="/org/gnome/shell/extensions/checkpoints/">
+    <key name="location" type="s">
+      <choices>
+        <choice value="top-bar"/>
+        <choice value="quick-settings"/>
+      </choices>
+      <default>"top-bar"</default>
+      <summary>Where it appears</summary>
+    </key>
+    <key name="width" type="i">
+      <range min="300" max="1000"/>
+      <default>400</default>
+      <summary>Width of the menu of the top bar, in pixels</summary>
+    </key>
+    <key name="appearance" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="light"/>
+        <choice value="dark"/>
+      </choices>
+      <default>"default"</default>
+      <summary>Style of the menu of the top bar: that of GNOME Shell, light or dark</summary>
+    </key>
+  </schema>
+</schemalist>
